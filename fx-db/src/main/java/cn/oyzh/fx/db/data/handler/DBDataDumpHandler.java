@@ -90,13 +90,7 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
      * @throws Exception 中断或遇到错误不继续时抛出异常
      */
     protected void handleDumpError(Exception ex) throws Exception {
-        if (ex instanceof InterruptedException) {
-            throw ex;
-        }
-        if (!this.continueWithErrors) {
-            throw ex;
-        }
-        this.exception(ex);
+        this.handleFailure(ex, this.continueWithErrors);
     }
 
     /**

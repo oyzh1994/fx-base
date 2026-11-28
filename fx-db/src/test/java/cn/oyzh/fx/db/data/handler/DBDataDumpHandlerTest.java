@@ -5,6 +5,8 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * 数据库数据转储处理器测试
@@ -39,7 +41,17 @@ public class DBDataDumpHandlerTest {
         handler.handle(new InterruptedException());
     }
 
+    @Test
+    public void testDumpFailureIsCounted() throws Exception {
+        TestDBDataDumpHandler handler = new TestDBDataDumpHandler();
+        handler.setContinueWithErrors(true);
+        handler.handle(new IOException("counted"));
+        Assert.assertEquals(List.of(-1), handler.processedValues);
+    }
+
     private static class TestDBDataDumpHandler extends DBDataDumpHandler {
+
+        private final List<Integer> processedValues = new ArrayList<>();
 
         private TestDBDataDumpHandler() {
             super("test", DBDialect.MYSQL);
@@ -47,6 +59,11 @@ public class DBDataDumpHandlerTest {
 
         private void handle(Exception ex) throws Exception {
             this.handleDumpError(ex);
+        }
+
+        @Override
+        public void processed(int processed) {
+            this.processedValues.add(processed);
         }
 
         @Override

@@ -109,6 +109,26 @@ public class DataHandlerProcessedTest {
         assertEquals(List.of(), afterFinish.get());
     }
 
+    @Test
+    public void failuresAreCountedInContinueAndStopModes() throws Exception {
+        TestDataHandler handler = new TestDataHandler();
+        List<Integer> values = new ArrayList<>();
+        handler.setProcessedHandler(values::add);
+
+        Exception failure = new Exception("continue");
+        handler.fail(failure, true);
+        try {
+            handler.fail(failure, false);
+            org.junit.Assert.fail("failure should propagate");
+        } catch (Exception ignored) {
+        }
+
+        CountDownLatch flushed = new CountDownLatch(1);
+        Platform.runLater(flushed::countDown);
+        assertTrue(flushed.await(20, TimeUnit.SECONDS));
+        assertEquals(List.of(-1), values);
+    }
+
     private static class TestDataHandler extends DataHandler {
 
         private long checkDelayMillis;
@@ -118,6 +138,10 @@ public class DataHandlerProcessedTest {
             if (this.checkDelayMillis > 0) {
                 Thread.sleep(this.checkDelayMillis);
             }
+        }
+
+        private void fail(Exception ex, boolean continueWithErrors) throws Exception {
+            this.handleFailure(ex, continueWithErrors);
         }
     }
 }

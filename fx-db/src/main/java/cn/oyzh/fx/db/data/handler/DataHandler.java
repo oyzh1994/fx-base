@@ -5,6 +5,8 @@ import cn.oyzh.fx.plus.util.FXUtil;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -70,6 +72,11 @@ public abstract class DataHandler implements DataAction {
     private ScheduledFuture<?> statusUpdateFuture;
 
     /**
+     * 已计数的异常，避免同一异常在内层和外层重复计数
+     */
+    private final Set<Exception> countedFailures = ConcurrentHashMap.newKeySet();
+
+    /**
      * 遇到错误时继续
      */
     protected boolean continueWithErrors = true;
@@ -121,6 +128,26 @@ public abstract class DataHandler implements DataAction {
         if (this.messageHandler != null) {
             this.messageHandler.accept(ex.getMessage());
         }
+    }
+
+    /**
+     * 处理数据任务失败并累计失败数量。
+     *
+     * @param ex                 异常
+     * @param continueWithErrors 是否继续执行
+     * @throws Exception 不继续时抛出异常
+     */
+    protected void handleFailure(Exception ex, boolean continueWithErrors) throws Exception {
+        if (ex instanceof InterruptedException) {
+            throw ex;
+        }
+        if (this.countedFailures.add(ex)) {
+            this.processedDecr();
+        }
+        if (!continueWithErrors) {
+            throw ex;
+        }
+        this.exception(ex);
     }
 
     /**
@@ -214,6 +241,7 @@ public abstract class DataHandler implements DataAction {
      */
     public synchronized void asyncCalcStart() {
         this.asyncCalcFinish();
+        this.countedFailures.clear();
         this.statusUpdateFuture = STATUS_UPDATER.scheduleAtFixedRate(() -> {
             this.processed(0);
         }, 1, 1, TimeUnit.SECONDS);
