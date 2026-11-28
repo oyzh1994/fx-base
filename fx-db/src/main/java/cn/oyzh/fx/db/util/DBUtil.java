@@ -262,7 +262,8 @@ public class DBUtil {
             return "`" + value.replace("`", "``") + "`";
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
-                || dialect == DBDialect.ORACLE) {
+                || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.H2) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -372,7 +373,8 @@ public class DBUtil {
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
-                || dialect == DBDialect.SQLITE;
+                || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.H2;
     }
 
     /**
@@ -392,7 +394,8 @@ public class DBUtil {
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
-                || dialect == DBDialect.SQLITE) {
+                || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();
                 if (v1.isEmpty()) {

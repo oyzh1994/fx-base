@@ -201,10 +201,4 @@ public abstract class DBDataImportHandler<D> extends DataImportHandler implement
         this.insertLimit = insertLimit;
     }
 
-    /**
-     * 执行导入
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doImport() throws Exception ;
 }

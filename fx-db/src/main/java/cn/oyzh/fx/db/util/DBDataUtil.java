@@ -29,7 +29,8 @@ public class DBDataUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.ORACLE
-                || dialect == DBDialect.SQLITE) {
+                || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.H2) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);

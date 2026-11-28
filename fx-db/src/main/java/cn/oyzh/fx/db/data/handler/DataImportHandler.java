@@ -8,11 +8,5 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataImportHandler extends DataHandler {
 
-    /**
-     * 执行导入
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doImport() throws Exception ;
 }
 

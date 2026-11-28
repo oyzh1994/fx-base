@@ -51,14 +51,14 @@ public class SVGLoader {
         String svgStroke = null;
         String svgOpacity = null;
         String svgStrokeWidth = null;
-//        String svgWidth = null;
-//        String svgHeight = null;
+        //        String svgWidth = null;
+        //        String svgHeight = null;
         try (XMLReader reader = new XMLReader()) {
             // 解析内容
             XMLDocument document = reader.read(u.openStream());
             XMLElement root = document.getRootElement();
-//            svgWidth = root.attributeValue("width");
-//            svgHeight = root.attributeValue("height");
+            //            svgWidth = root.attributeValue("width");
+            //            svgHeight = root.attributeValue("height");
             Iterator<XMLElement> iterator = root.elementIterator("path");
             if (iterator == null || !iterator.hasNext()) {
                 XMLElement element = root.element("g");
@@ -140,10 +140,10 @@ public class SVGLoader {
         if (svgStrokeWidth != null) {
             path.setStrokeWidth(Double.parseDouble(svgStrokeWidth));
         }
-//        if (svgWidth != null && svgHeight != null) {
-//            path.setProp("width", Double.parseDouble(svgWidth));
-//            path.setProp("height", Double.parseDouble(svgHeight));
-//        }
+        //        if (svgWidth != null && svgHeight != null) {
+        //            path.setProp("width", Double.parseDouble(svgWidth));
+        //            path.setProp("height", Double.parseDouble(svgHeight));
+        //        }
         return path;
     }
 
@@ -154,14 +154,16 @@ public class SVGLoader {
      * @return rgb颜色数组，解析失败时返回 null
      */
     private int[] parseRgb(String rgb) {
-        try {
-            String[] arr = rgb.substring(rgb.indexOf("(") + 1, rgb.indexOf(")")).split(",");
-            int r = Integer.parseInt(arr[0]);
-            int g = Integer.parseInt(arr[1]);
-            int b = Integer.parseInt(arr[2]);
-            return new int[]{r, g, b};
-        } catch (Exception ex) {
-            ex.printStackTrace();
+        if (rgb.contains("(") && rgb.contains(")")) {
+            try {
+                String[] arr = rgb.substring(rgb.indexOf("(") + 1, rgb.indexOf(")")).split(",");
+                int r = Integer.parseInt(arr[0]);
+                int g = Integer.parseInt(arr[1]);
+                int b = Integer.parseInt(arr[2]);
+                return new int[]{r, g, b};
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
         }
         return null;
     }

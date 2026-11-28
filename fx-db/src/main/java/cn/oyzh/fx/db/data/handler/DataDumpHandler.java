@@ -8,11 +8,5 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataDumpHandler extends DataHandler {
 
-    /**
-     * 执行存储
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doDump() throws Exception ;
 }
 

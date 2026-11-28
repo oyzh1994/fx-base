@@ -1,7 +1,14 @@
 package cn.oyzh.fx.db.data.handler;
 
 
+import cn.oyzh.fx.plus.util.FXUtil;
+
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -10,7 +17,17 @@ import java.util.function.Consumer;
  * @author oyzh
  * @since 2026-09-01
  */
-public class DataHandler {
+public abstract class DataHandler implements DataAction {
+
+    /**
+     * 动态状态调度器
+     */
+    private static final ScheduledExecutorService STATUS_UPDATER =
+            Executors.newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "data-handler-status");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     /**
      * 中断标志位
@@ -25,7 +42,32 @@ public class DataHandler {
     /**
      * 进度处理
      */
-    private Consumer<Integer> processedHandler;
+    private volatile Consumer<Integer> processedHandler;
+
+    /**
+     * 待提交成功数量
+     */
+    private final AtomicInteger pendingSuccess = new AtomicInteger();
+
+    /**
+     * 待提交失败数量
+     */
+    private final AtomicInteger pendingFail = new AtomicInteger();
+
+    /**
+     * 是否请求仅刷新状态
+     */
+    private final AtomicBoolean statusUpdateRequested = new AtomicBoolean();
+
+    /**
+     * 进度回调是否已提交
+     */
+    private final AtomicBoolean processedUpdateScheduled = new AtomicBoolean();
+
+    /**
+     * 动态状态任务
+     */
+    private ScheduledFuture<?> statusUpdateFuture;
 
     /**
      * 遇到错误时继续
@@ -42,6 +84,9 @@ public class DataHandler {
             this.interrupt = new AtomicBoolean(interrupt);
         } else {
             this.interrupt.set(interrupt);
+        }
+        if (interrupt) {
+            this.asyncCalcFinish();
         }
     }
 
@@ -95,8 +140,92 @@ public class DataHandler {
      * @param processed 进度
      */
     public void processed(int processed) {
-        if (this.processedHandler != null) {
-            this.processedHandler.accept(processed);
+        if (this.processedHandler == null) {
+            return;
+        }
+        if (processed > 0) {
+            this.pendingSuccess.addAndGet(processed);
+        } else if (processed < 0) {
+            this.pendingFail.addAndGet(Math.abs(processed));
+        } else {
+            // 0 仅用于刷新动态状态，不改变成功/失败计数
+            this.statusUpdateRequested.set(true);
+        }
+        if (this.processedUpdateScheduled.compareAndSet(false, true)) {
+            FXUtil.runLater(this::flushProcessed);
+        }
+    }
+
+    @Override
+    public final void doAction() throws Exception {
+        this.asyncCalcStart();
+        try {
+            this.doActionInternal();
+        } finally {
+            this.asyncCalcFinish();
+        }
+    }
+
+    /**
+     * 执行具体动作。
+     *
+     * @throws Exception 异常
+     */
+    protected abstract void doActionInternal() throws Exception;
+
+    /**
+     * 在 JavaFX 线程中合并提交进度，避免后台任务同步等待 UI。
+     */
+    private void flushProcessed() {
+        try {
+            Consumer<Integer> handler = this.processedHandler;
+            if (handler == null) {
+                this.pendingSuccess.set(0);
+                this.pendingFail.set(0);
+                this.statusUpdateRequested.set(false);
+                return;
+            }
+            int success = this.pendingSuccess.getAndSet(0);
+            int fail = this.pendingFail.getAndSet(0);
+            boolean status = this.statusUpdateRequested.getAndSet(false);
+            if (success > 0) {
+                handler.accept(success);
+            }
+            if (fail > 0) {
+                handler.accept(-fail);
+            }
+            if (status && success == 0 && fail == 0) {
+                handler.accept(0);
+            }
+        } finally {
+            this.processedUpdateScheduled.set(false);
+            if (this.pendingSuccess.get() > 0
+                    || this.pendingFail.get() > 0
+                    || this.statusUpdateRequested.get()) {
+                if (this.processedUpdateScheduled.compareAndSet(false, true)) {
+                    FXUtil.runLater(this::flushProcessed);
+                }
+            }
+        }
+    }
+
+    /**
+     * 启动动态状态更新。
+     */
+    public synchronized void asyncCalcStart() {
+        this.asyncCalcFinish();
+        this.statusUpdateFuture = STATUS_UPDATER.scheduleAtFixedRate(() -> {
+            this.processed(0);
+        }, 1, 1, TimeUnit.SECONDS);
+    }
+
+    /**
+     * 停止动态状态更新。
+     */
+    public synchronized void asyncCalcFinish() {
+        if (this.statusUpdateFuture != null) {
+            this.statusUpdateFuture.cancel(false);
+            this.statusUpdateFuture = null;
         }
     }
 

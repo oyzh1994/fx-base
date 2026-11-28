@@ -23,4 +23,18 @@ public interface DBIndex extends DBName{
      * @param tableName 表名称
      */
     void setTableName(String tableName);
+
+    /**
+     * 是否唯一索引
+     *
+     * @return 结果
+     */
+    boolean isUnique();
+
+    /**
+     * 设置是否唯一索引
+     *
+     * @param unique 是否唯一
+     */
+    void setUnique(boolean unique);
 }

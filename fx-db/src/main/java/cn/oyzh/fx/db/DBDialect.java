@@ -13,6 +13,7 @@ import java.util.List;
  */
 public enum DBDialect {
     SQLITE,
+    H2,
     MYSQL,
     MARIADB,
     MONGODB,

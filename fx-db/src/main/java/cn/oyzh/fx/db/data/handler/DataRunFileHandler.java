@@ -8,11 +8,5 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataRunFileHandler extends DataHandler {
 
-    /**
-     * 运行文件
-     *
-     * @throws Exception 异常
-     */
-    public abstract void runFile() throws Exception ;
 }
 

@@ -181,11 +181,5 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
         this.dialect = dialect;
     }
 
-    /**
-     * 执行传输
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doTransport() throws Exception;
 }
 

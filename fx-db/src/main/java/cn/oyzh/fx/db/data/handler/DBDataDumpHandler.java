@@ -84,13 +84,6 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
     }
 
     /**
-     * 执行转储
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doDump() throws Exception;
-
-    /**
      * 处理转储异常
      *
      * @param ex 异常

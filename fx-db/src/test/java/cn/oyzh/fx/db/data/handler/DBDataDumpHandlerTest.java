@@ -57,7 +57,7 @@ public class DBDataDumpHandlerTest {
         }
 
         @Override
-        public void doDump() {
+        protected void doActionInternal() {
         }
 
         @Override

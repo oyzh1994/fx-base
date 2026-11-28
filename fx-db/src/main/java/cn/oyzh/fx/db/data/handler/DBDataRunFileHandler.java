@@ -155,11 +155,5 @@ public abstract class DBDataRunFileHandler<D> extends DataRunFileHandler impleme
         this.dialect = dialect;
     }
 
-    /**
-     * 运行文件
-     *
-     * @throws Exception 异常
-     */
-    public abstract void runFile() throws Exception ;
 }
 

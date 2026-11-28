@@ -8,11 +8,5 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataTransportHandler extends DataHandler {
 
-    /**
-     * 执行传输
-     *
-     * @throws Exception 异常
-     */
-    public abstract void doTransport() throws Exception;
 }
 
