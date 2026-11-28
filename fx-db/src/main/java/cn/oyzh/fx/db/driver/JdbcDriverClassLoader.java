@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.driver;
 
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.util.Set;
 
 /**
  * 单个驱动独占的子优先 ClassLoader。
@@ -19,13 +20,20 @@ public class JdbcDriverClassLoader extends URLClassLoader {
             "org.w3c.", "org.xml.", "javafx.", "cn.oyzh."
     };
 
+    private final Set<String> childFirstClasses;
+
     public JdbcDriverClassLoader(URL[] urls) {
+        this(urls, Set.of());
+    }
+
+    public JdbcDriverClassLoader(URL[] urls, Set<String> childFirstClasses) {
         super(urls, JdbcDriverClassLoader.class.getClassLoader());
+        this.childFirstClasses = childFirstClasses == null ? Set.of() : Set.copyOf(childFirstClasses);
     }
 
     @Override
     protected Class<?> loadClass(String name, boolean resolve) throws ClassNotFoundException {
-        if (isParentFirst(name)) {
+        if (isParentFirst(name) && !this.childFirstClasses.contains(name)) {
             return super.loadClass(name, resolve);
         }
         synchronized (this.getClassLoadingLock(name)) {

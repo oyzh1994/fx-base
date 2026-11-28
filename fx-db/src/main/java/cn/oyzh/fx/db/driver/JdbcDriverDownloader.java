@@ -20,10 +20,14 @@ import java.util.HexFormat;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
@@ -68,6 +72,10 @@ public final class JdbcDriverDownloader {
     private static volatile String cachedSignature;
 
     private static volatile long cachedAt;
+
+    private static final Map<String, VersionCache> VERSION_CACHE = new ConcurrentHashMap<>();
+
+    private static final long VERSION_CACHE_TTL_MS = 30L * 60 * 1000;
 
     private JdbcDriverDownloader() {
     }
@@ -259,31 +267,75 @@ public final class JdbcDriverDownloader {
      */
     public static List<String> versions(String preferredBase, String groupId, String artifactId,
                                         List<JdbcDriverMirror> mirrors) throws Exception {
+        List<JdbcDriverMirror> configuredMirrors = sanitizeMirrors(mirrors);
+        String cacheKey = JdbcDriverCoordinate.normalizeBase(preferredBase) + "|"
+                + mirrorSignature(configuredMirrors) + "|" + groupId + ":" + artifactId;
+        VersionCache cached = VERSION_CACHE.get(cacheKey);
+        if (cached != null && System.currentTimeMillis() - cached.cachedAt() < VERSION_CACHE_TTL_MS) {
+            return cached.versions();
+        }
         String relative = groupId.replace('.', '/') + "/" + artifactId + "/maven-metadata.xml";
-        Exception lastError = null;
-        for (String base : orderedBases(preferredBase, mirrors)) {
-            try {
-                String xml = fetchText(base, relative);
-                if (StringUtil.isBlank(xml)) {
-                    continue;
+        List<String> bases = metadataBases(preferredBase, configuredMirrors);
+        if (bases.isEmpty()) {
+            return List.of();
+        }
+        ExecutorService executor = Executors.newFixedThreadPool(bases.size());
+        try {
+            ExecutorCompletionService<MetadataResult> completion =
+                    new ExecutorCompletionService<>(executor);
+            for (String base : bases) {
+                completion.submit(() -> new MetadataResult(base, parseVersions(
+                        fetchTextUrl(base + "/" + relative, Duration.ofSeconds(5)))));
+            }
+            long deadline = System.currentTimeMillis() + 6000;
+            for (int i = 0; i < bases.size(); i++) {
+                long wait = Math.max(1, deadline - System.currentTimeMillis());
+                Future<MetadataResult> future = completion.poll(wait, TimeUnit.MILLISECONDS);
+                if (future == null) {
+                    break;
                 }
-                Set<String> versions = new LinkedHashSet<>();
-                Matcher matcher = VERSION_PATTERN.matcher(xml);
-                while (matcher.find()) {
-                    versions.add(matcher.group(1).trim());
+                try {
+                    MetadataResult result = future.get();
+                    if (!result.versions().isEmpty()) {
+                        List<String> versions = List.copyOf(result.versions());
+                        VERSION_CACHE.put(cacheKey, new VersionCache(versions, System.currentTimeMillis()));
+                        return versions;
+                    }
+                } catch (Exception ex) {
+                    JulLog.debug("driver metadata result failed: " + ex.getMessage());
                 }
-                if (!versions.isEmpty()) {
-                    return new ArrayList<>(versions);
-                }
-            } catch (Exception ex) {
-                lastError = ex;
-                JulLog.debug("driver metadata from " + base + " failed: " + ex.getMessage());
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+        JulLog.debug("driver metadata unavailable: " + groupId + ":" + artifactId);
+        return List.of();
+    }
+
+    private static List<String> metadataBases(String preferredBase, List<JdbcDriverMirror> mirrors) {
+        List<String> bases = new ArrayList<>();
+        String preferred = JdbcDriverCoordinate.normalizeBase(preferredBase);
+        if (preferred != null) {
+            bases.add(preferred);
+        }
+        for (JdbcDriverMirror mirror : mirrors) {
+            if (!bases.contains(mirror.baseUrl())) {
+                bases.add(mirror.baseUrl());
             }
         }
-        if (lastError != null) {
-            JulLog.debug("driver metadata unavailable: " + lastError.getMessage());
+        return bases;
+    }
+
+    private static List<String> parseVersions(String xml) {
+        if (StringUtil.isBlank(xml)) {
+            return List.of();
         }
-        return List.of();
+        Set<String> versions = new LinkedHashSet<>();
+        Matcher matcher = VERSION_PATTERN.matcher(xml);
+        while (matcher.find()) {
+            versions.add(matcher.group(1).trim());
+        }
+        return new ArrayList<>(versions);
     }
 
     private static String latestRelease(String preferredBase, String groupId, String artifactId,
@@ -435,12 +487,16 @@ public final class JdbcDriverDownloader {
     }
 
     private static String fetchTextUrl(String url) throws Exception {
+        return fetchTextUrl(url, Duration.ofSeconds(15));
+    }
+
+    private static String fetchTextUrl(String url, Duration timeout) throws Exception {
         URI uri = URI.create(url);
         if (!isHttps(uri)) {
             throw new IOException("only https source is allowed: " + url);
         }
         HttpRequest request = HttpRequest.newBuilder(uri)
-                .timeout(Duration.ofSeconds(15))
+                .timeout(timeout)
                 .header("User-Agent", "EasyShell-Driver-Manager")
                 .GET()
                 .build();
@@ -464,5 +520,11 @@ public final class JdbcDriverDownloader {
     }
 
     private record MirrorProbe(JdbcDriverMirror mirror, long latency) {
+    }
+
+    private record MetadataResult(String base, List<String> versions) {
+    }
+
+    private record VersionCache(List<String> versions, long cachedAt) {
     }
 }

@@ -9,6 +9,26 @@ package cn.oyzh.fx.db;
 public class DBConnConfig {
 
     /**
+     * Provider 驱动 ID；为空时按 JDBC URL 自动匹配。
+     */
+    private String driverId;
+
+    /**
+     * Provider 驱动版本；为空时使用该驱动已安装的激活版本。
+     */
+    private String driverVersion;
+
+    /**
+     * Provider 来源：local 或 remote。
+     */
+    private String driverSource;
+
+    /**
+     * 数据库类型，自动匹配失败时用于提示。
+     */
+    private String dbType;
+
+    /**
      * 环境标识
      */
     private String env;
@@ -77,6 +97,38 @@ public class DBConnConfig {
      * 连接超时时间(秒)
      */
     private int connectTimeout = 5;
+
+    public String getDriverId() {
+        return driverId;
+    }
+
+    public void setDriverId(String driverId) {
+        this.driverId = driverId;
+    }
+
+    public String getDriverVersion() {
+        return driverVersion;
+    }
+
+    public void setDriverVersion(String driverVersion) {
+        this.driverVersion = driverVersion;
+    }
+
+    public String getDriverSource() {
+        return driverSource;
+    }
+
+    public void setDriverSource(String driverSource) {
+        this.driverSource = driverSource;
+    }
+
+    public String getDbType() {
+        return dbType;
+    }
+
+    public void setDbType(String dbType) {
+        this.dbType = dbType;
+    }
 
     /**
      * 获取主机。

@@ -176,6 +176,35 @@ public final class JdbcDriverUtil {
     }
 
     /**
+     * 判断 JDBC URL 是否属于指定驱动。
+     *
+     * @param driver 驱动
+     * @param url    JDBC URL
+     * @return 结果
+     */
+    public static boolean matchesUrl(JdbcDriver driver, String url) {
+        if (driver == null || StringUtil.isBlank(url)) {
+            return false;
+        }
+        if ("ORACLE".equalsIgnoreCase(driver.getDbType())
+                && url.startsWith("jdbc:oracle:thin:@")) {
+            return true;
+        }
+        if (matchesPattern(driver.getUrlPattern(), url)) {
+            return true;
+        }
+        return matchesPattern(driver.getUrlPatternSid(), url);
+    }
+
+    private static boolean matchesPattern(String pattern, String url) {
+        if (StringUtil.isBlank(pattern)) {
+            return false;
+        }
+        String prefix = pattern.split("\\{", 2)[0];
+        return !prefix.isEmpty() && url.startsWith(prefix);
+    }
+
+    /**
      * 提取异常链摘要。
      *
      * @param ex 异常

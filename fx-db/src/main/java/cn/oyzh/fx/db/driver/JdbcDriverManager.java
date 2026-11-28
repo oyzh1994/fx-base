@@ -40,12 +40,44 @@ public class JdbcDriverManager {
      */
     private final Map<String, JdbcDriverClassLoader> loaders = new ConcurrentHashMap<>();
 
+    /**
+     * 驱动桥接类需要随驱动一起加载的附加类路径。
+     */
+    private final List<URL> additionalClassPath = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * 必须由驱动 ClassLoader 先加载的应用桥接类。
+     */
+    private final Set<String> childFirstClasses = ConcurrentHashMap.newKeySet();
+
     public JdbcDriverManager(JdbcDriverRegistry registry) {
         if (registry == null) {
             throw new IllegalArgumentException("registry is required");
         }
         this.registry = registry;
         Runtime.getRuntime().addShutdownHook(new Thread(this::closeAll, "jdbc-driver-cleanup"));
+    }
+
+    /**
+     * 添加仅供驱动桥接类使用的类路径。
+     *
+     * @param url 类路径
+     */
+    public void addClassPath(URL url) {
+        if (url != null && !this.additionalClassPath.contains(url)) {
+            this.additionalClassPath.add(url);
+        }
+    }
+
+    /**
+     * 指定必须由驱动 ClassLoader 子优先加载的桥接类。
+     *
+     * @param className 类名
+     */
+    public void addChildFirstClass(String className) {
+        if (StringUtil.isNotBlank(className)) {
+            this.childFirstClasses.add(className);
+        }
     }
 
     /**
@@ -127,7 +159,8 @@ public class JdbcDriverManager {
         if (StringUtil.isBlank(fileName)) {
             throw new IllegalArgumentException("invalid jar file name: " + coordinate);
         }
-        Path versionDir = this.registry.versionDir(driver.getDbType(), version);
+        Path versionDir = this.registry.versionDir(
+                driver.getDbType(), JdbcDriverVersion.SOURCE_REMOTE, version);
         Path target = versionDir.resolve(fileName).normalize();
         if (!target.startsWith(versionDir)) {
             throw new IllegalArgumentException("invalid target path");
@@ -139,8 +172,7 @@ public class JdbcDriverManager {
                 throw new IOException("invalid dependency coordinate: " + dep);
             }
         }
-        this.closeLoader(driver.getId(), version);
-        this.registry.clearCustomMetadata(versionDir);
+        this.closeLoader(driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version);
         List<String> coordinates = new ArrayList<>();
         coordinates.add(coordinate);
         coordinates.addAll(dependencies);
@@ -155,11 +187,21 @@ public class JdbcDriverManager {
                     versionDir.resolve(artifactFile), this.registry.mirrors(), text ->
                             reportOverallProgress(progress, fileIndex, coordinates.size(), text));
         }
+        JdbcDriverVersion metadataVersion = new JdbcDriverVersion();
+        metadataVersion.setVersion(version);
+        metadataVersion.setCoordinate(coordinate);
+        metadataVersion.setDriverClass(driver.getDriverClass());
+        metadataVersion.setSource(JdbcDriverVersion.SOURCE_REMOTE);
+        metadataVersion.setJarFile(fileName);
+        metadataVersion.setDepFiles(dependencies.stream()
+                .map(JdbcDriverCoordinate::jarFileName).toList());
+        metadataVersion.setInstalledAt(System.currentTimeMillis());
+        this.registry.writeMetadata(versionDir, driver, metadataVersion);
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), driver.getId());
         if (stored == null) {
             throw new IllegalStateException("driver disappeared from registry: " + driver.getId());
         }
-        JdbcDriverVersion installed = stored.findVersion(version);
+        JdbcDriverVersion installed = stored.findVersion(version, JdbcDriverVersion.SOURCE_REMOTE);
         if (installed == null) {
             throw new IllegalStateException("driver version was not detected after install: "
                     + driver.getId() + "@" + version);
@@ -248,8 +290,10 @@ public class JdbcDriverManager {
         }
         String id = "custom-" + type.toLowerCase(Locale.ROOT) + "-"
                 + versionValue.replaceAll("[^A-Za-z0-9._-]", "-");
-        String jarDir = JdbcDriverRegistry.versionDirName(type, versionValue);
-        Path targetDir = this.registry.versionDir(type, versionValue);
+        String jarDir = JdbcDriverRegistry.versionDirName(
+                type, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
+        Path targetDir = this.registry.versionDir(
+                type, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
         if (!targetDir.startsWith(this.registry.driversDir())) {
             throw new IllegalArgumentException("invalid jar directory");
         }
@@ -289,8 +333,8 @@ public class JdbcDriverManager {
         driver.getVersions().add(version);
         driver.setInstalled(true);
         driver.setCurrentVersion(versionValue);
-        this.registry.writeCustomMetadata(targetDir, driver, version);
-        this.closeLoader(id, versionValue);
+        this.registry.writeMetadata(targetDir, driver, version);
+        this.closeLoader(id, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), id);
         return stored == null ? driver : stored;
     }
@@ -307,7 +351,7 @@ public class JdbcDriverManager {
         }
         String id = driver.getId();
         for (JdbcDriverVersion version : new ArrayList<>(driver.getVersions())) {
-            if (!this.removeVersion(driver, version.getVersion())) {
+            if (!this.removeVersion(driver, version.getVersion(), version.getSource())) {
                 return false;
             }
         }
@@ -323,6 +367,19 @@ public class JdbcDriverManager {
      * @return 是否成功
      */
     public boolean removeVersion(JdbcDriver driver, String version) {
+        JdbcDriverVersion current = driver == null ? null : driver.findVersion(version);
+        return this.removeVersion(driver, version, current == null ? null : current.getSource());
+    }
+
+    /**
+     * 按版本和来源卸载。
+     *
+     * @param driver  驱动
+     * @param version 版本号
+     * @param source  来源
+     * @return 是否成功
+     */
+    public boolean removeVersion(JdbcDriver driver, String version, String source) {
         if (driver == null) {
             return false;
         }
@@ -331,11 +388,11 @@ public class JdbcDriverManager {
         if (stored == null) {
             return false;
         }
-        JdbcDriverVersion target = stored.findVersion(version);
+        JdbcDriverVersion target = stored.findVersion(version, source);
         if (target == null) {
             return false;
         }
-        this.closeLoader(id, version);
+        this.closeLoader(id, source, version);
         Path versionDir = this.registry.versionDir(stored, target);
         if (versionDir == null) {
             return false;
@@ -367,12 +424,24 @@ public class JdbcDriverManager {
      * @return 验证结果
      */
     public VerifyResult verify(JdbcDriver driver, String version) {
+        return this.verify(driver, version, null);
+    }
+
+    /**
+     * 验证指定来源的驱动版本。
+     *
+     * @param driver  驱动
+     * @param version 版本号
+     * @param source  来源
+     * @return 验证结果
+     */
+    public VerifyResult verify(JdbcDriver driver, String version, String source) {
         if (driver == null) {
             return new VerifyResult(false, "driver is null");
         }
         JdbcDriverVersion target;
         try {
-            target = this.requireVersion(driver, version);
+            target = this.requireVersion(driver, version, source);
         } catch (Exception ex) {
             return new VerifyResult(false, ex.getMessage());
         }
@@ -428,12 +497,28 @@ public class JdbcDriverManager {
      * @throws Exception 加载或连接失败
      */
     public Connection connect(JdbcDriver driver, String version, String url, Properties props) throws Exception {
-        JdbcDriverVersion target = this.requireVersion(driver, version);
+        return this.connect(driver, version, null, url, props);
+    }
+
+    /**
+     * 使用指定版本与来源的隔离驱动创建连接。
+     *
+     * @param driver  驱动
+     * @param version 版本号
+     * @param source  来源
+     * @param url     JDBC URL
+     * @param props   连接属性
+     * @return 连接
+     * @throws Exception 加载或连接失败
+     */
+    public Connection connect(JdbcDriver driver, String version, String source,
+                              String url, Properties props) throws Exception {
+        JdbcDriverVersion target = this.requireVersion(driver, version, source);
         if (!this.registry.isVersionInstalled(driver, target)) {
             throw new IOException("driver version is not installed: "
                     + driver.getId() + "@" + target.getVersion());
         }
-        String key = this.loaderKey(driver.getId(), target.getVersion());
+        String key = this.loaderKey(driver.getId(), target.getSource(), target.getVersion());
         JdbcDriverClassLoader loader = this.loaders.get(key);
         if (loader == null) {
             synchronized (this.loaders) {
@@ -468,11 +553,27 @@ public class JdbcDriverManager {
      * @throws Exception 驱动不存在或连接失败
      */
     public Connection connect(String driverId, String version, String url, Properties props) throws Exception {
+        return this.connect(driverId, version, null, url, props);
+    }
+
+    /**
+     * 按驱动 ID、版本和来源建立连接。
+     *
+     * @param driverId 驱动 ID
+     * @param version  版本号
+     * @param source   来源
+     * @param url      JDBC URL
+     * @param props    连接属性
+     * @return 连接
+     * @throws Exception 驱动不存在或连接失败
+     */
+    public Connection connect(String driverId, String version, String source,
+                              String url, Properties props) throws Exception {
         JdbcDriver driver = JdbcDriverRegistry.findById(this.list(), driverId);
         if (driver == null) {
             throw new IOException("driver not found: " + driverId);
         }
-        return this.connect(driver, version, url, props);
+        return this.connect(driver, version, source, url, props);
     }
 
     /**
@@ -507,12 +608,7 @@ public class JdbcDriverManager {
             return matched;
         }
         for (JdbcDriver driver : this.list()) {
-            String pattern = driver.getUrlPattern();
-            if (StringUtil.isBlank(pattern)) {
-                continue;
-            }
-            String prefix = pattern.split("\\{", 2)[0];
-            if (!prefix.isEmpty() && url.startsWith(prefix)) {
+            if (JdbcDriverUtil.matchesUrl(driver, url)) {
                 matched.add(driver);
             }
         }
@@ -528,15 +624,17 @@ public class JdbcDriverManager {
         }
     }
 
-    private JdbcDriverVersion requireVersion(JdbcDriver driver, String version) throws IOException {
+    private JdbcDriverVersion requireVersion(JdbcDriver driver, String version, String source) throws IOException {
         if (driver == null) {
             throw new IOException("driver is null");
         }
         JdbcDriverVersion target;
         if (StringUtil.isBlank(version)) {
-            target = driver.activeVersion();
+            target = StringUtil.isBlank(source)
+                    ? driver.activeVersion() : driver.findVersion(null, source);
         } else {
-            target = driver.findVersion(version);
+            target = StringUtil.isBlank(source)
+                    ? driver.findVersion(version) : driver.findVersion(version, source);
             if (target == null) {
                 throw new IOException("driver version is not installed: " + driver.getId() + "@" + version);
             }
@@ -582,15 +680,15 @@ public class JdbcDriverManager {
         }
     }
 
-    private void closeLoader(String driverId, String version) {
-        this.closeLoaderByKey(this.loaderKey(driverId, version));
+    private void closeLoader(String driverId, String source, String version) {
+        this.closeLoaderByKey(this.loaderKey(driverId, source, version));
     }
 
-    private String loaderKey(String driverId, String version) {
+    private String loaderKey(String driverId, String source, String version) {
         if (StringUtil.isBlank(driverId)) {
-            return "unknown@" + (version == null ? "" : version);
+            return "unknown@" + source + "@" + (version == null ? "" : version);
         }
-        return driverId + "@" + (version == null ? "" : version);
+        return driverId + "@" + source + "@" + (version == null ? "" : version);
     }
 
     private void closeLoaderByKey(String key) {
@@ -610,7 +708,7 @@ public class JdbcDriverManager {
         if (paths.isEmpty()) {
             throw new IOException("no jar configured for driver version: " + version.displayVersion());
         }
-        URL[] urls = new URL[paths.size()];
+        URL[] urls = new URL[paths.size() + this.additionalClassPath.size()];
         for (int i = 0; i < paths.size(); i++) {
             Path path = paths.get(i);
             if (!Files.isRegularFile(path)) {
@@ -618,7 +716,10 @@ public class JdbcDriverManager {
             }
             urls[i] = path.toUri().toURL();
         }
-        return new JdbcDriverClassLoader(urls);
+        for (int i = 0; i < this.additionalClassPath.size(); i++) {
+            urls[paths.size() + i] = this.additionalClassPath.get(i);
+        }
+        return new JdbcDriverClassLoader(urls, this.childFirstClasses);
     }
 
     private String missingJars(JdbcDriver driver, JdbcDriverVersion version) {

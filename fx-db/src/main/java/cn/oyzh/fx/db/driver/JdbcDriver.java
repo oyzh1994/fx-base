@@ -297,6 +297,29 @@ public class JdbcDriver {
         return null;
     }
 
+    /**
+     * 按版本与来源查找已安装版本。
+     *
+     * @param version 版本号
+     * @param source  来源，local 或 remote
+     * @return 版本条目，未找到返回 null
+     */
+    public JdbcDriverVersion findVersion(String version, String source) {
+        for (JdbcDriverVersion item : this.getVersions()) {
+            if (!java.util.Objects.equals(source, item.getSource())) {
+                continue;
+            }
+            if (version == null || version.isBlank()) {
+                if (item.getVersion() == null || item.getVersion().isBlank()) {
+                    return item;
+                }
+            } else if (version.equals(item.getVersion())) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public String getLatestVersion() {
         return latestVersion;
     }
