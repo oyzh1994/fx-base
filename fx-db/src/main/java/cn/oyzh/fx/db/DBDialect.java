@@ -21,6 +21,7 @@ public enum DBDialect {
     POSTGRESQL,
     SQLSERVER,
     ORACLE,
+    DB2,
     ;
 
     /**

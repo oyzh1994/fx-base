@@ -34,6 +34,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case DAMENG -> SqlDatabase.DM;
             case POSTGRESQL -> SqlDatabase.POSTGRESQL;
             case ORACLE -> SqlDatabase.ORACLE;
+            case DB2 -> SqlDatabase.DB2;
             case SQLITE -> SqlDatabase.SQLITE;
             case H2 -> SqlDatabase.H2;
             default -> SqlDatabase.ANSI;

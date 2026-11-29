@@ -29,6 +29,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
@@ -320,6 +321,10 @@ public class DBDataUtil {
             byte[] bytes = (byte[]) value;
             if (bytes.length == 0) {
                 return "NULL";
+            }
+            // DB2 LUW 使用 X'hex' 表示二进制字面量，不使用 MySQL 的 0x 前缀
+            if (dialect == DBDialect.DB2) {
+                return "X'" + HexUtil.encodeHexStr(bytes, false) + "'";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
         }

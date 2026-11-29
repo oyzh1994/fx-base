@@ -263,6 +263,7 @@ public class DBUtil {
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.DB2
                 || dialect == DBDialect.H2) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
@@ -373,6 +374,7 @@ public class DBUtil {
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2;
     }
@@ -394,6 +396,7 @@ public class DBUtil {
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
+                || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {

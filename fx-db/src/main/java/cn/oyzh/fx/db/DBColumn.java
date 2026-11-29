@@ -367,7 +367,9 @@ public interface DBColumn extends DBName {
      * @return 结果
      */
     default boolean isDefaultValueSequence() {
-        return this.getDefaultValue() instanceof String s && StringUtil.endsWithIgnoreCase(s, ".NEXTVAL");
+        return this.getDefaultValue() instanceof String s
+                && (StringUtil.endsWithIgnoreCase(s, ".NEXTVAL")
+                || StringUtil.startWithIgnoreCase(s.trim(), "NEXT VALUE FOR "));
     }
 
     /**
@@ -379,7 +381,11 @@ public interface DBColumn extends DBName {
         if (!isDefaultValueSequence()) {
             return null;
         }
-        String def = this.getDefaultValue().toString();
+        String def = this.getDefaultValue().toString().trim();
+        // DB2 使用 NEXT VALUE FOR schema.seq，Oracle 使用 schema.seq.NEXTVAL
+        if (StringUtil.startWithIgnoreCase(def, "NEXT VALUE FOR ")) {
+            return def.substring("NEXT VALUE FOR ".length()).trim();
+        }
         return def.substring(0, def.lastIndexOf("."));
     }
 

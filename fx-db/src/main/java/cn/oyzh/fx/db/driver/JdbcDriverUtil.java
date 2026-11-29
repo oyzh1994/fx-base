@@ -167,6 +167,7 @@ public final class JdbcDriverUtil {
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
+            case "DB2" -> "jdbc:db2://{host}:{port}/{database}";
             case "SQLSERVER" -> "jdbc:sqlserver://{host}:{port};databaseName={database}";
             case "DM" -> "jdbc:dm://{host}:{port}/{database}";
             case "SQLITE" -> "jdbc:sqlite:{path}";

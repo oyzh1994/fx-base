@@ -166,6 +166,9 @@ public final class JdbcDriverCoordinate {
         if (text.contains("postgres")) {
             return "POSTGRESQL";
         }
+        if (text.contains("db2jcc") || text.contains("com.ibm.db2") || text.contains("jcc-")) {
+            return "DB2";
+        }
         if (text.contains("oracle") || text.contains("ojdbc")) {
             return "ORACLE";
         }
