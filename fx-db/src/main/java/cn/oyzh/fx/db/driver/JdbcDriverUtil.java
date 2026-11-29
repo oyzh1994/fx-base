@@ -155,24 +155,25 @@ public final class JdbcDriverUtil {
     /**
      * 推测数据库类型对应的 JDBC URL 模板。
      *
-     * @param dbType 数据库类型
+     * @param type 数据库类型
      * @return URL 模板
      */
-    public static String guessUrlPattern(String dbType) {
-        if (dbType == null) {
-            return "";
+    public static List<String> guessUrlPatterns(String type) {
+        if (type == null) {
+            return List.of();
         }
-        return switch (dbType) {
+        String pattern = switch (type) {
             case "MYSQL" -> "jdbc:mysql://{host}:{port}/{database}";
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
-            case "ORACLE" -> "jdbc:oracle:thin:@//{host}:{port}/{service}";
+            case "ORACLE" -> "jdbc:oracle:thin:@";
             case "SQLSERVER" -> "jdbc:sqlserver://{host}:{port};databaseName={database}";
             case "DM" -> "jdbc:dm://{host}:{port}/{database}";
             case "SQLITE" -> "jdbc:sqlite:{path}";
             case "H2" -> "jdbc:h2:{path}";
             default -> "";
         };
+        return pattern.isEmpty() ? List.of() : List.of(pattern);
     }
 
     /**
@@ -186,14 +187,81 @@ public final class JdbcDriverUtil {
         if (driver == null || StringUtil.isBlank(url)) {
             return false;
         }
-        if ("ORACLE".equalsIgnoreCase(driver.getDbType())
-                && url.startsWith("jdbc:oracle:thin:@")) {
-            return true;
+        for (String pattern : driver.getUrlPatterns()) {
+            if (matchesPattern(pattern, url)) {
+                return true;
+            }
         }
-        if (matchesPattern(driver.getUrlPattern(), url)) {
-            return true;
+        return false;
+    }
+
+    /**
+     * 根据文件名、驱动类和清单别名推断数据库类型。
+     *
+     * @param jarName     jar 文件名
+     * @param driverClass 驱动类名
+     * @param drivers     驱动清单
+     * @return 数据库类型，无法识别时返回 CUSTOM
+     */
+    public static String inferType(String jarName, String driverClass, List<JdbcDriver> drivers) {
+        String text = ((jarName == null ? "" : jarName) + " "
+                + (driverClass == null ? "" : driverClass)).toLowerCase(java.util.Locale.ROOT);
+        if (drivers != null) {
+            for (JdbcDriver driver : drivers) {
+                if (driver == null || StringUtil.isBlank(driver.getType())) {
+                    continue;
+                }
+                List<String> names = new ArrayList<>();
+                names.add(driver.getType());
+                names.addAll(driver.getAliases());
+                for (String name : names) {
+                    String alias = name == null ? "" : name.trim().toLowerCase(java.util.Locale.ROOT);
+                    if (alias.length() >= 3 && text.contains(alias)) {
+                        return driver.getType().toUpperCase(java.util.Locale.ROOT);
+                    }
+                }
+            }
         }
-        return matchesPattern(driver.getUrlPatternSid(), url);
+        return JdbcDriverCoordinate.inferType(jarName, driverClass);
+    }
+
+    /**
+     * 当前运行时是否满足驱动的 JDK 目标版本。
+     *
+     * @param driver 驱动
+     * @return 未声明或满足时返回 true
+     */
+    public static boolean isJdkCompatible(JdbcDriver driver) {
+        return jdkCompatibilityError(driver) == null;
+    }
+
+    /**
+     * 获取 JDK 目标不兼容说明。
+     *
+     * @param driver 驱动
+     * @return 不兼容说明，兼容时返回 null
+     */
+    public static String jdkCompatibilityError(JdbcDriver driver) {
+        if (driver == null || StringUtil.isBlank(driver.getJdkTarget())) {
+            return null;
+        }
+        String value = driver.getJdkTarget().trim();
+        if (value.startsWith("1.")) {
+            value = value.substring(2);
+        }
+        Matcher matcher = Pattern.compile("\\d+").matcher(value);
+        if (!matcher.find()) {
+            return null;
+        }
+        try {
+            int required = Integer.parseInt(matcher.group());
+            int current = Runtime.version().feature();
+            return required <= current ? null
+                    : "driver " + driver.getId() + " requires JDK " + required
+                    + "; current JDK is " + current;
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
     }
 
     private static boolean matchesPattern(String pattern, String url) {

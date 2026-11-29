@@ -26,6 +26,11 @@ public class JdbcDriverVersion {
     public static final String SOURCE_LOCAL = "local";
 
     /**
+     * 无法从 jar 识别版本时使用的默认版本。
+     */
+    public static final String UNKNOWN_VERSION = "unknown";
+
+    /**
      * 版本号，例如 9.7.0 或 2.5.252；本地驱动可能为空。
      */
     private String version;
@@ -168,7 +173,8 @@ public class JdbcDriverVersion {
      * @return 版本号，空版本显示为 local
      */
     public String displayVersion() {
-        return this.version == null || this.version.isBlank() ? "local" : this.version;
+        return this.version == null || this.version.isBlank()
+                ? UNKNOWN_VERSION : this.version;
     }
 
     @Override

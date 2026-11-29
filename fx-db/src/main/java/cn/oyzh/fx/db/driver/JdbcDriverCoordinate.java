@@ -154,7 +154,7 @@ public final class JdbcDriverCoordinate {
      * @param driverClass  驱动类名
      * @return 数据库类型，无法识别时返回 CUSTOM
      */
-    public static String inferDbType(String jarName, String driverClass) {
+    public static String inferType(String jarName, String driverClass) {
         String text = ((jarName == null ? "" : jarName) + " " + (driverClass == null ? "" : driverClass))
                 .toLowerCase(Locale.ROOT);
         if (text.contains("mysql") && !text.contains("mariadb")) {

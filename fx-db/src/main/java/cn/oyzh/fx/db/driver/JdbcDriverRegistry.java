@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * JDBC 驱动清单与安装目录维护。
  *
  * <p>内置清单始终读取项目资源。每个已安装版本位于
- * {@code 数据库类型-来源-版本号} 目录中，来源为 {@code local} 或 {@code remote}，
+ * {@code 驱动标识-来源-版本号[-jdk版本]} 目录中，来源为 {@code local} 或 {@code remote}，
  * 目录内使用统一的 {@value #METADATA_FILE} 描述驱动身份。</p>
  *
  * @author oyzh
@@ -159,25 +159,67 @@ public class JdbcDriverRegistry {
     }
 
     /**
-     * 版本目录名：{@code 数据库类型-来源-版本号}。
+     * 版本目录名：{@code 驱动标识-来源-版本号[-jdk版本]}。
+     *
+     * <p>远程驱动使用驱动 ID 作为标识，避免同一数据库存在多个制品时互相覆盖，
+     * 例如达梦 JRE 8 与 JRE 11 驱动。</p>
      */
-    public static String versionDirName(String dbType, String source, String version) {
-        String type = StringUtil.isBlank(dbType) ? "CUSTOM" : dbType.trim().toUpperCase(Locale.ROOT);
+    public static String versionDirName(String identifier, String source, String version) {
+        return versionDirName(identifier, source, version, null);
+    }
+
+    /**
+     * 版本目录名，存在固定 JDK 目标版本时追加 {@code -jdk版本}。
+     *
+     * @param identifier 驱动标识
+     * @param source     来源
+     * @param version    驱动版本
+     * @param jdkTarget  JDK 目标版本，可为空
+     * @return 目录名
+     */
+    public static String versionDirName(String identifier, String source,
+                                        String version, String jdkTarget) {
+        String identifierValue = StringUtil.isBlank(identifier)
+                ? "CUSTOM" : identifier.trim();
         String origin = JdbcDriverVersion.SOURCE_LOCAL.equals(source)
                 ? JdbcDriverVersion.SOURCE_LOCAL : JdbcDriverVersion.SOURCE_REMOTE;
         String value = normalizeVersion(version);
         if (StringUtil.isBlank(value)) {
-            value = "local";
+            value = JdbcDriverVersion.UNKNOWN_VERSION;
         }
-        return safeSegment(type) + "-" + origin + "-" + safeSegment(value);
+        String name = safeSegment(identifierValue) + "-" + origin + "-" + safeSegment(value);
+        if (StringUtil.isNotBlank(jdkTarget)) {
+            name += "-jdk" + safeSegment(jdkTarget.trim());
+        }
+        return name;
     }
 
-    public Path versionDir(String dbType, String source, String version) {
-        Path dir = this.driversDir.resolve(versionDirName(dbType, source, version)).normalize();
+    public Path versionDir(String identifier, String source, String version) {
+        return this.versionDir(identifier, source, version, null);
+    }
+
+    public Path versionDir(String identifier, String source, String version, String jdkTarget) {
+        Path dir = this.driversDir.resolve(
+                versionDirName(identifier, source, version, jdkTarget)).normalize();
         if (!dir.startsWith(this.driversDir)) {
             throw new IllegalArgumentException("invalid driver version directory");
         }
         return dir;
+    }
+
+    /**
+     * 内置驱动版本对应的目录。
+     *
+     * @param driver  驱动
+     * @param source  来源
+     * @param version 版本号
+     * @return 目录
+     */
+    public Path versionDir(JdbcDriver driver, String source, String version) {
+        if (driver == null) {
+            throw new IllegalArgumentException("driver is required");
+        }
+        return this.versionDir(driver.getId(), source, version, driver.getJdkTarget());
     }
 
     /**
@@ -194,7 +236,7 @@ public class JdbcDriverRegistry {
         if (driver == null || version == null) {
             return null;
         }
-        return this.versionDir(driver.getDbType(), version.getSource(), version.getVersion());
+        return this.versionDir(driver, version.getSource(), version.getVersion());
     }
 
     /**
@@ -214,7 +256,11 @@ public class JdbcDriverRegistry {
         JSONObject root = new JSONObject();
         root.put("id", driver.getId());
         root.put("name", driver.getName());
-        root.put("dbType", driver.getDbType());
+        root.put("type", driver.getType());
+        root.put("protocol", driver.getProtocol());
+        if (StringUtil.isNotBlank(driver.getJdkTarget())) {
+            root.put("jdkTarget", driver.getJdkTarget());
+        }
         root.put("version", version.getVersion());
         root.put("coordinate", version.getCoordinate());
         root.put("driverClass", version.getDriverClass());
@@ -300,8 +346,7 @@ public class JdbcDriverRegistry {
         if (dir == null || this.jarFiles(dir).isEmpty()) {
             return false;
         }
-        for (String dependency : driver.dependencyCoordinates(version.getVersion())) {
-            String fileName = JdbcDriverCoordinate.jarFileName(dependency);
+        for (String fileName : version.getDepFiles()) {
             if (StringUtil.isBlank(fileName) || !Files.isRegularFile(dir.resolve(fileName))) {
                 return false;
             }
@@ -353,7 +398,14 @@ public class JdbcDriverRegistry {
         }
         String versionValue = normalizeVersion(metadata.getString("version"));
         if (StringUtil.isBlank(versionValue)) {
-            versionValue = identity.version();
+            versionValue = normalizeVersion(identity.version().replaceFirst("-jdk[^-]+$", ""));
+        }
+        if (StringUtil.isBlank(versionValue)) {
+            versionValue = JdbcDriverVersion.UNKNOWN_VERSION;
+        }
+        String type = metadata.getString("type");
+        if (StringUtil.isBlank(type)) {
+            type = identity.identifier();
         }
         JdbcDriver driver;
         JdbcDriverVersion version = new JdbcDriverVersion();
@@ -364,7 +416,9 @@ public class JdbcDriverRegistry {
         if (JdbcDriverVersion.SOURCE_LOCAL.equals(source)) {
             String id = metadata.getString("id");
             if (StringUtil.isBlank(id)) {
-                id = "custom-" + identity.dbType().toLowerCase(Locale.ROOT)
+                id = identity.identifier().startsWith("custom-")
+                        ? identity.identifier()
+                        : "custom-" + identity.identifier().toLowerCase(Locale.ROOT)
                         + "-" + safeSegment(versionValue);
             }
             driver = customDrivers.get(id);
@@ -375,10 +429,12 @@ public class JdbcDriverRegistry {
                 driver = new JdbcDriver();
                 driver.setId(id);
                 driver.setName(StringUtil.isBlank(metadata.getString("name"))
-                        ? identity.dbType() + " " + versionValue : metadata.getString("name"));
-                driver.setDbType(identity.dbType());
+                        ? type + " " + versionValue : metadata.getString("name"));
+                driver.setType(type);
+                driver.setProtocol(readProtocol(metadata));
+                driver.setJdkTarget(metadata.getString("jdkTarget"));
                 driver.setDriverClass(metadata.getString("driverClass"));
-                driver.setUrlPattern(JdbcDriverUtil.guessUrlPattern(identity.dbType()));
+                driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(type));
                 driver.setAutoDownload(false);
                 driver.setVersionVerified(true);
                 driver.setCustom(true);
@@ -391,9 +447,13 @@ public class JdbcDriverRegistry {
                     ? driver.getDriverClass() : metadata.getString("driverClass"));
             version.setNotes(metadata.getString("notes"));
         } else {
-            driver = JdbcDriverRegistry.findById(drivers, metadata.getString("id"));
+            String id = metadata.getString("id");
+            if (StringUtil.isBlank(id)) {
+                id = identity.identifier();
+            }
+            driver = JdbcDriverRegistry.findById(drivers, id);
             if (driver == null) {
-                driver = this.matchBuiltIn(drivers, identity.dbType(), versionValue);
+                driver = this.matchBuiltIn(drivers, type, versionValue);
             }
             if (driver == null) {
                 return;
@@ -408,21 +468,26 @@ public class JdbcDriverRegistry {
         }
         version.setJarFile(main);
         String mainName = main;
-        version.setDepFiles(jars.stream()
-                .map(path -> path.getFileName().toString())
-                .filter(name -> !name.equals(mainName))
-                .toList());
+        JSONArray depFiles = metadata.getJSONArray("depFiles");
+        if (depFiles != null && !depFiles.isEmpty()) {
+            version.setDepFiles(depFiles.toList(String.class));
+        } else {
+            version.setDepFiles(jars.stream()
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> !name.equals(mainName))
+                    .toList());
+        }
         version.setInstalled(true);
         if (driver.findVersion(versionValue, source) == null) {
             driver.getVersions().add(version);
         }
     }
 
-    private JdbcDriver matchBuiltIn(List<JdbcDriver> drivers, String dbType, String version) {
+    private JdbcDriver matchBuiltIn(List<JdbcDriver> drivers, String type, String version) {
         JdbcDriver matched = null;
         int prefixLength = -1;
         for (JdbcDriver driver : drivers) {
-            if (driver.isCustom() || !dbType.equalsIgnoreCase(driver.getDbType())) {
+            if (driver.isCustom() || !type.equalsIgnoreCase(driver.getType())) {
                 continue;
             }
             String prefix = driver.getVersionPrefix();
@@ -457,6 +522,11 @@ public class JdbcDriverRegistry {
             JulLog.debug("read driver metadata failed: " + file, ex);
             return null;
         }
+    }
+
+    private static String readProtocol(JSONObject metadata) {
+        String protocol = metadata.getString("protocol");
+        return StringUtil.isBlank(protocol) ? JdbcDriver.PROTOCOL_JDBC : protocol.trim();
     }
 
     private long lastModified(Path dir) {
@@ -551,22 +621,25 @@ public class JdbcDriverRegistry {
     }
 
     private static DirectoryIdentity parseDirectoryName(String dirName) {
-        String[] parts = dirName.split("-", 3);
-        if (parts.length != 3 || StringUtil.isBlank(parts[2])) {
+        int local = dirName.lastIndexOf("-" + JdbcDriverVersion.SOURCE_LOCAL + "-");
+        int remote = dirName.lastIndexOf("-" + JdbcDriverVersion.SOURCE_REMOTE + "-");
+        int marker = Math.max(local, remote);
+        if (marker <= 0) {
             return null;
         }
-        String source = parts[1].toLowerCase(Locale.ROOT);
-        if (!JdbcDriverVersion.SOURCE_LOCAL.equals(source)
-                && !JdbcDriverVersion.SOURCE_REMOTE.equals(source)) {
+        String identifier = dirName.substring(0, marker);
+        String source = local > remote ? JdbcDriverVersion.SOURCE_LOCAL : JdbcDriverVersion.SOURCE_REMOTE;
+        String version = dirName.substring(marker + source.length() + 2);
+        if (StringUtil.isBlank(identifier) || StringUtil.isBlank(version)) {
             return null;
         }
-        return new DirectoryIdentity(parts[0].toUpperCase(Locale.ROOT), source, parts[2]);
+        return new DirectoryIdentity(identifier, source, version);
     }
 
     private static String safeSegment(String value) {
         return value.replaceAll("[^A-Za-z0-9._-]", "_");
     }
 
-    private record DirectoryIdentity(String dbType, String source, String version) {
+    private record DirectoryIdentity(String identifier, String source, String version) {
     }
 }

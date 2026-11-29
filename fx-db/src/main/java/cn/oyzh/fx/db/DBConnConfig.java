@@ -26,7 +26,7 @@ public class DBConnConfig {
     /**
      * 数据库类型，自动匹配失败时用于提示。
      */
-    private String dbType;
+    private String type;
 
     /**
      * 环境标识
@@ -122,12 +122,12 @@ public class DBConnConfig {
         this.driverSource = driverSource;
     }
 
-    public String getDbType() {
-        return dbType;
+    public String getType() {
+        return type;
     }
 
-    public void setDbType(String dbType) {
-        this.dbType = dbType;
+    public void setType(String type) {
+        this.type = type;
     }
 
     /**

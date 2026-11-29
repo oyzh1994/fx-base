@@ -256,6 +256,37 @@ public final class JdbcDriverDownloader {
     }
 
     /**
+     * 读取指定 Maven 坐标对应的 POM。
+     *
+     * @param preferredBase 首选仓库地址
+     * @param coordinate    Maven 坐标
+     * @param mirrors       镜像
+     * @return POM 文本，未找到返回 null
+     * @throws Exception 网络异常
+     */
+    public static String pom(String preferredBase, String coordinate,
+                             List<JdbcDriverMirror> mirrors) throws Exception {
+        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(coordinate);
+        if (parsed == null) {
+            throw new IllegalArgumentException("invalid maven coordinate: " + coordinate);
+        }
+        String relative = parsed.groupId().replace('.', '/') + "/"
+                + parsed.artifactId() + "/" + parsed.version() + "/"
+                + parsed.artifactId() + "-" + parsed.version() + ".pom";
+        for (String base : orderedBases(preferredBase, mirrors)) {
+            try {
+                String xml = fetchText(base, relative);
+                if (StringUtil.isNotBlank(xml)) {
+                    return xml;
+                }
+            } catch (Exception ex) {
+                JulLog.debug("driver POM from " + base + " failed: " + ex.getMessage());
+            }
+        }
+        return null;
+    }
+
+    /**
      * 列出仓库中的全部版本。
      *
      * @param preferredBase 用户指定的仓库根地址，可为 null

@@ -12,15 +12,15 @@ public class DBDriverNotFoundException extends SQLException {
 
     private final String driverId;
 
-    private final String dbType;
+    private final String type;
 
     private final String url;
 
-    public DBDriverNotFoundException(String driverId, String dbType, String url) {
+    public DBDriverNotFoundException(String driverId, String type, String url) {
         super("JDBC provider not installed: "
-                + (driverId == null || driverId.isBlank() ? dbType : driverId));
+                + (driverId == null || driverId.isBlank() ? type : driverId));
         this.driverId = driverId;
-        this.dbType = dbType;
+        this.type = type;
         this.url = url;
     }
 
@@ -28,8 +28,8 @@ public class DBDriverNotFoundException extends SQLException {
         return driverId;
     }
 
-    public String getDbType() {
-        return dbType;
+    public String getType() {
+        return type;
     }
 
     public String getUrl() {

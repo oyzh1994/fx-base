@@ -16,6 +16,21 @@ import java.util.List;
 public class JdbcDriver {
 
     /**
+     * JDBC 驱动协议。
+     */
+    public static final String PROTOCOL_JDBC = "jdbc";
+
+    /**
+     * 依赖模式：从真实 POM 解析。
+     */
+    public static final String DEPENDENCY_MODE_POM = "pom";
+
+    /**
+     * 依赖模式：仅使用清单显式声明的附加制品。
+     */
+    public static final String DEPENDENCY_MODE_DECLARED = "declared";
+
+    /**
      * 驱动唯一标识，形如 mysql-9。
      */
     private String id;
@@ -28,12 +43,37 @@ public class JdbcDriver {
     /**
      * 数据库类型，大写下划线。
      */
-    private String dbType;
+    private String type;
+
+    /**
+     * 驱动协议，为后续扩展非 JDBC 驱动预留。
+     */
+    private String protocol = PROTOCOL_JDBC;
+
+    /**
+     * 驱动要求的 JDK 主版本；为空表示跟随驱动制品默认目标版本。
+     */
+    private String jdkTarget;
 
     /**
      * Maven 坐标 groupId:artifactId:version，可带 @classifier；本地驱动为 null。
      */
     private String maven;
+
+    /**
+     * 可选依赖描述 POM 坐标；为空时使用 {@link #maven} 对应 POM。
+     */
+    private String dependencyPom;
+
+    /**
+     * 附加依赖解析模式，默认 {@link #DEPENDENCY_MODE_POM}。
+     */
+    private String dependencyMode = DEPENDENCY_MODE_POM;
+
+    /**
+     * declared 模式下显式声明的附加驱动制品。
+     */
+    private List<JdbcDriverArtifact> artifacts = new ArrayList<>();
 
     /**
      * 落到 drivers 目录的文件名。
@@ -51,25 +91,34 @@ public class JdbcDriver {
     private String driverClass;
 
     /**
-     * JDBC URL 模板。
+     * JDBC URL 模板或 URL 前缀，同一驱动可有多个匹配规则。
      */
-    private String urlPattern;
+    private List<String> urlPatterns = new ArrayList<>();
 
     /**
-     * Oracle SID 形态的 JDBC URL 模板。
+     * 类型别名，用于导入识别和搜索。
      */
-    private String urlPatternSid;
+    private List<String> aliases = new ArrayList<>();
+
+    /**
+     * 是否为当前数据库类型的默认驱动。
+     */
+    private boolean defaultDriver;
+
+    /**
+     * 支持的最低数据库服务端版本。
+     */
+    private String serverVersionMin;
+
+    /**
+     * 支持的最高数据库服务端版本，不包含该版本。
+     */
+    private String serverVersionMaxExclusive;
 
     /**
      * 默认端口，文件型库为 null。
      */
     private Integer defaultPort;
-
-    /**
-     * 主 jar 之外的传递依赖坐标。
-     * 可包含 {@code {version}} 占位符，安装时替换为当前目标版本。
-     */
-    private List<String> deps = new ArrayList<>();
 
     /**
      * 许可证标识。
@@ -107,6 +156,16 @@ public class JdbcDriver {
     private String versionPrefix;
 
     /**
+     * 允许的最低版本，用于表示连续的新版本线，例如 MySQL 6 或更高版本。
+     */
+    private String minVersion;
+
+    /**
+     * 允许的最高版本（不包含），用于兼容性分裂前的旧版本线。
+     */
+    private String maxVersionExclusive;
+
+    /**
      * 备注。
      */
     private String notes;
@@ -142,12 +201,28 @@ public class JdbcDriver {
         this.name = name;
     }
 
-    public String getDbType() {
-        return dbType;
+    public String getType() {
+        return type;
     }
 
-    public void setDbType(String dbType) {
-        this.dbType = dbType;
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public String getProtocol() {
+        return protocol;
+    }
+
+    public void setProtocol(String protocol) {
+        this.protocol = protocol;
+    }
+
+    public String getJdkTarget() {
+        return jdkTarget;
+    }
+
+    public void setJdkTarget(String jdkTarget) {
+        this.jdkTarget = jdkTarget;
     }
 
     public String getMaven() {
@@ -156,6 +231,34 @@ public class JdbcDriver {
 
     public void setMaven(String maven) {
         this.maven = maven;
+    }
+
+    public String getDependencyPom() {
+        return dependencyPom;
+    }
+
+    public void setDependencyPom(String dependencyPom) {
+        this.dependencyPom = dependencyPom;
+    }
+
+    public String getDependencyMode() {
+        return dependencyMode;
+    }
+
+    public void setDependencyMode(String dependencyMode) {
+        this.dependencyMode = dependencyMode;
+    }
+
+    public List<JdbcDriverArtifact> getArtifacts() {
+        if (this.artifacts == null) {
+            this.artifacts = new ArrayList<>();
+        }
+        return this.artifacts;
+    }
+
+    public void setArtifacts(List<JdbcDriverArtifact> artifacts) {
+        this.artifacts = artifacts == null
+                ? new ArrayList<>() : new ArrayList<>(artifacts);
     }
 
     public String getJarFile() {
@@ -182,20 +285,50 @@ public class JdbcDriver {
         this.driverClass = driverClass;
     }
 
-    public String getUrlPattern() {
-        return urlPattern;
+    public List<String> getUrlPatterns() {
+        if (this.urlPatterns == null) {
+            this.urlPatterns = new ArrayList<>();
+        }
+        return this.urlPatterns;
     }
 
-    public void setUrlPattern(String urlPattern) {
-        this.urlPattern = urlPattern;
+    public void setUrlPatterns(List<String> urlPatterns) {
+        this.urlPatterns = urlPatterns == null ? new ArrayList<>() : new ArrayList<>(urlPatterns);
     }
 
-    public String getUrlPatternSid() {
-        return urlPatternSid;
+    public List<String> getAliases() {
+        if (this.aliases == null) {
+            this.aliases = new ArrayList<>();
+        }
+        return this.aliases;
     }
 
-    public void setUrlPatternSid(String urlPatternSid) {
-        this.urlPatternSid = urlPatternSid;
+    public void setAliases(List<String> aliases) {
+        this.aliases = aliases == null ? new ArrayList<>() : new ArrayList<>(aliases);
+    }
+
+    public boolean isDefault() {
+        return defaultDriver;
+    }
+
+    public void setDefault(boolean defaultDriver) {
+        this.defaultDriver = defaultDriver;
+    }
+
+    public String getServerVersionMin() {
+        return serverVersionMin;
+    }
+
+    public void setServerVersionMin(String serverVersionMin) {
+        this.serverVersionMin = serverVersionMin;
+    }
+
+    public String getServerVersionMaxExclusive() {
+        return serverVersionMaxExclusive;
+    }
+
+    public void setServerVersionMaxExclusive(String serverVersionMaxExclusive) {
+        this.serverVersionMaxExclusive = serverVersionMaxExclusive;
     }
 
     public Integer getDefaultPort() {
@@ -204,35 +337,6 @@ public class JdbcDriver {
 
     public void setDefaultPort(Integer defaultPort) {
         this.defaultPort = defaultPort;
-    }
-
-    public List<String> getDeps() {
-        if (this.deps == null) {
-            this.deps = new ArrayList<>();
-        }
-        return deps;
-    }
-
-    public void setDeps(List<String> deps) {
-        this.deps = deps;
-    }
-
-    /**
-     * 解析当前目标版本对应的依赖坐标。
-     *
-     * @param version 目标版本
-     * @return 依赖坐标列表
-     */
-    public List<String> dependencyCoordinates(String version) {
-        List<String> coordinates = new ArrayList<>();
-        String target = version == null ? "" : version.trim();
-        for (String dependency : this.getDeps()) {
-            if (dependency == null) {
-                continue;
-            }
-            coordinates.add(dependency.replace("{version}", target));
-        }
-        return coordinates;
     }
 
     public String getLicense() {
@@ -336,6 +440,22 @@ public class JdbcDriver {
         this.versionPrefix = versionPrefix;
     }
 
+    public String getMinVersion() {
+        return minVersion;
+    }
+
+    public void setMinVersion(String minVersion) {
+        this.minVersion = minVersion;
+    }
+
+    public String getMaxVersionExclusive() {
+        return maxVersionExclusive;
+    }
+
+    public void setMaxVersionExclusive(String maxVersionExclusive) {
+        this.maxVersionExclusive = maxVersionExclusive;
+    }
+
     public String getNotes() {
         return notes;
     }
@@ -379,9 +499,9 @@ public class JdbcDriver {
         }
         String version = this.getLatestVersion();
         if (version == null || version.isEmpty()) {
-            return this.dbType;
+            return this.type;
         }
-        return this.dbType + " · " + version;
+        return this.type + " · " + version;
     }
 
     /**
@@ -460,16 +580,6 @@ public class JdbcDriver {
             return "";
         }
         return this.installed ? "INSTALLED" : "MISSING";
-    }
-
-    /**
-     * 表格依赖列文本。
-     *
-     * @return 依赖文本
-     */
-    public String getDepsText() {
-        List<String> list = this.getDeps();
-        return list.isEmpty() ? "" : String.join(", ", list);
     }
 
     @Override

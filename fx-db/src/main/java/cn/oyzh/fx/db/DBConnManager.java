@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.fx.db.driver.JdbcConnectionInfo;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
@@ -170,6 +171,15 @@ public abstract class DBConnManager implements AutoCloseable {
     }
 
     /**
+     * 获取当前服务连接的 JDBC 驱动诊断信息。
+     *
+     * @return 诊断信息，非托管连接返回 null
+     */
+    public JdbcConnectionInfo getJdbcConnectionInfo() {
+        return JdbcDriverManager.connectionInfo(this.getServerConnection());
+    }
+
+    /**
      * 获取连接列表
      *
      * @return 连接列表
@@ -302,8 +312,8 @@ public abstract class DBConnManager implements AutoCloseable {
                             ? this.config == null ? null : this.config.getDriverId()
                             : failedDriver.getId(),
                     failedDriver == null
-                            ? this.config == null ? null : this.config.getDbType()
-                            : failedDriver.getDbType(),
+                            ? this.config == null ? null : this.config.getType()
+                            : failedDriver.getType(),
                     url);
             this.notifyMissingDriver(exception);
             throw exception;
@@ -388,31 +398,50 @@ public abstract class DBConnManager implements AutoCloseable {
             JdbcDriverVersion version = required == null ? null : this.selectVersion(required);
             return new ProviderTarget(required, version);
         }
-        String dbType = this.config == null ? null : this.config.getDbType();
-        List<ProviderTarget> installed = new ArrayList<>();
+        String type = this.config == null ? null : this.config.getType();
+        List<ProviderTarget> compatible = new ArrayList<>();
+        List<ProviderTarget> incompatible = new ArrayList<>();
         for (JdbcDriver driver : drivers) {
-            boolean matched = dbType != null && !dbType.isBlank()
-                    ? dbType.equalsIgnoreCase(driver.getDbType())
+            boolean matched = type != null && !type.isBlank()
+                    ? type.equalsIgnoreCase(driver.getType())
                     : matchesUrl(driver, url);
             if (!matched) {
                 continue;
             }
-            if (required == null) {
+            if (required == null || isPreferredDriver(driver, required)) {
                 required = driver;
             }
             for (JdbcDriverVersion version : driver.getVersions()) {
                 if (version.isInstalled()) {
-                    installed.add(new ProviderTarget(driver, version));
+                    ProviderTarget target = new ProviderTarget(driver, version);
+                    (JdbcDriverUtil.isJdkCompatible(driver)
+                            ? compatible : incompatible).add(target);
                 }
             }
         }
-        installed.sort(Comparator
-                .comparingLong((ProviderTarget target) -> target.version().getInstalledAt())
-                .reversed()
+        List<ProviderTarget> candidates =
+                compatible.isEmpty() ? incompatible : compatible;
+        candidates.sort(Comparator
+                .comparingInt((ProviderTarget target) -> target.driver().isDefault() ? 0 : 1)
+                .thenComparing(Comparator.comparingLong(
+                        (ProviderTarget target) -> target.version().getInstalledAt()).reversed())
                 .thenComparing(target -> target.version().getVersion(),
                         JdbcDriverUtil.versionComparator().reversed())
-                .thenComparing(target -> !JdbcDriverVersion.SOURCE_REMOTE.equals(target.version().getSource())));
-        return installed.isEmpty() ? new ProviderTarget(required, null) : installed.get(0);
+                .thenComparingInt(target ->
+                        JdbcDriverVersion.SOURCE_REMOTE.equals(target.version().getSource()) ? 0 : 1));
+        return candidates.isEmpty() ? new ProviderTarget(required, null) : candidates.get(0);
+    }
+
+    private static boolean isPreferredDriver(JdbcDriver candidate, JdbcDriver current) {
+        boolean candidateJdk = JdbcDriverUtil.isJdkCompatible(candidate);
+        boolean currentJdk = JdbcDriverUtil.isJdkCompatible(current);
+        if (candidateJdk != currentJdk) {
+            return candidateJdk;
+        }
+        if (candidate.isDefault() != current.isDefault()) {
+            return candidate.isDefault();
+        }
+        return candidate.getId() != null && candidate.getId().compareTo(current.getId()) < 0;
     }
 
     private JdbcDriverVersion selectVersion(JdbcDriver driver) {
@@ -450,7 +479,7 @@ public abstract class DBConnManager implements AutoCloseable {
     }
 
     private void notifyMissingDriver(DBDriverNotFoundException exception) {
-        String key = exception.getDriverId() + "|" + exception.getDbType() + "|" + exception.getUrl();
+        String key = exception.getDriverId() + "|" + exception.getType() + "|" + exception.getUrl();
         long now = System.currentTimeMillis();
         Long previous = MISSING_NOTIFIED.put(key, now);
         if (previous != null && now - previous < 5000) {

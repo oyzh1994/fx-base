@@ -425,6 +425,19 @@ public interface NodeAdapter extends EventTarget {
     }
 
     /**
+     * 添加样式类
+     *
+     * @param styleClasses 样式类
+     */
+    default void addClass(String... styleClasses) {
+        if (styleClasses != null) {
+            if (this instanceof Node node) {
+                node.getStyleClass().addAll(styleClasses);
+            }
+        }
+    }
+
+    /**
      * 移除样式类
      *
      * @param styleClass 样式类
