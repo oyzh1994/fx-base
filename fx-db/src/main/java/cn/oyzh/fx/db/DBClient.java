@@ -1,6 +1,8 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 
 import java.sql.Connection;
@@ -71,6 +73,24 @@ public interface DBClient {
      * @return 结果
      */
     boolean isReadonly();
+
+    /**
+     * 查询模式列表
+     *
+     * @return 模式列表
+     */
+    default List<? extends DBSchema> selectSchemas() {
+        return List.of();
+    }
+
+    /**
+     * 查询模式列表
+     *
+     * @return 模式列表
+     */
+    default List<? extends DBDatabase> selectDatabses() {
+        return List.of();
+    }
 
     /**
      * 获取数据库方言
@@ -245,4 +265,20 @@ public interface DBClient {
         return List.of();
     }
 
+    /**
+     * 执行sql
+     *
+     * @param schema 模式/库
+     * @param sql    sql
+     * @return 结果
+     */
+    DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql);
+
+    /**
+     * 查询简单，简单模式
+     *
+     * @param schema 模式
+     * @return 结果
+     */
+    List<? extends DBTable> selectTablesSimple(String schema);
 }

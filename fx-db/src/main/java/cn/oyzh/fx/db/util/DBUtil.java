@@ -28,6 +28,7 @@ import java.time.temporal.Temporal;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -46,18 +47,45 @@ public class DBUtil {
     /**
      * sql关键字
      */
-    public static final String[] SQL_KEYWORDS = {
-            "SELECT", "FROM", "WHERE", "INSERT", "INTO", "VALUES", "UPDATE", "SET",
-            "DELETE", "CREATE", "TABLE", "ALTER", "DROP", "INDEX", "VIEW",
-            "DATABASE", "SHOW", "DATABASES", "TABLES", "COLUMNS", "USE",
-            "JOIN", "LEFT", "RIGHT", "INNER", "OUTER", "ON", "AND", "OR", "NOT",
-            "NULL", "IS", "LIKE", "IN", "BETWEEN", "ORDER", "BY", "GROUP",
-            "HAVING", "LIMIT", "OFFSET", "AS", "DISTINCT", "COUNT", "SUM",
-            "AVG", "MAX", "MIN", "DESC", "ASC", "PRIMARY", "KEY", "FOREIGN",
-            "REFERENCES", "CASCADE", "DEFAULT", "UNIQUE", "CHECK", "AUTO_INCREMENT",
-            "VARCHAR", "INT", "BIGINT", "TEXT", "DATE", "DATETIME", "TIMESTAMP",
-            "BOOLEAN", "FLOAT", "DOUBLE", "DECIMAL", "CHAR", "ENUM"
-    };
+    public static final Set<String> SQL_KEYWORDS = Set.copyOf(List.of(
+            "SELECT", "UPDATE", "DELETE", "FROM", "WHERE", "WHEN", "INSERT INTO", "DATABASE",
+            "DATABASES", "SHOW", "ALTER TABLE", "CREATE TABLE", "DROP TABLE", "CHANGE", "COLUMN", "CHARACTER SET",
+            "COMMENT", "FIRST", "COLLATE", "AS", "LIKE", "IN", "BETWEEN", "AND",
+            "OR", "NOT", "NULL", "IS", "CASE", "THEN", "ELSE", "END",
+            "GROUP BY", "ORDER BY", "LIMIT", "HAVING", "ON", "JOIN", "LEFT JOIN", "RIGHT JOIN",
+            "CROSS JOIN", "FULL JOIN", "INNER JOIN", "INTERSECT", "UNION", "UNION ALL", "EXCEPT", "COUNT",
+            "SUM", "MAX", "MIN", "AVG", "DISTINCT", "ASC", "DESC", "EXISTS",
+            "ANY", "ALL", "CONCAT", "LENGTH", "SUBSTRING", "UPPER", "LOWER", "TRIM",
+            "ROUND", "CREATE VIEW", "CREATE SEQUENCE", "CREATE TRIGGER", "CREATE PROCEDURE", "CREATE FUNCTION",
+            "TABLESPACE", "OFFSET", "FETCH", "ROWS", "ONLY", "NEXT", "WITH", "RECURSIVE",
+            "SUBSTR", "ROWNUM", "CONNECT BY", "START WITH", "PRIOR", "MINUS", "MERGE INTO", "RETURNING",
+            "VALUES", "DEFAULT VALUES", "ON CONFLICT", "DO NOTHING", "DO UPDATE SET", "CREATE", "ALTER", "DROP",
+            "TRUNCATE", "TRUNCATE TABLE", "CREATE INDEX", "DROP INDEX", "ALTER VIEW", "DROP VIEW",
+            "CREATE MATERIALIZED VIEW", "REFRESH MATERIALIZED VIEW", "CREATE SCHEMA", "DROP SCHEMA", "CREATE DATABASE",
+            "DROP DATABASE", "ALTER SEQUENCE", "DROP SEQUENCE", "DROP FUNCTION", "DROP PROCEDURE", "DROP TRIGGER",
+            "CREATE EXTENSION", "CREATE ROLE", "CREATE USER", "GRANT", "REVOKE", "COMMENT ON", "VACUUM", "ANALYZE",
+            "EXPLAIN", "EXPLAIN ANALYZE", "COPY", "SET", "RESET", "BEGIN", "START TRANSACTION", "COMMIT",
+            "ROLLBACK", "SAVEPOINT", "RELEASE SAVEPOINT", "DECLARE", "CLOSE", "CALL", "DO",
+            "LISTEN", "NOTIFY", "UNLISTEN", "LOCK TABLE", "DISTINCT ON", "ILIKE", "SIMILAR TO", "IS NULL",
+            "IS NOT NULL", "FETCH FIRST", "USING", "NATURAL JOIN", "LATERAL", "SOME", "OVER", "PARTITION BY",
+            "WINDOW", "FILTER", "FOR UPDATE", "FOR SHARE", "NULLS FIRST", "NULLS LAST", "COALESCE", "NULLIF",
+            "GREATEST", "LEAST", "NOW", "CURRENT_DATE", "CURRENT_TIME", "CURRENT_TIMESTAMP", "EXTRACT", "DATE_TRUNC",
+            "TO_CHAR", "TO_DATE", "TO_TIMESTAMP", "GENERATE_SERIES", "ARRAY_AGG", "STRING_AGG", "JSONB_BUILD_OBJECT",
+            "JSONB_AGG", "ROW_NUMBER", "RANK", "DENSE_RANK", "LAG", "LEAD", "INTEGER", "BIGINT",
+            "SMALLINT", "SERIAL", "BIGSERIAL", "NUMERIC", "DECIMAL", "REAL", "DOUBLE PRECISION", "TEXT",
+            "VARCHAR", "CHAR", "BOOLEAN", "DATE", "TIMESTAMP", "TIMESTAMPTZ", "TIME", "INTERVAL",
+            "UUID", "JSON", "JSONB", "BYTEA", "ARRAY", "PRIMARY KEY", "FOREIGN KEY", "REFERENCES",
+            "UNIQUE", "CHECK", "NOT NULL", "DEFAULT", "GENERATED ALWAYS AS IDENTITY", "CASCADE", "RESTRICT", "IF EXISTS",
+            "IF NOT EXISTS", "CREATE OR ALTER", "EXEC", "GO", "TOP", "FETCH NEXT", "CROSS APPLY", "OUTER APPLY",
+            "PIVOT", "UNPIVOT", "LEN", "CHARINDEX", "PATINDEX", "IIF", "ISNULL", "CONVERT",
+            "TRY_CONVERT", "CAST", "GETDATE", "SYSDATETIME", "SYSUTCDATETIME", "DATEADD", "DATEDIFF", "FORMAT",
+            "JSON_VALUE", "OPENJSON", "TINYINT", "BIT", "DATETIME", "DATETIME2", "DATETIMEOFFSET", "SMALLDATETIME",
+            "NVARCHAR", "NCHAR", "VARBINARY", "BINARY", "UNIQUEIDENTIFIER", "XML", "SQL_VARIANT", "MONEY",
+            "SMALLMONEY", "IDENTITY", "ON DELETE CASCADE", "ON UPDATE CASCADE", "INSERT", "INTO", "TABLE", "INDEX",
+            "VIEW", "TABLES", "COLUMNS", "USE", "LEFT", "RIGHT", "INNER", "OUTER",
+            "ORDER", "BY", "GROUP", "PRIMARY", "KEY", "FOREIGN", "AUTO_INCREMENT", "INT",
+            "FLOAT", "DOUBLE", "ENUM"
+    ));
 
     /**
      * 打印元数据

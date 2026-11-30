@@ -23,6 +23,10 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         super.addAll(columns);
     }
 
+    public boolean exists(String name) {
+        return this.column(name) != null;
+    }
+
     public List<E> primaryKeys() {
         List<E> columns = new ArrayList<>();
         for (E column : this) {

@@ -411,12 +411,21 @@ public interface DBColumn extends DBName, DBBaseObject {
     }
 
     /**
-     * 获取架构
+     * 获取模式
      *
      * @return 结果
      */
     default String getSchema() {
         return null;
+    }
+
+    /**
+     * 设置模式
+     *
+     * @param schema 模式
+     */
+    default void setSchema(String schema) {
+
     }
 
     /**

@@ -17,16 +17,10 @@
     </properties>
 
     <dependencies>
-        <!-- 自定义类库，fx相关 -->
-        <dependency>
-            <groupId>io.github.oyzh1994</groupId>
-            <artifactId>fx-plus</artifactId>
-        </dependency>
-
         <!-- 自定义类库，编辑器 -->
         <dependency>
             <groupId>io.github.oyzh1994</groupId>
-            <artifactId>fx-editor</artifactId>
+            <artifactId>fx-terminal</artifactId>
         </dependency>
 
         <!-- 自定义类库，fx相关 -->
@@ -59,7 +53,6 @@
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
         </dependency>
-
     </dependencies>
 
 </project>

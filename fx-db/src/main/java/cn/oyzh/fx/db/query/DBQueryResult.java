@@ -1,7 +1,14 @@
 package cn.oyzh.fx.db.query;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.record.DBRecord;
+
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 查询结果基类，封装查询内容、耗时、变更数量与执行状态等信息
@@ -41,7 +48,9 @@ public abstract class DBQueryResult {
      *
      * @return 结果
      */
-    public abstract int getCount();
+    public int getCount() {
+        return this.records == null ? 0 : this.records.size();
+    }
 
     /**
      * 是否有结果
@@ -170,5 +179,156 @@ public abstract class DBQueryResult {
      */
     public void setSuccess(boolean success) {
         this.success = success;
+    }
+
+    /**
+     * 字段列表
+     */
+    protected DBColumns<? extends DBColumn> columns;
+
+    /**
+     * 获取字段列表
+     *
+     * @return 结果
+     */
+    public <T extends DBColumn> List<T> getColumns() {
+        return (List<T>) List.copyOf(columns);
+    }
+
+    /**
+     * 设置字段列表
+     */
+    public void setColumns(DBColumns<? extends DBColumn> columns) {
+        this.columns = columns;
+    }
+
+    /**
+     * 记录列表
+     */
+    protected List<? extends DBRecord> records;
+
+    /**
+     * 获取记录
+     *
+     * @return 结果
+     */
+    public <T extends DBRecord> List<T> getRecords() {
+        return (List<T>) records;
+    }
+
+    /**
+     * 设置记录列表
+     */
+    public void setRecords(List<? extends DBRecord> records) {
+        this.records = records;
+    }
+
+    public void addRecord(DBRecord record) {
+        List l = this.getRecords();
+        l.add(record);
+    }
+
+    /**
+     * 获取数据库名
+     *
+     * @return 数据库名
+     */
+    public String schema() {
+        if (this.columns != null) {
+            for (DBColumn column : this.columns) {
+                return column.getSchema();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取表名
+     *
+     * @return 表名
+     */
+    public String tableName() {
+        if (this.columns != null) {
+            for (DBColumn column : this.columns) {
+                return column.getTableName();
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取主键字段
+     *
+     * @return 主键字段
+     */
+    public <T extends DBColumn> T getPrimaryKey() {
+        if (this.columns != null) {
+            for (DBColumn column : this.columns) {
+                if (column.isPrimaryKey() && column.isAutoIncrement()) {
+                    return (T) column;
+                }
+            }
+            for (DBColumn column : this.columns) {
+                if (column.isPrimaryKey()) {
+                    return (T) column;
+                }
+            }
+            for (DBColumn column : this.columns) {
+                if (column.isAutoIncrement()) {
+                    return (T) column;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 是否可更新
+     *
+     * @return 是否可更新
+     */
+    public boolean isUpdatable() {
+        return this.getPrimaryKey() != null;
+    }
+
+    /**
+     * 获取字段列表
+     *
+     * @return 字段列表
+     */
+    public <T extends DBColumn> List<T> columnList() {
+        if (this.columns == null) {
+            return Collections.emptyList();
+        }
+        return (List<T>) List.copyOf(this.columns);
+    }
+
+    /**
+     * 回填字段所属模式
+     * Db2表达式、聚合等结果的元数据通常不返回模式，使用执行SQL时的当前模式补充
+     *
+     * @param schema 模式名称
+     */
+    public void fillSchema(String schema) {
+        if (StringUtil.isBlank(schema) || this.columns == null) {
+            return;
+        }
+        for (DBColumn column : this.getColumns()) {
+            column.setSchema(schema);
+        }
+    }
+
+    /**
+     * 获取数据库名称
+     *
+     * @return 数据库名称
+     */
+    public String dbName() {
+        if (this.columns != null) {
+            for (DBColumn column : this.columns) {
+                return column.getDbName();
+            }
+        }
+        return null;
     }
 }
