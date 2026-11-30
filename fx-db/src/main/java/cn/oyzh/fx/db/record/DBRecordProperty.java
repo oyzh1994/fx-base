@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.record;
 
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.util.StringUtil;

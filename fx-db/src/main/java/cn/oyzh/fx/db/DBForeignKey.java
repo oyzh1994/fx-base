@@ -2,11 +2,10 @@ package cn.oyzh.fx.db;
 
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBBaseObject;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 外键接口，用于校验外键名称是否有效
@@ -14,7 +13,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBForeignKey extends DBName {
+public interface DBForeignKey extends DBName, DBBaseObject {
 
     /**
      * 是否无效

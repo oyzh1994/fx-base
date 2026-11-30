@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBBaseObject;
 
 /**
  * 触发器接口，用于校验触发器名称是否有效
@@ -9,7 +10,7 @@ import cn.oyzh.common.util.StringUtil;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBTrigger extends DBName {
+public interface DBTrigger extends DBName, DBBaseObject {
 
     /**
      * 获取所属表名称

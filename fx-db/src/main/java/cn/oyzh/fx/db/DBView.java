@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBBaseObject;
 
 /**
  * 视图接口，提供视图注释及可更新属性的读写能力
@@ -8,7 +9,7 @@ import cn.oyzh.common.util.StringUtil;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBView extends DBName{
+public interface DBView extends DBName, DBBaseObject {
 
     /**
      * 设置注释

@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.record;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;

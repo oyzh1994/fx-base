@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db.condition.ui;
+package cn.oyzh.fx.db.ui;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBCondition;

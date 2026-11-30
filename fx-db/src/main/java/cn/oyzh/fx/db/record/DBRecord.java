@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.record;
 
 import cn.oyzh.fx.db.object.DBBaseObject;
 

@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.fx.db.object.DBBaseObject;
+
 /**
  * 数据库索引通用接口
  * <p>
@@ -8,7 +10,7 @@ package cn.oyzh.fx.db;
  * @author oyzh
  * @since 2026-11-28
  */
-public interface DBIndex extends DBName{
+public interface DBIndex extends DBName, DBBaseObject {
 
     /**
      * 获取所属表（集合）名称

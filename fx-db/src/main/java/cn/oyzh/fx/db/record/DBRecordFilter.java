@@ -1,5 +1,6 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.record;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.ui.DBJoinSymbolComboBox;

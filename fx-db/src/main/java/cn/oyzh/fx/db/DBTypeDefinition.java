@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.fx.db.object.DBBaseObject;
+
 import java.util.List;
 
 /**
@@ -7,7 +9,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-25
  */
-public interface DBTypeDefinition extends DBName {
+public interface DBTypeDefinition extends DBName, DBBaseObject {
 
     /**
      * 获取对象类型
