@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.fx.db.object.DBBaseObject;
+
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Set;
@@ -10,7 +12,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-10-16
  */
-public interface DBRecord {
+public interface DBRecord extends DBBaseObject {
 
     /**
      * 获取数据
@@ -66,7 +68,7 @@ public interface DBRecord {
     default DBRecordData getChangedRecordData() {
         DBRecordData recordData = new DBRecordData();
         for (String column : this.columns()) {
-            DBRecordProperty property =  this.getProperty(column);
+            DBRecordProperty property = this.getProperty(column);
             if (property != null && property.isChanged()) {
                 recordData.put(property.getColumn(), property.get());
             }
@@ -166,4 +168,12 @@ public interface DBRecord {
         return property != null && property.isChanged();
     }
 
+    @Override
+    default void clearStatus() {
+        for (DBRecordProperty property : this.getProperties().values()) {
+            property.updateOriginal();
+            property.setChanged(false);
+        }
+        DBBaseObject.super.clearStatus();
+    }
 }

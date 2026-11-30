@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.util;
 
-import cn.oyzh.fx.db.DBColumn;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 import cn.oyzh.fx.editor.incubator.control.LongTextFiled;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

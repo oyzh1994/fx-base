@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.column;
 
 /**
  * 数据库字段定义，用于描述某数据类型支持的特性与取值范围

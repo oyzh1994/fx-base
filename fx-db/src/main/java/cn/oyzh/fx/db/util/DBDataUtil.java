@@ -3,7 +3,7 @@ package cn.oyzh.fx.db.util;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.fx.db.DBColumn;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
 
 import java.util.Objects;

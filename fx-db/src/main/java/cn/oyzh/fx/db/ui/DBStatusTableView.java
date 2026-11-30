@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.ui;
 
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import javafx.collections.ListChangeListener;

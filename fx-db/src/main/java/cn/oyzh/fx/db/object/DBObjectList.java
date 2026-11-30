@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.object;
 
 
 import cn.oyzh.common.util.CollectionUtil;
@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
  * @author oyzh
  * @since 2026-09-01
  */
-public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
+public abstract class DBObjectList<S extends DBBaseObject> extends ArrayList<S> {
 
     /**
      * 普通类型
@@ -36,13 +36,6 @@ public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
      * 变更类型
      */
     public static final byte TYPE_CHANGED = 3;
-
-    // protected void valueList(List<S> list) {
-    //     if (CollUtil.isNotEmpty(list)) {
-    //         this.clear();
-    //         this.addAll(list);
-    //     }
-    // }
 
     /**
      * 是否存在状态变化的对象
@@ -236,7 +229,7 @@ public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
      * @param status 对象
      * @return 结果
      */
-    public static boolean isDeleted(DBObject status) {
+    public static boolean isDeleted(DBBaseObject status) {
         return status != null && status.isDeleted();
     }
 
@@ -246,7 +239,7 @@ public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
      * @param status 对象
      * @return 结果
      */
-    public static boolean isCreated(DBObject status) {
+    public static boolean isCreated(DBBaseObject status) {
         return status != null && !status.isDeleted() && status.isCreated();
     }
 
@@ -256,7 +249,7 @@ public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
      * @param status 对象
      * @return 结果
      */
-    public static boolean isChanged(DBObject status) {
+    public static boolean isChanged(DBBaseObject status) {
         return status != null && !status.isCreated() && !status.isDeleted() && status.isChanged();
     }
 
@@ -266,7 +259,7 @@ public abstract class DBObjectList<S extends DBObject> extends ArrayList<S> {
      * @param status 对象
      * @return 结果
      */
-    public static boolean isNormal(DBObject status) {
+    public static boolean isNormal(DBBaseObject status) {
         if (status == null) {
             return false;
         }

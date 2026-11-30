@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumn;
 
 import java.util.HashMap;
 import java.util.Map;

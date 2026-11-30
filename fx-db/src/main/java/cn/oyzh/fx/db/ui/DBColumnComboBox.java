@@ -1,7 +1,7 @@
 package cn.oyzh.fx.db.ui;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBColumn;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.converter.SimpleStringConverter;
 

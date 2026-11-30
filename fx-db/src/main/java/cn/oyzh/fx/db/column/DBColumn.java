@@ -1,6 +1,9 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.column;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.object.DBBaseObject;
 
 /**
  * 数据库列接口，提供列的名称、类型、长度等读写及类型能力判断
@@ -8,7 +11,7 @@ import cn.oyzh.common.util.StringUtil;
  * @author oyzh
  * @since 2026-09-01
  */
-public interface DBColumn extends DBName {
+public interface DBColumn extends DBName, DBBaseObject {
 
     /**
      * 获取类型
@@ -44,6 +47,15 @@ public interface DBColumn extends DBName {
      * @return 结果
      */
     default boolean isAutoIncrement() {
+        return false;
+    }
+
+    /**
+     * 是否IDENTITY自动递增类型
+     *
+     * @return 结果
+     */
+    default boolean isIdentityAutoIncrementType() {
         return false;
     }
 
@@ -423,5 +435,32 @@ public interface DBColumn extends DBName {
      */
     default String getTableName() {
         return null;
+    }
+
+    /**
+     * 获取位置
+     *
+     * @return 位置
+     */
+    default Integer getPosition() {
+        return -1;
+    }
+
+    /**
+     * 设置位置
+     *
+     * @param position 位置
+     */
+    default void setPosition(Integer position) {
+
+    }
+
+    /**
+     * 字段是否变更
+     *
+     * @return 结果
+     */
+    default boolean isColumnChanged() {
+        return false;
     }
 }

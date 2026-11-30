@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.ui.DBJoinSymbolComboBox;
 import cn.oyzh.fx.plus.controls.box.FXHBox;

@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.object;
 
 import java.util.Collection;
 import java.util.List;

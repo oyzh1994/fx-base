@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.ui;
 
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 
