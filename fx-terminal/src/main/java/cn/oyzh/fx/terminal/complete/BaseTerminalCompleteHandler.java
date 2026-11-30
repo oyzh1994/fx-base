@@ -6,6 +6,8 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.fx.terminal.Terminal;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.fx.terminal.help.BaseTerminalHelpHandler;
+import cn.oyzh.fx.terminal.help.TerminalHelpHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 
@@ -124,5 +126,16 @@ public class BaseTerminalCompleteHandler<T extends Terminal> implements Terminal
             ex.printStackTrace();
             JulLog.warn("oneMatch error", ex);
         }
+    }
+
+    /**
+     * 创建处理器
+     *
+     * @param <T> 类型
+     * @return 结果
+     */
+    public static <T extends Terminal> TerminalCompleteHandler<T> of() {
+        return new BaseTerminalCompleteHandler<>() {
+        };
     }
 }

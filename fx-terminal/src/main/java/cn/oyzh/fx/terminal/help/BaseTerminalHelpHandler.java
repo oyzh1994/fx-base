@@ -2,6 +2,7 @@ package cn.oyzh.fx.terminal.help;
 
 import cn.oyzh.fx.terminal.Terminal;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
+import cn.oyzh.fx.terminal.mouse.TerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 
 /**
@@ -23,5 +24,16 @@ public class BaseTerminalHelpHandler<T extends Terminal> implements TerminalHelp
                 terminal.outputPrompt();
             }
         }
+    }
+
+    /**
+     * 创建处理器
+     *
+     * @param <T> 类型
+     * @return 结果
+     */
+    public static <T extends Terminal> TerminalHelpHandler<T> of() {
+        return new BaseTerminalHelpHandler<>() {
+        };
     }
 }

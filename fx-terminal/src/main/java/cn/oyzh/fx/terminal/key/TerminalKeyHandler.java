@@ -2,6 +2,7 @@ package cn.oyzh.fx.terminal.key;
 
 import cn.oyzh.fx.terminal.Terminal;
 import cn.oyzh.fx.terminal.help.TerminalHelpHandler;
+import cn.oyzh.fx.terminal.mouse.TerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
 
 /**
