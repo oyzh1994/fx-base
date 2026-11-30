@@ -3,6 +3,8 @@ package cn.oyzh.fx.plus.converter;
 import cn.oyzh.fx.plus.format.DigitalFormat;
 import javafx.util.converter.FormatStringConverter;
 
+import java.math.BigDecimal;
+
 /**
  * 数字格式化转换器
  *
@@ -23,7 +25,7 @@ public class DigitalConverter extends FormatStringConverter<String> {
      *
      * @param format 数字格式
      */
-    public DigitalConverter( DigitalFormat format) {
+    public DigitalConverter(DigitalFormat format) {
         super(format);
     }
 
