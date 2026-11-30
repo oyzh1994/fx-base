@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.record;
 
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBBaseObject;
 
 import java.util.Collections;
@@ -13,6 +14,36 @@ import java.util.Set;
  * @since 2026-10-16
  */
 public interface DBRecord extends DBBaseObject {
+
+    /**
+     * 设置数据
+     *
+     * @param column 字段名
+     * @param value  值
+     * @return 数据属性
+     */
+    Object putValue(String column, Object value);
+
+    /**
+     * 设置数据
+     *
+     * @param column 字段
+     * @param value  值
+     * @return 数据属性
+     */
+    default Object putValue(DBColumn column, Object value) {
+        return this.putValue(column.getName(), value);
+    }
+
+    /**
+     * 获取数据
+     *
+     * @param column 字段名
+     * @return 数据
+     */
+    default Object getValue(DBColumn column) {
+        return this.getValue(column.getName());
+    }
 
     /**
      * 获取数据
@@ -69,7 +100,7 @@ public interface DBRecord extends DBBaseObject {
         DBRecordData recordData = new DBRecordData();
         for (String column : this.columns()) {
             DBRecordProperty property = this.getProperty(column);
-            if (property != null && property.isChanged()) {
+            if (property != null && !property.column.isGenerated() && property.isChanged()) {
                 recordData.put(property.getColumn(), property.get());
             }
         }

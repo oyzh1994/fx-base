@@ -438,12 +438,39 @@ public interface DBColumn extends DBName, DBBaseObject {
     }
 
     /**
+     * 设置数据库名称
+     *
+     * @param dbName 数据库名称
+     */
+    default void setDbName(String dbName) {
+
+    }
+
+    /**
      * 获取表名称
      *
      * @return 结果
      */
     default String getTableName() {
         return null;
+    }
+
+    /**
+     * 设置表名称
+     *
+     * @param dbName 表名称
+     */
+    default void setTableName(String dbName) {
+
+    }
+
+    /**
+     * 是否允许dml变更
+     *
+     * @return 结果
+     */
+    default boolean isDmlWritable() {
+        return !this.isGenerated();
     }
 
     /**

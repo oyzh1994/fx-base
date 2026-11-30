@@ -6,7 +6,9 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.record.DBRecord;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.Collections;
 import java.util.List;
 
@@ -191,8 +193,8 @@ public abstract class DBQueryResult {
      *
      * @return 结果
      */
-    public <T extends DBColumn> List<T> getColumns() {
-        return (List<T>) List.copyOf(columns);
+    public DBColumns<? extends DBColumn> getColumns() {
+        return this.columns;
     }
 
     /**
@@ -212,8 +214,8 @@ public abstract class DBQueryResult {
      *
      * @return 结果
      */
-    public <T extends DBRecord> List<T> getRecords() {
-        return (List<T>) records;
+    public List<? extends DBRecord> getRecords() {
+        return this.records;
     }
 
     /**
@@ -223,6 +225,11 @@ public abstract class DBQueryResult {
         this.records = records;
     }
 
+    /**
+     * 添加记录
+     *
+     * @param record 记录
+     */
     public void addRecord(DBRecord record) {
         List l = this.getRecords();
         l.add(record);
@@ -314,7 +321,9 @@ public abstract class DBQueryResult {
             return;
         }
         for (DBColumn column : this.getColumns()) {
-            column.setSchema(schema);
+            if (StringUtil.isBlank(column.getSchema())) {
+                column.setSchema(schema);
+            }
         }
     }
 
@@ -330,5 +339,127 @@ public abstract class DBQueryResult {
             }
         }
         return null;
+    }
+
+    /**
+     * 是否全字段
+     */
+    protected boolean fullColumn;
+
+    /**
+     * 设置是否全字段
+     *
+     * @param fullColumn 是否全字段
+     */
+    public void setFullColumn(boolean fullColumn) {
+        this.fullColumn = fullColumn;
+    }
+
+    /**
+     * 是否全字段
+     *
+     * @return 结果
+     */
+    public boolean isFullColumn() {
+        return fullColumn;
+    }
+
+    /**
+     * 是否只读
+     */
+    protected boolean readonly;
+
+    /**
+     * 是否只读
+     *
+     * @return 结果
+     */
+    public boolean isReadonly() {
+        return this.readonly;
+    }
+
+    /**
+     * 回填结果字段所属的数据库和表。
+     *
+     * @param name      数据库
+     * @param tableName 表
+     */
+    public void fillColumnSource(String name, String tableName) {
+        if (this.columns == null) {
+            return;
+        }
+        for (DBColumn column : this.getColumns()) {
+            if (StringUtil.isNotBlank(name)) {
+                if (StringUtil.isBlank(column.getDbName())) {
+                    column.setDbName(name);
+                }
+                if (StringUtil.isBlank(column.getSchema())) {
+                    column.setSchema(name);
+                }
+            }
+            if (StringUtil.isNotBlank(tableName)) {
+                if (StringUtil.isBlank(column.getTableName())) {
+                    column.setTableName(tableName);
+                }
+            }
+        }
+    }
+
+    /**
+     * 初始化主键
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param tableName  表名称
+     * @return 结果
+     * @throws Exception 异常
+     */
+    protected boolean initPrimaryKeys(Connection connection, String schema, String tableName) throws Exception {
+        if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)) {
+            return false;
+        }
+        boolean found = false;
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet keys = metaData.getPrimaryKeys(null, schema, tableName)) {
+            while (keys.next()) {
+                found = true;
+                DBColumn column = this.getColumns().column(keys.getString("COLUMN_NAME"));
+                if (column != null) {
+                    column.setPrimaryKey(true);
+                }
+            }
+        }
+        return found;
+    }
+
+    /**
+     * 获取当前模式
+     *
+     * @param connection 连接
+     * @return 结果
+     */
+    protected String currentSchema(Connection connection) {
+        if (connection == null) {
+            return null;
+        }
+        try {
+            String schema = connection.getSchema();
+            if (schema != null && !schema.isBlank()) {
+                return schema;
+            }
+        } catch (SQLException ignored) {
+        }
+        return null;
+    }
+
+    /**
+     * 解析资源名称
+     *
+     * @param sql           sql
+     * @param defaultSchema 默认模式
+     * @return 结果
+     */
+    protected DBQuerySource resolveSourceName(String sql, String defaultSchema) {
+        return DBQuerySource.parse(sql, defaultSchema);
     }
 }

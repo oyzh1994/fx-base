@@ -184,7 +184,7 @@ public abstract class DBTerminalPane extends TerminalPane {
      */
     protected String formatResultSet(DBQueryResult result) {
         StringBuilder sb = new StringBuilder();
-        List<DBColumn> columns = result.getColumns();
+        List<DBColumn> columns = result.columnList();
         List<? extends DBRecord> records = result.getRecords();
         if (columns == null || records == null) {
             return "";
