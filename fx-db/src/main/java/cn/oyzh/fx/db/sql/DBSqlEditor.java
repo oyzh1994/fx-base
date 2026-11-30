@@ -1,0 +1,37 @@
+package cn.oyzh.fx.db.sql;
+
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.editor.incubator.EditorFormatType;
+import cn.oyzh.fx.editor.incubator.control.SqlEditor;
+
+/**
+ *
+ * @author oyzh
+ * @since 2026-11-30
+ */
+public class DBSqlEditor extends SqlEditor {
+
+    private DBDialect dialect;
+
+    public void setDialect(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    public DBDialect getDialect() {
+        return dialect;
+    }
+
+    @Override
+    public void formatting() {
+        if (this.getDialect() != null && this.getFormatType() == EditorFormatType.SQL) {
+            String text = this.plainText();
+            String text1 = DBSqlParser.prettySql(text, this.getDialect());
+            if (StringUtil.notEquals(text, text1)) {
+                this.setText(text1);
+            }
+        } else {
+            super.formatting();
+        }
+    }
+}

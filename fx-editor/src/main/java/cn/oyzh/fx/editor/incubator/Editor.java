@@ -555,7 +555,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
     /**
      * 高效获取纯文本，避免CodeArea导出富文本段落造成额外开销。
      */
-    private String plainText() {
+    protected String plainText() {
         StyledTextModel model = this.getModel();
         if (model == null) {
             return "";

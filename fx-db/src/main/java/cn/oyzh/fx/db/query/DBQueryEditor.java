@@ -1,9 +1,7 @@
 package cn.oyzh.fx.db.query;
 
-import cn.oyzh.fx.editor.incubator.Editor;
-import cn.oyzh.fx.plus.font.FontManager;
+import cn.oyzh.fx.db.sql.DBSqlEditor;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
-import javafx.scene.text.Font;
 
 /**
  * SQL 查询编辑器基类，负责按键交互、注释操作与查询提示弹窗的联动
@@ -11,7 +9,7 @@ import javafx.scene.text.Font;
  * @author oyzh
  * @since 2026-09-02
  */
-public abstract class DBQueryEditor extends Editor {
+public abstract class DBQueryEditor extends DBSqlEditor {
 
     /**
      * 获取提示弹窗
@@ -44,7 +42,4 @@ public abstract class DBQueryEditor extends Editor {
      */
     protected void doComment() {
     }
-
-//    @Override
-//    protected abstract Font getEditorFont();
 }
