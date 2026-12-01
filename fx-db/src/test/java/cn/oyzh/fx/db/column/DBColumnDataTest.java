@@ -2,6 +2,8 @@ package cn.oyzh.fx.db.column;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObject;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.StringProperty;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -118,6 +120,38 @@ public class DBColumnDataTest {
         Assert.assertTrue(column.isPrimaryKey());
         column.parseKey("other");
         Assert.assertFalse(column.isPrimaryKey());
+    }
+
+    @Test
+    public void shouldCacheLiftedPropertiesAndSynchronizeColumnData() {
+        TestColumn column = new TestColumn();
+        column.setName("amount");
+        column.setType("INTEGER");
+        column.initStatus();
+
+        StringProperty typeProperty = column.typeProperty();
+        StringProperty valueProperty = column.valueProperty();
+        SimpleBooleanProperty primaryKeyProperty = column.primaryKeyProperty();
+
+        Assert.assertSame(typeProperty, column.typeProperty());
+        Assert.assertSame(valueProperty, column.valueProperty());
+        Assert.assertSame(primaryKeyProperty, column.primaryKeyProperty());
+
+        typeProperty.set("BIGINT");
+        valueProperty.set("'one', two");
+        primaryKeyProperty.set(true);
+
+        Assert.assertEquals("BIGINT", column.getType());
+        Assert.assertEquals("'one', two", column.getValue());
+        Assert.assertTrue(column.isPrimaryKey());
+        Assert.assertTrue(column.isTypeChanged());
+        Assert.assertTrue(column.isValueChanged());
+        Assert.assertTrue(column.isPrimaryKeyChanged());
+        Assert.assertTrue(column.currentData().containsKey(DBColumn.PROPERTY_DATA_PREFIX + "type"));
+
+        column.commitCurrentData();
+        Assert.assertFalse(column.originalData().containsKey(DBColumn.PROPERTY_DATA_PREFIX + "type"));
+        Assert.assertEquals("BIGINT", column.getType());
     }
 
     private static final class TestColumn extends DBObject implements DBColumn {

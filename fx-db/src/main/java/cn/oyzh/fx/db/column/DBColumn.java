@@ -5,9 +5,13 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBBaseObject;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 数据库列接口，统一维护列属性、当前值、原始值、变更状态及复制能力。
@@ -16,6 +20,11 @@ import java.util.List;
  * @since 2026-09-01
  */
 public interface DBColumn extends DBName, DBBaseObject {
+
+    /**
+     * 列属性在数据集合中的特殊前缀。
+     */
+    String PROPERTY_DATA_PREFIX = "$column.property.";
 
     /*
      * 名称
@@ -28,7 +37,7 @@ public interface DBColumn extends DBName, DBBaseObject {
 
     @Override
     default void setName(String name) {
-        this.putData("name", StringUtil.strip(name));
+        this.putData("name", name == null ? null : name.strip());
     }
 
     /**
@@ -59,7 +68,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 字段类型
      */
     default String getType() {
-        return this.getDataString("type");
+        return this.typeProperty().get();
     }
 
     /**
@@ -68,7 +77,30 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @param type 字段类型
      */
     default void setType(String type) {
+        type = StringUtil.toUpperCase(type);
+        this.typeProperty().set(type);
         this.putData("type", type);
+    }
+
+    /**
+     * 获取字段类型属性。
+     *
+     * @return 字段类型属性
+     */
+    default StringProperty typeProperty() {
+        String key = PROPERTY_DATA_PREFIX + "type";
+        Object cached = this.currentData().get(key);
+        if (cached instanceof StringProperty property) {
+            return property;
+        }
+        SimpleStringProperty property = new SimpleStringProperty(this.getDataString("type"));
+        property.addListener((observable, oldValue, newValue) -> {
+            if (!Objects.equals(this.getData("type"), newValue)) {
+                this.putData("type", newValue);
+            }
+        });
+        this.currentData().put(key, property);
+        return property;
     }
 
     /**
@@ -683,7 +715,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 主键状态
      */
     default Boolean getPrimaryKey() {
-        return this.getDataBoolean("primaryKey");
+        return this.primaryKeyProperty().get();
     }
 
     /**
@@ -701,7 +733,30 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @param primaryKey 是否为主键
      */
     default void setPrimaryKey(boolean primaryKey) {
+        this.primaryKeyProperty().set(primaryKey);
         this.putData("primaryKey", primaryKey);
+    }
+
+    /**
+     * 获取字段主键属性。
+     *
+     * @return 主键属性
+     */
+    default SimpleBooleanProperty primaryKeyProperty() {
+        String key = PROPERTY_DATA_PREFIX + "primaryKey";
+        Object cached = this.currentData().get(key);
+        if (cached instanceof SimpleBooleanProperty property) {
+            return property;
+        }
+        SimpleBooleanProperty property = new SimpleBooleanProperty(
+                BooleanUtil.isTrue(this.getDataBoolean("primaryKey")));
+        property.addListener((observable, oldValue, newValue) -> {
+            if (!Objects.equals(this.getData("primaryKey"), newValue)) {
+                this.putData("primaryKey", newValue);
+            }
+        });
+        this.currentData().put(key, property);
+        return property;
     }
 
     /**
@@ -854,7 +909,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 字段值
      */
     default String getValue() {
-        return this.getDataString("value");
+        return this.valueProperty().get();
     }
 
     /**
@@ -863,7 +918,29 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @param value 字段值
      */
     default void setValue(String value) {
+        this.valueProperty().set(value);
         this.putData("value", value);
+    }
+
+    /**
+     * 获取字段值属性。
+     *
+     * @return 字段值属性
+     */
+    default StringProperty valueProperty() {
+        String key = PROPERTY_DATA_PREFIX + "value";
+        Object cached = this.currentData().get(key);
+        if (cached instanceof StringProperty property) {
+            return property;
+        }
+        SimpleStringProperty property = new SimpleStringProperty(this.getDataString("value"));
+        property.addListener((observable, oldValue, newValue) -> {
+            if (!Objects.equals(this.getData("value"), newValue)) {
+                this.putData("value", newValue);
+            }
+        });
+        this.currentData().put(key, property);
+        return property;
     }
 
     /**
@@ -1558,27 +1635,27 @@ public interface DBColumn extends DBName, DBBaseObject {
         this.setName(this.getName());
         this.setType(this.getType());
         this.setSize(this.getSize());
-        this.setDigits(this.getDigits());
-        this.setPosition(this.getPosition());
-        this.setSchema(this.getSchema());
+        this.setValue(this.getValue());
         this.setDbName(this.getDbName());
-        this.setTableName(this.getTableName());
+        this.setSchema(this.getSchema());
+        this.setDigits(this.getDigits());
+        this.setComment(this.getComment());
+        this.setCharset(this.getCharset());
         this.setNullable(this.getNullable());
         this.setUnsigned(this.getUnsigned());
+        this.setPosition(this.getPosition());
         this.setZeroFill(this.getZeroFill());
+        this.setCollation(this.getCollation());
+        this.setTableName(this.getTableName());
+        this.setPrimaryKey(this.isPrimaryKey());
         this.setAutoIncrement(this.getAutoIncrement());
         this.setAutoIncrementType(this.getAutoIncrementType());
-        this.setPrimaryKey(this.isPrimaryKey());
         this.setPrimaryKeySize(this.getPrimaryKeySize());
         this.setDefaultValue(this.getDefaultValue());
-        this.setValue(this.getValue());
         this.setVirtual(this.isVirtual());
         this.setGenerated(this.isGenerated());
         this.setGeneratedExpression(this.getGeneratedExpression());
         this.setGeneratedStorage(this.getGeneratedStorage());
-        this.setComment(this.getComment());
-        this.setCharset(this.getCharset());
-        this.setCollation(this.getCollation());
         this.setUpdateOnCurrentTimestamp(this.getUpdateOnCurrentTimestamp());
     }
 

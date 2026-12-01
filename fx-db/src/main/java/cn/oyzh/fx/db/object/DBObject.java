@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.object;
 
 import cn.oyzh.common.object.Destroyable;
+import javafx.beans.property.Property;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 
@@ -133,6 +134,10 @@ public class DBObject implements DBBaseObject, Destroyable {
             this.originalData = null;
         }
         if (this.currentData != null) {
+            this.currentData.values().stream()
+                    .filter(Property.class::isInstance)
+                    .map(Property.class::cast)
+                    .forEach(Property::unbind);
             this.currentData.clear();
             this.currentData = null;
         }

@@ -16,6 +16,11 @@ import java.util.Objects;
  */
 public interface DBBaseObject {
 
+    /**
+     * 临时数据键前缀，临时数据不进入原始数据快照。
+     */
+    String TRANSIENT_DATA_PREFIX = "$";
+
     /*
      * 获取变更属性
      *
@@ -232,7 +237,11 @@ public interface DBBaseObject {
      */
     default void commitCurrentData() {
         this.originalData().clear();
-        this.originalData().putAll(this.currentData());
+        this.currentData().forEach((key, value) -> {
+            if (!key.startsWith(TRANSIENT_DATA_PREFIX)) {
+                this.originalData().put(key, value);
+            }
+        });
         this.clearChangedFlag();
         this.setChanged(false);
     }
