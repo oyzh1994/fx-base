@@ -3,16 +3,17 @@ package cn.oyzh.fx.db.column;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.object.DBBaseObject;
+import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBNameObject;
+import cn.oyzh.fx.db.object.DBObjectUtil;
+import cn.oyzh.fx.db.object.DBSchemaObject;
+import cn.oyzh.fx.db.object.DBTableNameObject;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * 数据库列接口，统一维护列属性、当前值、原始值、变更状态及复制能力。
@@ -20,48 +21,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-01
  */
-public interface DBColumn extends DBName, DBBaseObject {
-
-    /**
-     * 列属性在数据集合中的特殊前缀。
-     */
-    String PROPERTY_DATA_PREFIX = "$column.property.";
-
-    /*
-     * 名称
-     */
-
-    @Override
-    default String getName() {
-        return this.getDataString("name");
-    }
-
-    @Override
-    default void setName(String name) {
-        this.putData("name", name == null ? null : name.strip());
-    }
-
-    /**
-     * 获取字段原始名称。
-     *
-     * @return 原始名称
-     */
-    default String originalName() {
-        return this.getOriginalDataString("name");
-    }
-
-    /**
-     * 字段名称是否变更。
-     *
-     * @return 变更结果
-     */
-    default boolean isNameChanged() {
-        return this.checkOriginalData("name", this.getName());
-    }
-
-    /*
-     * 类型
-     */
+public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
      * 获取字段类型。
@@ -89,19 +49,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 字段类型属性
      */
     default StringProperty typeProperty() {
-        String key = PROPERTY_DATA_PREFIX + "type";
-        Object cached = this.currentData().get(key);
-        if (cached instanceof StringProperty property) {
-            return property;
-        }
-        SimpleStringProperty property = new SimpleStringProperty(this.getDataString("type"));
-        property.addListener((observable, oldValue, newValue) -> {
-            if (!Objects.equals(this.getData("type"), newValue)) {
-                this.putData("type", newValue);
-            }
-        });
-        this.currentData().put(key, property);
-        return property;
+        return DBObjectUtil.stringProperty(this, "type");
     }
 
     /**
@@ -260,122 +208,6 @@ public interface DBColumn extends DBName, DBBaseObject {
     default boolean isPositionChanged() {
         return this.checkOriginalData("position", this.getPosition());
     }
-
-    /*
-     * 模式、数据库和表
-     */
-
-    /**
-     * 获取字段所属模式。
-     *
-     * @return 模式名称
-     */
-    default String getSchema() {
-        return this.getDataString("schema");
-    }
-
-    /**
-     * 设置字段所属模式。
-     *
-     * @param schema 模式名称
-     */
-    default void setSchema(String schema) {
-        this.putData("schema", StringUtil.trim(schema));
-    }
-
-    /**
-     * 获取字段所属模式原始值。
-     *
-     * @return 原始模式名称
-     */
-    default String originalSchema() {
-        return this.getOriginalDataString("schema");
-    }
-
-    /**
-     * 字段所属模式是否变更。
-     *
-     * @return 变更结果
-     */
-    default boolean isSchemaChanged() {
-        return this.checkOriginalData("schema", this.getSchema());
-    }
-
-    /**
-     * 获取字段所属数据库名称。
-     *
-     * @return 数据库名称
-     */
-    default String getDbName() {
-        return this.getDataString("dbName");
-    }
-
-    /**
-     * 设置字段所属数据库名称。
-     *
-     * @param dbName 数据库名称
-     */
-    default void setDbName(String dbName) {
-        this.putData("dbName", dbName);
-    }
-
-    /**
-     * 获取字段所属数据库名称原始值。
-     *
-     * @return 原始数据库名称
-     */
-    default String originalDbName() {
-        return this.getOriginalDataString("dbName");
-    }
-
-    /**
-     * 字段所属数据库名称是否变更。
-     *
-     * @return 变更结果
-     */
-    default boolean isDbNameChanged() {
-        return this.checkOriginalData("dbName", this.getDbName());
-    }
-
-    /**
-     * 获取字段所属表名称。
-     *
-     * @return 表名称
-     */
-    default String getTableName() {
-        return this.getDataString("tableName");
-    }
-
-    /**
-     * 设置字段所属表名称。
-     *
-     * @param tableName 表名称
-     */
-    default void setTableName(String tableName) {
-        this.putData("tableName", StringUtil.trim(tableName));
-    }
-
-    /**
-     * 获取字段所属表名称原始值。
-     *
-     * @return 原始表名称
-     */
-    default String originalTableName() {
-        return this.getOriginalDataString("tableName");
-    }
-
-    /**
-     * 字段所属表名称是否变更。
-     *
-     * @return 变更结果
-     */
-    default boolean isTableNameChanged() {
-        return this.checkOriginalData("tableName", this.getTableName());
-    }
-
-    /*
-     * 可空、无符号、填充零和时间戳更新
-     */
 
     /**
      * 获取字段是否可为空。
@@ -744,20 +576,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 主键属性
      */
     default SimpleBooleanProperty primaryKeyProperty() {
-        String key = PROPERTY_DATA_PREFIX + "primaryKey";
-        Object cached = this.currentData().get(key);
-        if (cached instanceof SimpleBooleanProperty property) {
-            return property;
-        }
-        SimpleBooleanProperty property = new SimpleBooleanProperty(
-                BooleanUtil.isTrue(this.getDataBoolean("primaryKey")));
-        property.addListener((observable, oldValue, newValue) -> {
-            if (!Objects.equals(this.getData("primaryKey"), newValue)) {
-                this.putData("primaryKey", newValue);
-            }
-        });
-        this.currentData().put(key, property);
-        return property;
+        return DBObjectUtil.booleanProperty(this, "primaryKey");
     }
 
     /**
@@ -929,19 +748,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 字段值属性
      */
     default StringProperty valueProperty() {
-        String key = PROPERTY_DATA_PREFIX + "value";
-        Object cached = this.currentData().get(key);
-        if (cached instanceof StringProperty property) {
-            return property;
-        }
-        SimpleStringProperty property = new SimpleStringProperty(this.getDataString("value"));
-        property.addListener((observable, oldValue, newValue) -> {
-            if (!Objects.equals(this.getData("value"), newValue)) {
-                this.putData("value", newValue);
-            }
-        });
-        this.currentData().put(key, property);
-        return property;
+        return DBObjectUtil.stringProperty(this, "value");
     }
 
     /**

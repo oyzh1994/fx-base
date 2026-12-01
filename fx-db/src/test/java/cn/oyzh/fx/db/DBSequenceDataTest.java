@@ -1,0 +1,39 @@
+package cn.oyzh.fx.db;
+
+import cn.oyzh.fx.db.object.DBObject;
+import javafx.beans.property.SimpleObjectProperty;
+import org.junit.Assert;
+import org.junit.Test;
+
+import java.math.BigInteger;
+
+/**
+ * 公共序列数据与属性同步测试。
+ */
+public class DBSequenceDataTest {
+
+    @Test
+    public void shouldSynchronizeObjectPropertiesWithSetters() {
+        TestSequence sequence = new TestSequence();
+        SimpleObjectProperty<BigInteger> minProperty = sequence.minValProperty();
+        SimpleObjectProperty<BigInteger> maxProperty = sequence.maxValProperty();
+        SimpleObjectProperty<BigInteger> currentProperty = sequence.currentValProperty();
+        SimpleObjectProperty<BigInteger> cacheProperty = sequence.cacheSizeProperty();
+        SimpleObjectProperty<BigInteger> incrementProperty = sequence.incrementByProperty();
+
+        sequence.setMinVal(BigInteger.ONE);
+        sequence.setMaxVal(BigInteger.TEN);
+        sequence.setCurrentVal(BigInteger.valueOf(5));
+        sequence.setCacheSize(BigInteger.TWO);
+        sequence.setIncrementBy(BigInteger.TWO);
+
+        Assert.assertEquals(BigInteger.ONE, minProperty.get());
+        Assert.assertEquals(BigInteger.TEN, maxProperty.get());
+        Assert.assertEquals(BigInteger.valueOf(5), currentProperty.get());
+        Assert.assertEquals(BigInteger.TWO, cacheProperty.get());
+        Assert.assertEquals(BigInteger.TWO, incrementProperty.get());
+    }
+
+    private static final class TestSequence extends DBObject implements DBSequence {
+    }
+}

@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.column;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.object.DBObjectUtil;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.StringProperty;
 import org.junit.Assert;
@@ -147,10 +148,10 @@ public class DBColumnDataTest {
         Assert.assertTrue(column.isTypeChanged());
         Assert.assertTrue(column.isValueChanged());
         Assert.assertTrue(column.isPrimaryKeyChanged());
-        Assert.assertTrue(column.currentData().containsKey(DBColumn.PROPERTY_DATA_PREFIX + "type"));
+        Assert.assertTrue(column.currentData().containsKey(DBObjectUtil.PROPERTY_DATA_PREFIX + "type"));
 
         column.commitCurrentData();
-        Assert.assertFalse(column.originalData().containsKey(DBColumn.PROPERTY_DATA_PREFIX + "type"));
+        Assert.assertFalse(column.originalData().containsKey(DBObjectUtil.PROPERTY_DATA_PREFIX + "type"));
         Assert.assertEquals("BIGINT", column.getType());
     }
 

@@ -3,7 +3,9 @@ package cn.oyzh.fx.db.util;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumns;
 
 import java.util.Locale;
 import java.util.Objects;
@@ -167,10 +169,10 @@ public final class DBColumnUtil {
     /**
      * 判断字段是否为只读虚拟列。
      *
-     * @param dialect         数据库方言
-     * @param generated       是否生成列
+     * @param dialect          数据库方言
+     * @param generated        是否生成列
      * @param generatedStorage 生成列存储方式
-     * @param metadataVirtual 元数据虚拟列状态
+     * @param metadataVirtual  元数据虚拟列状态
      * @return 虚拟列返回 {@code true}
      */
     public static boolean isVirtual(DBDialect dialect, Boolean generated,
@@ -290,5 +292,26 @@ public final class DBColumnUtil {
     private static boolean contains(String type, String token) {
         String normalized = normalizeType(type);
         return normalized != null && normalized.contains(token);
+    }
+
+    /**
+     * 获取主键列，优先返回自动递增列
+     *
+     * @return 主键列
+     */
+    public static DBColumn getPrimaryKey(DBColumns<?> columns) {
+        DBColumn dbColumn = null;
+        if (columns != null) {
+            for (DBColumn column : columns) {
+                if (column.isAutoIncrement()) {
+                    dbColumn = column;
+                    break;
+                }
+            }
+            for (DBColumn column : columns.primaryKeys()) {
+                return column;
+            }
+        }
+        return dbColumn;
     }
 }

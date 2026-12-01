@@ -1,0 +1,53 @@
+package cn.oyzh.fx.db;
+
+import cn.oyzh.fx.db.object.DBObject;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleStringProperty;
+import org.junit.Assert;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 公共索引数据与变更状态测试。
+ */
+public class DBIndexDataTest {
+
+    @Test
+    public void shouldPreserveOriginalColumnsAndMarkLaterChanges() {
+        TestIndex index = new TestIndex();
+        index.setName("idx_name");
+        index.setType(DBIndex.TYPE_NORMAL);
+        index.setColumns(new ArrayList<>(List.of(new DBIndexColumn("name"))));
+        index.initStatus();
+
+        index.setColumns(new ArrayList<>(List.of(new DBIndexColumn("name", 16))));
+
+        Assert.assertEquals(List.of(new DBIndexColumn("name")), index.originalColumns());
+        Assert.assertEquals(List.of(new DBIndexColumn("name", 16)), index.getColumns());
+        Assert.assertTrue(index.isColumnsChanged());
+        Assert.assertTrue(index.isChanged());
+    }
+
+    @Test
+    public void shouldSynchronizeSettersWithCachedProperties() {
+        TestIndex index = new TestIndex();
+        SimpleBooleanProperty uniqueProperty = index.uniqueProperty();
+        SimpleStringProperty typeProperty = index.typeProperty();
+
+        index.setUnique(true);
+        index.setType("FULLTEXT");
+
+        Assert.assertTrue(uniqueProperty.get());
+        Assert.assertEquals("FULLTEXT", typeProperty.get());
+
+        index.setType(DBIndex.TYPE_UNIQUE);
+
+        Assert.assertTrue(uniqueProperty.get());
+        Assert.assertEquals(DBIndex.TYPE_NORMAL, typeProperty.get());
+    }
+
+    private static final class TestIndex extends DBObject implements DBIndex {
+    }
+}

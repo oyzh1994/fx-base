@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 
+import java.math.BigInteger;
 import java.util.Map;
 import java.util.Objects;
 
@@ -63,6 +64,18 @@ public interface DBBaseObject {
             this.changedFlag().remove(key);
         }
         this.setChanged(!this.changedFlag().isEmpty());
+    }
+
+    /**
+     * 刷新指定键的变更标记，未建立原始快照时不做处理。
+     *
+     * @param key   键
+     * @param value 当前值
+     */
+    default void refreshChangedFlag(String key, Object value) {
+        if (this.hasOriginalData(key)) {
+            this.setChangedFlag(key, !Objects.equals(this.getOriginalData(key), value));
+        }
     }
 
     /**
@@ -144,6 +157,28 @@ public interface DBBaseObject {
     }
 
     /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default Long getDataLong(String key) {
+        Object value = this.getData(key);
+        return value instanceof Number number ? number.longValue() : null;
+    }
+
+    /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default BigInteger getDataBigInteger(String key) {
+        Object value = this.getData(key);
+        return value instanceof BigInteger bigInteger ? bigInteger : null;
+    }
+
+    /**
      * 记录原始数据，首次记录不比较，后续记录时比较差异并更新变更标记
      *
      * @param key   键
@@ -199,6 +234,28 @@ public interface DBBaseObject {
      */
     default String getOriginalDataString(String key) {
         return (String) this.getOriginalData(key);
+    }
+
+    /**
+     * 获取指定键的原始数据
+     *
+     * @param key 键
+     * @return 原始数据
+     */
+    default Long getOriginalDataLong(String key) {
+        Object value = this.getOriginalData(key);
+        return value instanceof Number number ? number.longValue() : null;
+    }
+
+    /**
+     * 获取指定键的原始数据
+     *
+     * @param key 键
+     * @return 原始数据
+     */
+    default BigInteger getOriginalDataBigInteger(String key) {
+        Object value = this.getOriginalData(key);
+        return value instanceof BigInteger bigInteger ? bigInteger : null;
     }
 
     /**
