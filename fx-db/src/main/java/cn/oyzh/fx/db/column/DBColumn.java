@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBBaseObject;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
@@ -77,7 +78,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @param type 字段类型
      */
     default void setType(String type) {
-        type = StringUtil.toUpperCase(type);
+        type = StringUtil.toUpperCase(StringUtil.trim(type));
         this.typeProperty().set(type);
         this.putData("type", type);
     }
@@ -418,7 +419,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 可为空返回 {@code true}
      */
     default boolean isNullable() {
-        return BooleanUtil.isTrue(this.getNullable());
+        return DBColumnUtil.isNullable(this.getDialect(), this.getNullable());
     }
 
     /**
@@ -702,7 +703,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 是 IDENTITY 返回 {@code true}
      */
     default boolean isIdentityAutoIncrementType() {
-        return StringUtil.equalsIgnoreCase(this.getAutoIncrementType(), "IDENTITY");
+        return DBColumnUtil.isIdentityAutoIncrementType(this.getDialect(), this.getAutoIncrementType());
     }
 
     /*
@@ -1050,7 +1051,8 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 虚拟列返回 {@code true}
      */
     default boolean isVirtual() {
-        return BooleanUtil.isTrue(this.getVirtual());
+        return DBColumnUtil.isVirtual(
+                this.getDialect(), this.getGenerated(), this.getGeneratedStorage(), this.getVirtual());
     }
 
     /**
@@ -1418,7 +1420,8 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 支持时间戳返回 {@code true}
      */
     default boolean supportTimestamp() {
-        return DBColumnFieldManager.supportTimestamp(this.getDialect(), this.getType());
+        return this.isDateTimeType()
+                || DBColumnFieldManager.supportTimestamp(this.getDialect(), this.getType());
     }
 
     /**
@@ -1499,7 +1502,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 布尔类型返回 {@code true}
      */
     default boolean supportBoolean() {
-        return DBColumnFieldManager.supportBoolean(this.getDialect(), this.getType());
+        return DBColumnUtil.supportBoolean(this.getDialect(), this.getType(), this.getSize());
     }
 
     /**
@@ -1527,9 +1530,14 @@ public interface DBColumn extends DBName, DBBaseObject {
      */
     DBDialect getDialect();
 
-    /*
-     * 类型分类
+    /**
+     * 获取推荐长度
+     *
+     * @return 推荐长度
      */
+    default Integer suggestSize() {
+        return DBColumnFieldManager.suggestSize(this.getDialect(), this.getType());
+    }
 
     /**
      * 获取当前字段类型的最小值。
@@ -1537,7 +1545,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 最小值，不支持时返回 {@code null}
      */
     default Long minValue() {
-        return null;
+        return DBColumnFieldManager.minValue(this.getDialect(), this.getType());
     }
 
     /**
@@ -1546,7 +1554,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 最大值，不支持时返回 {@code null}
      */
     default Long maxValue() {
-        return null;
+        return DBColumnFieldManager.maxValue(this.getDialect(), this.getType());
     }
 
     /**
@@ -1555,7 +1563,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 示例值，不支持时返回 {@code null}
      */
     default Object exampleValue() {
-        return null;
+        return DBColumnFieldManager.exampleValue(this.getDialect(), this.getType());
     }
 
     /**
@@ -1564,7 +1572,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 年份类型返回 {@code true}
      */
     default boolean isYearType() {
-        return false;
+        return DBColumnUtil.isYearType(this.getDialect(), this.getType());
     }
 
     /**
@@ -1573,7 +1581,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 时间类型返回 {@code true}
      */
     default boolean isTimeType() {
-        return false;
+        return DBColumnUtil.isTimeType(this.getDialect(), this.getType());
     }
 
     /**
@@ -1582,7 +1590,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 日期类型返回 {@code true}
      */
     default boolean isDateType() {
-        return false;
+        return DBColumnUtil.isDateType(this.getDialect(), this.getType());
     }
 
     /**
@@ -1591,7 +1599,7 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 日期时间类型返回 {@code true}
      */
     default boolean isDateTimeType() {
-        return false;
+        return DBColumnUtil.isDateTimeType(this.getDialect(), this.getType());
     }
 
     /**
@@ -1600,7 +1608,61 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 几何类型返回 {@code true}
      */
     default boolean isGeometryType() {
-        return false;
+        return DBColumnUtil.isGeometryType(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为枚举类型。
+     *
+     * @return 枚举类型返回 {@code true}
+     */
+    default boolean isEnumType() {
+        return DBColumnUtil.isEnumType(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为 SET 类型。
+     *
+     * @return SET 类型返回 {@code true}
+     */
+    default boolean isSetType() {
+        return DBColumnUtil.isSetType(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为 SQL Server rowversion 类型。
+     *
+     * @return rowversion 类型返回 {@code true}
+     */
+    default boolean isRowVersion() {
+        return DBColumnUtil.isRowVersion(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为 BFILE 类型。
+     *
+     * @return BFILE 类型返回 {@code true}
+     */
+    default boolean isBfile() {
+        return DBColumnUtil.isBfile(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为 XML 类型。
+     *
+     * @return XML 类型返回 {@code true}
+     */
+    default boolean isXmlType() {
+        return DBColumnUtil.isXmlType(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断字段是否为 ANYDATA 类型。
+     *
+     * @return ANYDATA 类型返回 {@code true}
+     */
+    default boolean isAnyDataType() {
+        return DBColumnUtil.isAnyDataType(this.getDialect(), this.getType());
     }
 
     /**
@@ -1618,7 +1680,9 @@ public interface DBColumn extends DBName, DBBaseObject {
      * @return 名称或类型为空时返回 {@code true}
      */
     default boolean isInvalid() {
-        return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getType());
+        return StringUtil.isBlank(this.getName())
+                || StringUtil.isBlank(this.getType())
+                || (this.isGenerated() && StringUtil.isBlank(this.getGeneratedExpression()));
     }
 
     /*
