@@ -93,6 +93,206 @@ public interface DBClient {
     }
 
     /**
+     * 查询视图列表
+     *
+     * @param scope 库名称或者模式名称
+     * @return 视图列表
+     */
+    default List<? extends DBView> selectViews(String scope) {
+        return List.of();
+    }
+
+    /**
+     * 查询视图列表（简单模式）
+     *
+     * @param scope 库名称或者模式名称
+     * @return 视图列表
+     */
+    default List<? extends DBView> selectViewsSimple(String scope) {
+        return List.of();
+    }
+
+    /**
+     * 查询作用域下的索引列表
+     *
+     * @param scope 库名称或者模式名称
+     * @return 索引列表
+     */
+    default List<? extends DBIndex> selectSchemaIndexes(String scope) {
+        return List.of();
+    }
+
+    /**
+     * 查询作用域下的触发器列表
+     *
+     * @param scope 库名称或者模式名称
+     * @return 触发器列表
+     */
+    default List<? extends DBTrigger> selectSchemaTriggers(String scope) {
+        return List.of();
+    }
+
+    /**
+     * 查询作用域下的自定义类型列表
+     *
+     * @param scope 库名称或者模式名称
+     * @return 类型列表
+     */
+    default List<? extends DBTypeDefinition> selectSchemaTypes(String scope) {
+        return List.of();
+    }
+
+    /**
+     * 查询索引定义
+     *
+     * @param scope     库名称或者模式名称
+     * @param indexName 索引名称
+     * @return 索引定义
+     */
+    default String selectIndexDefinition(String scope, String indexName) {
+        return null;
+    }
+
+    /**
+     * 查询触发器定义
+     *
+     * @param scope       库名称或者模式名称
+     * @param triggerName 触发器名称
+     * @return 触发器定义
+     */
+    default String selectTriggerDefinition(String scope, String triggerName) {
+        return null;
+    }
+
+    /**
+     * 查询类型定义
+     *
+     * @param scope    库名称或者模式名称
+     * @param typeName 类型名称
+     * @return 类型定义
+     */
+    default String selectTypeDefinition(String scope, String typeName) {
+        return null;
+    }
+
+    /**
+     * 执行索引相关 SQL
+     *
+     * @param scope   库名称或者模式名称
+     * @param sqlList SQL 列表
+     */
+    default void executeIndexSql(String scope, List<String> sqlList) {
+    }
+
+    /**
+     * 执行触发器相关 SQL
+     *
+     * @param scope   库名称或者模式名称
+     * @param sqlList SQL 列表
+     */
+    default void executeTriggerSql(String scope, List<String> sqlList) {
+    }
+
+    /**
+     * 执行类型相关 SQL
+     *
+     * @param scope   库名称或者模式名称
+     * @param sqlList SQL 列表
+     */
+    default void executeTypeSql(String scope, List<String> sqlList) {
+    }
+
+    /**
+     * 索引是否存在
+     *
+     * @param scope     库名称或者模式名称
+     * @param indexName 索引名称
+     * @return 是否存在
+     */
+    default boolean existIndex(String scope, String indexName) {
+        return false;
+    }
+
+    /**
+     * 触发器是否存在
+     *
+     * @param scope       库名称或者模式名称
+     * @param triggerName 触发器名称
+     * @return 是否存在
+     */
+    default boolean existTrigger(String scope, String triggerName) {
+        return false;
+    }
+
+    /**
+     * 类型是否存在
+     *
+     * @param scope    库名称或者模式名称
+     * @param typeName 类型名称
+     * @return 是否存在
+     */
+    default boolean existType(String scope, String typeName) {
+        return false;
+    }
+
+    /**
+     * 删除触发器
+     *
+     * @param scope       库名称或者模式名称
+     * @param triggerName 触发器名称
+     * @param tableName   表名称
+     */
+    default void dropTrigger(String scope, String triggerName, String tableName) {
+    }
+
+    /**
+     * 删除类型
+     *
+     * @param scope      库名称或者模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     */
+    default void dropType(String scope, String typeName, String objectType) {
+    }
+
+    /**
+     * 重命名表
+     *
+     * @param scope   库名称或者模式名称
+     * @param oldName 表原名
+     * @param newName 表新名
+     */
+    default void renameTable(String scope, String oldName, String newName) {
+    }
+
+    /**
+     * 清空表
+     *
+     * @param scope 库名称或者模式名称
+     * @param table 表名称
+     */
+    default void clearTable(String scope, String table) {
+    }
+
+    /**
+     * 清空表并重置自增
+     *
+     * @param scope 库名称或者模式名称
+     * @param table 表名称
+     */
+    default void truncateTable(String scope, String table) {
+    }
+
+    /**
+     * 删除表
+     *
+     * @param scope 库名称或者模式名称
+     * @param table 表名称
+     */
+    default void dropTable(String scope, String table) {
+    }
+
+    /**
      * 获取数据库方言
      *
      * @return 方言
@@ -280,5 +480,7 @@ public interface DBClient {
      * @param schema 模式
      * @return 结果
      */
-    List<? extends DBTable> selectTablesSimple(String schema);
+    default List<? extends DBTable> selectTablesSimple(String schema) {
+        return List.of();
+    }
 }
