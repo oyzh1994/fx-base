@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 
 import java.io.IOException;
@@ -575,8 +576,8 @@ public class JdbcDriverManager {
                     ? driver.getDriverClass() : target.getDriverClass();
             previousContext = thread.getContextClassLoader();
             thread.setContextClassLoader(loader);
-            Class<?> clazz = Class.forName(driverClass, true, loader);
-            Object instance = clazz.getDeclaredConstructor().newInstance();
+            Class<?> clazz = ReflectUtil.loadClass(driverClass, loader, true);
+            Object instance = ReflectUtil.newInstance(clazz, new Class<?>[0]);
             if (!(instance instanceof Driver)) {
                 return new VerifyResult(false, "not a java.sql.Driver: " + driverClass);
             }
@@ -668,8 +669,8 @@ public class JdbcDriverManager {
         boolean handedOff = false;
         try {
             thread.setContextClassLoader(loader);
-            Class<?> clazz = Class.forName(driverClass, true, loader);
-            Object instance = clazz.getDeclaredConstructor().newInstance();
+            Class<?> clazz = ReflectUtil.loadClass(driverClass, loader, true);
+            Object instance = ReflectUtil.newInstance(clazz, new Class<?>[0]);
             if (!(instance instanceof Driver jdbcDriver)) {
                 throw new IOException("not a java.sql.Driver: " + driverClass);
             }

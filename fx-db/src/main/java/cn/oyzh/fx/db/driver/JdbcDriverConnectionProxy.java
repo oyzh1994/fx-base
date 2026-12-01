@@ -1,7 +1,8 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.util.ReflectUtil;
+
 import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
@@ -71,13 +72,16 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
         boolean closeOperation = "close".equals(name)
                 || ("abort".equals(name) && args != null && args.length == 1);
         try {
-            Object result = method.invoke(this.connection, args);
+            Object result = ReflectUtil.invokeChecked(this.connection, method, args);
             if (closeOperation) {
                 this.release();
             }
             return result;
-        } catch (InvocationTargetException ex) {
-            throw ex.getCause();
+        } catch (Throwable ex) {
+            if (closeOperation) {
+                this.release();
+            }
+            throw ex;
         }
     }
 
