@@ -40,6 +40,11 @@ public class DBObject implements DBBaseObject, Destroyable {
      */
     private Map<String, Object> originalData;
 
+    /**
+     * 当前数据
+     */
+    private Map<String, Object> currentData;
+
     @Override
     public SimpleBooleanProperty changedProperty() {
         if (this.changedProperty == null) {
@@ -80,6 +85,14 @@ public class DBObject implements DBBaseObject, Destroyable {
         return this.originalData;
     }
 
+    @Override
+    public Map<String, Object> currentData() {
+        if (this.currentData == null) {
+            this.currentData = new HashMap<>();
+        }
+        return this.currentData;
+    }
+
     /**
      * 状态属性
      */
@@ -118,6 +131,10 @@ public class DBObject implements DBBaseObject, Destroyable {
         if (this.originalData != null) {
             this.originalData.clear();
             this.originalData = null;
+        }
+        if (this.currentData != null) {
+            this.currentData.clear();
+            this.currentData = null;
         }
     }
 }

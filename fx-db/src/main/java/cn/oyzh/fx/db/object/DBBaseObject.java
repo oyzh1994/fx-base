@@ -75,6 +75,70 @@ public interface DBBaseObject {
     Map<String, Object> originalData();
 
     /**
+     * 获取当前数据集合
+     *
+     * @return 当前数据集合
+     */
+    Map<String, Object> currentData();
+
+    /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default Object getData(String key) {
+        if (this.currentData() == null) {
+            return null;
+        }
+        return this.currentData().get(key);
+    }
+
+    /**
+     * 设置指定键的当前数据，并记录首次赋值的原始数据。
+     *
+     * @param key   键
+     * @param value 当前数据
+     */
+    default void putData(String key, Object value) {
+        if (!this.hasOriginalData(key)) {
+            this.originalData().put(key, value);
+        }
+        this.currentData().put(key, value);
+        this.setChangedFlag(key, !Objects.equals(this.getOriginalData(key), value));
+    }
+
+    /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default Boolean getDataBoolean(String key) {
+        return (Boolean) this.getData(key);
+    }
+
+    /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default Integer getDataInteger(String key) {
+        return (Integer) this.getData(key);
+    }
+
+    /**
+     * 获取指定键的当前数据
+     *
+     * @param key 键
+     * @return 当前数据
+     */
+    default String getDataString(String key) {
+        return (String) this.getData(key);
+    }
+
+    /**
      * 记录原始数据，首次记录不比较，后续记录时比较差异并更新变更标记
      *
      * @param key   键
@@ -100,6 +164,36 @@ public interface DBBaseObject {
             return null;
         }
         return this.originalData().get(key);
+    }
+
+    /**
+     * 获取指定键的原始数据
+     *
+     * @param key 键
+     * @return 原始数据
+     */
+    default Boolean getOriginalDataBoolean(String key) {
+        return (Boolean) this.getOriginalData(key);
+    }
+
+    /**
+     * 获取指定键的原始数据
+     *
+     * @param key 键
+     * @return 原始数据
+     */
+    default Integer getOriginalDataInteger(String key) {
+        return (Integer) this.getOriginalData(key);
+    }
+
+    /**
+     * 获取指定键的原始数据
+     *
+     * @param key 键
+     * @return 原始数据
+     */
+    default String getOriginalDataString(String key) {
+        return (String) this.getOriginalData(key);
     }
 
     /**
@@ -131,6 +225,16 @@ public interface DBBaseObject {
      */
     default void clearOriginalData() {
         CollectionUtil.clear(this.originalData());
+    }
+
+    /**
+     * 将当前数据提交为新的原始快照。
+     */
+    default void commitCurrentData() {
+        this.originalData().clear();
+        this.originalData().putAll(this.currentData());
+        this.clearChangedFlag();
+        this.setChanged(false);
     }
 
     /**
