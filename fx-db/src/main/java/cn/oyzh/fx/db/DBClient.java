@@ -75,6 +75,15 @@ public interface DBClient {
     boolean isReadonly();
 
     /**
+     * 查询表空间列表
+     *
+     * @return 表空间列表
+     */
+    default List<String> tableSpaces(){
+        return List.of();
+    }
+
+    /**
      * 查询模式列表
      *
      * @return 模式列表
