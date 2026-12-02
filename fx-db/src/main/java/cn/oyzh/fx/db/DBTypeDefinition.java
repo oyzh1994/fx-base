@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
@@ -20,7 +21,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-25
  */
-public interface DBTypeDefinition extends DBNameObject, DBSchemaObject {
+public interface DBTypeDefinition extends DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /*
      * 对象类型

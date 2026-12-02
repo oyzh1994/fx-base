@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
@@ -19,7 +20,7 @@ import java.math.BigInteger;
  * @author oyzh
  * @since 2026-10-21
  */
-public interface DBSequence extends DBNameObject, DBSchemaObject {
+public interface DBSequence extends DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /**
      * 获取最小值。

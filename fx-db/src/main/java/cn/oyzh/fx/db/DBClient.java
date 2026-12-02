@@ -93,6 +93,19 @@ public interface DBClient {
     }
 
     /**
+     * 查询指定库下的模式列表
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectSchemas()}；库与模式分层的数据库
+     * （如 PostgreSQL）需要覆盖该方法。
+     *
+     * @param database 库名称，为空时使用当前库
+     * @return 模式列表
+     */
+    default List<? extends DBSchema> selectSchemas(String database) {
+        return this.selectSchemas();
+    }
+
+    /**
      * 查询模式列表
      *
      * @return 模式列表
@@ -132,6 +145,20 @@ public interface DBClient {
     }
 
     /**
+     * 查询指定库、指定模式下的索引列表
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectSchemaIndexes(String)}；库与模式分层的数据库
+     * （如 PostgreSQL）需要覆盖该方法。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @return 索引列表
+     */
+    default List<? extends DBIndex> selectSchemaIndexes(String database, String scope) {
+        return this.selectSchemaIndexes(scope);
+    }
+
+    /**
      * 查询作用域下的触发器列表
      *
      * @param scope 库名称或者模式名称
@@ -142,6 +169,19 @@ public interface DBClient {
     }
 
     /**
+     * 查询指定库、指定模式下的触发器列表
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectSchemaTriggers(String)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @return 触发器列表
+     */
+    default List<? extends DBTrigger> selectSchemaTriggers(String database, String scope) {
+        return this.selectSchemaTriggers(scope);
+    }
+
+    /**
      * 查询作用域下的自定义类型列表
      *
      * @param scope 库名称或者模式名称
@@ -149,6 +189,19 @@ public interface DBClient {
      */
     default List<? extends DBTypeDefinition> selectSchemaTypes(String scope) {
         return List.of();
+    }
+
+    /**
+     * 查询指定库、指定模式下的自定义类型列表
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectSchemaTypes(String)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @return 类型列表
+     */
+    default List<? extends DBTypeDefinition> selectSchemaTypes(String database, String scope) {
+        return this.selectSchemaTypes(scope);
     }
 
     /**
@@ -163,6 +216,20 @@ public interface DBClient {
     }
 
     /**
+     * 查询索引定义（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectIndexDefinition(String, String)}。
+     *
+     * @param database  库名称，可为空
+     * @param scope     模式名称
+     * @param indexName 索引名称
+     * @return 索引定义
+     */
+    default String selectIndexDefinition(String database, String scope, String indexName) {
+        return this.selectIndexDefinition(scope, indexName);
+    }
+
+    /**
      * 查询触发器定义
      *
      * @param scope       库名称或者模式名称
@@ -171,6 +238,20 @@ public interface DBClient {
      */
     default String selectTriggerDefinition(String scope, String triggerName) {
         return null;
+    }
+
+    /**
+     * 查询触发器定义（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectTriggerDefinition(String, String)}。
+     *
+     * @param database    库名称，可为空
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @return 触发器定义
+     */
+    default String selectTriggerDefinition(String database, String scope, String triggerName) {
+        return this.selectTriggerDefinition(scope, triggerName);
     }
 
     /**
@@ -185,12 +266,39 @@ public interface DBClient {
     }
 
     /**
+     * 查询类型定义（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectTypeDefinition(String, String)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param typeName 类型名称
+     * @return 类型定义
+     */
+    default String selectTypeDefinition(String database, String scope, String typeName) {
+        return this.selectTypeDefinition(scope, typeName);
+    }
+
+    /**
      * 执行索引相关 SQL
      *
      * @param scope   库名称或者模式名称
      * @param sqlList SQL 列表
      */
     default void executeIndexSql(String scope, List<String> sqlList) {
+    }
+
+    /**
+     * 执行索引相关 SQL（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #executeIndexSql(String, List)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeIndexSql(String database, String scope, List<String> sqlList) {
+        this.executeIndexSql(scope, sqlList);
     }
 
     /**
@@ -203,12 +311,38 @@ public interface DBClient {
     }
 
     /**
+     * 执行触发器相关 SQL（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #executeTriggerSql(String, List)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeTriggerSql(String database, String scope, List<String> sqlList) {
+        this.executeTriggerSql(scope, sqlList);
+    }
+
+    /**
      * 执行类型相关 SQL
      *
      * @param scope   库名称或者模式名称
      * @param sqlList SQL 列表
      */
     default void executeTypeSql(String scope, List<String> sqlList) {
+    }
+
+    /**
+     * 执行类型相关 SQL（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #executeTypeSql(String, List)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeTypeSql(String database, String scope, List<String> sqlList) {
+        this.executeTypeSql(scope, sqlList);
     }
 
     /**
@@ -223,6 +357,20 @@ public interface DBClient {
     }
 
     /**
+     * 索引是否存在（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #existIndex(String, String)}。
+     *
+     * @param database  库名称，可为空
+     * @param scope     模式名称
+     * @param indexName 索引名称
+     * @return 是否存在
+     */
+    default boolean existIndex(String database, String scope, String indexName) {
+        return this.existIndex(scope, indexName);
+    }
+
+    /**
      * 触发器是否存在
      *
      * @param scope       库名称或者模式名称
@@ -231,6 +379,20 @@ public interface DBClient {
      */
     default boolean existTrigger(String scope, String triggerName) {
         return false;
+    }
+
+    /**
+     * 触发器是否存在（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #existTrigger(String, String)}。
+     *
+     * @param database    库名称，可为空
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @return 是否存在
+     */
+    default boolean existTrigger(String database, String scope, String triggerName) {
+        return this.existTrigger(scope, triggerName);
     }
 
     /**
@@ -245,6 +407,20 @@ public interface DBClient {
     }
 
     /**
+     * 类型是否存在（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #existType(String, String)}。
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param typeName 类型名称
+     * @return 是否存在
+     */
+    default boolean existType(String database, String scope, String typeName) {
+        return this.existType(scope, typeName);
+    }
+
+    /**
      * 删除触发器
      *
      * @param scope       库名称或者模式名称
@@ -255,6 +431,20 @@ public interface DBClient {
     }
 
     /**
+     * 删除触发器（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #dropTrigger(String, String, String)}。
+     *
+     * @param database    库名称，可为空
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @param tableName   表名称
+     */
+    default void dropTrigger(String database, String scope, String triggerName, String tableName) {
+        this.dropTrigger(scope, triggerName, tableName);
+    }
+
+    /**
      * 删除类型
      *
      * @param scope      库名称或者模式名称
@@ -262,6 +452,20 @@ public interface DBClient {
      * @param objectType 对象类型
      */
     default void dropType(String scope, String typeName, String objectType) {
+    }
+
+    /**
+     * 删除类型（指定库）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #dropType(String, String, String)}。
+     *
+     * @param database   库名称，可为空
+     * @param scope      模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     */
+    default void dropType(String database, String scope, String typeName, String objectType) {
+        this.dropType(scope, typeName, objectType);
     }
 
     /**
@@ -509,5 +713,34 @@ public interface DBClient {
      */
     default List<? extends DBTable> selectTablesSimple(String schema) {
         return List.of();
+    }
+
+    /**
+     * 查询表列表（简要信息）
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #selectTablesSimple(String)}；
+     * 库与模式分层的数据库（如 PostgreSQL）可覆写以限定所属库。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表列表
+     */
+    default List<? extends DBTable> selectTablesSimple(String database, String schema) {
+        return this.selectTablesSimple(schema);
+    }
+
+    /**
+     * 执行sql
+     * <p>
+     * 默认忽略库参数，直接复用 {@link #executeSql(String, String)}；
+     * 一个连接对应一个库的数据库（如 PostgreSQL）可覆写以切换库。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      sql
+     * @return 结果
+     */
+    default DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+        return this.executeSql(schema, sql);
     }
 }

@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.driver.JdbcConnectionInfo;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
@@ -56,6 +57,78 @@ public abstract class DBConnManager implements AutoCloseable {
      * 库连接
      */
     private final Map<String, Connection> connections = new ConcurrentHashMap<>();
+
+    /**
+     * 库+模式作用域连接，键由 {@link #scopeKey(String, String)} 生成
+     * <p>
+     * 部分数据库（如 PostgreSQL）一个连接只能对应一个库，模式只是连接上的
+     * search_path，因此库与模式需要作为联合键维护连接。
+     */
+    private final Map<String, Connection> scopeConnections = new ConcurrentHashMap<>();
+
+    /**
+     * 作用域连接键分隔符，避免库名与模式名拼接产生歧义
+     */
+    private static final String SCOPE_KEY_SEPARATOR = "\u0001";
+
+    /**
+     * 获取作用域连接键
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     * @return 作用域连接键
+     */
+    protected String scopeKey(String database, String schema) {
+        return (database == null ? "" : database) + SCOPE_KEY_SEPARATOR + (schema == null ? "" : schema);
+    }
+
+    /**
+     * 获取作用域连接
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 连接
+     */
+    public Connection getConnection(String database, String schema) {
+        return this.scopeConnections.get(this.scopeKey(database, schema));
+    }
+
+    /**
+     * 添加作用域连接
+     *
+     * @param database   库名称
+     * @param schema     模式名称
+     * @param connection 连接
+     */
+    public synchronized void addConnection(String database, String schema, Connection connection) {
+        Connection old = this.scopeConnections.put(this.scopeKey(database, schema), connection);
+        this.closeQuietly(old, connection);
+    }
+
+    /**
+     * 移除作用域连接
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public synchronized void removeConnection(String database, String schema) {
+        Connection old = this.scopeConnections.remove(this.scopeKey(database, schema));
+        this.closeQuietly(old, null);
+    }
+
+    /**
+     * 移除指定库的全部作用域连接
+     *
+     * @param database 库名称
+     */
+    public synchronized void removeConnections(String database) {
+        String prefix = (database == null ? "" : database) + SCOPE_KEY_SEPARATOR;
+        for (String key : new ArrayList<>(this.scopeConnections.keySet())) {
+            if (key.startsWith(prefix)) {
+                this.closeQuietly(this.scopeConnections.remove(key), null);
+            }
+        }
+    }
 
     /**
      * 添加连接
@@ -141,6 +214,13 @@ public abstract class DBConnManager implements AutoCloseable {
             }
         }
         this.connections.clear();
+        for (Connection connection : this.scopeConnections.values()) {
+            try {
+                connection.close();
+            } catch (SQLException ignored) {
+            }
+        }
+        this.scopeConnections.clear();
     }
 
     /**
@@ -292,6 +372,52 @@ public abstract class DBConnManager implements AutoCloseable {
     }
 
     /**
+     * 执行作用域连接（库+模式）
+     * <p>
+     * 部分数据库一个连接只能对应一个库，模式通过连接上的 search_path 生效，
+     * 因此库与模式需要一起作为连接的标识。
+     *
+     * @param database 库名称，为空时使用配置中的库
+     * @param schema   模式名称，可为空
+     * @return 结果
+     * @throws Exception 异常
+     */
+    public synchronized Connection connection(String database, String schema) throws Exception {
+        if (this.config == null) {
+            return null;
+        }
+        Connection connection = this.getConnection(database, schema);
+        if (!this.isValid(connection)) {
+            this.closeQuietly(connection, null);
+            connection = this.initConnection(database, schema, this.config.getUser(), this.config.getPassword());
+            if (connection != null) {
+                this.addConnection(database, schema, connection);
+                JulLog.info("initConnection for database {} schema {}", database, schema);
+            }
+        }
+        if (connection != null) {
+            connection.setAutoCommit(true);
+        }
+        return connection;
+    }
+
+    /**
+     * 执行新的作用域连接（库+模式），不缓存。
+     *
+     * @param database 库名称，为空时使用配置中的库
+     * @param schema   模式名称，可为空
+     * @return 结果
+     * @throws Exception 异常
+     */
+    public Connection newConnection(String database, String schema) throws Exception {
+        Connection connection = this.initConnection(database, schema, this.config.getUser(), this.config.getPassword());
+        if (connection != null) {
+            connection.setAutoCommit(true);
+        }
+        return connection;
+    }
+
+    /**
      * 使用动态加载的 JDBC Provider 创建连接。
      *
      * @param url   JDBC URL
@@ -332,6 +458,27 @@ public abstract class DBConnManager implements AutoCloseable {
      * @throws Exception 异常
      */
     public abstract Connection initConnection(String name, String user, String password) throws Exception;
+
+    /**
+     * 初始化作用域连接（库+模式）
+     * <p>
+     * 默认实现先按库创建连接，再设置模式；模式仅部分数据库（如 PostgreSQL）支持，
+     * 不支持模式的数据库可在子类中覆盖。
+     *
+     * @param database 库名称，为空时使用配置中的库
+     * @param schema   模式名称，可为空
+     * @param user     用户名
+     * @param password 密码
+     * @return 连接
+     * @throws Exception 异常
+     */
+    protected Connection initConnection(String database, String schema, String user, String password) throws Exception {
+        Connection connection = this.initConnection(database, user, password);
+        if (connection != null && StringUtil.isNotBlank(schema)) {
+            connection.setSchema(schema);
+        }
+        return connection;
+    }
 
     /**
      * 获取连接字符串

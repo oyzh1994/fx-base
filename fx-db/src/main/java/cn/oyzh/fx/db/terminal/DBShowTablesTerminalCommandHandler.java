@@ -43,7 +43,7 @@ public class DBShowTablesTerminalCommandHandler extends DBTerminalCommandHandler
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
             List<? extends DBTable> tables = terminal.getClient().selectTablesSimple(
-                    terminal.getDatabaseContext());
+                    terminal.getDbName(), terminal.getDatabaseContext());
             String output = tables.stream()
                     .map(DBTable::getName)
                     .collect(Collectors.joining(terminal.lineEndingText()));

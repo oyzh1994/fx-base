@@ -93,6 +93,20 @@ public abstract class DBTerminalPane extends TerminalPane {
     }
 
     /**
+     * 执行终端输入的 SQL
+     * <p>
+     * 库与模式分层的数据库可覆写该方法，把库上下文一并传给客户端。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param sql      SQL 语句
+     * @return 执行结果
+     */
+    protected DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+        return this.getClient().executeSql(database, schema, sql);
+    }
+
+    /**
      * 临时连接处理
      */
     protected void initByTemporary() {
@@ -143,7 +157,7 @@ public abstract class DBTerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema or database selected. Use 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<? extends DBQueryResult> results = this.getClient().executeSql(databaseContext, input);
+            DBQueryResults<? extends DBQueryResult> results = this.executeSql(this.getDbName(), databaseContext, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {

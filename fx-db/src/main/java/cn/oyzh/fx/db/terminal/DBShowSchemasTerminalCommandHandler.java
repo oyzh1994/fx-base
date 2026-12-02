@@ -42,7 +42,7 @@ public class DBShowSchemasTerminalCommandHandler extends DBTerminalCommandHandle
     public TerminalExecuteResult execute(TerminalCommand command, DBTerminalPane terminal) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            List<? extends DBSchema> schemas = terminal.getClient().selectSchemas();
+            List<? extends DBSchema> schemas = terminal.getClient().selectSchemas(terminal.getDbName());
             String output = schemas.stream()
                     .map(DBSchema::getName)
                     .collect(Collectors.joining(terminal.lineEndingText()));
