@@ -3,9 +3,9 @@ package cn.oyzh.fx.plus.controls.svg;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ResourceUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.common.xml.XMLDocument;
-import cn.oyzh.common.xml.XMLElement;
-import cn.oyzh.common.xml.XMLReader;
+import cn.oyzh.common.xml.XmlDocument;
+import cn.oyzh.common.xml.XmlElement;
+import cn.oyzh.common.xml.XmlReader;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 
@@ -53,15 +53,15 @@ public class SVGLoader {
         String svgStrokeWidth = null;
         //        String svgWidth = null;
         //        String svgHeight = null;
-        try (XMLReader reader = new XMLReader()) {
+        try (XmlReader reader = new XmlReader()) {
             // 解析内容
-            XMLDocument document = reader.read(u.openStream());
-            XMLElement root = document.getRootElement();
+            XmlDocument document = reader.read(u.openStream());
+            XmlElement root = document.getRootElement();
             //            svgWidth = root.attributeValue("width");
             //            svgHeight = root.attributeValue("height");
-            Iterator<XMLElement> iterator = root.elementIterator("path");
+            Iterator<XmlElement> iterator = root.elementIterator("path");
             if (iterator == null || !iterator.hasNext()) {
-                XMLElement element = root.element("g");
+                XmlElement element = root.element("g");
                 if (element != null) {
                     iterator = element.elementIterator("path");
                 }
@@ -70,7 +70,7 @@ public class SVGLoader {
             if (iterator != null) {
                 boolean first = true;
                 while (iterator.hasNext()) {
-                    XMLElement element = iterator.next();
+                    XmlElement element = iterator.next();
                     String d = element.attributeValue("d");
                     if (StringUtil.isNotBlank(d)) {
                         if (first) {
@@ -192,13 +192,13 @@ public class SVGLoader {
     //        return null;
     //    }
     //    String svgPath = null;
-    //    try (XMLReader reader = new XMLReader()) {
+    //    try (XmlReader reader = new XmlReader()) {
     //        // 解析内容
-    //        XMLDocument document = reader.read(u.openStream());
-    //        XMLElement root = document.getRootElement();
-    //        Iterator<XMLElement> iterator = root.elementIterator("path");
+    //        XmlDocument document = reader.read(u.openStream());
+    //        XmlElement root = document.getRootElement();
+    //        Iterator<XmlElement> iterator = root.elementIterator("path");
     //        if (iterator == null || !iterator.hasNext()) {
-    //            XMLElement element = root.element("g");
+    //            XmlElement element = root.element("g");
     //            if (element != null) {
     //                iterator = element.elementIterator("path");
     //            }
@@ -207,7 +207,7 @@ public class SVGLoader {
     //        if (iterator != null) {
     //            boolean first = true;
     //            while (iterator.hasNext()) {
-    //                XMLElement element = iterator.next();
+    //                XmlElement element = iterator.next();
     //                String d = element.attributeValue("d");
     //                if (StringUtil.isNotBlank(d)) {
     //                    if (first) {
