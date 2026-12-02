@@ -43,7 +43,7 @@ public class DBShowDatabasesTerminalCommandHandler extends DBTerminalCommandHand
     public TerminalExecuteResult execute(TerminalCommand command, DBTerminalPane terminal) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            List<? extends DBDatabase> databases = terminal.getClient().selectDatabses();
+            List<? extends DBDatabase> databases = terminal.getClient().selectDatabases();
             String output = databases.stream()
                     .map(DBDatabase::getName)
                     .collect(Collectors.joining(terminal.lineEndingText()));

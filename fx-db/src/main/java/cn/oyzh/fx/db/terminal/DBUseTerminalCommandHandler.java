@@ -47,7 +47,7 @@ public class DBUseTerminalCommandHandler extends DBTerminalCommandHandler<Termin
         terminal.setDbName(database);
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            List<? extends DBDatabase> databases = terminal.getClient().selectDatabses();
+            List<? extends DBDatabase> databases = terminal.getClient().selectDatabases();
             List<? extends DBSchema> schemas = terminal.getClient().selectSchemas();
             List<String> dbs1 = databases.stream().map(DBDatabase::getName).toList();
             List<String> dbs2 = schemas.stream().map(DBSchema::getName).toList();

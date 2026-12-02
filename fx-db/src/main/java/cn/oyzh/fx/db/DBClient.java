@@ -79,7 +79,7 @@ public interface DBClient {
      *
      * @return 表空间列表
      */
-    default List<String> tableSpaces(){
+    default List<String> tableSpaces() {
         return List.of();
     }
 
@@ -97,7 +97,7 @@ public interface DBClient {
      *
      * @return 模式列表
      */
-    default List<? extends DBDatabase> selectDatabses() {
+    default List<? extends DBDatabase> selectDatabases() {
         return List.of();
     }
 
@@ -302,6 +302,15 @@ public interface DBClient {
     }
 
     /**
+     * 查询支持的字符集列表
+     *
+     * @return 字符集列表
+     */
+    default List<String> charsets() {
+        return List.of();
+    }
+
+    /**
      * 获取数据库方言
      *
      * @return 方言
@@ -400,6 +409,15 @@ public interface DBClient {
             results.close();
             throw ex;
         }
+    }
+
+    /**
+     * 查询客户端字符集
+     *
+     * @return 字符集
+     */
+    default String selectClientCharacter() {
+        return "utf-8";
     }
 
     /**
