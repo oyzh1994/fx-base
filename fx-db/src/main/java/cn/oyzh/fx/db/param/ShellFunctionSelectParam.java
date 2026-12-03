@@ -1,12 +1,14 @@
 package cn.oyzh.fx.db.param;
 
+import cn.oyzh.fx.db.DBScope;
+
 /**
  * 函数查询参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellFunctionSelectParam {
+public class ShellFunctionSelectParam implements DBScope {
 
     /**
      * 是否查询完整信息

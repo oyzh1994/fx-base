@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -25,7 +26,7 @@ public class ShellTableCreateParam<
         K extends   DBCheck, KS extends DBObjectList<K>,
         I extends   DBIndex, IS extends DBObjectList<I>,
         G extends   DBTrigger, GS extends DBObjectList<G>,
-        F extends   DBForeignKey, FS extends DBObjectList<F>> {
+        F extends   DBForeignKey, FS extends DBObjectList<F>> implements DBScope {
 
     /**
      * 表
@@ -73,6 +74,21 @@ public class ShellTableCreateParam<
      */
     public String getSchema() {
         return this.table.getSchema();
+    }
+
+    @Override
+    public void setSchema(String schema) {
+        this.table.setSchema(schema);
+    }
+
+    @Override
+    public String getDbName() {
+        return this.table.getDbName();
+    }
+
+    @Override
+    public void setDbName(String dbName) {
+        this.table.setDbName(dbName);
     }
 
     /**

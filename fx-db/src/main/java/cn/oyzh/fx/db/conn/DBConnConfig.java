@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.conn;
 
 /**
  * 数据库连接配置，保存连接所需的地址、认证及代理等信息

@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBScope;
 
 /**
  * 序列创建参数
@@ -8,7 +9,7 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellSequenceCreateParam<T extends DBName> {
+public class ShellSequenceCreateParam<T extends DBName> implements DBScope {
 
     /**
      * 库名称

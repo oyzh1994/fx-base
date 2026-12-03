@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBScope;
 
 /**
  * 触发器查询参数
@@ -9,7 +10,7 @@ import cn.oyzh.common.util.StringUtil;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTriggerSelectParam {
+public class ShellTriggerSelectParam implements DBScope {
 
     /**
      * 是否查询完整信息

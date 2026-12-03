@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.param;
 
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
@@ -9,7 +10,7 @@ import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordInsertParam<K extends DBRecordPrimaryKey<?>> {
+public class ShellRecordInsertParam<K extends DBRecordPrimaryKey<?>> implements DBScope {
 
     /**
      * 库名称

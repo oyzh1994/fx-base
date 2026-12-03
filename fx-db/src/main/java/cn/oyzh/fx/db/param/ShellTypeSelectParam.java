@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBScope;
 
 /**
  * 类型查询参数
@@ -9,7 +10,7 @@ import cn.oyzh.common.util.StringUtil;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTypeSelectParam {
+public class ShellTypeSelectParam implements DBScope {
 
     /**
      * 库名称

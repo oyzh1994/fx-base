@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.param;
 
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordSelectParam<C extends DBColumn, K> {
+public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
 
     /**
      * 起始位置
