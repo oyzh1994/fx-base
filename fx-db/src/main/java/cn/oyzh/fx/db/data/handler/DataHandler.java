@@ -1,16 +1,18 @@
 package cn.oyzh.fx.db.data.handler;
 
 
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 /**
@@ -80,6 +82,10 @@ public abstract class DataHandler implements DataAction {
      * 遇到错误时继续
      */
     protected boolean continueWithErrors = true;
+
+    public DataHandler(DBDialect dialect) {
+        this.dialect = dialect;
+    }
 
     /**
      * 设置中断
@@ -386,5 +392,77 @@ public abstract class DataHandler implements DataAction {
      */
     public void setContinueWithErrors(boolean continueWithErrors) {
         this.continueWithErrors = continueWithErrors;
+    }
+
+    /**
+     * 模式名称
+     */
+    protected String schema;
+
+    /**
+     * 库名称
+     */
+    protected String dbName;
+
+    /**
+     * 方言
+     */
+    protected DBDialect dialect;
+
+    /**
+     * 获取方言。
+     *
+     * @return 方言
+     */
+    public DBDialect getDialect() {
+        return dialect;
+    }
+
+    /**
+     * 设置模式
+     *
+     * @param schema 模式
+     */
+    public void setSchema(String schema) {
+        this.schema = schema;
+    }
+
+    /**
+     * 获取模式
+     *
+     * @return 结果
+     */
+    public String getSchema() {
+        return schema;
+    }
+
+    /**
+     * 设置库名称
+     *
+     * @param dbName 库名称
+     */
+    public void setDbName(String dbName) {
+        this.dbName = dbName;
+    }
+
+    /**
+     * 获取库名称
+     *
+     * @return 结果
+     */
+    public String getDbName() {
+        return dbName;
+    }
+
+    /**
+     * 获取名称
+     *
+     * @return 结果
+     */
+    public String getName() {
+        if (this.dbName != null && this.schema != null) {
+            return DBUtil.wrap(this.dbName, this.schema, this.dialect);
+        }
+        return this.dbName == null ? this.schema : this.dbName;
     }
 }

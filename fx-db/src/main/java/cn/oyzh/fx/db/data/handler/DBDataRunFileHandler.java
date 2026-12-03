@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.data.handler;
 
 import cn.oyzh.fx.db.DBDialect;
+
 import cn.oyzh.fx.db.data.DataBatchInsertable;
 
 import java.io.File;
@@ -16,9 +17,13 @@ import java.util.List;
 public abstract class DBDataRunFileHandler<D> extends DataRunFileHandler implements DataBatchInsertable<D> {
 
     /**
-     * 库名称
+     * 构造数据处理器
+     *
+     * @param dialect 数据库方言
      */
-    protected String dbName;
+    public DBDataRunFileHandler(DBDialect dialect) {
+        super(dialect);
+    }
 
     /**
      * 文件
@@ -34,20 +39,6 @@ public abstract class DBDataRunFileHandler<D> extends DataRunFileHandler impleme
      * 批量限制
      */
     protected int batchLimit = 50;
-
-    /**
-     * 方言
-     */
-    protected DBDialect dialect;
-
-    /**
-     * 构造数据库文件运行处理器
-     *
-     * @param dbName 库名称
-     */
-    public DBDataRunFileHandler(String dbName) {
-        this.dbName = dbName;
-    }
 
     /**
      * 设置文件
@@ -71,24 +62,6 @@ public abstract class DBDataRunFileHandler<D> extends DataRunFileHandler impleme
             this.insertList = new ArrayList<>();
         }
         return this.insertList;
-    }
-
-    /**
-     * 获取数据库名称。
-     *
-     * @return 数据库名称
-     */
-    public String getDbName() {
-        return dbName;
-    }
-
-    /**
-     * 设置数据库名称。
-     *
-     * @param dbName 数据库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
     }
 
     /**
@@ -135,24 +108,6 @@ public abstract class DBDataRunFileHandler<D> extends DataRunFileHandler impleme
      */
     public void setInsertLimit(int insertLimit) {
         this.insertLimit = insertLimit;
-    }
-
-    /**
-     * 获取方言。
-     *
-     * @return 方言
-     */
-    public DBDialect getDialect() {
-        return dialect;
-    }
-
-    /**
-     * 设置方言。
-     *
-     * @param dialect 方言
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
     }
 
 }

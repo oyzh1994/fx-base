@@ -4,8 +4,8 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.plus.font.FontManager;
@@ -314,13 +314,13 @@ public class DBUtil {
     /**
      * 包装
      *
-     * @param dbName    库名称
-     * @param tableName 表名称
-     * @param dialect   方言
+     * @param mainName 主名称
+     * @param subName  子名称
+     * @param dialect  方言
      * @return 结果
      */
-    public static String wrap(String dbName, String tableName, DBDialect dialect) {
-        return wrap(dbName, dialect) + "." + wrap(tableName, dialect);
+    public static String wrap(String mainName, String subName, DBDialect dialect) {
+        return wrap(mainName, dialect) + "." + wrap(subName, dialect);
     }
 
     /**

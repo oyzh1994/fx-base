@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.data.handler;
 
-
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.DataBatchInsertable;
 
 import java.util.ArrayList;
@@ -15,9 +15,13 @@ import java.util.List;
 public abstract class DBDataImportHandler<D> extends DataImportHandler implements DataBatchInsertable<D> {
 
     /**
-     * 名称
+     * 构造数据处理器
+     *
+     * @param dialect 数据库方言
      */
-    protected String name;
+    public DBDataImportHandler(DBDialect dialect) {
+        super(dialect);
+    }
 
     /**
      * 文件类型
@@ -42,15 +46,6 @@ public abstract class DBDataImportHandler<D> extends DataImportHandler implement
      * 批量处理限制
      */
     protected int batchLimit = 50;
-
-    /**
-     * 构造数据库数据导入处理器
-     *
-     * @param name 名称
-     */
-    public DBDataImportHandler(String name) {
-        this.name = name;
-    }
 
     /**
      * 是否sql类型
@@ -117,24 +112,6 @@ public abstract class DBDataImportHandler<D> extends DataImportHandler implement
             this.insertList = new ArrayList<>();
         }
         return this.insertList;
-    }
-
-    /**
-     * 获取名称。
-     *
-     * @return 名称
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * 设置名称。
-     *
-     * @param name 名称
-     */
-    public void setName(String name) {
-        this.name = name;
     }
 
     /**

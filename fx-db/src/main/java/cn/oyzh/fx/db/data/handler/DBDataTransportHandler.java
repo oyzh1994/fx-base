@@ -7,7 +7,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 数据库数据传输处理器抽象基类，负责在来源库与目标库之间传输数据
+ * 数据库数据传输处理器抽象基类，负责在来源与目标作用域之间传输数据。
+ * 库型数据库使用 dbName（sourceDatabase/targetDatabase），模式型数据库使用 schema（sourceSchema/targetSchema）。
  *
  * @author oyzh
  * @since 2026-09-01
@@ -15,14 +16,26 @@ import java.util.List;
 public abstract class DBDataTransportHandler<D> extends DataTransportHandler implements DataBatchInsertable<D> {
 
     /**
-     * 来源库
+     * 来源库名称，库型数据库（MySQL、MariaDB、MongoDB、SQLite、H2 等）使用；
+     * 模式型数据库（PostgreSQL、Oracle、DB2、SQL Server、达梦等）使用 {@link #sourceSchema}
      */
     protected String sourceDatabase;
 
     /**
-     * 目标库
+     * 目标库名称，库型数据库（MySQL、MariaDB、MongoDB、SQLite、H2 等）使用；
+     * 模式型数据库（PostgreSQL、Oracle、DB2、SQL Server、达梦等）使用 {@link #targetSchema}
      */
     protected String targetDatabase;
+
+    /**
+     * 来源模式名称，模式型数据库使用
+     */
+    protected String sourceSchema;
+
+    /**
+     * 目标模式名称，模式型数据库使用
+     */
+    protected String targetSchema;
 
     /**
      * 插入限制，insertLimit/batchLimit=连接数，mysql默认是151，尽量不要超过连接数
@@ -38,11 +51,6 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
      * 批量限制
      */
     protected int batchLimit = 50;
-
-    /**
-     * 方言
-     */
-    protected DBDialect dialect;
 
     /**
      * 插入集合
@@ -78,7 +86,7 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
      * @param dialect 数据库方言
      */
     public DBDataTransportHandler(DBDialect dialect) {
-        this.dialect = dialect;
+        super(dialect);
     }
 
     /**
@@ -115,6 +123,42 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
      */
     public void setTargetDatabase(String targetDatabase) {
         this.targetDatabase = targetDatabase;
+    }
+
+    /**
+     * 获取来源模式。
+     *
+     * @return 来源模式
+     */
+    public String getSourceSchema() {
+        return sourceSchema;
+    }
+
+    /**
+     * 设置来源模式。
+     *
+     * @param sourceSchema 来源模式
+     */
+    public void setSourceSchema(String sourceSchema) {
+        this.sourceSchema = sourceSchema;
+    }
+
+    /**
+     * 获取目标模式。
+     *
+     * @return 目标模式
+     */
+    public String getTargetSchema() {
+        return targetSchema;
+    }
+
+    /**
+     * 设置目标模式。
+     *
+     * @param targetSchema 目标模式
+     */
+    public void setTargetSchema(String targetSchema) {
+        this.targetSchema = targetSchema;
     }
 
     /**
@@ -161,24 +205,6 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
      */
     public void setBatchLimit(int batchLimit) {
         this.batchLimit = batchLimit;
-    }
-
-    /**
-     * 获取方言。
-     *
-     * @return 方言
-     */
-    public DBDialect getDialect() {
-        return dialect;
-    }
-
-    /**
-     * 设置方言。
-     *
-     * @param dialect 方言
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
     }
 
 }

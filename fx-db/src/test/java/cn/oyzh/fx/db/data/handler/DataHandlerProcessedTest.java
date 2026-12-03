@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.data.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -132,6 +133,10 @@ public class DataHandlerProcessedTest {
     private static class TestDataHandler extends DataHandler {
 
         private long checkDelayMillis;
+
+        private TestDataHandler() {
+            super(DBDialect.MYSQL);
+        }
 
         @Override
         protected void doActionInternal() throws Exception {

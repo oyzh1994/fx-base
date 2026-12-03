@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.data.handler;
 
+import cn.oyzh.fx.db.DBDialect;
+
 
 /**
  * 数据库数据导出处理器抽象基类，负责按指定文件类型导出数据
@@ -10,9 +12,13 @@ package cn.oyzh.fx.db.data.handler;
 public abstract class DBDataExportHandler extends DataExportHandler {
 
     /**
-     * 名称
+     * 构造数据处理器
+     *
+     * @param dialect 数据库方言
      */
-    protected String name;
+    public DBDataExportHandler(DBDialect dialect) {
+        super(dialect);
+    }
 
     /**
      * 文件类型
@@ -25,15 +31,6 @@ public abstract class DBDataExportHandler extends DataExportHandler {
      * 查询限制
      */
     protected int queryLimit = 1000;
-
-    /**
-     * 构造数据库数据导出处理器
-     *
-     * @param name 名称
-     */
-    public DBDataExportHandler( String name) {
-        this.name = name;
-    }
 
     /**
      * 是否sql类型
@@ -123,24 +120,6 @@ public abstract class DBDataExportHandler extends DataExportHandler {
      */
     public boolean isJsType() {
         return "js".equalsIgnoreCase(this.fileType);
-    }
-
-    /**
-     * 获取名称。
-     *
-     * @return 名称
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * 设置名称。
-     *
-     * @param name 名称
-     */
-    public void setName(String name) {
-        this.name = name;
     }
 
     /**

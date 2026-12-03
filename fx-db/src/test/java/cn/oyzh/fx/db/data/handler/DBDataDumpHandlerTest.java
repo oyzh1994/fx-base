@@ -54,7 +54,8 @@ public class DBDataDumpHandlerTest {
         private final List<Integer> processedValues = new ArrayList<>();
 
         private TestDBDataDumpHandler() {
-            super("test", DBDialect.MYSQL);
+            super(DBDialect.MYSQL);
+            super.setDbName("test");
         }
 
         private void handle(Exception ex) throws Exception {

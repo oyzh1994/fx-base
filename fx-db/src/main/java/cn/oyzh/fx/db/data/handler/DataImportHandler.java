@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.data.handler;
 
+import cn.oyzh.fx.db.DBDialect;
+
 /**
  * 数据导入处理器抽象基类，定义导入执行入口
  *
@@ -8,5 +10,8 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataImportHandler extends DataHandler {
 
+    public DataImportHandler(DBDialect dialect) {
+        super(dialect);
+    }
 }
 

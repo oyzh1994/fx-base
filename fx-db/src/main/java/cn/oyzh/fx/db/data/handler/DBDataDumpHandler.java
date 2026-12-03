@@ -22,11 +22,6 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
     protected Byte dataType;
 
     /**
-     * 库名称
-     */
-    protected String dbName;
-
-    /**
      * 转储文件
      */
     protected File dumpFile;
@@ -53,19 +48,12 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
     protected int queryLimit = 1000;
 
     /**
-     * 方言
-     */
-    protected DBDialect dialect;
-
-    /**
      * 构造数据库数据转储处理器
      *
-     * @param dbName  库名称
      * @param dialect 数据库方言
      */
-    public DBDataDumpHandler(String dbName,DBDialect dialect) {
-        this.dbName = dbName;
-        this.dialect = dialect;
+    public DBDataDumpHandler(DBDialect dialect) {
+        super(dialect);
     }
 
     /**
@@ -128,24 +116,6 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
      */
     public void setDataType(Byte dataType) {
         this.dataType = dataType;
-    }
-
-    /**
-     * 获取数据库名称。
-     *
-     * @return 数据库名称
-     */
-    public String getDbName() {
-        return dbName;
-    }
-
-    /**
-     * 设置数据库名称。
-     *
-     * @param dbName 数据库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
     }
 
     /**
@@ -244,21 +214,4 @@ public abstract class DBDataDumpHandler extends DataDumpHandler {
         return this;
     }
 
-    /**
-     * 获取方言。
-     *
-     * @return 方言
-     */
-    public DBDialect getDialect() {
-        return dialect;
-    }
-
-    /**
-     * 设置方言。
-     *
-     * @param dialect 方言
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
-    }
 }

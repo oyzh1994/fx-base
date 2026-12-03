@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.data.handler;
 
+import cn.oyzh.fx.db.DBDialect;
+
 /**
  * 文件运行处理器抽象基类，定义文件执行入口
  *
@@ -8,5 +10,8 @@ package cn.oyzh.fx.db.data.handler;
  */
 public abstract class DataRunFileHandler extends DataHandler {
 
+    public DataRunFileHandler(DBDialect dialect) {
+        super(dialect);
+    }
 }
 
