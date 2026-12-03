@@ -79,7 +79,13 @@ public abstract class DBConnManager implements AutoCloseable {
      * @return 作用域连接键
      */
     protected String scopeKey(String database, String schema) {
-        return (database == null ? "" : database) + SCOPE_KEY_SEPARATOR + (schema == null ? "" : schema);
+        if (database == null) {
+            return schema;
+        }
+        if (schema == null) {
+            return database;
+        }
+        return database + SCOPE_KEY_SEPARATOR + schema;
     }
 
     /**

@@ -625,6 +625,72 @@ public interface DBClient {
     }
 
     /**
+     * 查询建序列语句
+     *
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @return 建函数语句
+     */
+    default String showCreateSequence(String schema, String sequenceName) {
+        return this.showCreateSequence(null, schema, sequenceName);
+    }
+
+    /**
+     * 查询建序列语句
+     *
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @param database     库名称
+     * @return 建函数语句
+     */
+    default String showCreateSequence(String database, String schema, String sequenceName) {
+        return null;
+    }
+
+    /**
+     * 查询序列
+     *
+     * @param schema 模式
+     * @return 结果
+     */
+    default List<? extends DBSequence> selectSequencesSimple(String schema) {
+        return this.selectSequencesSimple(null, schema);
+    }
+
+    /**
+     * 查询序列
+     *
+     * @param database 数据库
+     * @param schema   模式
+     * @return 结果
+     */
+    default List<? extends DBSequence> selectSequencesSimple(String database, String schema) {
+        return List.of();
+    }
+
+    /**
+     * 克隆序列
+     *
+     * @param schema          模式
+     * @param sequenceName    序列名称
+     * @param newSequenceName 新序列名称
+     */
+    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
+        this.cloneSequence(null, schema, sequenceName, newSequenceName);
+    }
+
+    /**
+     * 克隆序列
+     *
+     * @param database        数据库
+     * @param schema          模式
+     * @param sequenceName    序列名称
+     * @param newSequenceName 新序列名称
+     */
+    default void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
+    }
+
+    /**
      * 打印sql
      *
      * @param sql sql
