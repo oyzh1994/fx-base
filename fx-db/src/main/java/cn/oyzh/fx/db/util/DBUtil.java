@@ -5,6 +5,7 @@ import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -617,5 +618,42 @@ public class DBUtil {
             }
         }
         return conditions.toString();
+    }
+
+    public static DBScope parseScope(String scope) {
+        String[] arr = scope.split("\\.");
+        if (arr.length == 0) {
+            return DBScope.EMPTY;
+        }
+        String schema;
+        String dbName;
+        if (arr.length == 1) {
+            dbName = schema = arr[0].trim();
+        } else {
+            dbName = arr[0].trim();
+            schema = arr[1].trim();
+        }
+        return new DBScope() {
+
+            @Override
+            public String getSchema() {
+                return schema;
+            }
+
+            @Override
+            public void setSchema(String schema) {
+
+            }
+
+            @Override
+            public String getDbName() {
+                return dbName;
+            }
+
+            @Override
+            public void setDbName(String dbName) {
+
+            }
+        };
     }
 }

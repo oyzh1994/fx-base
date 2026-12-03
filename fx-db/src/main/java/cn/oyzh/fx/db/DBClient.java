@@ -1,6 +1,8 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -691,6 +693,51 @@ public interface DBClient {
     }
 
     /**
+     * 查询主键字段名称
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 主键字段名称
+     */
+    default List<String> selectPrimaryKeys(String schema, String tableName) {
+        return this.selectPrimaryKeys(null, schema, tableName);
+    }
+
+
+    /**
+     * 查询主键字段名称
+     *
+     * @param dbName    数据库名称
+     * @param tableName 表名称
+     * @return 主键字段名称
+     */
+    default List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
+        return List.of();
+    }
+
+    /**
+     * 判断表是否存在主键
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 是否存在主键
+     */
+    default boolean existPrimaryKey(String schema, String tableName) {
+        return this.existPrimaryKey(null, schema, tableName);
+    }
+
+    /**
+     * 判断表是否存在主键
+     *
+     * @param dbName    数据库名称
+     * @param tableName 表名称
+     * @return 是否存在主键
+     */
+    default boolean existPrimaryKey(String dbName, String schema, String tableName) {
+        return CollectionUtil.isNotEmpty(this.selectPrimaryKeys(dbName, schema, tableName));
+    }
+
+    /**
      * 打印sql
      *
      * @param sql sql
@@ -808,5 +855,28 @@ public interface DBClient {
      */
     default DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
         return this.executeSql(schema, sql);
+    }
+
+    /**
+     * 查询指定模式中对象的字段。
+     *
+     * @param schema     模式名称
+     * @param objectName 表或视图名称
+     * @return 字段列表
+     */
+    default List<? extends DBColumn> selectColumns(String schema, String objectName) {
+        return this.selectColumns(null, schema, objectName);
+    }
+
+    /**
+     * 查询指定模式中对象的字段。
+     *
+     * @param dbName     数据库名称
+     * @param schema     模式名称
+     * @param objectName 表或视图名称
+     * @return 字段列表
+     */
+    default List<? extends DBColumn> selectColumns(String dbName, String schema, String objectName) {
+        return List.of();
     }
 }
