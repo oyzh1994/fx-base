@@ -325,6 +325,25 @@ public class DBUtil {
     }
 
     /**
+     * 包装
+     *
+     * @param dbName   数据库
+     * @param schema   模式
+     * @param mainName 子名称
+     * @param dialect  方言
+     * @return 结果
+     */
+    public static String wrap(String dbName, String schema, String mainName, DBDialect dialect) {
+        if (dbName == null) {
+            return wrap(schema, mainName, dialect);
+        }
+        if (schema == null) {
+            return wrap(dbName, mainName, dialect);
+        }
+        return wrap(dbName, dialect) + "." + wrap(schema, dialect) + "." + wrap(mainName, dialect);
+    }
+
+    /**
      * 包装数据
      *
      * @param val     数据

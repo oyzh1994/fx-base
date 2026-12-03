@@ -5,11 +5,11 @@ import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.List;
@@ -23,10 +23,10 @@ import java.util.List;
 public class ShellTableCreateParam<
         T extends DBTable,
         C extends DBColumn, CS extends DBColumns<C>,
-        K extends   DBCheck, KS extends DBObjectList<K>,
-        I extends   DBIndex, IS extends DBObjectList<I>,
-        G extends   DBTrigger, GS extends DBObjectList<G>,
-        F extends   DBForeignKey, FS extends DBObjectList<F>> implements DBScope {
+        K extends DBCheck, KS extends DBObjectList<K>,
+        I extends DBIndex, IS extends DBObjectList<I>,
+        G extends DBTrigger, GS extends DBObjectList<G>,
+        F extends DBForeignKey, FS extends DBObjectList<F>> extends DBScopeBase {
 
     /**
      * 表
@@ -58,6 +58,11 @@ public class ShellTableCreateParam<
      */
     private FS foreignKeys;
 
+    public ShellTableCreateParam(T table) {
+        super(table.getDbName(), table.getSchema());
+        this.table=table;
+    }
+
     /**
      * 获取库名称
      *
@@ -72,32 +77,8 @@ public class ShellTableCreateParam<
      *
      * @return 模式名称
      */
-    public String getSchema() {
-        return this.table.getSchema();
-    }
-
-    @Override
-    public void setSchema(String schema) {
-        this.table.setSchema(schema);
-    }
-
-    @Override
-    public String getDbName() {
-        return this.table.getDbName();
-    }
-
-    @Override
-    public void setDbName(String dbName) {
-        this.table.setDbName(dbName);
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
     public String schema() {
-        return this.table.getSchema();
+        return this.getSchema();
     }
 
     /**

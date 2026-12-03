@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.param;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBName;
 
 /**
@@ -8,5 +9,9 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellFunctionAlertParam<T extends DBName> extends ShellFunctionCreateParam<T> {
+public class ShellFunctionAlertParam<T extends DBFunction> extends ShellFunctionCreateParam<T> {
+
+    public ShellFunctionAlertParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
 }

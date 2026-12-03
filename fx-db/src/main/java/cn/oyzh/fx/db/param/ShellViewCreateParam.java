@@ -1,7 +1,7 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBScopeBase;
+import cn.oyzh.fx.db.DBView;
 
 /**
  * 视图创建参数
@@ -9,17 +9,7 @@ import cn.oyzh.fx.db.DBScope;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellViewCreateParam<T extends DBName> implements DBScope {
-
-    /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 模式名称
-     */
-    private String schema;
+public class ShellViewCreateParam<T extends DBView> extends DBScopeBase {
 
     /**
      * 视图
@@ -28,53 +18,12 @@ public class ShellViewCreateParam<T extends DBName> implements DBScope {
 
     /**
      * 构造视图创建参数
-     */
-    public ShellViewCreateParam() {
-    }
-
-    /**
-     * 构造视图创建参数
      *
      * @param view 视图
      */
     public ShellViewCreateParam(T view) {
+        super(view.getDbName(), view.getSchema());
         this.view = view;
-    }
-
-    /**
-     * 获取库名称
-     *
-     * @return 库名称
-     */
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return this.schema;
-    }
-
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
     }
 
     /**
@@ -84,6 +33,15 @@ public class ShellViewCreateParam<T extends DBName> implements DBScope {
      */
     public T getView() {
         return this.view;
+    }
+
+    /**
+     * 获取视图
+     *
+     * @return 视图
+     */
+    public <V extends DBView> V view() {
+        return (V) this.view;
     }
 
     /**

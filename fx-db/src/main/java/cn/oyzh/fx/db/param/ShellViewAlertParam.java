@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBView;
 
 /**
  * 视图修改参数
@@ -8,13 +9,7 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellViewAlertParam<T extends DBName> extends ShellViewCreateParam<T> {
-
-    /**
-     * 构造视图修改参数
-     */
-    public ShellViewAlertParam() {
-    }
+public class ShellViewAlertParam<T extends DBView> extends ShellViewCreateParam<T> {
 
     /**
      * 构造视图修改参数

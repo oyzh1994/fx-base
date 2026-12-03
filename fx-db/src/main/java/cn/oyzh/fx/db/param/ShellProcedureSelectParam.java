@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBScopeBase;
 
 /**
  * 过程查询参数
@@ -8,22 +8,12 @@ import cn.oyzh.fx.db.DBScope;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellProcedureSelectParam implements DBScope {
+public class ShellProcedureSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
      */
     private boolean full;
-
-    /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 模式名称
-     */
-    private String schema;
 
     /**
      * 过程名称
@@ -32,27 +22,10 @@ public class ShellProcedureSelectParam implements DBScope {
 
     /**
      * 构造过程查询参数
-     */
-    public ShellProcedureSelectParam() {
-    }
-
-    /**
-     * 构造过程查询参数
      *
-     * @param procedureName 过程名称
      */
-    public ShellProcedureSelectParam(String procedureName) {
-        this.procedureName = procedureName;
-    }
-
-    /**
-     * 构造过程查询参数
-     *
-     * @param scope ('作用域名称（库名称或模式名称）', '过程名称')
-     */
-    public ShellProcedureSelectParam(String scope, String procedureName) {
-        this.dbName = scope;
-        this.schema = scope;
+    public ShellProcedureSelectParam(String dbName, String schema, String procedureName) {
+        super(dbName, schema);
         this.procedureName = procedureName;
     }
 
@@ -72,42 +45,6 @@ public class ShellProcedureSelectParam implements DBScope {
      */
     public void setFull(boolean full) {
         this.full = full;
-    }
-
-    /**
-     * 获取库名称
-     *
-     * @return 库名称
-     */
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return this.schema;
-    }
-
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
     }
 
     /**

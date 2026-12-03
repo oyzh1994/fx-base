@@ -1,8 +1,9 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
 import java.util.List;
 
@@ -15,7 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
+public class ShellRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
 
     /**
      * 起始位置
@@ -26,16 +27,6 @@ public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
      * 查询条数
      */
     private Long limit;
-
-    /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 模式名称
-     */
-    private String schema;
 
     /**
      * 表或集合名称
@@ -64,20 +55,16 @@ public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
 
     /**
      * 构造记录查询参数
-     */
-    public ShellRecordSelectParam() {
-    }
-
-    /**
-     * 构造记录查询参数
      *
-     * @param scope     作用域名称（库名称或模式名称）
      * @param tableName 表或集合名称
      */
-    public ShellRecordSelectParam(String scope, String tableName) {
-        this.dbName = scope;
-        this.schema = scope;
+    public ShellRecordSelectParam(String dbName, String schema, String tableName) {
+        super(dbName, schema);
         this.tableName = tableName;
+    }
+
+    public ShellRecordSelectParam(String dbName, String schema) {
+        super(dbName, schema);
     }
 
     /**
@@ -123,42 +110,6 @@ public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
      */
     public void setLimit(Long limit) {
         this.limit = limit;
-    }
-
-    /**
-     * 获取库名称
-     *
-     * @return 库名称
-     */
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return this.schema;
-    }
-
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
     }
 
     /**
@@ -225,6 +176,24 @@ public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
     }
 
     /**
+     * 获取字段列表
+     *
+     * @return 字段列表
+     */
+    public <T extends DBColumn> List<T> columns() {
+        return (List<T>) this.columns;
+    }
+
+    /**
+     * 设置字段列表
+     *
+     * @param columns 字段列表
+     */
+    public void columns(List<? extends DBColumn> columns) {
+        this.columns = (List<C>) columns;
+    }
+
+    /**
      * 设置字段列表
      *
      * @param columns 字段列表
@@ -260,6 +229,15 @@ public class ShellRecordSelectParam<C extends DBColumn, K> implements DBScope {
      */
     public K getPrimaryKey() {
         return this.primaryKey;
+    }
+
+    /**
+     * 获取记录主键
+     *
+     * @return 记录主键
+     */
+    public <T extends DBRecordPrimaryKey<?>>T primaryKey() {
+        return (T) this.primaryKey;
     }
 
     /**

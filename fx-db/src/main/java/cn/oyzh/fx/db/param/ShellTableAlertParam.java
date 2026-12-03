@@ -41,6 +41,10 @@ public class ShellTableAlertParam<
      */
     private List<String> primaryKeys;
 
+    public ShellTableAlertParam(T table) {
+        super(table);
+    }
+
     /**
      * 主键是否变更
      *

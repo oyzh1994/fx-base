@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBSequence;
 
 /**
  * 序列修改参数
@@ -9,12 +10,16 @@ import cn.oyzh.fx.db.DBScope;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellSequenceAlertParam<T extends DBName> extends ShellSequenceCreateParam<T> implements DBScope {
+public class ShellSequenceAlertParam<T extends DBSequence> extends ShellSequenceCreateParam<T>   {
 
     /**
      * 原序列
      */
     private T originalSequence;
+
+    public ShellSequenceAlertParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
 
     /**
      * 获取原序列
