@@ -1,7 +1,6 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.DBSequence;
 
@@ -11,14 +10,14 @@ import cn.oyzh.fx.db.DBSequence;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellSequenceCreateParam<T extends DBName> extends DBScopeBase {
+public class DBSequenceCreateParam<T extends DBName> extends DBScopeBase {
 
     /**
      * 序列
      */
     private T sequence;
 
-    public ShellSequenceCreateParam(String dbName, String schema) {
+    public DBSequenceCreateParam(String dbName, String schema) {
         super(dbName, schema);
     }
 

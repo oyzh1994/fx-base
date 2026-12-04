@@ -1,6 +1,5 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
@@ -9,7 +8,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellColumnSelectParam extends DBScopeBase {
+public class DBColumnSelectParam extends DBScopeBase {
 
     /**
      * 表或视图名称
@@ -21,7 +20,7 @@ public class ShellColumnSelectParam extends DBScopeBase {
      *
      * @param dbName ('库名称', '模式名称', '表或视图名称')
      */
-    public ShellColumnSelectParam(String dbName, String schema, String tableName) {
+    public DBColumnSelectParam(String dbName, String schema, String tableName) {
         super(dbName,schema);
         this.tableName = tableName;
     }

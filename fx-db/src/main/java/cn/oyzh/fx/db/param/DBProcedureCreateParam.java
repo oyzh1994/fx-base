@@ -1,8 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
@@ -11,14 +9,14 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
+public class DBProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
 
     /**
      * 过程
      */
     private T procedure;
 
-    public ShellProcedureCreateParam(String dbName, String schema) {
+    public DBProcedureCreateParam(String dbName, String schema) {
         super(dbName, schema);
     }
 

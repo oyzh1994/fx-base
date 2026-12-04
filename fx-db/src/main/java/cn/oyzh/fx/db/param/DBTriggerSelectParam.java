@@ -1,7 +1,5 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
@@ -11,7 +9,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTriggerSelectParam extends DBScopeBase {
+public class DBTriggerSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -33,7 +31,7 @@ public class ShellTriggerSelectParam extends DBScopeBase {
      *
      * @param triggerName 触发器名称，为空表示查询全部
      */
-    public ShellTriggerSelectParam(String dbName, String schema, String triggerName) {
+    public DBTriggerSelectParam(String dbName, String schema, String triggerName) {
         super(dbName, schema);
         this.triggerName = triggerName;
     }

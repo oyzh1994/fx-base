@@ -1,17 +1,16 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
 /**
- * 记录删除参数
+ * 记录更新参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordDeleteParam<K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
+public class DBRecordUpdateParam<K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
 
     /**
      * 表名称
@@ -24,11 +23,16 @@ public class ShellRecordDeleteParam<K extends DBRecordPrimaryKey<?>> extends DBS
     private DBRecordData record;
 
     /**
+     * 更新的记录数据
+     */
+    private DBRecordData updateRecord;
+
+    /**
      * 记录主键
      */
     private K primaryKey;
 
-    public ShellRecordDeleteParam(String dbName, String schema) {
+    public DBRecordUpdateParam(String dbName, String schema) {
         super(dbName, schema);
     }
 
@@ -66,6 +70,24 @@ public class ShellRecordDeleteParam<K extends DBRecordPrimaryKey<?>> extends DBS
      */
     public void setRecord(DBRecordData record) {
         this.record = record;
+    }
+
+    /**
+     * 获取更新的记录数据
+     *
+     * @return 更新的记录数据
+     */
+    public DBRecordData getUpdateRecord() {
+        return this.updateRecord;
+    }
+
+    /**
+     * 设置更新的记录数据
+     *
+     * @param updateRecord 更新的记录数据
+     */
+    public void setUpdateRecord(DBRecordData updateRecord) {
+        this.updateRecord = updateRecord;
     }
 
     /**

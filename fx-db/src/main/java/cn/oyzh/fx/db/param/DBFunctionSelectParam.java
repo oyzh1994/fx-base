@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellFunctionSelectParam extends DBScopeBase {
+public class DBFunctionSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -24,7 +24,7 @@ public class ShellFunctionSelectParam extends DBScopeBase {
      * 构造函数查询参数
      *
      */
-    public ShellFunctionSelectParam(String dbName, String schema, String functionName) {
+    public DBFunctionSelectParam(String dbName, String schema, String functionName) {
         super(dbName, schema);
         this.functionName = functionName;
     }

@@ -3,12 +3,12 @@ package cn.oyzh.fx.db.param;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
- * 过程查询参数
+ * 事件查询参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellProcedureSelectParam extends DBScopeBase {
+public class DBEventSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -16,17 +16,17 @@ public class ShellProcedureSelectParam extends DBScopeBase {
     private boolean full;
 
     /**
-     * 过程名称
+     * 事件名称
      */
-    private String procedureName;
+    private String eventName;
 
     /**
-     * 构造过程查询参数
+     * 构造事件查询参数
      *
      */
-    public ShellProcedureSelectParam(String dbName, String schema, String procedureName) {
+    public DBEventSelectParam(String dbName, String schema, String eventName) {
         super(dbName, schema);
-        this.procedureName = procedureName;
+        this.eventName = eventName;
     }
 
     /**
@@ -48,20 +48,20 @@ public class ShellProcedureSelectParam extends DBScopeBase {
     }
 
     /**
-     * 获取过程名称
+     * 获取事件名称
      *
-     * @return 过程名称
+     * @return 事件名称
      */
-    public String getProcedureName() {
-        return this.procedureName;
+    public String getEventName() {
+        return this.eventName;
     }
 
     /**
-     * 设置过程名称
+     * 设置事件名称
      *
-     * @param procedureName 过程名称
+     * @param eventName 事件名称
      */
-    public void setProcedureName(String procedureName) {
-        this.procedureName = procedureName;
+    public void setEventName(String eventName) {
+        this.eventName = eventName;
     }
 }

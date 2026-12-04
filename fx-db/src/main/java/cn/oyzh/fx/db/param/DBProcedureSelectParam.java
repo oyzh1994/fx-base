@@ -3,12 +3,12 @@ package cn.oyzh.fx.db.param;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
- * 视图查询参数
+ * 过程查询参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellViewSelectParam extends DBScopeBase {
+public class DBProcedureSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -16,18 +16,17 @@ public class ShellViewSelectParam extends DBScopeBase {
     private boolean full;
 
     /**
-     * 视图名称
+     * 过程名称
      */
-    private String viewName;
+    private String procedureName;
 
     /**
-     * 构造视图查询参数
+     * 构造过程查询参数
      *
-     * @param viewName 视图名称
      */
-    public ShellViewSelectParam(String dbName, String schema, String viewName) {
+    public DBProcedureSelectParam(String dbName, String schema, String procedureName) {
         super(dbName, schema);
-        this.viewName = viewName;
+        this.procedureName = procedureName;
     }
 
     /**
@@ -49,20 +48,20 @@ public class ShellViewSelectParam extends DBScopeBase {
     }
 
     /**
-     * 获取视图名称
+     * 获取过程名称
      *
-     * @return 视图名称
+     * @return 过程名称
      */
-    public String getViewName() {
-        return this.viewName;
+    public String getProcedureName() {
+        return this.procedureName;
     }
 
     /**
-     * 设置视图名称
+     * 设置过程名称
      *
-     * @param viewName 视图名称
+     * @param procedureName 过程名称
      */
-    public void setViewName(String viewName) {
-        this.viewName = viewName;
+    public void setProcedureName(String procedureName) {
+        this.procedureName = procedureName;
     }
 }

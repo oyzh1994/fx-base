@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.DBView;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellViewCreateParam<T extends DBView> extends DBScopeBase {
+public class DBViewCreateParam<T extends DBView> extends DBScopeBase {
 
     /**
      * 视图
@@ -21,7 +21,7 @@ public class ShellViewCreateParam<T extends DBView> extends DBScopeBase {
      *
      * @param view 视图
      */
-    public ShellViewCreateParam(T view) {
+    public DBViewCreateParam(T view) {
         super(view.getDbName(), view.getSchema());
         this.view = view;
     }

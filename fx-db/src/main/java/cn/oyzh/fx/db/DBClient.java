@@ -7,30 +7,30 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -408,7 +408,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 表列表
      */
-    default <T extends DBTable> List<T> selectTables(ShellTableSelectParam param) {
+    default <T extends DBTable> List<T> selectTables(DBTableSelectParam param) {
         return List.of();
     }
 
@@ -420,7 +420,7 @@ public interface DBClient {
      * @return 表列表
      */
     default <T extends DBTable> List<T> selectTables(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
         param.setFull(true);
         this.applyScope(param, database, schema);
         return this.selectTables(param);
@@ -445,7 +445,7 @@ public interface DBClient {
      * @return 表列表
      */
     default <T extends DBTable> List<T> selectTablesSimple(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
         param.setFull(false);
         this.applyScope(param, database, schema);
         return this.selectTables(param);
@@ -468,7 +468,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 表
      */
-    default <T extends DBTable> T selectTable(ShellTableSelectParam param) {
+    default <T extends DBTable> T selectTable(DBTableSelectParam param) {
         return null;
     }
 
@@ -482,7 +482,7 @@ public interface DBClient {
      * @return 表
      */
     default <T extends DBTable> T selectTable(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
         param.setFull(true);
         param.setTableName(tableName);
         this.applyScope(param, database, schema);
@@ -540,7 +540,7 @@ public interface DBClient {
      * @return 表
      */
     default <T extends DBTable> T selectTableSimple(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
         param.setFull(false);
         param.setTableName(tableName);
         this.applyScope(param, database, schema);
@@ -676,7 +676,7 @@ public interface DBClient {
      * @param param 参数
      * @return 记录列表
      */
-    default List<? extends DBRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
+    default List<? extends DBRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         return List.of();
     }
 
@@ -685,7 +685,7 @@ public interface DBClient {
      *
      * @param param 创建参数
      */
-    default void createTable(ShellTableCreateParam<?> param) {
+    default void createTable(DBTableCreateParam<?> param) {
 
     }
 
@@ -694,7 +694,7 @@ public interface DBClient {
      *
      * @param param 修改参数
      */
-    default void alertTable(ShellTableAlertParam<?> param) {
+    default void alertTable(DBTableAlertParam<?> param) {
 
     }
 
@@ -845,10 +845,10 @@ public interface DBClient {
     //    }
 
     default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
-        return this.viewColumns(new ShellColumnSelectParam(database, schema, viewName));
+        return this.viewColumns(new DBColumnSelectParam(database, schema, viewName));
     }
 
-    default List<? extends DBColumn> viewColumns(ShellColumnSelectParam param) {
+    default List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
         return List.of();
     }
 
@@ -892,7 +892,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 视图列表
      */
-    default <T extends DBView> List<T> selectViews(ShellViewSelectParam param) {
+    default <T extends DBView> List<T> selectViews(DBViewSelectParam param) {
         return List.of();
     }
 
@@ -904,7 +904,7 @@ public interface DBClient {
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViews(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
         param.setFull(true);
         this.applyScope(param, database, schema);
         return this.selectViews(param);
@@ -929,7 +929,7 @@ public interface DBClient {
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViewsSimple(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
         param.setFull(false);
         this.applyScope(param, database, schema);
         return this.selectViews(param);
@@ -952,7 +952,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 视图
      */
-    default <T extends DBView> T selectView(ShellViewSelectParam param) {
+    default <T extends DBView> T selectView(DBViewSelectParam param) {
         return null;
     }
 
@@ -967,7 +967,7 @@ public interface DBClient {
      */
     @SuppressWarnings("unchecked")
     default <T extends DBView> T selectView(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
         param.setFull(true);
         param.setViewName(viewName);
         this.applyScope(param, database, schema);
@@ -996,7 +996,7 @@ public interface DBClient {
      * @return 视图
      */
     default <T extends DBView> T selectViewSimple(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
         param.setFull(false);
         param.setViewName(viewName);
         this.applyScope(param, database, schema);
@@ -1090,7 +1090,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 字段列表
      */
-    <T extends DBColumn> List<T> selectColumns(ShellColumnSelectParam param);
+    <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param);
 
     //    /**
     //     * 查询指定模式中对象的字段。
@@ -1114,7 +1114,7 @@ public interface DBClient {
      */
     @SuppressWarnings("unchecked")
     default <T extends DBColumn> List<T> selectColumns(String dbName, String schema, String objectName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, schema, null);
+        DBColumnSelectParam param = new DBColumnSelectParam(dbName, schema, null);
         param.setTableName(objectName);
         this.applyScope(param, dbName, schema);
         return (List<T>) this.selectColumns(param);
@@ -1185,7 +1185,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 索引列表
      */
-    default <T extends DBIndex> List<T> selectIndexes(ShellIndexSelectParam param) {
+    default <T extends DBIndex> List<T> selectIndexes(DBIndexSelectParam param) {
         return List.of();
     }
 
@@ -1197,7 +1197,7 @@ public interface DBClient {
     //     */
     //    default <T extends DBIndex> List<T> selectIndexes(String scope) {
     //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        ShellIndexSelectParam param = new ShellIndexSelectParam(level.database(scope), level.schema(scope), null);
+    //        DBIndexSelectParam param = new DBIndexSelectParam(level.database(scope), level.schema(scope), null);
     //        this.applyScope(param, scope);
     //        return this.selectIndexes(param);
     //    }
@@ -1207,14 +1207,14 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    void createView(ShellViewCreateParam<?> param);
+    void createView(DBViewCreateParam<?> param);
 
     /**
      * 修改视图
      *
      * @param param 参数
      */
-    void alertView(ShellViewAlertParam<?> param);
+    void alertView(DBViewAlertParam<?> param);
 
     //    /**
     //     * 查询指定库、指定模式下的索引列表
@@ -1237,7 +1237,7 @@ public interface DBClient {
      * @return 索引列表
      */
     default <T extends DBIndex> List<T> selectIndexes(String database, String schema, String tableName) {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(null, null, null);
+        DBIndexSelectParam param = new DBIndexSelectParam(null, null, null);
         param.setTableName(tableName);
         this.applyScope(param, database, schema);
         return this.<T>selectIndexes(param).stream()
@@ -1341,7 +1341,7 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existIndex(String database, String scope, String indexName) {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(null, null, indexName);
+        DBIndexSelectParam param = new DBIndexSelectParam(null, null, indexName);
         this.applyScope(param, database, scope);
         return this.<DBIndex>selectIndexes(param).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
@@ -1370,7 +1370,7 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    void alertFunction(ShellFunctionAlertParam<?> param);
+    void alertFunction(DBFunctionAlertParam<?> param);
 
     /**
      * 查询作用域下的触发器列表（方言实现）
@@ -1381,7 +1381,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    default <T extends DBTrigger> List<T> selectTriggers(ShellTriggerSelectParam param) {
+    default <T extends DBTrigger> List<T> selectTriggers(DBTriggerSelectParam param) {
         return List.of();
     }
 
@@ -1405,7 +1405,7 @@ public interface DBClient {
      * @return 触发器列表
      */
     default <T extends DBTrigger> List<T> selectTriggers(String database, String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, schema, null);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
         param.setFull(true);
         param.setTableName(tableName);
         this.applyScope(param, database, schema);
@@ -1420,7 +1420,7 @@ public interface DBClient {
     //     */
     //    default <T extends DBTrigger> List<T> selectTriggers(String scope) {
     //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        ShellTriggerSelectParam param = new ShellTriggerSelectParam(level.database(scope), level.schema(scope), null);
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(level.database(scope), level.schema(scope), null);
     //        param.setFull(true);
     //        this.applyScope(param, scope);
     //        return this.selectTriggers(param);
@@ -1473,7 +1473,7 @@ public interface DBClient {
     /**
      * 查询触发器定义
      * <p>
-     * 通用实现：从 {@link #selectTriggers(ShellTriggerSelectParam)} 的结果中按名称匹配，
+     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
      * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
      *
      * @param database    库名称，可为空
@@ -1482,7 +1482,7 @@ public interface DBClient {
      * @return 触发器定义
      */
     default String selectTriggerDefinition(String database, String scope, String triggerName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, scope, triggerName);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
         this.applyScope(param, database, scope);
         DBTrigger trigger = this.<DBTrigger>selectTriggers(param).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
@@ -1537,7 +1537,7 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existTrigger(String database, String scope, String triggerName) {
-        return CollectionUtil.isNotEmpty(this.selectTriggers(new ShellTriggerSelectParam(database, scope, triggerName)));
+        return CollectionUtil.isNotEmpty(this.selectTriggers(new DBTriggerSelectParam(database, scope, triggerName)));
     }
 
     //    /**
@@ -1600,7 +1600,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 类型列表
      */
-    default <T extends DBTypeDefinition> List<T> selectTypes(ShellTypeSelectParam param) {
+    default <T extends DBTypeDefinition> List<T> selectTypes(DBTypeSelectParam param) {
         return List.of();
     }
 
@@ -1619,7 +1619,7 @@ public interface DBClient {
     /**
      * 查询类型定义
      * <p>
-     * 通用实现：从 {@link #selectTypes(ShellTypeSelectParam)} 的结果中按名称匹配并取创建语句。
+     * 通用实现：从 {@link #selectTypes(DBTypeSelectParam)} 的结果中按名称匹配并取创建语句。
      * 仅有 Oracle、DB2 系支持类型，其他方言无需实现。
      *
      * @param database 库名称，可为空
@@ -1628,7 +1628,7 @@ public interface DBClient {
      * @return 类型定义
      */
     default String selectTypeDefinition(String database, String scope, String typeName) {
-        ShellTypeSelectParam param = new ShellTypeSelectParam(database, scope, typeName);
+        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
         this.applyScope(param, database, scope);
         DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
@@ -1674,7 +1674,7 @@ public interface DBClient {
     /**
      * 类型是否存在
      * <p>
-     * 通用实现：基于 {@link #selectTypes(ShellTypeSelectParam)} 按名称匹配。
+     * 通用实现：基于 {@link #selectTypes(DBTypeSelectParam)} 按名称匹配。
      *
      * @param database 库名称，可为空
      * @param scope    模式名称
@@ -1682,7 +1682,7 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existType(String database, String scope, String typeName) {
-        ShellTypeSelectParam param = new ShellTypeSelectParam(database, scope, typeName);
+        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
         this.applyScope(param, database, scope);
         return this.<DBTypeDefinition>selectTypes(param).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName));
@@ -1737,7 +1737,7 @@ public interface DBClient {
      * @return 类型定义列表
      */
     default <T extends DBTypeDefinition> List<T> selectTypes(String database, String schema) {
-        return this.selectTypes(new ShellTypeSelectParam(database, schema));
+        return this.selectTypes(new DBTypeSelectParam(database, schema));
     }
 
     // ===== 序列 =====
@@ -1751,7 +1751,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 序列列表
      */
-    default <T extends DBSequence> List<T> selectSequences(ShellSequenceSelectParam param) {
+    default <T extends DBSequence> List<T> selectSequences(DBSequenceSelectParam param) {
         return List.of();
     }
 
@@ -1820,7 +1820,7 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    default void createSequence(ShellSequenceCreateParam<?> param) {
+    default void createSequence(DBSequenceCreateParam<?> param) {
 
     }
 
@@ -1845,7 +1845,7 @@ public interface DBClient {
      * @return 结果
      */
     default <T extends DBSequence> List<T> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
         param.setFull(false);
         this.applyScope(param, database, schema);
         return this.selectSequences(param);
@@ -1909,7 +1909,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
-    default <T extends DBFunction> List<T> selectFunctions(ShellFunctionSelectParam param) {
+    default <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
         return List.of();
     }
 
@@ -1921,7 +1921,7 @@ public interface DBClient {
      * @return 函数列表
      */
     default <T extends DBFunction> List<T> selectFunctions(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(true);
         this.applyScope(param, database, schema);
         return this.selectFunctions(param);
@@ -1946,7 +1946,7 @@ public interface DBClient {
      * @return 函数列表
      */
     default <T extends DBFunction> List<T> selectFunctionsSimple(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(false);
         this.applyScope(param, database, schema);
         return this.selectFunctions(param);
@@ -1981,7 +1981,7 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    default void createProcedure(ShellProcedureCreateParam<?> param) {
+    default void createProcedure(DBProcedureCreateParam<?> param) {
 
     }
 
@@ -1990,7 +1990,7 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    default void alertProcedure(ShellProcedureAlertParam<?> param) {
+    default void alertProcedure(DBProcedureAlertParam<?> param) {
 
     }
 
@@ -2013,7 +2013,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 函数
      */
-    default <T extends DBFunction> T selectFunction(ShellFunctionSelectParam param) {
+    default <T extends DBFunction> T selectFunction(DBFunctionSelectParam param) {
         return null;
     }
 
@@ -2026,7 +2026,7 @@ public interface DBClient {
      * @return 函数
      */
     default <T extends DBFunction> T selectFunction(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(true);
         param.setFunctionName(functionName);
         this.applyScope(param, database, schema);
@@ -2054,7 +2054,7 @@ public interface DBClient {
      * @return 函数
      */
     default <T extends DBFunction> T selectFunctionSimple(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(false);
         param.setFunctionName(functionName);
         this.applyScope(param, database, schema);
@@ -2079,7 +2079,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
-    default <T extends DBProcedure> List<T> selectProcedures(ShellProcedureSelectParam param) {
+    default <T extends DBProcedure> List<T> selectProcedures(DBProcedureSelectParam param) {
         return List.of();
     }
 
@@ -2091,7 +2091,7 @@ public interface DBClient {
      * @return 存储过程列表
      */
     default <T extends DBProcedure> List<T> selectProcedures(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
         param.setFull(true);
         this.applyScope(param, database, schema);
         return this.selectProcedures(param);
@@ -2116,7 +2116,7 @@ public interface DBClient {
      * @return 存储过程列表
      */
     default <T extends DBProcedure> List<T> selectProceduresSimple(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
         param.setFull(false);
         this.applyScope(param, database, schema);
         return this.selectProcedures(param);
@@ -2139,7 +2139,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 存储过程
      */
-    default <T extends DBProcedure> T selectProcedure(ShellProcedureSelectParam param) {
+    default <T extends DBProcedure> T selectProcedure(DBProcedureSelectParam param) {
         return null;
     }
 
@@ -2152,7 +2152,7 @@ public interface DBClient {
      * @return 存储过程
      */
     default <T extends DBProcedure> T selectProcedure(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
         param.setFull(true);
         param.setProcedureName(procedureName);
         this.applyScope(param, database, schema);
@@ -2180,7 +2180,7 @@ public interface DBClient {
      * @return 存储过程
      */
     default <T extends DBProcedure> T selectProcedureSimple(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
         param.setFull(false);
         param.setProcedureName(procedureName);
         this.applyScope(param, database, schema);
@@ -2510,19 +2510,19 @@ public interface DBClient {
     }
 
     default DBSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
     }
 
     /**
      * 查询单个序列
      * <p>
-     * 通用实现：从 {@link #selectSequences(ShellSequenceSelectParam)} 的结果中按名称匹配，
+     * 通用实现：从 {@link #selectSequences(DBSequenceSelectParam)} 的结果中按名称匹配，
      * 参数未指定名称时返回第一个。
      *
      * @param param 查询参数
      * @return 序列
      */
-    default DBSequence selectSequence(ShellSequenceSelectParam param) {
+    default DBSequence selectSequence(DBSequenceSelectParam param) {
         if (param == null) {
             return null;
         }
@@ -2544,7 +2544,7 @@ public interface DBClient {
         IOUtil.close(statement);
     }
 
-    default void alertSequence(ShellSequenceAlertParam<?> param) {
+    default void alertSequence(DBSequenceAlertParam<?> param) {
 
     }
 
@@ -2775,7 +2775,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 记录列表
      */
-    default List<? extends DBRecord> selectRecords(ShellRecordSelectParam<?, ?> param) {
+    default List<? extends DBRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         return List.of();
     }
 
@@ -2785,7 +2785,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    default long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
+    default long selectRecordCount(DBRecordSelectParam<?, ?> param) {
         return 0;
     }
 
@@ -2794,7 +2794,7 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    default void createFunction(ShellFunctionCreateParam<?> param) {
+    default void createFunction(DBFunctionCreateParam<?> param) {
 
     }
 
@@ -2804,7 +2804,7 @@ public interface DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    default DBRecord selectRecord(ShellRecordSelectParam<?, ?> param) {
+    default DBRecord selectRecord(DBRecordSelectParam<?, ?> param) {
         return null;
     }
 
@@ -2814,7 +2814,7 @@ public interface DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    default long insertRecord(ShellRecordInsertParam<?> param) {
+    default long insertRecord(DBRecordInsertParam<?> param) {
         return 0;
     }
 
@@ -2824,7 +2824,7 @@ public interface DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    default long deleteRecord(ShellRecordDeleteParam<?> param) {
+    default long deleteRecord(DBRecordDeleteParam<?> param) {
         return 0;
     }
 
@@ -2834,7 +2834,7 @@ public interface DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    default long updateRecord(ShellRecordUpdateParam<?> param) {
+    default long updateRecord(DBRecordUpdateParam<?> param) {
         return 0;
     }
 }

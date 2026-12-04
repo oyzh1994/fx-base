@@ -9,7 +9,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTypeSelectParam extends DBScopeBase {
+public class DBTypeSelectParam extends DBScopeBase {
 
     /**
      * 类型名称，为空表示查询全部
@@ -20,7 +20,7 @@ public class ShellTypeSelectParam extends DBScopeBase {
      * 构造类型查询参数
      *
      */
-    public ShellTypeSelectParam(String dbName, String schema) {
+    public DBTypeSelectParam(String dbName, String schema) {
         super(dbName, schema);
     }
 
@@ -29,7 +29,7 @@ public class ShellTypeSelectParam extends DBScopeBase {
      *
      * @param typeName 类型名称，为空表示查询全部
      */
-    public ShellTypeSelectParam(String dbName, String schema, String typeName) {
+    public DBTypeSelectParam(String dbName, String schema, String typeName) {
         super(dbName, schema);
         this.typeName = typeName;
     }

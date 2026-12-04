@@ -1,7 +1,5 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
@@ -11,7 +9,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellIndexSelectParam extends DBScopeBase {
+public class DBIndexSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -33,7 +31,7 @@ public class ShellIndexSelectParam extends DBScopeBase {
      *
      * @param indexName 索引名称，为空表示查询全部
      */
-    public ShellIndexSelectParam(String dbName,String schema, String indexName) {
+    public DBIndexSelectParam(String dbName, String schema, String indexName) {
         super(dbName,schema);
         this.indexName = indexName;
     }
@@ -72,5 +70,13 @@ public class ShellIndexSelectParam extends DBScopeBase {
      */
     public void setIndexName(String indexName) {
         this.indexName = indexName;
+    }
+
+    public boolean isFull() {
+        return full;
+    }
+
+    public void setFull(boolean full) {
+        this.full = full;
     }
 }

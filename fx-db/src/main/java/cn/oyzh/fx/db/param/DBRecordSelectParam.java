@@ -16,7 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
+public class DBRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
 
     /**
      * 起始位置
@@ -58,12 +58,12 @@ public class ShellRecordSelectParam<C extends DBColumn, K extends DBRecordPrimar
      *
      * @param tableName 表或集合名称
      */
-    public ShellRecordSelectParam(String dbName, String schema, String tableName) {
+    public DBRecordSelectParam(String dbName, String schema, String tableName) {
         super(dbName, schema);
         this.tableName = tableName;
     }
 
-    public ShellRecordSelectParam(String dbName, String schema) {
+    public DBRecordSelectParam(String dbName, String schema) {
         super(dbName, schema);
     }
 

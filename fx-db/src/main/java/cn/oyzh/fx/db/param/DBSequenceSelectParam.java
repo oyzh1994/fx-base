@@ -1,15 +1,14 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
- * 表查询参数
+ * 序列查询参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTableSelectParam extends DBScopeBase {
+public class DBSequenceSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -17,12 +16,13 @@ public class ShellTableSelectParam extends DBScopeBase {
     private boolean full;
 
     /**
-     * 表名称
+     * 序列名称
      */
-    private String tableName;
+    private String sequenceName;
 
-    public ShellTableSelectParam(String dbName, String schema) {
+    public DBSequenceSelectParam(String dbName, String schema, String sequenceName) {
         super(dbName, schema);
+        this.sequenceName = sequenceName;
     }
 
     /**
@@ -44,20 +44,20 @@ public class ShellTableSelectParam extends DBScopeBase {
     }
 
     /**
-     * 获取表名称
+     * 获取序列名称
      *
-     * @return 表名称
+     * @return 序列名称
      */
-    public String getTableName() {
-        return this.tableName;
+    public String getSequenceName() {
+        return this.sequenceName;
     }
 
     /**
-     * 设置表名称
+     * 设置序列名称
      *
-     * @param tableName 表名称
+     * @param sequenceName 序列名称
      */
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
+    public void setSequenceName(String sequenceName) {
+        this.sequenceName = sequenceName;
     }
 }

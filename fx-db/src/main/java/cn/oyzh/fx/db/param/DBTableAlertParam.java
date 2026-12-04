@@ -1,13 +1,7 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.List;
 
@@ -17,9 +11,9 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTableAlertParam<
+public class DBTableAlertParam<
         T extends DBTable>
-        extends ShellTableCreateParam<T> {
+        extends DBTableCreateParam<T> {
 
     /**
      * 是否存在自动递增
@@ -36,7 +30,7 @@ public class ShellTableAlertParam<
      */
     private List<String> primaryKeys;
 
-    public ShellTableAlertParam(T table) {
+    public DBTableAlertParam(T table) {
         super(table);
     }
 

@@ -3,12 +3,12 @@ package cn.oyzh.fx.db.param;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**
- * 事件查询参数
+ * 视图查询参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellEventSelectParam extends DBScopeBase {
+public class DBViewSelectParam extends DBScopeBase {
 
     /**
      * 是否查询完整信息
@@ -16,17 +16,18 @@ public class ShellEventSelectParam extends DBScopeBase {
     private boolean full;
 
     /**
-     * 事件名称
+     * 视图名称
      */
-    private String eventName;
+    private String viewName;
 
     /**
-     * 构造事件查询参数
+     * 构造视图查询参数
      *
+     * @param viewName 视图名称
      */
-    public ShellEventSelectParam(String dbName, String schema, String eventName) {
+    public DBViewSelectParam(String dbName, String schema, String viewName) {
         super(dbName, schema);
-        this.eventName = eventName;
+        this.viewName = viewName;
     }
 
     /**
@@ -48,20 +49,20 @@ public class ShellEventSelectParam extends DBScopeBase {
     }
 
     /**
-     * 获取事件名称
+     * 获取视图名称
      *
-     * @return 事件名称
+     * @return 视图名称
      */
-    public String getEventName() {
-        return this.eventName;
+    public String getViewName() {
+        return this.viewName;
     }
 
     /**
-     * 设置事件名称
+     * 设置视图名称
      *
-     * @param eventName 事件名称
+     * @param viewName 视图名称
      */
-    public void setEventName(String eventName) {
-        this.eventName = eventName;
+    public void setViewName(String viewName) {
+        this.viewName = viewName;
     }
 }

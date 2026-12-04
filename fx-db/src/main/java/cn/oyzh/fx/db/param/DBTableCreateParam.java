@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTableCreateParam<T extends DBTable> extends DBScopeBase {
+public class DBTableCreateParam<T extends DBTable> extends DBScopeBase {
 
     /**
      * 表
@@ -54,7 +54,7 @@ public class ShellTableCreateParam<T extends DBTable> extends DBScopeBase {
      */
     private DBForeignKeys<? extends DBForeignKey> foreignKeys;
 
-    public ShellTableCreateParam(T table) {
+    public DBTableCreateParam(T table) {
         super(table.getDbName(), table.getSchema());
         this.table=table;
     }

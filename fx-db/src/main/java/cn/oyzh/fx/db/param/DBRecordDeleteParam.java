@@ -1,17 +1,16 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
 /**
- * 记录插入参数
+ * 记录删除参数
  *
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellRecordInsertParam<K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
+public class DBRecordDeleteParam<K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
 
     /**
      * 表名称
@@ -28,7 +27,7 @@ public class ShellRecordInsertParam<K extends DBRecordPrimaryKey<?>> extends DBS
      */
     private K primaryKey;
 
-    public ShellRecordInsertParam(String dbName, String schema) {
+    public DBRecordDeleteParam(String dbName, String schema) {
         super(dbName, schema);
     }
 
