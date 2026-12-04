@@ -69,6 +69,11 @@ public class JdbcDriverManager {
      */
     private final Set<String> childFirstClasses = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 父加载器有则优先父加载器的驱动 API 类（运行时编译源码时需与编译期同一份类）。
+     */
+    private final Set<String> sharedWithParentClasses = ConcurrentHashMap.newKeySet();
+
     public JdbcDriverManager(JdbcDriverRegistry registry) {
         if (registry == null) {
             throw new IllegalArgumentException("registry is required");
@@ -96,6 +101,21 @@ public class JdbcDriverManager {
     public void addChildFirstClass(String className) {
         if (StringUtil.isNotBlank(className)) {
             this.childFirstClasses.add(className);
+        }
+    }
+
+    /**
+     * 指定「父加载器有则优先父加载器」的驱动 API 类。
+     *
+     * <p>用于驱动在运行时编译用户 Java 源码的场景：编译期由系统 ClassLoader
+     * 解析这些接口，运行时必须拿到同一份类，否则会抛 ClassCastException。
+     * 父加载器没有对应类时仍回退到驱动自带的副本。</p>
+     *
+     * @param className 类名
+     */
+    public void addSharedWithParentClass(String className) {
+        if (StringUtil.isNotBlank(className)) {
+            this.sharedWithParentClasses.add(className);
         }
     }
 
@@ -987,7 +1007,7 @@ public class JdbcDriverManager {
         for (int i = 0; i < this.additionalClassPath.size(); i++) {
             urls[paths.size() + i] = this.additionalClassPath.get(i);
         }
-        return new JdbcDriverClassLoader(urls, this.childFirstClasses);
+        return new JdbcDriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
     }
 
     private String missingJars(JdbcDriver driver, JdbcDriverVersion version) {
