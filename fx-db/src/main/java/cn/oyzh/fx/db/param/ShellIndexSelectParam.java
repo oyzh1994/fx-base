@@ -24,6 +24,11 @@ public class ShellIndexSelectParam extends DBScopeBase {
     private String indexName;
 
     /**
+     * 表名称，为空表示查询作用域下全部表的索引
+     */
+    private String tableName;
+
+    /**
      * 构造索引查询参数
      *
      * @param indexName 索引名称，为空表示查询全部
@@ -31,6 +36,24 @@ public class ShellIndexSelectParam extends DBScopeBase {
     public ShellIndexSelectParam(String dbName,String schema, String indexName) {
         super(dbName,schema);
         this.indexName = indexName;
+    }
+
+    /**
+     * 获取表名称
+     *
+     * @return 表名称
+     */
+    public String getTableName() {
+        return this.tableName;
+    }
+
+    /**
+     * 设置表名称
+     *
+     * @param tableName 表名称
+     */
+    public void setTableName(String tableName) {
+        this.tableName = tableName;
     }
 
     /**

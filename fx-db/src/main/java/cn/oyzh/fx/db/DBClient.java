@@ -293,6 +293,9 @@ public interface DBClient {
 
     /**
      * 查询表空间列表
+     * <p>
+     * 仅 PostgreSQL、Oracle、DB2、SQL Server 等有独立表空间概念的方言需要实现；
+     * MySQL、SQLite 等无此概念时保持空列表，不要为对齐接口而硬造结果。
      *
      * @return 表空间列表
      */
@@ -302,12 +305,20 @@ public interface DBClient {
 
     /**
      * 查询数据库信息
+     * <p>
+     * 通用实现：从 {@link #selectDatabases()} 中按名称匹配，方言无需重复实现。
      *
      * @param name 数据库名称
      * @return 数据库对象
      */
     default <T extends DBDatabase> T database(String name) {
-        return null;
+        if (StringUtil.isBlank(name)) {
+            return null;
+        }
+        return this.<T>selectDatabases().stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), name))
+                .findFirst()
+                .orElse(null);
     }
 
     /**
@@ -389,6 +400,10 @@ public interface DBClient {
 
     /**
      * 查询表列表（方言实现）
+     * <p>
+     * 参数语义约定：{@code dbName + schema} 是通用作用域；{@code tableName} 非空时
+     * 只查该表（表设计页签按名称取单表），为空时查作用域下全部表；
+     * {@code full} 决定是否补建表语句等重量级信息。
      *
      * @param param 查询参数
      * @return 表列表
@@ -500,12 +515,20 @@ public interface DBClient {
 
     /**
      * 查询模式信息
+     * <p>
+     * 通用实现：从 {@link #selectSchemas(String)} 中按名称匹配，方言无需重复实现。
      *
      * @param schema 模式名称
      * @return 模式对象
      */
     default <T extends DBSchema> T schema(String dbName, String schema) {
-        return null;
+        if (StringUtil.isBlank(schema)) {
+            return null;
+        }
+        return this.<T>selectSchemas(dbName).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), schema))
+                .findFirst()
+                .orElse(null);
     }
 
     /**
@@ -584,7 +607,12 @@ public interface DBClient {
     }
 
     /**
-     * 查询检查约束列表
+     * 查询检查约束列表（方言实现）
+     * <p>
+     * 参数语义约定：{@code dbName + schema} 是通用作用域，直接用于 SQL 条件；
+     * {@code tableName} 非空时收窄到该表，为空时查询作用域下全部检查约束；
+     * {@code checkName} 非空时进一步收窄到指定约束。
+     * 方言实现不得把可空条件写成固定的 {@code TABLE_NAME = ?}，否则空参数会静默查出 0 行。
      *
      * @param param 参数
      * @return 检查约束列表
@@ -595,13 +623,21 @@ public interface DBClient {
 
     /**
      * 查询有外键的表
+     * <p>
+     * 通用实现：遍历作用域下的简表列表，对每个表查询外键后筛选。
+     * 方言若能用一条元数据 SQL 完成（如 PostgreSQL 的 information_schema），
+     * 可覆写以提升性能。
      *
      * @param schema   模式
      * @param database 库名称
      * @return 结果
      */
     default List<String> selectForeignKeyTables(String database, String schema) {
-        return List.of();
+        return this.<DBTable>selectTablesSimple(database, schema).stream()
+                .map(DBTable::getName)
+                .filter(name -> CollectionUtil.isNotEmpty(
+                        this.<DBForeignKey>selectForeignKeys(database, schema, name)))
+                .toList();
     }
 
     //    /**
@@ -722,12 +758,20 @@ public interface DBClient {
 
     /**
      * 清空表
+     * <p>
+     * 通用实现：{@code DELETE FROM 限定名}，可回滚、不重置自增。
+     * 需要重置自增请使用 {@link #truncateTable(String, String, String)}。
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param table    表名称
      */
     default void clearTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "DELETE FROM " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
     }
 
     //    /**
@@ -743,12 +787,20 @@ public interface DBClient {
 
     /**
      * 清空表并重置自增
+     * <p>
+     * 通用实现：{@code TRUNCATE TABLE 限定名}。
+     * 方言若有差异（如 SQLite 用 {@code DELETE FROM} 替代）可覆写。
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param table    表名称
      */
     default void truncateTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "TRUNCATE TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
     }
 
     //    /**
@@ -764,12 +816,20 @@ public interface DBClient {
 
     /**
      * 删除表
+     * <p>
+     * 通用实现：{@code DROP TABLE 限定名}。方言若有附加子句
+     * （如 Oracle 的 {@code CASCADE CONSTRAINTS}、DB2 的 {@code DROP TABLE ... }）。
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param table    表名称
      */
     default void dropTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "DROP TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
     }
 
     //    /**
@@ -794,6 +854,9 @@ public interface DBClient {
 
     /**
      * 查询建表语句
+     * <p>
+     * 通用实现：从 {@link #selectTable(String, String, String)}（完整模式）取建表语句。
+     * 方言若有更可靠的系统函数（如 MySQL 的 SHOW CREATE TABLE），可覆写。
      *
      * @param database  库名称
      * @param schema    模式名称
@@ -801,7 +864,8 @@ public interface DBClient {
      * @return 建表语句
      */
     default String showCreateTable(String database, String schema, String tableName) {
-        return null;
+        DBTable table = this.selectTable(database, schema, tableName);
+        return table == null ? null : table.getCreateDefinition();
     }
 
     /**
@@ -829,7 +893,7 @@ public interface DBClient {
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViews(ShellViewSelectParam param) {
-        return null;
+        return List.of();
     }
 
     /**
@@ -965,11 +1029,17 @@ public interface DBClient {
 
     /**
      * 删除视图
+     * <p>
+     * 通用实现：{@code DROP VIEW 限定名}。方言若有附加子句（如 CASCADE）可覆写。
      *
      * @param view 视图
      */
     default void dropView(DBView view) {
-
+        if (view == null || StringUtil.isBlank(view.getName())) {
+            return;
+        }
+        String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
+        this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
     }
 
     /**
@@ -998,6 +1068,9 @@ public interface DBClient {
 
     /**
      * 查询建视图语句
+     * <p>
+     * 通用实现：从 {@link #selectView(String, String, String)}（完整模式）取视图定义。
+     * 方言若有系统函数可取定义（如 SHOW CREATE VIEW），可覆写。
      *
      * @param database 库名称
      * @param schema   模式名称
@@ -1005,7 +1078,8 @@ public interface DBClient {
      * @return 建视图语句
      */
     default String showCreateView(String database, String schema, String viewName) {
-        return null;
+        DBView view = this.selectView(database, schema, viewName);
+        return view == null ? null : view.getDefinition();
     }
 
     // ===== 字段 =====
@@ -1060,6 +1134,9 @@ public interface DBClient {
 
     /**
      * 查询主键字段名称
+     * <p>
+     * 通用实现：从 {@link #selectColumns(String, String, String)} 的结果中筛选主键列，
+     * 方言只需保证列查询正确回填 {@link DBColumn#isPrimaryKey()}。
      *
      * @param dbName    数据库名称
      * @param schema    模式名称
@@ -1067,7 +1144,10 @@ public interface DBClient {
      * @return 主键字段名称
      */
     default List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
-        return List.of();
+        return this.<DBColumn>selectColumns(dbName, schema, tableName).stream()
+                .filter(DBColumn::isPrimaryKey)
+                .map(DBColumn::getName)
+                .toList();
     }
 
     //    /**
@@ -1098,6 +1178,9 @@ public interface DBClient {
 
     /**
      * 查询作用域下的索引列表（方言实现）
+     * <p>
+     * 参数语义约定：{@code tableName} 非空时只查该表的索引，为空时查作用域下全部索引；
+     * {@code indexName} 非空时收窄到指定索引。
      *
      * @param param 查询参数
      * @return 索引列表
@@ -1155,6 +1238,7 @@ public interface DBClient {
      */
     default <T extends DBIndex> List<T> selectIndexes(String database, String schema, String tableName) {
         ShellIndexSelectParam param = new ShellIndexSelectParam(null, null, null);
+        param.setTableName(tableName);
         this.applyScope(param, database, schema);
         return this.<T>selectIndexes(param).stream()
                 .filter(item -> StringUtil.isBlank(tableName)
@@ -1290,6 +1374,9 @@ public interface DBClient {
 
     /**
      * 查询作用域下的触发器列表（方言实现）
+     * <p>
+     * 参数语义约定：{@code tableName} 非空时只查该表的触发器，
+     * {@code triggerName} 非空时收窄到指定触发器。
      *
      * @param param 查询参数
      * @return 触发器列表
@@ -1385,6 +1472,9 @@ public interface DBClient {
 
     /**
      * 查询触发器定义
+     * <p>
+     * 通用实现：从 {@link #selectTriggers(ShellTriggerSelectParam)} 的结果中按名称匹配，
+     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
      *
      * @param database    库名称，可为空
      * @param scope       模式名称
@@ -1392,7 +1482,16 @@ public interface DBClient {
      * @return 触发器定义
      */
     default String selectTriggerDefinition(String database, String scope, String triggerName) {
-        return null;
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, scope, triggerName);
+        this.applyScope(param, database, scope);
+        DBTrigger trigger = this.<DBTrigger>selectTriggers(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
+                .findFirst()
+                .orElse(null);
+        if (trigger == null) {
+            return null;
+        }
+        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
     }
 
     //    /**
@@ -1478,6 +1577,8 @@ public interface DBClient {
 
     /**
      * 查询建触发器语句
+     * <p>
+     * 通用实现：复用 {@link #selectTriggerDefinition(String, String, String)}。
      *
      * @param database    库名称
      * @param schema      模式名称
@@ -1485,13 +1586,16 @@ public interface DBClient {
      * @return 建触发器语句
      */
     default String showCreateTrigger(String database, String schema, String triggerName) {
-        return null;
+        return this.selectTriggerDefinition(database, schema, triggerName);
     }
 
     // ===== 类型 =====
 
     /**
      * 查询作用域下的自定义类型列表（方言实现）
+     * <p>
+     * 仅 Oracle、DB2（以及达梦等兼容方言语义）支持用户自定义类型；
+     * MySQL、PostgreSQL、SQL Server、H2、SQLite 保持默认空列表。
      *
      * @param param 查询参数
      * @return 类型列表
@@ -1514,6 +1618,9 @@ public interface DBClient {
 
     /**
      * 查询类型定义
+     * <p>
+     * 通用实现：从 {@link #selectTypes(ShellTypeSelectParam)} 的结果中按名称匹配并取创建语句。
+     * 仅有 Oracle、DB2 系支持类型，其他方言无需实现。
      *
      * @param database 库名称，可为空
      * @param scope    模式名称
@@ -1521,7 +1628,13 @@ public interface DBClient {
      * @return 类型定义
      */
     default String selectTypeDefinition(String database, String scope, String typeName) {
-        return null;
+        ShellTypeSelectParam param = new ShellTypeSelectParam(database, scope, typeName);
+        this.applyScope(param, database, scope);
+        DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
+                .findFirst()
+                .orElse(null);
+        return definition == null ? null : definition.getCreateDefinition();
     }
 
     //    /**
@@ -1560,6 +1673,8 @@ public interface DBClient {
 
     /**
      * 类型是否存在
+     * <p>
+     * 通用实现：基于 {@link #selectTypes(ShellTypeSelectParam)} 按名称匹配。
      *
      * @param database 库名称，可为空
      * @param scope    模式名称
@@ -1567,7 +1682,10 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existType(String database, String scope, String typeName) {
-        return false;
+        ShellTypeSelectParam param = new ShellTypeSelectParam(database, scope, typeName);
+        this.applyScope(param, database, scope);
+        return this.<DBTypeDefinition>selectTypes(param).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName));
     }
 
     //    /**
@@ -1626,6 +1744,9 @@ public interface DBClient {
 
     /**
      * 查询序列（方言实现）
+     * <p>
+     * MySQL 8.0 及 SQLite 没有序列对象，保持默认空列表；
+     * Oracle、PostgreSQL、SQL Server、DB2、H2、达梦按需实现。
      *
      * @param param 查询参数
      * @return 序列列表
@@ -1703,8 +1824,17 @@ public interface DBClient {
 
     }
 
+    /**
+     * 获取序列数量
+     * <p>
+     * 通用实现：复用简表查询，方言无需重复统计 SQL。
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 数量
+     */
     default long sequenceSize(String dbName, String schema) {
-        return 0;
+        return this.<DBSequence>selectSequencesSimple(dbName, schema).size();
     }
 
     /**
@@ -1735,6 +1865,8 @@ public interface DBClient {
 
     /**
      * 查询建序列语句
+     * <p>
+     * 通用实现：从 {@link #selectSequence(String, String, String)} 取创建语句。
      *
      * @param database     库名称
      * @param schema       模式名称
@@ -1742,7 +1874,8 @@ public interface DBClient {
      * @return 建序列语句
      */
     default String showCreateSequence(String database, String schema, String sequenceName) {
-        return null;
+        DBSequence sequence = this.selectSequence(database, schema, sequenceName);
+        return sequence == null ? null : sequence.getCreateDefinition();
     }
 
     //    /**
@@ -2300,6 +2433,9 @@ public interface DBClient {
 
     /**
      * 批量插入
+     * <p>
+     * 通用实现：按事务批量执行，返回执行的语句数。方言若支持 JDBC batch 或
+     * {@code INSERT ... VALUES (...),(...)} 可覆写以提升吞吐。
      *
      * @param schema        模式名称
      * @param sqlList       SQL列表
@@ -2307,7 +2443,11 @@ public interface DBClient {
      * @return 受影响的行数
      */
     default int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
-        return 0;
+        if (CollectionUtil.isEmpty(sqlList)) {
+            return 0;
+        }
+        this.executeSqlList(database, schema, sqlList);
+        return sqlList.size();
     }
 
     /**
@@ -2373,8 +2513,27 @@ public interface DBClient {
         return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
     }
 
+    /**
+     * 查询单个序列
+     * <p>
+     * 通用实现：从 {@link #selectSequences(ShellSequenceSelectParam)} 的结果中按名称匹配，
+     * 参数未指定名称时返回第一个。
+     *
+     * @param param 查询参数
+     * @return 序列
+     */
     default DBSequence selectSequence(ShellSequenceSelectParam param) {
-        return null;
+        if (param == null) {
+            return null;
+        }
+        List<DBSequence> sequences = this.<DBSequence>selectSequences(param);
+        if (StringUtil.isBlank(param.getSequenceName())) {
+            return sequences.stream().findFirst().orElse(null);
+        }
+        return sequences.stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getSequenceName()))
+                .findFirst()
+                .orElse(null);
     }
 
     default void dropSequence(DBSequence sequence) throws SQLException {
@@ -2593,13 +2752,21 @@ public interface DBClient {
 
     /**
      * 获取自增列
+     * <p>
+     * 通用实现：读取 JDBC 生成键的第一列。方言只需以
+     * {@code RETURN_GENERATED_KEYS}（或 {@code Statement.RETURN_GENERATED_KEYS}）执行插入即可复用。
      *
      * @param statement 语句块
      * @return 结果
      * @throws Exception 异常
      */
     default Long getGeneratedKeys(Statement statement) throws Exception {
-        return null;
+        if (statement == null) {
+            return null;
+        }
+        try (ResultSet resultSet = statement.getGeneratedKeys()) {
+            return resultSet != null && resultSet.next() ? resultSet.getLong(1) : null;
+        }
     }
 
     /**
