@@ -36,6 +36,21 @@ public class DBTriggerSelectParam extends DBScopeBase {
         this.triggerName = triggerName;
     }
 
+    /**
+     * 构造「查询完整信息、限定表名」的触发器查询参数
+     *
+     * @param dbName    库名称
+     * @param schema    模式名称
+     * @param tableName 表名称，为空表示查询作用域下全部触发器
+     * @return 触发器查询参数
+     */
+    public static DBTriggerSelectParam of(String dbName, String schema, String tableName) {
+        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, schema, null);
+        param.setFull(true);
+        param.setTableName(tableName);
+        return param;
+    }
+
 
     /**
      * 是否查询完整信息

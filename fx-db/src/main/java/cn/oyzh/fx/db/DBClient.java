@@ -13,24 +13,24 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
-import cn.oyzh.fx.db.param.DBProcedureSelectParam;
-import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
-import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBRecordInsertParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBSequenceCreateParam;
-import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -502,16 +502,16 @@ public interface DBClient {
     //                this.dialect().scopeLevel().schema(schema), tableName);
     //    }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
-    @Deprecated
-    default <T extends DBSchema> T schema(String schema) {
-        return null;
-    }
+    //    /**
+    //     * 查询模式信息
+    //     *
+    //     * @param schema 模式名称
+    //     * @return 模式对象
+    //     */
+    //    @Deprecated
+    //    default <T extends DBSchema> T schema(String schema) {
+    //        return null;
+    //    }
 
     /**
      * 查询模式信息
@@ -844,10 +844,24 @@ public interface DBClient {
     //        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
     //    }
 
-    default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
-        return this.viewColumns(new DBColumnSelectParam(database, schema, viewName));
-    }
+    //    /**
+    //     * 查询视图字段
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param viewName 视图名称
+    //     * @return 字段列表
+    //     */
+    //    default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
+    //        return this.viewColumns(new DBColumnSelectParam(database, schema, viewName));
+    //    }
 
+    /**
+     * 查询视图字段（方言实现）
+     *
+     * @param param 参数
+     * @return 字段列表
+     */
     default List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
         return List.of();
     }
@@ -1090,7 +1104,9 @@ public interface DBClient {
      * @param param 查询参数
      * @return 字段列表
      */
-    <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param);
+    default <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param) {
+        return null;
+    }
 
     //    /**
     //     * 查询指定模式中对象的字段。
@@ -1104,21 +1120,21 @@ public interface DBClient {
     //        return this.selectColumns(level.database(schema), level.schema(schema), objectName);
     //    }
 
-    /**
-     * 查询指定模式中对象的字段。
-     *
-     * @param dbName     数据库名称
-     * @param schema     模式名称
-     * @param objectName 表或视图名称
-     * @return 字段列表
-     */
-    @SuppressWarnings("unchecked")
-    default <T extends DBColumn> List<T> selectColumns(String dbName, String schema, String objectName) {
-        DBColumnSelectParam param = new DBColumnSelectParam(dbName, schema, null);
-        param.setTableName(objectName);
-        this.applyScope(param, dbName, schema);
-        return (List<T>) this.selectColumns(param);
-    }
+    //    /**
+    //     * 查询指定模式中对象的字段。
+    //     *
+    //     * @param dbName     数据库名称
+    //     * @param schema     模式名称
+    //     * @param objectName 表或视图名称
+    //     * @return 字段列表
+    //     */
+    //    @SuppressWarnings("unchecked")
+    //    default <T extends DBColumn> List<T> selectColumns(String dbName, String schema, String objectName) {
+    //        DBColumnSelectParam param = new DBColumnSelectParam(dbName, schema, null);
+    //        param.setTableName(objectName);
+    //        this.applyScope(param, dbName, schema);
+    //        return this.selectColumns(param);
+    //    }
 
     //    /**
     //     * 查询主键字段名称
@@ -1135,7 +1151,7 @@ public interface DBClient {
     /**
      * 查询主键字段名称
      * <p>
-     * 通用实现：从 {@link #selectColumns(String, String, String)} 的结果中筛选主键列，
+     * 通用实现：从 {@link #selectColumns(DBColumnSelectParam)} 的结果中筛选主键列，
      * 方言只需保证列查询正确回填 {@link DBColumn#isPrimaryKey()}。
      *
      * @param dbName    数据库名称
@@ -1144,7 +1160,9 @@ public interface DBClient {
      * @return 主键字段名称
      */
     default List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
-        return this.<DBColumn>selectColumns(dbName, schema, tableName).stream()
+        DBColumnSelectParam param = new DBColumnSelectParam(dbName, schema, tableName);
+        this.applyScope(param, dbName, schema);
+        return this.<DBColumn>selectColumns(param).stream()
                 .filter(DBColumn::isPrimaryKey)
                 .map(DBColumn::getName)
                 .toList();
@@ -1207,14 +1225,18 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    void createView(DBViewCreateParam<?> param);
+    default void createView(DBViewCreateParam<?> param) {
+
+    }
 
     /**
      * 修改视图
      *
      * @param param 参数
      */
-    void alertView(DBViewAlertParam<?> param);
+    default void alertView(DBViewAlertParam<?> param) {
+
+    }
 
     //    /**
     //     * 查询指定库、指定模式下的索引列表
@@ -1283,11 +1305,21 @@ public interface DBClient {
     //        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
     //    }
 
+    /**
+     * 删除类型
+     *
+     * @param definition 类型
+     */
     default void dropType(DBTypeDefinition definition) {
 
     }
 
 
+    /**
+     * 创建类型
+     *
+     * @param definition 类型
+     */
     default void createType(DBTypeDefinition definition) {
 
     }
@@ -1301,10 +1333,25 @@ public interface DBClient {
 
     }
 
+    /**
+     * 克隆类型
+     *
+     * @param dbName
+     * @param schema
+     * @param oldName
+     * @param newName
+     */
     default void cloneType(String dbName, String schema, String oldName, String newName) {
 
     }
 
+    /**
+     * 重命名类型
+     * @param dbName
+     * @param schema
+     * @param oldName
+     * @param newName
+     */
     default void renameType(String dbName, String schema, String oldName, String newName) {
 
     }
@@ -1343,7 +1390,7 @@ public interface DBClient {
     default boolean existIndex(String database, String scope, String indexName) {
         DBIndexSelectParam param = new DBIndexSelectParam(null, null, indexName);
         this.applyScope(param, database, scope);
-        return this.<DBIndex>selectIndexes(param).stream()
+        return this.selectIndexes(param).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
@@ -1370,7 +1417,9 @@ public interface DBClient {
      *
      * @param param 参数
      */
-    void alertFunction(DBFunctionAlertParam<?> param);
+    default void alertFunction(DBFunctionAlertParam<?> param) {
+
+    }
 
     /**
      * 查询作用域下的触发器列表（方言实现）
@@ -1395,22 +1444,22 @@ public interface DBClient {
     //        return this.selectTriggers(level.database(scope), level.schema(scope), tableName);
     //    }
 
-    /**
-     * 查询指定表的触发器列表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @param <T>       触发器类型
-     * @return 触发器列表
-     */
-    default <T extends DBTrigger> List<T> selectTriggers(String database, String schema, String tableName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
-        param.setFull(true);
-        param.setTableName(tableName);
-        this.applyScope(param, database, schema);
-        return this.selectTriggers(param);
-    }
+    //    /**
+    //     * 查询指定表的触发器列表
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @param <T>       触发器类型
+    //     * @return 触发器列表
+    //     */
+    //    default <T extends DBTrigger> List<T> selectTriggers(String database, String schema, String tableName) {
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
+    //        param.setFull(true);
+    //        param.setTableName(tableName);
+    //        this.applyScope(param, database, schema);
+    //        return this.selectTriggers(param);
+    //    }
 
     //    /**
     //     * 查询作用域下的全部触发器
@@ -1729,16 +1778,16 @@ public interface DBClient {
     //        return this.selectTypes(level.database(schema), level.schema(schema));
     //    }
 
-    /**
-     * 查询用户自定义类型，并按依赖顺序排列。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 类型定义列表
-     */
-    default <T extends DBTypeDefinition> List<T> selectTypes(String database, String schema) {
-        return this.selectTypes(new DBTypeSelectParam(database, schema));
-    }
+    //    /**
+    //     * 查询用户自定义类型，并按依赖顺序排列。
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 类型定义列表
+    //     */
+    //    default <T extends DBTypeDefinition> List<T> selectTypes(String database, String schema) {
+    //        return this.selectTypes(new DBTypeSelectParam(database, schema));
+    //    }
 
     // ===== 序列 =====
 
@@ -1866,7 +1915,7 @@ public interface DBClient {
     /**
      * 查询建序列语句
      * <p>
-     * 通用实现：从 {@link #selectSequence(String, String, String)} 取创建语句。
+     * 通用实现：从 {@link #selectSequence(DBSequenceSelectParam)} 取创建语句。
      *
      * @param database     库名称
      * @param schema       模式名称
@@ -1874,7 +1923,7 @@ public interface DBClient {
      * @return 建序列语句
      */
     default String showCreateSequence(String database, String schema, String sequenceName) {
-        DBSequence sequence = this.selectSequence(database, schema, sequenceName);
+        DBSequence sequence = this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
         return sequence == null ? null : sequence.getCreateDefinition();
     }
 
@@ -2509,9 +2558,17 @@ public interface DBClient {
         return this.executeSqlRaw(null, sql);
     }
 
-    default DBSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-    }
+    //    /**
+    //     * 查询单个序列
+    //     *
+    //     * @param database     库名称
+    //     * @param schema       模式名称
+    //     * @param sequenceName 序列名称
+    //     * @return 序列
+    //     */
+    //    default DBSequence selectSequence(String database, String schema, String sequenceName) {
+    //        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
+    //    }
 
     /**
      * 查询单个序列
