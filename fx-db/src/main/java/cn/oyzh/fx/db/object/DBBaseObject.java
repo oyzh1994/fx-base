@@ -27,28 +27,36 @@ public interface DBBaseObject {
      *
      * @return 变更属性
      */
-    SimpleBooleanProperty changedProperty();
+    default SimpleBooleanProperty changedProperty() {
+        return null;
+    }
 
     /**
      * 获取删除属性
      *
      * @return 删除属性
      */
-    SimpleBooleanProperty deletedProperty();
+    default SimpleBooleanProperty deletedProperty() {
+        return null;
+    }
 
     /**
      * 获取新增属性
      *
      * @return 新增属性
      */
-    SimpleBooleanProperty createdProperty();
+    default SimpleBooleanProperty createdProperty() {
+        return null;
+    }
 
     /**
      * 获取变更标记集合
      *
      * @return 变更标记集合
      */
-    Map<String, Boolean> changedFlag();
+    default Map<String, Boolean> changedFlag() {
+        return Map.of();
+    }
 
     /**
      * 设置指定键的变更标记
@@ -90,14 +98,18 @@ public interface DBBaseObject {
      *
      * @return 变更标记集合
      */
-    Map<String, Object> originalData();
+    default Map<String, Object> originalData() {
+        return Map.of();
+    }
 
     /**
      * 获取当前数据集合
      *
      * @return 当前数据集合
      */
-    Map<String, Object> currentData();
+    default Map<String, Object> currentData() {
+        return Map.of();
+    }
 
     /**
      * 获取指定键的当前数据
@@ -185,6 +197,9 @@ public interface DBBaseObject {
      * @param value 值
      */
     default void putOriginalData(String key, Object value) {
+        if (this.originalData() == null) {
+            return;
+        }
         if (this.originalData().containsKey(key)) {
             Object val = this.getOriginalData(key);
             this.setChangedFlag(key, !Objects.equals(val, value));
@@ -316,6 +331,9 @@ public interface DBBaseObject {
      * @param changed 是否变更
      */
     default void setChanged(boolean changed) {
+        if (this.changedProperty() == null) {
+            return;
+        }
         this.changedProperty().set(changed);
         this.updateStatus();
     }
@@ -382,6 +400,9 @@ public interface DBBaseObject {
      * 根据新增、变更状态刷新状态标识
      */
     default void updateStatus() {
+        if (this.statusProperty() == null) {
+            return;
+        }
         if (this.isCreated()) {
             this.statusProperty().set("+");
         } else if (this.isChanged()) {
@@ -396,7 +417,9 @@ public interface DBBaseObject {
      *
      * @return 状态属性
      */
-    SimpleStringProperty statusProperty();
+    default SimpleStringProperty statusProperty() {
+        return null;
+    }
 
     /**
      * 获取状态标识
@@ -404,7 +427,7 @@ public interface DBBaseObject {
      * @return 状态标识
      */
     default String getStatus() {
-        return this.statusProperty().get();
+        return this.statusProperty() == null ? null : this.statusProperty().get();
     }
 
 }

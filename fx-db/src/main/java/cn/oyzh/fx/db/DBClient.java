@@ -323,16 +323,16 @@ public interface DBClient {
         return this.selectTables(param);
     }
 
-    /**
-     * 查询表列表
-     *
-     * @param schema 库名称或者模式名称
-     * @return 表列表
-     */
-    default <T extends DBTable> List<T> selectTables(String schema) {
-        return this.selectTables(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema));
-    }
+    //    /**
+    //     * 查询表列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 表列表
+    //     */
+    //    default <T extends DBTable> List<T> selectTables(String schema) {
+    //        return this.selectTables(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
 
     /**
      * 查询表列表（简要信息）
@@ -348,16 +348,16 @@ public interface DBClient {
         return this.selectTables(param);
     }
 
-    /**
-     * 查询表列表（简要信息）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 表列表
-     */
-    default <T extends DBTable> List<T> selectTablesSimple(String schema) {
-        return this.selectTablesSimple(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema));
-    }
+    //    /**
+    //     * 查询表列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 表列表
+    //     */
+    //    default <T extends DBTable> List<T> selectTablesSimple(String schema) {
+    //        return this.selectTablesSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
 
     /**
      * 查询单个表（方言实现）
@@ -384,18 +384,18 @@ public interface DBClient {
         return this.selectTable(param);
     }
 
-    /**
-     * 查询单个表
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @param <T>       表类型
-     * @return 表
-     */
-    default <T extends DBTable> T selectTable(String schema, String tableName) {
-        return this.selectTable(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema), tableName);
-    }
+    //    /**
+    //     * 查询单个表
+    //     *
+    //     * @param schema    库名称或者模式名称
+    //     * @param tableName 表名称
+    //     * @param <T>       表类型
+    //     * @return 表
+    //     */
+    //    default <T extends DBTable> T selectTable(String schema, String tableName) {
+    //        return this.selectTable(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //    }
 
     /**
      * 查询模式信息
@@ -423,52 +423,52 @@ public interface DBClient {
         return this.selectTable(param);
     }
 
-    /**
-     * 查询单个表（简要信息）
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @param <T>       表类型
-     * @return 表
-     */
-    default <T extends DBTable> T selectTableSimple(String schema, String tableName) {
-        return this.selectTableSimple(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema), tableName);
-    }
+    //    /**
+    //     * 查询单个表（简要信息）
+    //     *
+    //     * @param schema    库名称或者模式名称
+    //     * @param tableName 表名称
+    //     * @param <T>       表类型
+    //     * @return 表
+    //     */
+    //    default <T extends DBTable> T selectTableSimple(String schema, String tableName) {
+    //        return this.selectTableSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //    }
 
-    /**
-     * 重命名表
-     *
-     * @param schema  库名称或者模式名称
-     * @param oldName 表原名
-     * @param newName 表新名
-     */
-    default void renameTable(String schema, String oldName, String newName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.renameTable(level.database(schema), level.schema(schema), oldName, newName);
-    }
+    //    /**
+    //     * 重命名表
+    //     *
+    //     * @param schema  库名称或者模式名称
+    //     * @param oldName 表原名
+    //     * @param newName 表新名
+    //     */
+    //    default void renameTable(String schema, String oldName, String newName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.renameTable(level.database(schema), level.schema(schema), oldName, newName);
+    //    }
 
-    /**
-     * 查询有外键的表
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    default List<String> selectForeignKeyTables(String schema) {
-        return this.selectForeignKeyTables(null, schema);
-    }
+    //    /**
+    //     * 查询有外键的表
+    //     *
+    //     * @param schema 模式
+    //     * @return 结果
+    //     */
+    //    default List<String> selectForeignKeyTables(String schema) {
+    //        return this.selectForeignKeyTables(null, schema);
+    //    }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询检查约束列表
-     *
-     * @param schema 模式名称
-     * @return 检查约束列表
-     */
-    default <T extends DBCheck> List<T> selectChecks(String scope, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectChecks(level.database(scope), level.schema(scope), tableName);
-    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 查询检查约束列表
+    //     *
+    //     * @param schema 模式名称
+    //     * @return 检查约束列表
+    //     */
+    //    default <T extends DBCheck> List<T> selectChecks(String scope, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectChecks(level.database(scope), level.schema(scope), tableName);
+    //    }
 
     /**
      * 单作用域入口，按方言归属到库或模式。
@@ -496,18 +496,18 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 查询表的外键列表
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @param <T>       外键类型
-     * @return 外键列表
-     */
-    default <T extends DBForeignKey> List<T> selectForeignKeys(String schema, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectForeignKeys(level.database(schema), level.schema(schema), tableName);
-    }
+    //    /**
+    //     * 查询表的外键列表
+    //     *
+    //     * @param schema    库名称或者模式名称
+    //     * @param tableName 表名称
+    //     * @param <T>       外键类型
+    //     * @return 外键列表
+    //     */
+    //    default <T extends DBForeignKey> List<T> selectForeignKeys(String schema, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectForeignKeys(level.database(schema), level.schema(schema), tableName);
+    //    }
 
     /**
      * 查询表的外键列表
@@ -537,16 +537,16 @@ public interface DBClient {
     default void renameTable(String database, String schema, String oldName, String newName) {
     }
 
-    /**
-     * 清空表
-     *
-     * @param schema 库名称或者模式名称
-     * @param table  表名称
-     */
-    default void clearTable(String schema, String table) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.clearTable(level.database(schema), level.schema(schema), table);
-    }
+    //    /**
+    //     * 清空表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void clearTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.clearTable(level.database(schema), level.schema(schema), table);
+    //    }
 
     /**
      * 清空表
@@ -558,16 +558,16 @@ public interface DBClient {
     default void clearTable(String database, String schema, String table) {
     }
 
-    /**
-     * 清空表并重置自增
-     *
-     * @param schema 库名称或者模式名称
-     * @param table  表名称
-     */
-    default void truncateTable(String schema, String table) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.truncateTable(level.database(schema), level.schema(schema), table);
-    }
+    //    /**
+    //     * 清空表并重置自增
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void truncateTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.truncateTable(level.database(schema), level.schema(schema), table);
+    //    }
 
     /**
      * 清空表并重置自增
@@ -579,16 +579,16 @@ public interface DBClient {
     default void truncateTable(String database, String schema, String table) {
     }
 
-    /**
-     * 删除表
-     *
-     * @param schema 库名称或者模式名称
-     * @param table  表名称
-     */
-    default void dropTable(String schema, String table) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.dropTable(level.database(schema), level.schema(schema), table);
-    }
+    //    /**
+    //     * 删除表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void dropTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.dropTable(level.database(schema), level.schema(schema), table);
+    //    }
 
     /**
      * 删除表
@@ -600,17 +600,17 @@ public interface DBClient {
     default void dropTable(String database, String schema, String table) {
     }
 
-    /**
-     * 查询建表语句
-     *
-     * @param schema    库名称或者模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
-    default String showCreateTable(String schema, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
-    }
+    //    /**
+    //     * 查询建表语句
+    //     *
+    //     * @param schema    库名称或者模式名称
+    //     * @param tableName 表名称
+    //     * @return 建表语句
+    //     */
+    //    default String showCreateTable(String schema, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
+    //    }
 
     default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
         return this.viewColumns(new ShellColumnSelectParam(database, schema, viewName));
@@ -672,16 +672,16 @@ public interface DBClient {
         return this.selectViews(param);
     }
 
-    /**
-     * 查询视图列表
-     *
-     * @param schema 库名称或者模式名称
-     * @return 视图列表
-     */
-    default <T extends DBView> List<T> selectViews(String schema) {
-        return this.selectViews(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema));
-    }
+    //    /**
+    //     * 查询视图列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 视图列表
+    //     */
+    //    default <T extends DBView> List<T> selectViews(String schema) {
+    //        return this.selectViews(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
 
     /**
      * 查询视图列表（简要信息）
@@ -697,16 +697,16 @@ public interface DBClient {
         return this.selectViews(param);
     }
 
-    /**
-     * 查询视图列表（简要信息）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 视图列表
-     */
-    default <T extends DBView> List<T> selectViewsSimple(String schema) {
-        return this.selectViewsSimple(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema));
-    }
+    //    /**
+    //     * 查询视图列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 视图列表
+    //     */
+    //    default <T extends DBView> List<T> selectViewsSimple(String schema) {
+    //        return this.selectViewsSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
 
     /**
      * 查询单个视图（方言实现）
@@ -734,18 +734,18 @@ public interface DBClient {
         return this.selectView(param);
     }
 
-    /**
-     * 查询单个视图
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @param <T>      视图类型
-     * @return 视图
-     */
-    default <T extends DBView> T selectView(String schema, String viewName) {
-        return this.selectView(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema), viewName);
-    }
+    //    /**
+    //     * 查询单个视图
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @param <T>      视图类型
+    //     * @return 视图
+    //     */
+    //    default <T extends DBView> T selectView(String schema, String viewName) {
+    //        return this.selectView(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //    }
 
     /**
      * 查询单个视图（简要信息）
@@ -806,17 +806,17 @@ public interface DBClient {
         return this.selectView(database, schema, viewName) != null;
     }
 
-    /**
-     * 查询建视图语句
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @return 建视图语句
-     */
-    default String showCreateView(String schema, String viewName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateView(level.database(schema), level.schema(schema), viewName);
-    }
+    //    /**
+    //     * 查询建视图语句
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 建视图语句
+    //     */
+    //    default String showCreateView(String schema, String viewName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateView(level.database(schema), level.schema(schema), viewName);
+    //    }
 
     /**
      * 查询建视图语句
@@ -840,17 +840,17 @@ public interface DBClient {
      */
     <T extends DBColumn> List<T> selectColumns(ShellColumnSelectParam param);
 
-    /**
-     * 查询指定模式中对象的字段。
-     *
-     * @param schema     模式名称
-     * @param objectName 表或视图名称
-     * @return 字段列表
-     */
-    default <T extends DBColumn> List<T> selectColumns(String schema, String objectName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectColumns(level.database(schema), level.schema(schema), objectName);
-    }
+    //    /**
+    //     * 查询指定模式中对象的字段。
+    //     *
+    //     * @param schema     模式名称
+    //     * @param objectName 表或视图名称
+    //     * @return 字段列表
+    //     */
+    //    default <T extends DBColumn> List<T> selectColumns(String schema, String objectName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectColumns(level.database(schema), level.schema(schema), objectName);
+    //    }
 
     /**
      * 查询指定模式中对象的字段。
@@ -868,17 +868,17 @@ public interface DBClient {
         return (List<T>) this.selectColumns(param);
     }
 
-    /**
-     * 查询主键字段名称
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 主键字段名称
-     */
-    default List<String> selectPrimaryKeys(String schema, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectPrimaryKeys(level.database(schema), level.schema(schema), tableName);
-    }
+    //    /**
+    //     * 查询主键字段名称
+    //     *
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 主键字段名称
+    //     */
+    //    default List<String> selectPrimaryKeys(String schema, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectPrimaryKeys(level.database(schema), level.schema(schema), tableName);
+    //    }
 
     /**
      * 查询主键字段名称
@@ -892,17 +892,17 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 判断表是否存在主键
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 是否存在主键
-     */
-    default boolean existPrimaryKey(String schema, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.existPrimaryKey(level.database(schema), level.schema(schema), tableName);
-    }
+    //    /**
+    //     * 判断表是否存在主键
+    //     *
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 是否存在主键
+    //     */
+    //    default boolean existPrimaryKey(String schema, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existPrimaryKey(level.database(schema), level.schema(schema), tableName);
+    //    }
 
     /**
      * 判断表是否存在主键
@@ -928,18 +928,18 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 查询作用域下的索引列表
-     *
-     * @param scope 库名称或者模式名称
-     * @return 索引列表
-     */
-    default <T extends DBIndex> List<T> selectIndexes(String scope) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        ShellIndexSelectParam param = new ShellIndexSelectParam(level.database(scope), level.schema(scope), null);
-        this.applyScope(param, scope);
-        return this.selectIndexes(param);
-    }
+    //    /**
+    //     * 查询作用域下的索引列表
+    //     *
+    //     * @param scope 库名称或者模式名称
+    //     * @return 索引列表
+    //     */
+    //    default <T extends DBIndex> List<T> selectIndexes(String scope) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        ShellIndexSelectParam param = new ShellIndexSelectParam(level.database(scope), level.schema(scope), null);
+    //        this.applyScope(param, scope);
+    //        return this.selectIndexes(param);
+    //    }
 
     /**
      * 创建视图
@@ -955,17 +955,17 @@ public interface DBClient {
      */
     void alertView(ShellViewAlertParam<?> param);
 
-    /**
-     * 查询指定库、指定模式下的索引列表
-     *
-     * @param database 库名称，可为空
-     * @param schema   模式名称
-     * @return 索引列表
-     */
-    default <T extends DBIndex> List<T> selectIndexes(String scope, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectIndexes(level.database(scope), level.schema(scope), tableName);
-    }
+    //    /**
+    //     * 查询指定库、指定模式下的索引列表
+    //     *
+    //     * @param database 库名称，可为空
+    //     * @param schema   模式名称
+    //     * @return 索引列表
+    //     */
+    //    default <T extends DBIndex> List<T> selectIndexes(String scope, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectIndexes(level.database(scope), level.schema(scope), tableName);
+    //    }
 
     /**
      * 查询指定表中的索引列表
@@ -986,17 +986,17 @@ public interface DBClient {
                 .toList();
     }
 
-    /**
-     * 查询索引定义
-     *
-     * @param scope     库名称或者模式名称
-     * @param indexName 索引名称
-     * @return 索引定义
-     */
-    default String selectIndexDefinition(String scope, String indexName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectIndexDefinition(level.database(scope), level.schema(scope), indexName);
-    }
+    //    /**
+    //     * 查询索引定义
+    //     *
+    //     * @param scope     库名称或者模式名称
+    //     * @param indexName 索引名称
+    //     * @return 索引定义
+    //     */
+    //    default String selectIndexDefinition(String scope, String indexName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectIndexDefinition(level.database(scope), level.schema(scope), indexName);
+    //    }
 
     /**
      * 查询索引定义
@@ -1010,15 +1010,19 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 执行索引相关 SQL
-     *
-     * @param scope   库名称或者模式名称
-     * @param sqlList SQL 列表
-     */
-    default void executeIndexSql(String scope, List<String> sqlList) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
+    //    /**
+    //     * 执行索引相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeIndexSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
+
+    default void dropType(DBTypeDefinition definition) {
+
     }
 
     /**
@@ -1032,17 +1036,17 @@ public interface DBClient {
         this.executeSqlList(database, scope, sqlList);
     }
 
-    /**
-     * 索引是否存在
-     *
-     * @param scope     库名称或者模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
-    default boolean existIndex(String scope, String indexName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.existIndex(level.database(scope), level.schema(scope), indexName);
-    }
+    //    /**
+    //     * 索引是否存在
+    //     *
+    //     * @param scope     库名称或者模式名称
+    //     * @param indexName 索引名称
+    //     * @return 是否存在
+    //     */
+    //    default boolean existIndex(String scope, String indexName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existIndex(level.database(scope), level.schema(scope), indexName);
+    //    }
 
     /**
      * 索引是否存在
@@ -1065,7 +1069,9 @@ public interface DBClient {
      * @param schema    模式名称
      * @param indexName 索引名称
      */
-    void dropIndex(String database, String schema, String indexName);
+    default void dropIndex(String database, String schema, String indexName) {
+
+    }
 
     /**
      * 查询作用域下的触发器列表（方言实现）
@@ -1077,15 +1083,15 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 查询指定库、指定模式下的触发器列表
-     *
-     * @return 触发器列表
-     */
-    default <T extends DBTrigger> List<T> selectTriggers(String scope, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectTriggers(level.database(scope), level.schema(scope), tableName);
-    }
+    //    /**
+    //     * 查询指定库、指定模式下的触发器列表
+    //     *
+    //     * @return 触发器列表
+    //     */
+    //    default <T extends DBTrigger> List<T> selectTriggers(String scope, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectTriggers(level.database(scope), level.schema(scope), tableName);
+    //    }
 
     /**
      * 查询指定表的触发器列表
@@ -1104,30 +1110,39 @@ public interface DBClient {
         return this.selectTriggers(param);
     }
 
-    /**
-     * 查询作用域下的全部触发器
-     *
-     * @param scope 库名称或者模式名称
-     * @return 触发器列表
-     */
-    default <T extends DBTrigger> List<T> selectTriggers(String scope) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(level.database(scope), level.schema(scope), null);
-        param.setFull(true);
-        this.applyScope(param, scope);
-        return this.selectTriggers(param);
-    }
+    //    /**
+    //     * 查询作用域下的全部触发器
+    //     *
+    //     * @param scope 库名称或者模式名称
+    //     * @return 触发器列表
+    //     */
+    //    default <T extends DBTrigger> List<T> selectTriggers(String scope) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        ShellTriggerSelectParam param = new ShellTriggerSelectParam(level.database(scope), level.schema(scope), null);
+    //        param.setFull(true);
+    //        this.applyScope(param, scope);
+    //        return this.selectTriggers(param);
+    //    }
+
+    //    /**
+    //     * 查询触发器定义
+    //     *
+    //     * @param scope       库名称或者模式名称
+    //     * @param triggerName 触发器名称
+    //     * @return 触发器定义
+    //     */
+    //    default String selectTriggerDefinition(String scope, String triggerName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectTriggerDefinition(level.database(scope), level.schema(scope), triggerName);
+    //    }
 
     /**
-     * 查询触发器定义
+     * 删除索引
      *
-     * @param scope       库名称或者模式名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
+     * @param index 索引
      */
-    default String selectTriggerDefinition(String scope, String triggerName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectTriggerDefinition(level.database(scope), level.schema(scope), triggerName);
+    default void dropIndex(DBIndex index) {
+        this.dropIndex(index.getDbName(), index.getSchema(), index.getName());
     }
 
     /**
@@ -1142,16 +1157,16 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 执行触发器相关 SQL
-     *
-     * @param scope   库名称或者模式名称
-     * @param sqlList SQL 列表
-     */
-    default void executeTriggerSql(String scope, List<String> sqlList) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.executeTriggerSql(level.database(scope), level.schema(scope), sqlList);
-    }
+    //    /**
+    //     * 执行触发器相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeTriggerSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeTriggerSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
 
     /**
      * 执行触发器相关 SQL（指定库）
@@ -1164,17 +1179,17 @@ public interface DBClient {
         this.executeSqlList(database, scope, sqlList);
     }
 
-    /**
-     * 触发器是否存在
-     *
-     * @param scope       库名称或者模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    default boolean existTrigger(String scope, String triggerName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.existTrigger(level.database(scope), level.schema(scope), triggerName);
-    }
+    //    /**
+    //     * 触发器是否存在
+    //     *
+    //     * @param scope       库名称或者模式名称
+    //     * @param triggerName 触发器名称
+    //     * @return 是否存在
+    //     */
+    //    default boolean existTrigger(String scope, String triggerName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existTrigger(level.database(scope), level.schema(scope), triggerName);
+    //    }
 
     /**
      * 触发器是否存在
@@ -1188,17 +1203,17 @@ public interface DBClient {
         return CollectionUtil.isNotEmpty(this.selectTriggers(new ShellTriggerSelectParam(database, scope, triggerName)));
     }
 
-    /**
-     * 删除触发器
-     *
-     * @param scope       库名称或者模式名称
-     * @param triggerName 触发器名称
-     * @param tableName   表名称
-     */
-    default void dropTrigger(String scope, String triggerName, String tableName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.dropTrigger(level.database(scope), level.schema(scope), triggerName, tableName);
-    }
+    //    /**
+    //     * 删除触发器
+    //     *
+    //     * @param scope       库名称或者模式名称
+    //     * @param triggerName 触发器名称
+    //     * @param tableName   表名称
+    //     */
+    //    default void dropTrigger(String scope, String triggerName, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.dropTrigger(level.database(scope), level.schema(scope), triggerName, tableName);
+    //    }
 
     /**
      * 删除触发器（指定库）
@@ -1211,17 +1226,17 @@ public interface DBClient {
     default void dropTrigger(String database, String scope, String triggerName, String tableName) {
     }
 
-    /**
-     * 查询建触发器语句
-     *
-     * @param schema      库名称或者模式名称
-     * @param triggerName 触发器名称
-     * @return 建触发器语句
-     */
-    default String showCreateTrigger(String schema, String triggerName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateTrigger(level.database(schema), level.schema(schema), triggerName);
-    }
+    //    /**
+    //     * 查询建触发器语句
+    //     *
+    //     * @param schema      库名称或者模式名称
+    //     * @param triggerName 触发器名称
+    //     * @return 建触发器语句
+    //     */
+    //    default String showCreateTrigger(String schema, String triggerName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateTrigger(level.database(schema), level.schema(schema), triggerName);
+    //    }
 
     /**
      * 查询建触发器语句
@@ -1247,17 +1262,17 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 查询类型定义
-     *
-     * @param scope    库名称或者模式名称
-     * @param typeName 类型名称
-     * @return 类型定义
-     */
-    default String selectTypeDefinition(String scope, String typeName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectTypeDefinition(level.database(scope), level.schema(scope), typeName);
-    }
+    //    /**
+    //     * 查询类型定义
+    //     *
+    //     * @param scope    库名称或者模式名称
+    //     * @param typeName 类型名称
+    //     * @return 类型定义
+    //     */
+    //    default String selectTypeDefinition(String scope, String typeName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectTypeDefinition(level.database(scope), level.schema(scope), typeName);
+    //    }
 
     /**
      * 查询类型定义
@@ -1271,16 +1286,16 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 执行类型相关 SQL
-     *
-     * @param scope   库名称或者模式名称
-     * @param sqlList SQL 列表
-     */
-    default void executeTypeSql(String scope, List<String> sqlList) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.executeTypeSql(level.database(scope), level.schema(scope), sqlList);
-    }
+    //    /**
+    //     * 执行类型相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeTypeSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeTypeSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
 
     /**
      * 执行类型相关 SQL（指定库）
@@ -1293,17 +1308,17 @@ public interface DBClient {
         this.executeSqlList(database, scope, sqlList);
     }
 
-    /**
-     * 类型是否存在
-     *
-     * @param scope    库名称或者模式名称
-     * @param typeName 类型名称
-     * @return 是否存在
-     */
-    default boolean existType(String scope, String typeName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.existType(level.database(scope), level.schema(scope), typeName);
-    }
+    //    /**
+    //     * 类型是否存在
+    //     *
+    //     * @param scope    库名称或者模式名称
+    //     * @param typeName 类型名称
+    //     * @return 是否存在
+    //     */
+    //    default boolean existType(String scope, String typeName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existType(level.database(scope), level.schema(scope), typeName);
+    //    }
 
     /**
      * 类型是否存在
@@ -1317,17 +1332,17 @@ public interface DBClient {
         return false;
     }
 
-    /**
-     * 删除类型
-     *
-     * @param scope      库名称或者模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
-    default void dropType(String scope, String typeName, String objectType) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.dropType(level.database(scope), level.schema(scope), typeName, objectType);
-    }
+    //    /**
+    //     * 删除类型
+    //     *
+    //     * @param scope      库名称或者模式名称
+    //     * @param typeName   类型名称
+    //     * @param objectType 对象类型
+    //     */
+    //    default void dropType(String scope, String typeName, String objectType) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.dropType(level.database(scope), level.schema(scope), typeName, objectType);
+    //    }
 
     /**
      * 删除类型（指定库）
@@ -1338,18 +1353,25 @@ public interface DBClient {
      * @param objectType 对象类型
      */
     default void dropType(String database, String scope, String typeName, String objectType) {
+        DBTypeDefinition definition = new DBTypeDefinition() {
+        };
+        definition.setName(typeName);
+        definition.setSchema(scope);
+        definition.setDbName(database);
+        definition.setObjectType(objectType);
+        this.dropType(definition);
     }
 
-    /**
-     * 查询用户自定义类型，并按依赖顺序排列。
-     *
-     * @param schema 库名称或者模式名称
-     * @return 类型定义列表
-     */
-    default <T extends DBTypeDefinition> List<T> selectTypes(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectTypes(level.database(schema), level.schema(schema));
-    }
+    //    /**
+    //     * 查询用户自定义类型，并按依赖顺序排列。
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 类型定义列表
+    //     */
+    //    default <T extends DBTypeDefinition> List<T> selectTypes(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectTypes(level.database(schema), level.schema(schema));
+    //    }
 
     /**
      * 查询用户自定义类型，并按依赖顺序排列。
@@ -1385,6 +1407,20 @@ public interface DBClient {
         return this.selectSequencesSimple(level.database(schema), level.schema(schema));
     }
 
+    default boolean existAutoIncrement(String dbName, String schema, String tableName) {
+        return false;
+    }
+
+    default String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
+        return null;
+    }
+
+    void cloneView(String dbName, String schema, String viewName, String newViewName);
+
+    void cloneFunction(String dbName, String schema, String functionName, String newFunctionName);
+
+    void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName);
+
     /**
      * 查询序列
      *
@@ -1399,17 +1435,17 @@ public interface DBClient {
         return this.selectSequences(param);
     }
 
-    /**
-     * 查询建序列语句
-     *
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @return 建序列语句
-     */
-    default String showCreateSequence(String schema, String sequenceName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateSequence(level.database(schema), level.schema(schema), sequenceName);
-    }
+    //    /**
+    //     * 查询建序列语句
+    //     *
+    //     * @param schema       模式名称
+    //     * @param sequenceName 序列名称
+    //     * @return 建序列语句
+    //     */
+    //    default String showCreateSequence(String schema, String sequenceName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateSequence(level.database(schema), level.schema(schema), sequenceName);
+    //    }
 
     /**
      * 查询建序列语句
@@ -1423,17 +1459,17 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 克隆序列
-     *
-     * @param schema          模式
-     * @param sequenceName    序列名称
-     * @param newSequenceName 新序列名称
-     */
-    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.cloneSequence(level.database(schema), level.schema(schema), sequenceName, newSequenceName);
-    }
+    //    /**
+    //     * 克隆序列
+    //     *
+    //     * @param schema          模式
+    //     * @param sequenceName    序列名称
+    //     * @param newSequenceName 新序列名称
+    //     */
+    //    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.cloneSequence(level.database(schema), level.schema(schema), sequenceName, newSequenceName);
+    //    }
 
     /**
      * 克隆序列
@@ -1472,16 +1508,16 @@ public interface DBClient {
         return this.selectFunctions(param);
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param schema 库名称或者模式名称
-     * @return 函数列表
-     */
-    default <T extends DBFunction> List<T> selectFunctions(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectFunctions(level.database(schema), level.schema(schema));
-    }
+    //    /**
+    //     * 查询函数列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 函数列表
+    //     */
+    //    default <T extends DBFunction> List<T> selectFunctions(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunctions(level.database(schema), level.schema(schema));
+    //    }
 
     /**
      * 查询函数列表（简要信息）
@@ -1534,17 +1570,17 @@ public interface DBClient {
         return this.selectFunction(param);
     }
 
-    /**
-     * 查询单个函数
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 函数
-     */
-    default <T extends DBFunction> T selectFunction(String schema, String functionName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectFunction(level.database(schema), level.schema(schema), functionName);
-    }
+    //    /**
+    //     * 查询单个函数
+    //     *
+    //     * @param schema       库名称或者模式名称
+    //     * @param functionName 函数名称
+    //     * @return 函数
+    //     */
+    //    default <T extends DBFunction> T selectFunction(String schema, String functionName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunction(level.database(schema), level.schema(schema), functionName);
+    //    }
 
     /**
      * 查询单个函数（简要信息）
@@ -1562,17 +1598,17 @@ public interface DBClient {
         return this.selectFunction(param);
     }
 
-    /**
-     * 查询单个函数（简要信息）
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 函数
-     */
-    default <T extends DBFunction> T selectFunctionSimple(String schema, String functionName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectFunctionSimple(level.database(schema), level.schema(schema), functionName);
-    }
+    //    /**
+    //     * 查询单个函数（简要信息）
+    //     *
+    //     * @param schema       库名称或者模式名称
+    //     * @param functionName 函数名称
+    //     * @return 函数
+    //     */
+    //    default <T extends DBFunction> T selectFunctionSimple(String schema, String functionName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunctionSimple(level.database(schema), level.schema(schema), functionName);
+    //    }
 
     /**
      * 查询存储过程列表（方言实现）
@@ -1598,16 +1634,16 @@ public interface DBClient {
         return this.selectProcedures(param);
     }
 
-    /**
-     * 查询存储过程列表
-     *
-     * @param schema 库名称或者模式名称
-     * @return 存储过程列表
-     */
-    default <T extends DBProcedure> List<T> selectProcedures(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectProcedures(level.database(schema), level.schema(schema));
-    }
+    //    /**
+    //     * 查询存储过程列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 存储过程列表
+    //     */
+    //    default <T extends DBProcedure> List<T> selectProcedures(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectProcedures(level.database(schema), level.schema(schema));
+    //    }
 
     /**
      * 查询存储过程列表（简要信息）
@@ -1623,16 +1659,16 @@ public interface DBClient {
         return this.selectProcedures(param);
     }
 
-    /**
-     * 查询存储过程列表（简要信息）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 存储过程列表
-     */
-    default <T extends DBProcedure> List<T> selectProceduresSimple(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectProceduresSimple(level.database(schema), level.schema(schema));
-    }
+    //    /**
+    //     * 查询存储过程列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 存储过程列表
+    //     */
+    //    default <T extends DBProcedure> List<T> selectProceduresSimple(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectProceduresSimple(level.database(schema), level.schema(schema));
+    //    }
 
     /**
      * 查询单个存储过程（方言实现）
@@ -1660,17 +1696,17 @@ public interface DBClient {
         return this.selectProcedure(param);
     }
 
-    /**
-     * 查询单个存储过程
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 存储过程名称
-     * @return 存储过程
-     */
-    default <T extends DBProcedure> T selectProcedure(String schema, String procedureName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectProcedure(level.database(schema), level.schema(schema), procedureName);
-    }
+    //    /**
+    //     * 查询单个存储过程
+    //     *
+    //     * @param schema        库名称或者模式名称
+    //     * @param procedureName 存储过程名称
+    //     * @return 存储过程
+    //     */
+    //    default <T extends DBProcedure> T selectProcedure(String schema, String procedureName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectProcedure(level.database(schema), level.schema(schema), procedureName);
+    //    }
 
     /**
      * 查询单个存储过程（简要信息）
@@ -1700,17 +1736,17 @@ public interface DBClient {
         return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
     }
 
-    /**
-     * 查询建函数语句
-     *
-     * @param schema       库名称或者模式名称
-     * @param functionName 函数名称
-     * @return 建函数语句
-     */
-    default String showCreateFunction(String schema, String functionName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateFunction(level.database(schema), level.schema(schema), functionName);
-    }
+    //    /**
+    //     * 查询建函数语句
+    //     *
+    //     * @param schema       库名称或者模式名称
+    //     * @param functionName 函数名称
+    //     * @return 建函数语句
+    //     */
+    //    default String showCreateFunction(String schema, String functionName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateFunction(level.database(schema), level.schema(schema), functionName);
+    //    }
 
     /**
      * 查询建函数语句
@@ -1724,17 +1760,17 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 查询建存储过程语句
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 存储过程名称
-     * @return 建存储过程语句
-     */
-    default String showCreateProcedure(String schema, String procedureName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.showCreateProcedure(level.database(schema), level.schema(schema), procedureName);
-    }
+    //    /**
+    //     * 查询建存储过程语句
+    //     *
+    //     * @param schema        库名称或者模式名称
+    //     * @param procedureName 存储过程名称
+    //     * @return 建存储过程语句
+    //     */
+    //    default String showCreateProcedure(String schema, String procedureName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateProcedure(level.database(schema), level.schema(schema), procedureName);
+    //    }
 
     /**
      * 查询建存储过程语句
@@ -1975,6 +2011,18 @@ public interface DBClient {
         return this.executeSqlRaw(null, sql);
     }
 
+    default DBSequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+    }
+
+    default DBSequence selectSequence(ShellSequenceSelectParam param) {
+        return null;
+    }
+
+    default void dropSequence(DBSequence sequence) {
+
+    }
+
     /**
      * 打印sql
      *
@@ -2180,7 +2228,7 @@ public interface DBClient {
      */
     long selectRecordCount(ShellRecordSelectParam<?, ?> param);
 
-   default DBRecord selectRecord(ShellRecordSelectParam<?, ?> param){
+    default DBRecord selectRecord(ShellRecordSelectParam<?, ?> param) {
         return null;
     }
 
