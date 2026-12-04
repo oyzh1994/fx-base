@@ -1,10 +1,12 @@
 package cn.oyzh.fx.db.record;
 
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBBaseObject;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -206,5 +208,14 @@ public interface DBRecord extends DBBaseObject {
             property.setChanged(false);
         }
         DBBaseObject.super.clearStatus();
+    }
+
+    /**
+     * 获取字段列表
+     *
+     * @return 字段列表
+     */
+    default DBColumns<? extends DBColumn> getColumns() {
+        return null;
     }
 }

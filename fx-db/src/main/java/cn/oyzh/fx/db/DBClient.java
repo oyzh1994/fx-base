@@ -26,7 +26,6 @@ import cn.oyzh.fx.db.param.ShellTypeSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
-import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -1544,16 +1543,16 @@ public interface DBClient {
         return List.of();
     }
 
-    /**
-     * 查询序列
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    default <T extends DBSequence> List<T> selectSequencesSimple(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
-    }
+//    /**
+//     * 查询序列
+//     *
+//     * @param schema 模式
+//     * @return 结果
+//     */
+//    default <T extends DBSequence> List<T> selectSequencesSimple(String schema) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
+//    }
 
     default boolean existAutoIncrement(String dbName, String schema, String tableName) {
         return false;
@@ -1680,17 +1679,17 @@ public interface DBClient {
         this.applyScope(param, database, schema);
         return this.selectFunctions(param);
     }
-
-    /**
-     * 查询函数列表（简要信息）
-     *
-     * @param schema 库名称或者模式名称
-     * @return 函数列表
-     */
-    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
-    }
+//
+//    /**
+//     * 查询函数列表（简要信息）
+//     *
+//     * @param schema 库名称或者模式名称
+//     * @return 函数列表
+//     */
+//    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
+//    }
 
     /**
      * 查询单个函数（方言实现）
@@ -1872,17 +1871,17 @@ public interface DBClient {
         return this.selectProcedure(param);
     }
 
-    /**
-     * 查询单个存储过程（简要信息）
-     *
-     * @param schema        库名称或者模式名称
-     * @param procedureName 存储过程名称
-     * @return 存储过程
-     */
-    default <T extends DBProcedure> T selectProcedureSimple(String schema, String procedureName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
-    }
+//    /**
+//     * 查询单个存储过程（简要信息）
+//     *
+//     * @param schema        库名称或者模式名称
+//     * @param procedureName 存储过程名称
+//     * @return 存储过程
+//     */
+//    default <T extends DBProcedure> T selectProcedureSimple(String schema, String procedureName) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
+//    }
 
     //    /**
     //     * 查询建函数语句
@@ -2059,6 +2058,16 @@ public interface DBClient {
     // ===== SQL 执行 =====
 
     /**
+     * 执行SQL语句
+     *
+     * @param sql SQL语句
+     * @return 执行结果
+     */
+    default DBQueryResults<? extends DBQueryResult> executeSql(String sql) {
+        return this.executeSql(null, null, sql);
+    }
+
+    /**
      * 执行sql
      *
      * @param schema 模式/库
@@ -2089,6 +2098,7 @@ public interface DBClient {
      * @param sqlList SQL列表
      * @return 插入行数
      */
+    @Deprecated
     default int insertBatch(String dbName, List<String> sqlList) {
         return this.insertBatch(null, dbName, sqlList, false);
     }
@@ -2204,7 +2214,7 @@ public interface DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql){
+    default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql) {
         return null;
     }
 
@@ -2216,6 +2226,7 @@ public interface DBClient {
      * @param schema 库名称或者模式名称
      * @param sql    SQL
      */
+    @Deprecated
     default void executeSqlSimple(String schema, String sql) {
         DBScopeLevel level = this.dialect().scopeLevel();
         this.executeSqlSimple(level.database(schema), level.schema(schema), sql);

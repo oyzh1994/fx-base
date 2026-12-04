@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.terminal;
 
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -26,7 +27,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-06-16
  */
-public abstract class DBTerminalPane extends TerminalPane {
+public abstract class DBTerminalPane extends TerminalPane implements DBScope {
 
     /**
      * 获取客户端
