@@ -1509,14 +1509,40 @@ public interface DBClient {
 
     /**
      * 删除索引
+     * <p>
+     * 两种方言语法：{@link DBDialect#indexDropOnTable()} 为真时索引名不可限定、
+     * 所属表用 {@code ON} 指定（MySQL、MariaDB、SQL Server），否则把索引限定到
+     * 模式（或库）（H2、SQLite、PostgreSQL、Oracle、DB2、达梦）。
+     * 前者的索引对象允许不带表名，缺失时按作用域回查索引所属表。
      *
      * @param index 索引
      */
     default void dropIndex(DBIndex index) {
-        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getName(), this.dialect());
-        if (index.getTableName() != null) {
-            sql = sql + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getTableName(), this.dialect());
+        if (index == null || StringUtil.isBlank(index.getName())) {
+            return;
         }
+        DBDialect dialect = this.dialect();
+        String indexName = index.getName();
+        String tableName = index.getTableName();
+        if (dialect.indexDropOnTable()) {
+            if (StringUtil.isBlank(tableName)) {
+                DBIndexSelectParam param = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
+                this.applyScope(param, index.getDbName(), index.getSchema());
+                tableName = this.<DBIndex>selectIndexes(param).stream()
+                        .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
+                        .map(DBIndex::getTableName)
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (StringUtil.isBlank(tableName)) {
+                return;
+            }
+            String sql = "DROP INDEX " + DBUtil.wrap(indexName, dialect)
+                    + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), tableName, dialect);
+            this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
+            return;
+        }
+        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), indexName, dialect);
         this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     }
 
@@ -1580,6 +1606,9 @@ public interface DBClient {
 
     /**
      * 触发器是否存在
+     * <p>
+     * 通用实现：按名称从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中匹配。
+     * 名称过滤在此统一兜底，方言的 {@code selectTriggers} 不必再实现名称收窄。
      *
      * @param database    库名称，可为空
      * @param scope       模式名称
@@ -1589,7 +1618,8 @@ public interface DBClient {
     default boolean existTrigger(String database, String scope, String triggerName) {
         DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
         this.applyScope(param, database, scope);
-        return CollectionUtil.isNotEmpty(this.selectTriggers(param));
+        return this.selectTriggers(param).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName));
     }
 
     //    /**
