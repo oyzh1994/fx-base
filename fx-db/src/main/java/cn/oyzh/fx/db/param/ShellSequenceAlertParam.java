@@ -29,6 +29,14 @@ public class ShellSequenceAlertParam<T extends DBSequence> extends ShellSequence
     public T getOriginalSequence() {
         return this.originalSequence;
     }
+    /**
+     * 获取原序列
+     *
+     * @return 原序列
+     */
+    public <D extends DBSequence> D originalSequence() {
+        return (D) this.originalSequence;
+    }
 
     /**
      * 设置原序列
@@ -37,5 +45,24 @@ public class ShellSequenceAlertParam<T extends DBSequence> extends ShellSequence
      */
     public void setOriginalSequence(T originalSequence) {
         this.originalSequence = originalSequence;
+    }
+
+    /**
+     * 设置原序列
+     *
+     * @param originalSequence 原序列
+     */
+    public void originalSequence(DBSequence originalSequence) {
+        this.originalSequence = (T) originalSequence;
+    }
+
+    private  boolean restartSupported;
+
+    public void setRestartSupported(boolean restartSupported) {
+        this.restartSupported = restartSupported;
+    }
+
+    public boolean isRestartSupported() {
+        return restartSupported;
     }
 }

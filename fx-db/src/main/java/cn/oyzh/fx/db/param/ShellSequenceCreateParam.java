@@ -3,6 +3,7 @@ package cn.oyzh.fx.db.param;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
+import cn.oyzh.fx.db.DBSequence;
 
 /**
  * 序列创建参数
@@ -28,6 +29,15 @@ public class ShellSequenceCreateParam<T extends DBName> extends DBScopeBase {
      */
     public T getSequence() {
         return this.sequence;
+    }
+
+    /**
+     * 获取序列
+     *
+     * @return 序列
+     */
+    public <D extends DBSequence> D sequence() {
+        return (D) this.sequence;
     }
 
     /**

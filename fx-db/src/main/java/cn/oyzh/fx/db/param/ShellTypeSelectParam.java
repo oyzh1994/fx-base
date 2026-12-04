@@ -19,6 +19,14 @@ public class ShellTypeSelectParam extends DBScopeBase {
     /**
      * 构造类型查询参数
      *
+     */
+    public ShellTypeSelectParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
+    /**
+     * 构造类型查询参数
+     *
      * @param typeName 类型名称，为空表示查询全部
      */
     public ShellTypeSelectParam(String dbName, String schema, String typeName) {

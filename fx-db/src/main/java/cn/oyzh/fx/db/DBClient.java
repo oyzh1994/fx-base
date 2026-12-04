@@ -15,6 +15,7 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -492,6 +493,13 @@ public interface DBClient {
         return List.of();
     }
 
+    /**
+     * 查询有外键的表
+     *
+     * @param schema   模式
+     * @param database 库名称
+     * @return 结果
+     */
     default List<String> selectForeignKeyTables(String database, String schema) {
         return List.of();
     }
@@ -522,9 +530,18 @@ public interface DBClient {
         return this.selectForeignKeys(new DBForeignKeySelectParam(database, schema, tableName));
     }
 
-    <T extends DBForeignKey> List<T> selectForeignKeys(DBForeignKeySelectParam param);
+    default <T extends DBForeignKey> List<T> selectForeignKeys(DBForeignKeySelectParam param) {
+        return List.of();
+    }
 
-    void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param);
+    /**
+     * 创建表
+     *
+     * @param param 创建参数
+     */
+    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param) {
+
+    }
 
     /**
      * 重命名表
@@ -656,7 +673,9 @@ public interface DBClient {
      * @param param 查询参数
      * @return 视图列表
      */
-    <T extends DBView> List<T> selectViews(ShellViewSelectParam param);
+    default <T extends DBView> List<T> selectViews(ShellViewSelectParam param) {
+        return null;
+    }
 
     /**
      * 查询视图列表
@@ -714,7 +733,9 @@ public interface DBClient {
      * @param param 查询参数
      * @return 视图
      */
-    <T extends DBView> T selectView(ShellViewSelectParam param);
+    default <T extends DBView> T selectView(ShellViewSelectParam param) {
+        return null;
+    }
 
     /**
      * 查询单个视图
@@ -763,36 +784,38 @@ public interface DBClient {
         return this.selectView(param);
     }
 
-    /**
-     * 查询单个视图（简要信息）
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @return 视图
-     */
-    default <T extends DBView> T selectViewSimple(String schema, String viewName) {
-        return this.selectViewSimple(this.dialect().scopeLevel().database(schema),
-                this.dialect().scopeLevel().schema(schema), viewName);
-    }
+    //    /**
+    //     * 查询单个视图（简要信息）
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 视图
+    //     */
+    //    default <T extends DBView> T selectViewSimple(String schema, String viewName) {
+    //        return this.selectViewSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //    }
 
-    /**
-     * 视图是否存在
-     *
-     * @param schema   库名称或者模式名称
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
-    default boolean existView(String schema, String viewName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.existView(level.database(schema), level.schema(schema), viewName);
-    }
+    //    /**
+    //     * 视图是否存在
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 是否存在
+    //     */
+    //    default boolean existView(String schema, String viewName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existView(level.database(schema), level.schema(schema), viewName);
+    //    }
 
     /**
      * 删除视图
      *
      * @param view 视图
      */
-    void dropView(DBView view);
+    default void dropView(DBView view) {
+
+    }
 
     /**
      * 视图是否存在
@@ -1070,7 +1093,12 @@ public interface DBClient {
      * @param indexName 索引名称
      */
     default void dropIndex(String database, String schema, String indexName) {
-
+        DBIndex index = new DBIndex() {
+        };
+        index.setSchema(schema);
+        index.setName(indexName);
+        index.setDbName(database);
+        this.dropIndex(index);
     }
 
     /**
@@ -1139,10 +1167,33 @@ public interface DBClient {
     /**
      * 删除索引
      *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     * @param tableName 表名称
+     */
+    default void dropIndex(String database, String schema, String indexName, String tableName) {
+        DBIndex index = new DBIndex() {
+        };
+        index.setSchema(schema);
+        index.setName(indexName);
+        index.setDbName(database);
+        index.setTableName(tableName);
+        this.dropIndex(index);
+    }
+
+    /**
+     * 删除索引
+     *
      * @param index 索引
      */
     default void dropIndex(DBIndex index) {
-        this.dropIndex(index.getDbName(), index.getSchema(), index.getName());
+        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getName(), this.dialect());
+        if (index.getTableName() != null) {
+            sql = sql + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getTableName(), this.dialect());
+        }
+
+        this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     }
 
     /**
@@ -1381,7 +1432,7 @@ public interface DBClient {
      * @return 类型定义列表
      */
     default <T extends DBTypeDefinition> List<T> selectTypes(String database, String schema) {
-        return List.of();
+        return this.selectTypes(new ShellTypeSelectParam(database,schema));
     }
 
     // ===== 序列 =====
@@ -1786,16 +1837,16 @@ public interface DBClient {
 
     // ===== 统计 =====
 
-    /**
-     * 获取表数量
-     *
-     * @param dbName 库名称或者模式名称
-     * @return 表数量
-     */
-    default int tableSize(String dbName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.tableSize(level.database(dbName), level.schema(dbName));
-    }
+//    /**
+//     * 获取表数量
+//     *
+//     * @param dbName 库名称或者模式名称
+//     * @return 表数量
+//     */
+//    default int tableSize(String dbName) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.tableSize(level.database(dbName), level.schema(dbName));
+//    }
 
     /**
      * 获取表数量
@@ -1808,16 +1859,16 @@ public interface DBClient {
         return this.selectTables(database, schema).size();
     }
 
-    /**
-     * 获取视图数量
-     *
-     * @param dbName 库名称或者模式名称
-     * @return 视图数量
-     */
-    default int viewSize(String dbName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.viewSize(level.database(dbName), level.schema(dbName));
-    }
+//    /**
+//     * 获取视图数量
+//     *
+//     * @param dbName 库名称或者模式名称
+//     * @return 视图数量
+//     */
+//    default int viewSize(String dbName) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.viewSize(level.database(dbName), level.schema(dbName));
+//    }
 
     /**
      * 获取视图数量
@@ -1830,16 +1881,16 @@ public interface DBClient {
         return this.selectViews(database, schema).size();
     }
 
-    /**
-     * 获取存储过程数量
-     *
-     * @param dbName 库名称或者模式名称
-     * @return 存储过程数量
-     */
-    default int procedureSize(String dbName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.procedureSize(level.database(dbName), level.schema(dbName));
-    }
+//    /**
+//     * 获取存储过程数量
+//     *
+//     * @param dbName 库名称或者模式名称
+//     * @return 存储过程数量
+//     */
+//    default int procedureSize(String dbName) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.procedureSize(level.database(dbName), level.schema(dbName));
+//    }
 
     /**
      * 获取存储过程数量
@@ -1852,16 +1903,16 @@ public interface DBClient {
         return this.selectProcedures(database, schema).size();
     }
 
-    /**
-     * 获取函数数量
-     *
-     * @param dbName 库名称或者模式名称
-     * @return 函数数量
-     */
-    default int functionSize(String dbName) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        return this.functionSize(level.database(dbName), level.schema(dbName));
-    }
+//    /**
+//     * 获取函数数量
+//     *
+//     * @param dbName 库名称或者模式名称
+//     * @return 函数数量
+//     */
+//    default int functionSize(String dbName) {
+//        DBScopeLevel level = this.dialect().scopeLevel();
+//        return this.functionSize(level.database(dbName), level.schema(dbName));
+//    }
 
     /**
      * 获取函数数量
@@ -2022,6 +2073,8 @@ public interface DBClient {
     default void dropSequence(DBSequence sequence) {
 
     }
+
+    void alertSequence(ShellSequenceAlertParam<?> param);
 
     /**
      * 打印sql
