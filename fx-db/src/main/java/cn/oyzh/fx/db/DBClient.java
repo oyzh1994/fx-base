@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnManager;
@@ -30,6 +31,7 @@ import cn.oyzh.fx.db.param.ShellTypeSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -39,6 +41,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Comparator;
 import java.util.List;
@@ -118,6 +121,37 @@ public interface DBClient {
     }
 
     // ===== 方言与连接 =====
+
+    /**
+     * 创建模式
+     *
+     * @param schema 模式
+     */
+    default void createSchema(DBSchema schema) {
+
+    }
+
+
+    /**
+     * 修改模式
+     *
+     * @param schema 模式
+     * @return 修改成功返回true，否则返回false
+     */
+    default boolean alterSchema(DBSchema schema) {
+        return false;
+    }
+
+    /**
+     * 执行单条SQL
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行结果
+     */
+    default DBExecuteResult<?, ?> executeSingleSql(String dbName, String schema, String sql) {
+        return null;
+    }
 
     /**
      * 获取数据库方言
@@ -601,7 +635,7 @@ public interface DBClient {
      *
      * @param param 创建参数
      */
-    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    default void createTable(ShellTableCreateParam<?> param) {
 
     }
 
@@ -610,7 +644,7 @@ public interface DBClient {
      *
      * @param param 修改参数
      */
-    default void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    default void alertTable(ShellTableAlertParam<?> param) {
 
     }
 
@@ -636,7 +670,27 @@ public interface DBClient {
     //        this.clearTable(level.database(schema), level.schema(schema), table);
     //    }
 
+    /**
+     * 重命名视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     */
     default void renameView(String database, String schema, String oldViewName, String newViewName) {
+
+    }
+
+    /**
+     * 重命名函数
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     */
+    default void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
 
     }
 
@@ -1597,6 +1651,15 @@ public interface DBClient {
 
     }
 
+    /**
+     * 查询例程参数列表
+     *
+     * @param schema      模式名称
+     * @param routineName 例程名称
+     * @param routineType 例程类型
+     * @return 例程参数列表
+     * @throws Exception 异常
+     */
     default List<? extends DBRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
         return List.of();
     }
@@ -1754,6 +1817,19 @@ public interface DBClient {
     //    }
 
     /**
+     * 删除存储过程
+     *
+     * @param procedure 存储过程
+     */
+    default void dropProcedure(DBProcedure procedure) throws Exception {
+        String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), procedure.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
+    }
+
+    /**
      * 创建过程
      *
      * @param param 参数
@@ -1776,8 +1852,12 @@ public interface DBClient {
      *
      * @param function 函数
      */
-    default void dropFunction(DBFunction function) {
-
+    default void dropFunction(DBFunction function) throws Exception {
+        String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getDbName(), function.getSchema(), function.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.connection(function.getDbName(), function.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
     }
 
     /**
@@ -2283,8 +2363,12 @@ public interface DBClient {
         return null;
     }
 
-    default void dropSequence(DBSequence sequence) {
-
+    default void dropSequence(DBSequence sequence) throws SQLException {
+        String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
     }
 
     default void alertSequence(ShellSequenceAlertParam<?> param) {

@@ -21,10 +21,12 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         super.addAll(columns);
     }
 
-    public static  <T extends DBCheck> DBChecks<T> of(List<? extends DBCheck> columns) {
+    public static <T extends DBCheck> DBChecks<T> of(List<? extends DBCheck> columns) {
         DBChecks<T> dbColumns = new DBChecks<>();
-        for (DBCheck column : columns) {
-            dbColumns.add((T) column);
+        if (columns != null) {
+            for (DBCheck column : columns) {
+                dbColumns.add((T) column);
+            }
         }
         return dbColumns;
     }

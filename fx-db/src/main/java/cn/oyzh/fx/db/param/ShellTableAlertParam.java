@@ -18,13 +18,8 @@ import java.util.List;
  * @since 2026-12-02
  */
 public class ShellTableAlertParam<
-        T extends DBTable,
-        C extends DBColumn,
-        K extends DBCheck,
-        I extends DBIndex,
-        G extends DBTrigger,
-        F extends DBForeignKey>
-        extends ShellTableCreateParam<T, C, K, I, G, F> {
+        T extends DBTable>
+        extends ShellTableCreateParam<T> {
 
     /**
      * 是否存在自动递增
@@ -52,7 +47,7 @@ public class ShellTableAlertParam<
      */
     public boolean primaryKeyChanged() {
         if (this.hasColumns()) {
-            for (C column : this.getColumns()) {
+            for (DBColumn column : this.getColumns()) {
                 if (column.isPrimaryKeyChanged()) {
                     return true;
                 }
@@ -71,7 +66,7 @@ public class ShellTableAlertParam<
      */
     public boolean columnChanged() {
         if (this.hasColumns()) {
-            for (C column : this.getColumns()) {
+            for (DBColumn column : this.getColumns()) {
                 if (column.isDeleted()) {
                     return true;
                 }

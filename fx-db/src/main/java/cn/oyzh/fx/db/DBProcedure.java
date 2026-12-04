@@ -1,5 +1,8 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBSchemaObject;
+
 /**
  * 存储过程对象
  * <p>
@@ -9,5 +12,5 @@ package cn.oyzh.fx.db;
  * @author oyzh
  * @since 2026-12-04
  */
-public interface DBProcedure extends DBName {
+public interface DBProcedure extends DBName, DBDatabaseObject, DBSchemaObject {
 }

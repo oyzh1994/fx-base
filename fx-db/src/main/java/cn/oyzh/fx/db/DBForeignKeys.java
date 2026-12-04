@@ -21,10 +21,12 @@ public class DBForeignKeys<E extends DBForeignKey> extends DBObjectList<E> {
         super.addAll(columns);
     }
 
-    public static  <T extends DBForeignKey> DBForeignKeys<T> of(List<? extends DBForeignKey> columns) {
+    public static <T extends DBForeignKey> DBForeignKeys<T> of(List<? extends DBForeignKey> columns) {
         DBForeignKeys<T> dbColumns = new DBForeignKeys<>();
-        for (DBForeignKey column : columns) {
-            dbColumns.add((T) column);
+        if (columns != null) {
+            for (DBForeignKey column : columns) {
+                dbColumns.add((T) column);
+            }
         }
         return dbColumns;
     }

@@ -675,4 +675,14 @@ public class DBUtil {
             }
         };
     }
+
+    public static String scopeName(String dbName, String schema) {
+        if (StringUtil.isBlank(dbName)) {
+            return schema;
+        }
+        if (StringUtil.isBlank(schema)) {
+            return dbName;
+        }
+        return dbName + "." + schema;
+    }
 }

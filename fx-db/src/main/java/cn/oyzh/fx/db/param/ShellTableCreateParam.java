@@ -7,14 +7,12 @@ import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.List;
 
@@ -24,13 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellTableCreateParam<
-        T extends DBTable,
-        C extends DBColumn,
-        K extends DBCheck,
-        I extends DBIndex,
-        G extends DBTrigger,
-        F extends DBForeignKey >extends DBScopeBase {
+public class ShellTableCreateParam<T extends DBTable> extends DBScopeBase {
 
     /**
      * 表
@@ -40,27 +32,27 @@ public class ShellTableCreateParam<
     /**
      * 检查约束集合
      */
-    private DBChecks<K> checks;
+    private DBChecks<? extends DBCheck> checks;
 
     /**
      * 字段集合
      */
-    private DBColumns<C> columns;
+    private DBColumns<? extends DBColumn> columns;
 
     /**
      * 索引集合
      */
-    private DBIndexs<I> indexes;
+    private DBIndexs<? extends DBIndex> indexes;
 
     /**
      * 触发器集合
      */
-    private DBTriggers<G> triggers;
+    private DBTriggers<? extends DBTrigger> triggers;
 
     /**
      * 外键集合
      */
-    private DBForeignKeys<F> foreignKeys;
+    private DBForeignKeys<? extends DBForeignKey> foreignKeys;
 
     public ShellTableCreateParam(T table) {
         super(table.getDbName(), table.getSchema());
@@ -117,7 +109,7 @@ public class ShellTableCreateParam<
      *
      * @return 主键字段列表
      */
-    public List<C> primaryKeys() {
+    public List<? extends DBColumn> primaryKeys() {
         return this.columns.primaryKeys();
     }
 
@@ -180,7 +172,7 @@ public class ShellTableCreateParam<
      *
      * @return 检查约束集合
      */
-    public DBChecks<K> getChecks() {
+    public DBChecks<? extends DBCheck> getChecks() {
         return this.checks;
     }
 
@@ -189,7 +181,7 @@ public class ShellTableCreateParam<
      *
      * @param checks 检查约束集合
      */
-    public void setChecks(DBChecks<K> checks) {
+    public void setChecks(DBChecks<? extends DBCheck> checks) {
         this.checks = checks;
     }
 
@@ -198,7 +190,7 @@ public class ShellTableCreateParam<
      *
      * @return 字段集合
      */
-    public DBColumns<C> getColumns() {
+    public DBColumns<? extends DBColumn> getColumns() {
         return this.columns;
     }
 
@@ -207,7 +199,7 @@ public class ShellTableCreateParam<
      *
      * @param columns 字段集合
      */
-    public void setColumns(DBColumns<C> columns) {
+    public void setColumns(DBColumns<? extends DBColumn> columns) {
         this.columns = columns;
     }
 
@@ -216,7 +208,7 @@ public class ShellTableCreateParam<
      *
      * @return 索引集合
      */
-    public DBIndexs<I> getIndexes() {
+    public DBIndexs<? extends DBIndex> getIndexes() {
         return this.indexes;
     }
 
@@ -225,7 +217,7 @@ public class ShellTableCreateParam<
      *
      * @param indexes 索引集合
      */
-    public void setIndexes(DBIndexs<I> indexes) {
+    public void setIndexes(DBIndexs<? extends DBIndex> indexes) {
         this.indexes = indexes;
     }
 
@@ -234,7 +226,7 @@ public class ShellTableCreateParam<
      *
      * @return 触发器集合
      */
-    public DBTriggers<G> getTriggers() {
+    public DBTriggers<? extends DBTrigger> getTriggers() {
         return this.triggers;
     }
 
@@ -243,7 +235,7 @@ public class ShellTableCreateParam<
      *
      * @param triggers 触发器集合
      */
-    public void setTriggers(DBTriggers<G> triggers) {
+    public void setTriggers(DBTriggers<? extends DBTrigger> triggers) {
         this.triggers = triggers;
     }
 
@@ -252,7 +244,7 @@ public class ShellTableCreateParam<
      *
      * @return 外键集合
      */
-    public DBForeignKeys<F> getForeignKeys() {
+    public DBForeignKeys<? extends DBForeignKey> getForeignKeys() {
         return this.foreignKeys;
     }
 
@@ -261,7 +253,7 @@ public class ShellTableCreateParam<
      *
      * @param foreignKeys 外键集合
      */
-    public void setForeignKeys(DBForeignKeys<F> foreignKeys) {
+    public void setForeignKeys(DBForeignKeys<? extends DBForeignKey> foreignKeys) {
         this.foreignKeys = foreignKeys;
     }
 
