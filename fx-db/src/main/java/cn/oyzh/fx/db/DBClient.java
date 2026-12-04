@@ -1515,33 +1515,32 @@ public interface DBClient {
         if (index.getTableName() != null) {
             sql = sql + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getTableName(), this.dialect());
         }
-
         this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     }
 
-    /**
-     * 查询触发器定义
-     * <p>
-     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
-     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
-     *
-     * @param database    库名称，可为空
-     * @param scope       模式名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    default String selectTriggerDefinition(String database, String scope, String triggerName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
-        this.applyScope(param, database, scope);
-        DBTrigger trigger = this.<DBTrigger>selectTriggers(param).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                .findFirst()
-                .orElse(null);
-        if (trigger == null) {
-            return null;
-        }
-        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
-    }
+    //    /**
+    //     * 查询触发器定义
+    //     * <p>
+    //     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
+    //     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
+    //     *
+    //     * @param database    库名称，可为空
+    //     * @param scope       模式名称
+    //     * @param triggerName 触发器名称
+    //     * @return 触发器定义
+    //     */
+    //    default String selectTriggerDefinition(String database, String scope, String triggerName) {
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
+    //        this.applyScope(param, database, scope);
+    //        DBTrigger trigger = this.selectTriggers(param).stream()
+    //                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
+    //                .findFirst()
+    //                .orElse(null);
+    //        if (trigger == null) {
+    //            return null;
+    //        }
+    //        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
+    //    }
 
     //    /**
     //     * 执行触发器相关 SQL
@@ -1627,7 +1626,9 @@ public interface DBClient {
     /**
      * 查询建触发器语句
      * <p>
-     * 通用实现：复用 {@link #selectTriggerDefinition(String, String, String)}。
+     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
+     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
+     * 方言若有更可靠的系统函数（如 MySQL 的 SHOW CREATE TRIGGER），可覆写。
      *
      * @param database    库名称
      * @param schema      模式名称
@@ -1635,7 +1636,16 @@ public interface DBClient {
      * @return 建触发器语句
      */
     default String showCreateTrigger(String database, String schema, String triggerName) {
-        return this.selectTriggerDefinition(database, schema, triggerName);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, triggerName);
+        this.applyScope(param, database, schema);
+        DBTrigger trigger = this.<DBTrigger>selectTriggers(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
+                .findFirst()
+                .orElse(null);
+        if (trigger == null) {
+            return null;
+        }
+        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
     }
 
     // ===== 类型 =====
@@ -1653,32 +1663,22 @@ public interface DBClient {
         return List.of();
     }
 
-    //    /**
-    //     * 查询类型定义
-    //     *
-    //     * @param scope    库名称或者模式名称
-    //     * @param typeName 类型名称
-    //     * @return 类型定义
-    //     */
-    //    default String selectTypeDefinition(String scope, String typeName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.selectTypeDefinition(level.database(scope), level.schema(scope), typeName);
-    //    }
+    // 已下线：类型定义统一由 showCreateType(database, schema, typeName) 提供
 
     /**
-     * 查询类型定义
+     * 查询建类型语句
      * <p>
      * 通用实现：从 {@link #selectTypes(DBTypeSelectParam)} 的结果中按名称匹配并取创建语句。
-     * 仅有 Oracle、DB2 系支持类型，其他方言无需实现。
+     * 仅有 Oracle、DB2 系支持类型，方言若能拼出更完整的 DDL（如对象类型的 BODY 部分）可覆写。
      *
      * @param database 库名称，可为空
-     * @param scope    模式名称
+     * @param schema   模式名称
      * @param typeName 类型名称
-     * @return 类型定义
+     * @return 建类型语句
      */
-    default String selectTypeDefinition(String database, String scope, String typeName) {
-        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
-        this.applyScope(param, database, scope);
+    default String showCreateType(String database, String schema, String typeName) {
+        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
+        this.applyScope(param, database, schema);
         DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
                 .findFirst()
@@ -1815,22 +1815,62 @@ public interface DBClient {
     //        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
     //    }
 
+    /**
+     * 判断表是否存在自增列
+     *
+     * @param dbName  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 存在返回true，否则返回false
+     */
     default boolean existAutoIncrement(String dbName, String schema, String tableName) {
         return false;
     }
 
+    /**
+     * 克隆表
+     *
+     * @param schema        数据库
+     * @param tableName     表名称
+     * @param newTableName  新表名称
+     * @param includeRecord 是否包含数据
+     * @return 克隆表名称
+     */
     default String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
         return null;
     }
 
+    /**
+     * 克隆视图
+     *
+     * @param dbName    库名称
+     * @param schema      模式名称
+     * @param viewName    原视图名称
+     * @param newViewName 新视图名称
+     */
     default void cloneView(String dbName, String schema, String viewName, String newViewName) {
 
     }
 
+    /**
+     * 克隆函数
+     *
+     * @param schema          数据库
+     * @param functionName    函数名称
+     * @param newFunctionName 新函数名称
+     */
     default void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
 
     }
 
+    /**
+     * 克隆过程
+     *
+     * @param dbName         库名称
+     * @param schema           模式名称
+     * @param procedureName    原过程名称
+     * @param newProcedureName 新过程名称
+     */
     default void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
 
     }
@@ -1862,6 +1902,29 @@ public interface DBClient {
      */
     default List<? extends DBRoutineParam> listProcedureParam(String dbName, String schema, String procedureName) throws Exception {
         return listRoutineParam(dbName, schema, procedureName, "PROCEDURE");
+    }
+
+    // 已下线：查询父表统一由 selectParentTables(database, schema, table) 提供
+
+    /**
+     * 查询父表
+     * <p>
+     * 通用实现：从 {@link #selectForeignKeys(DBForeignKeySelectParam)} 的结果中取引用表名称，
+     * 方言只需保证外键查询正确回填 {@link DBForeignKey#getReferencedTable()}。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param table    表名称
+     * @return 父表名称列表
+     */
+    default List<String> selectParentTables(String database, String schema, String table) {
+        DBForeignKeySelectParam param = new DBForeignKeySelectParam(database, schema, table);
+        this.applyScope(param, database, schema);
+        return this.<DBForeignKey>selectForeignKeys(param).stream()
+                .map(DBForeignKey::getReferencedTable)
+                .filter(StringUtil::isNotBlank)
+                .distinct()
+                .toList();
     }
 
     /**
