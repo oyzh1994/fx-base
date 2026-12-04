@@ -9,14 +9,18 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
@@ -631,6 +635,22 @@ public interface DBClient {
     //        DBScopeLevel level = this.dialect().scopeLevel();
     //        this.clearTable(level.database(schema), level.schema(schema), table);
     //    }
+
+    default void renameView(String database, String schema, String oldViewName, String newViewName) {
+
+    }
+
+    /**
+     * 重命名过程
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     */
+    default void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+
+    }
 
     /**
      * 清空表
@@ -1565,11 +1585,50 @@ public interface DBClient {
         return null;
     }
 
-    void cloneView(String dbName, String schema, String viewName, String newViewName);
+    default void cloneView(String dbName, String schema, String viewName, String newViewName) {
 
-    void cloneFunction(String dbName, String schema, String functionName, String newFunctionName);
+    }
 
-    void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName);
+    default void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
+
+    }
+
+    default void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
+
+    }
+
+    default List<? extends DBRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
+        return List.of();
+    }
+
+    default List<? extends DBRoutineParam> listFunctionParam(String dbName, String schema, String functionName) throws Exception {
+        return listRoutineParam(dbName, schema, functionName, "FUNCTION");
+    }
+
+    /**
+     * 查询过程参数列表
+     *
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @return 参数列表
+     * @throws Exception 异常
+     */
+    default List<? extends DBRoutineParam> listProcedureParam(String dbName, String schema, String procedureName) throws Exception {
+        return listRoutineParam(dbName, schema, procedureName, "PROCEDURE");
+    }
+
+    /**
+     * 创建序列
+     *
+     * @param param 参数
+     */
+    default void createSequence(ShellSequenceCreateParam<?> param) {
+
+    }
+
+    default long sequenceSize(String dbName, String schema) {
+        return 0;
+    }
 
     /**
      * 查询序列
@@ -1693,6 +1752,33 @@ public interface DBClient {
     //        DBScopeLevel level = this.dialect().scopeLevel();
     //        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
     //    }
+
+    /**
+     * 创建过程
+     *
+     * @param param 参数
+     */
+    default void createProcedure(ShellProcedureCreateParam<?> param) {
+
+    }
+
+    /**
+     * 修改过程
+     *
+     * @param param 参数
+     */
+    default void alertProcedure(ShellProcedureAlertParam<?> param) {
+
+    }
+
+    /**
+     * 删除函数
+     *
+     * @param function 函数
+     */
+    default void dropFunction(DBFunction function) {
+
+    }
 
     /**
      * 查询单个函数（方言实现）
@@ -2201,7 +2287,13 @@ public interface DBClient {
 
     }
 
-    void alertSequence(ShellSequenceAlertParam<?> param);
+    default void alertSequence(ShellSequenceAlertParam<?> param) {
+
+    }
+
+    default void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
+
+    }
 
     /**
      * 打印sql
@@ -2210,7 +2302,7 @@ public interface DBClient {
      */
     void printSql(String sql);
 
-   default boolean dropSchema(String database, String schema){
+    default boolean dropSchema(String database, String schema) {
         return false;
     }
 
@@ -2379,7 +2471,7 @@ public interface DBClient {
      * @param feature 特性
      * @return 结果
      */
-     default boolean isSupportFeature(DBFeature feature){
+    default boolean isSupportFeature(DBFeature feature) {
         return false;
     }
 
@@ -2408,7 +2500,7 @@ public interface DBClient {
      * @return 结果
      * @throws Exception 异常
      */
-  default   Long getGeneratedKeys(Statement statement) throws Exception{
+    default Long getGeneratedKeys(Statement statement) throws Exception {
         return null;
     }
 
@@ -2430,6 +2522,15 @@ public interface DBClient {
      */
     default long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
         return 0;
+    }
+
+    /**
+     * 创建函数
+     *
+     * @param param 参数
+     */
+    default void createFunction(ShellFunctionCreateParam<?> param) {
+
     }
 
     /**
