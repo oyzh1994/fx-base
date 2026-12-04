@@ -62,12 +62,27 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
             return InvocationHandler.invokeDefault(proxy, method, args);
         }
         if ("unwrap".equals(name) && args != null && args.length == 1
-                && args[0] instanceof Class<?> type && type.isInstance(proxy)) {
-            return proxy;
+                && args[0] instanceof Class<?> type) {
+            if (type.isInstance(proxy)) {
+                return proxy;
+            }
+            // 驱动可能由独立 ClassLoader 加载，调用方持有的接口类来自另一份驱动副本，
+            // 直接 unwrap 会抛「对象不使用请求的接口包装任何内容」(如 Oracle ORA-17177)。
+            // 这里按真实连接的接口层次重新解析同名接口后再返回。
+            Class<?> resolved = resolveInterface(this.connection.getClass(), type.getName());
+            if (resolved != null && resolved.isInstance(this.connection)) {
+                return this.connection;
+            }
         }
         if ("isWrapperFor".equals(name) && args != null && args.length == 1
-                && args[0] instanceof Class<?> type && type.isInstance(proxy)) {
-            return true;
+                && args[0] instanceof Class<?> type) {
+            if (type.isInstance(proxy)) {
+                return true;
+            }
+            Class<?> resolved = resolveInterface(this.connection.getClass(), type.getName());
+            if (resolved != null && resolved.isInstance(this.connection)) {
+                return true;
+            }
         }
         boolean closeOperation = "close".equals(name)
                 || ("abort".equals(name) && args != null && args.length == 1);
@@ -89,5 +104,28 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
         if (this.released.compareAndSet(false, true)) {
             this.release.run();
         }
+    }
+
+    /**
+     * 在类型及其父类、父接口中按名称查找接口
+     *
+     * @param type 类型
+     * @param name 接口全限定名
+     * @return 接口，未找到返回 {@code null}
+     */
+    private static Class<?> resolveInterface(Class<?> type, String name) {
+        if (type == null) {
+            return null;
+        }
+        for (Class<?> anInterface : type.getInterfaces()) {
+            if (anInterface.getName().equals(name)) {
+                return anInterface;
+            }
+            Class<?> nested = resolveInterface(anInterface, name);
+            if (nested != null) {
+                return nested;
+            }
+        }
+        return resolveInterface(type.getSuperclass(), name);
     }
 }
