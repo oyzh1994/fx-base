@@ -8,6 +8,9 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
+import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -43,6 +46,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -2874,6 +2878,435 @@ public interface DBClient {
      */
     default boolean isSupportEventFeature() {
         return this.isSupportFeature(DBFeature.EVENT);
+    }
+
+    /*
+     * 事件（调度器事件）
+     */
+
+    /**
+     * 创建方言的事件模型
+     *
+     * @return 事件实例
+     */
+    default DBEvent newEvent() {
+        throw new UnsupportedOperationException("当前方言未实现事件模型");
+    }
+
+    /**
+     * 创建方言的事件模型
+     *
+     * @param <T> 事件类型
+     * @return 事件实例
+     */
+    @SuppressWarnings("unchecked")
+    default <T extends DBEvent> T newEventInstance() {
+        return (T) this.newEvent();
+    }
+
+    /**
+     * 查询事件列表
+     * <p>
+     * 通用实现：读取 {@code INFORMATION_SCHEMA.EVENTS}。{@code full} 为真时补齐建事件语句。
+     *
+     * @param param 查询参数
+     * @param <T>   事件类型
+     * @return 事件列表
+     */
+    default <T extends DBEvent> List<T> selectEvents(DBEventSelectParam param) {
+        List<T> list = new ArrayList<>();
+        try {
+            String dbName = param.getDbName();
+            String sql = """
+                    SELECT
+                        *
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
+            statement.setString(1, dbName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                T event = this.newEventInstance();
+                event.setDbName(dbName);
+                event.setName(resultSet.getString("EVENT_NAME"));
+                event.setType(resultSet.getString("EVENT_TYPE"));
+                event.setStarts(resultSet.getDate("STARTS"));
+                event.setEnds(resultSet.getDate("ENDS"));
+                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
+                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
+                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
+                event.setEventStatus(resultSet.getString("STATUS"));
+                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
+                event.setComment(resultSet.getString("EVENT_COMMENT"));
+                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
+                if (param.isFull()) {
+                    event.setCreateDefinition(this.showCreateEvent(dbName, param.getSchema(), event.getName()));
+                }
+                list.add(event);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            DBName.sortItems(list);
+            return list;
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    /**
+     * 查询事件列表（完整信息）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param <T>      事件类型
+     * @return 事件列表
+     */
+    default <T extends DBEvent> List<T> selectEvents(String database, String schema) {
+        return this.selectEvents(database, schema, true);
+    }
+
+    /**
+     * 查询事件列表（简要信息）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param <T>      事件类型
+     * @return 事件列表
+     */
+    default <T extends DBEvent> List<T> selectEventsSimple(String database, String schema) {
+        return this.selectEvents(database, schema, false);
+    }
+
+    /**
+     * 查询事件列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param full     是否查询完整信息
+     * @param <T>      事件类型
+     * @return 事件列表
+     */
+    default <T extends DBEvent> List<T> selectEvents(String database, String schema, boolean full) {
+        DBEventSelectParam param = new DBEventSelectParam(database, schema, null);
+        param.setFull(full);
+        this.applyScope(param, database, schema);
+        return this.selectEvents(param);
+    }
+
+    /**
+     * 查询事件
+     *
+     * @param param 查询参数
+     * @param <T>   事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
+        try {
+            String dbName = param.getDbName();
+            String eventName = param.getEventName();
+            String sql = """
+                    SELECT
+                        *
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    AND
+                        `EVENT_NAME` = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, eventName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            T event = this.newEventInstance();
+            event.setDbName(dbName);
+            event.setName(eventName);
+            if (resultSet.next()) {
+                event.setType(resultSet.getString("EVENT_TYPE"));
+                event.setStarts(resultSet.getDate("STARTS"));
+                event.setEnds(resultSet.getDate("ENDS"));
+                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
+                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
+                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
+                event.setEventStatus(resultSet.getString("STATUS"));
+                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
+                event.setComment(resultSet.getString("EVENT_COMMENT"));
+                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
+                if (param.isFull()) {
+                    event.setCreateDefinition(this.showCreateEvent(dbName, param.getSchema(), eventName));
+                }
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return event;
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    /**
+     * 查询事件（完整信息）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param <T>       事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName) {
+        return this.selectEvent(database, schema, eventName, true);
+    }
+
+    /**
+     * 查询事件（简要信息）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param <T>       事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEventSimple(String database, String schema, String eventName) {
+        return this.selectEvent(database, schema, eventName, false);
+    }
+
+    /**
+     * 查询事件
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param full      是否查询完整信息
+     * @param <T>       事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName, boolean full) {
+        DBEventSelectParam param = new DBEventSelectParam(database, schema, eventName);
+        param.setFull(full);
+        this.applyScope(param, database, schema);
+        return this.selectEvent(param);
+    }
+
+    /**
+     * 查询事件数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 事件数量
+     */
+    default int eventSize(String database, String schema) {
+        try {
+            String dbName = this.scopeOf(database, schema);
+            String sql = """
+                    SELECT
+                        COUNT(*)
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    """;
+            this.printSql(sql);
+            try (PreparedStatement statement = this.connection(database, schema).prepareStatement(sql)) {
+                statement.setString(1, dbName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    DBUtil.printMetaData(resultSet);
+                    return resultSet.next() ? resultSet.getInt(1) : 0;
+                }
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    /**
+     * 查询建事件语句
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @return 建事件语句
+     */
+    default String showCreateEvent(String database, String schema, String eventName) {
+        try {
+            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(eventName, this.dialect());
+            this.printSql(sql);
+            try (Statement statement = this.connection(database, schema).createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                return resultSet.next() ? resultSet.getString("Create Event") : "";
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
+    }
+
+    /**
+     * 创建事件
+     *
+     * @param param 创建参数
+     */
+    default void createEvent(DBEventCreateParam<?> param) {
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), this.eventCreateSql(param));
+    }
+
+    /**
+     * 修改事件
+     *
+     * @param param 修改参数
+     */
+    default void alertEvent(DBEventAlertParam<?> param) {
+        this.executeSqlSimple(param.getDbName(), param.getSchema(), this.eventAlertSql(param));
+    }
+
+    /**
+     * 删除事件
+     *
+     * @param event 事件
+     */
+    default void dropEvent(DBEvent event) {
+        String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
+        this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
+    }
+
+    /**
+     * 重命名事件
+     *
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param oldEventName 原事件名称
+     * @param newEventName 新事件名称
+     */
+    default void renameEvent(String database, String schema, String oldEventName, String newEventName) {
+        String dbName = this.scopeOf(database, schema);
+        StringBuilder sql = new StringBuilder("ALTER EVENT ");
+        sql.append(DBUtil.wrap(dbName, oldEventName, this.dialect()))
+                .append(" RENAME TO ")
+                .append(DBUtil.wrap(dbName, newEventName, this.dialect()));
+        this.executeSqlSimple(database, schema, sql.toString());
+    }
+
+    /**
+     * 克隆事件
+     *
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param eventName    事件名称
+     * @param newEventName 新事件名称
+     */
+    default void cloneEvent(String database, String schema, String eventName, String newEventName) {
+        String sql = this.showCreateEvent(database, schema, eventName);
+        String dbName = this.scopeOf(database, schema);
+        sql = sql.replace("EVENT " + DBUtil.wrap(eventName, this.dialect()),
+                "EVENT " + DBUtil.wrap(newEventName, this.dialect()));
+        sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, this.dialect()),
+                "EVENT " + DBUtil.wrap(dbName, newEventName, this.dialect()));
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
+     * 生成建事件语句
+     *
+     * @param param 创建参数
+     * @return 建事件语句
+     */
+    default String eventCreateSql(DBEventCreateParam<?> param) {
+        return this.eventDefinitionSql("CREATE", param);
+    }
+
+    /**
+     * 生成改事件语句
+     *
+     * @param param 修改参数
+     * @return 改事件语句
+     */
+    default String eventAlertSql(DBEventAlertParam<?> param) {
+        return this.eventDefinitionSql("ALTER", param);
+    }
+
+    /**
+     * 生成事件定义语句
+     *
+     * @param action 动作，{@code CREATE} 或 {@code ALTER}
+     * @param param  事件参数
+     * @return 事件定义语句
+     */
+    default String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
+        DBDialect dialect = this.dialect();
+        DBEvent event = param.event();
+        String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
+        StringBuilder sql = new StringBuilder(action);
+        if (StringUtil.isNotBlank(event.getDefiner())) {
+            sql.append(" DEFINER = ").append(event.getDefiner());
+        }
+        sql.append(" EVENT ").append(DBUtil.wrap(dbName, event.getName(), dialect));
+        sql.append("\nON SCHEDULE ");
+        if (event.isOnTimeType()) {
+            sql.append("AT ").append(event.executeAt(dialect));
+            if (event.getIntervalValue() != null) {
+                sql.append(" + INTERVAL '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
+            }
+        } else {
+            sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
+            if (event.getStarts() != null) {
+                sql.append(" STARTS ").append(event.starts(dialect));
+                if (event.getStartIntervalValue() != null) {
+                    sql.append(" + INTERVAL '").append(event.getStartIntervalValue()).append("' ").append(event.getStartIntervalField());
+                }
+            }
+            if (event.getEnds() != null) {
+                sql.append(" ENDS ").append(event.ends(dialect));
+                if (event.getEndIntervalValue() != null) {
+                    sql.append(" + INTERVAL '").append(event.getEndIntervalValue()).append("' ").append(event.getEndIntervalField());
+                }
+            }
+        }
+        if (event.getOnCompletion() != null) {
+            sql.append(" \nON COMPLETION ").append(event.getOnCompletion());
+        }
+        String status = this.eventStatusClause(event);
+        if (status != null) {
+            sql.append(" \n").append(status);
+        }
+        if (event.getComment() != null) {
+            sql.append(" \nCOMMENT ").append(DBUtil.wrapData(event.getComment(), dialect));
+        }
+        if (event.getDefinition() != null) {
+            sql.append(" \nDO ").append(event.getDefinition());
+        }
+        return sql.toString();
+    }
+
+    /**
+     * 获取事件状态子句
+     * <p>
+     * 事件状态来自 {@code INFORMATION_SCHEMA.EVENTS.STATUS} 时是
+     * {@code ENABLED}/{@code DISABLED}/{@code SLAVESIDE_DISABLED}，写入语句时需要转成
+     * {@code ENABLE}/{@code DISABLE}/{@code DISABLE ON SLAVE}。
+     *
+     * @param event 事件
+     * @return 状态子句，无状态时返回 {@code null}
+     */
+    default String eventStatusClause(DBEvent event) {
+        String status = event.getEventStatus();
+        if (StringUtil.isBlank(status)) {
+            return null;
+        }
+        if (StringUtil.equalsIgnoreCase(status, "ENABLED")) {
+            return "ENABLE";
+        }
+        if (StringUtil.equalsIgnoreCase(status, "DISABLED")) {
+            return "DISABLE";
+        }
+        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
+            return "DISABLE ON SLAVE";
+        }
+        return status.toUpperCase();
     }
 
     /**
