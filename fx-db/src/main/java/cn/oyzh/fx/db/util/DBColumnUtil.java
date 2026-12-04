@@ -283,10 +283,15 @@ public final class DBColumnUtil {
      * @return IDENTITY/SERIAL 类型返回 {@code true}
      */
     public static boolean isIdentityAutoIncrementType(DBDialect dialect, String type) {
-        if (dialect == DBDialect.POSTGRESQL) {
-            return POSTGRESQL_IDENTITY_TYPES.contains(normalizeType(type));
+        String normalized = normalizeType(type);
+        // Set.of 生成的不可变集合不接受 null 查询，未取到类型时直接判定为非 IDENTITY
+        if (normalized == null) {
+            return false;
         }
-        return "IDENTITY".equals(normalizeType(type));
+        if (dialect == DBDialect.POSTGRESQL) {
+            return POSTGRESQL_IDENTITY_TYPES.contains(normalized);
+        }
+        return "IDENTITY".equals(normalized);
     }
 
     private static boolean contains(String type, String token) {

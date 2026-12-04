@@ -73,6 +73,14 @@ public abstract class DBConnManager implements AutoCloseable {
     private static final String SCOPE_KEY_SEPARATOR = "\u0001";
 
     /**
+     * 作用域连接键，库与模式都为空时使用空串占位
+     * <p>
+     * {@link ConcurrentHashMap} 不接受空键，而「库与模式都未指定」是合法调用
+     * （连接使用配置中的默认库），因此必须给出非空键。
+     */
+    private static final String SCOPE_KEY_EMPTY = "";
+
+    /**
      * 获取作用域连接键
      *
      * @param database 库名称，可为空
@@ -81,7 +89,7 @@ public abstract class DBConnManager implements AutoCloseable {
      */
     protected String scopeKey(String database, String schema) {
         if (database == null) {
-            return schema;
+            return schema == null ? SCOPE_KEY_EMPTY : schema;
         }
         if (schema == null) {
             return database;
