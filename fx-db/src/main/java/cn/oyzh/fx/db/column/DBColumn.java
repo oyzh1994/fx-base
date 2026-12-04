@@ -954,11 +954,18 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
 
     /**
      * 设置生成列表达式。
+     * <p>
+     * 表达式与「是否生成列」是同一份语义：只要写入了非空表达式就视为生成列，
+     * 避免调用方只设置表达式而遗漏 {@link #setGenerated(boolean)}，导致建表/改表时
+     * 生成列子句被静默丢弃。清空表达式不会反向修改生成列标志。
      *
      * @param generatedExpression 生成列表达式
      */
     default void setGeneratedExpression(String generatedExpression) {
         this.putData("generatedExpression", generatedExpression);
+        if (StringUtil.isNotBlank(generatedExpression)) {
+            this.setGenerated(true);
+        }
     }
 
     /**

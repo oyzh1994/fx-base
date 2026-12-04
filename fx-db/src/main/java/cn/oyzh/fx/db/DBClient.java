@@ -1408,8 +1408,7 @@ public interface DBClient {
      * @param indexName 索引名称
      */
     default void dropIndex(String database, String schema, String indexName) {
-        DBIndex index = new DBIndex() {
-        };
+        DBIndex index = new DBIndexBase();
         index.setSchema(schema);
         index.setName(indexName);
         index.setDbName(database);
@@ -1500,8 +1499,7 @@ public interface DBClient {
      * @param tableName 表名称
      */
     default void dropIndex(String database, String schema, String indexName, String tableName) {
-        DBIndex index = new DBIndex() {
-        };
+        DBIndex index = new DBIndexBase();
         index.setSchema(schema);
         index.setName(indexName);
         index.setDbName(database);
@@ -1589,7 +1587,9 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existTrigger(String database, String scope, String triggerName) {
-        return CollectionUtil.isNotEmpty(this.selectTriggers(new DBTriggerSelectParam(database, scope, triggerName)));
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
+        this.applyScope(param, database, scope);
+        return CollectionUtil.isNotEmpty(this.selectTriggers(param));
     }
 
     //    /**
@@ -1762,8 +1762,7 @@ public interface DBClient {
      * @param objectType 对象类型
      */
     default void dropType(String database, String scope, String typeName, String objectType) {
-        DBTypeDefinition definition = new DBTypeDefinition() {
-        };
+        DBTypeDefinition definition = new DBTypeDefinitionBase();
         definition.setName(typeName);
         definition.setSchema(scope);
         definition.setDbName(database);
@@ -3248,22 +3247,16 @@ public interface DBClient {
         sql.append("\nON SCHEDULE ");
         if (event.isOnTimeType()) {
             sql.append("AT ").append(event.executeAt(dialect));
-            if (event.getIntervalValue() != null) {
-                sql.append(" + INTERVAL '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
-            }
+            sql.append(this.eventIntervalClause(event.getIntervalValue(), event.getIntervalField()));
         } else {
             sql.append("\nEVERY '").append(event.getIntervalValue()).append("' ").append(event.getIntervalField());
             if (event.getStarts() != null) {
                 sql.append(" STARTS ").append(event.starts(dialect));
-                if (event.getStartIntervalValue() != null) {
-                    sql.append(" + INTERVAL '").append(event.getStartIntervalValue()).append("' ").append(event.getStartIntervalField());
-                }
+                sql.append(this.eventIntervalClause(event.getStartIntervalValue(), event.getStartIntervalField()));
             }
             if (event.getEnds() != null) {
                 sql.append(" ENDS ").append(event.ends(dialect));
-                if (event.getEndIntervalValue() != null) {
-                    sql.append(" + INTERVAL '").append(event.getEndIntervalValue()).append("' ").append(event.getEndIntervalField());
-                }
+                sql.append(this.eventIntervalClause(event.getEndIntervalValue(), event.getEndIntervalField()));
             }
         }
         if (event.getOnCompletion() != null) {
@@ -3280,6 +3273,24 @@ public interface DBClient {
             sql.append(" \nDO ").append(event.getDefinition());
         }
         return sql.toString();
+    }
+
+    /**
+     * 生成事件间隔子句
+     * <p>
+     * 间隔值与间隔单位必须同时有效才可输出：从 {@code INFORMATION_SCHEMA.EVENTS}
+     * 读回单次事件时 {@code INTERVAL_VALUE} 可能为 {@code 0}，而
+     * {@code INTERVAL_FIELD} 为空，直接拼接会得到 {@code + INTERVAL '0' null}。
+     *
+     * @param value 间隔值
+     * @param field 间隔单位
+     * @return 间隔子句，无有效间隔时返回空串
+     */
+    default String eventIntervalClause(Integer value, String field) {
+        if (value == null || value <= 0 || StringUtil.isBlank(field)) {
+            return "";
+        }
+        return " + INTERVAL '" + value + "' " + field;
     }
 
     /**
