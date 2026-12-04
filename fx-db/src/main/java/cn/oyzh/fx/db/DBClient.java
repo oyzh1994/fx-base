@@ -1066,7 +1066,7 @@ public interface DBClient {
      * @return 索引列表
      */
     default <T extends DBIndex> List<T> selectIndexes(String database, String schema, String tableName) {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(database, schema, null);
+        ShellIndexSelectParam param = new ShellIndexSelectParam(null, null, null);
         this.applyScope(param, database, schema);
         return this.<T>selectIndexes(param).stream()
                 .filter(item -> StringUtil.isBlank(tableName)
@@ -1169,7 +1169,10 @@ public interface DBClient {
      * @return 是否存在
      */
     default boolean existIndex(String database, String scope, String indexName) {
-        return false;
+        ShellIndexSelectParam param = new ShellIndexSelectParam(null, null, indexName);
+        this.applyScope(param, database, scope);
+        return this.<DBIndex>selectIndexes(param).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
     // ===== 触发器 =====
@@ -1543,16 +1546,16 @@ public interface DBClient {
         return List.of();
     }
 
-//    /**
-//     * 查询序列
-//     *
-//     * @param schema 模式
-//     * @return 结果
-//     */
-//    default <T extends DBSequence> List<T> selectSequencesSimple(String schema) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
-//    }
+    //    /**
+    //     * 查询序列
+    //     *
+    //     * @param schema 模式
+    //     * @return 结果
+    //     */
+    //    default <T extends DBSequence> List<T> selectSequencesSimple(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
+    //    }
 
     default boolean existAutoIncrement(String dbName, String schema, String tableName) {
         return false;
@@ -1679,17 +1682,17 @@ public interface DBClient {
         this.applyScope(param, database, schema);
         return this.selectFunctions(param);
     }
-//
-//    /**
-//     * 查询函数列表（简要信息）
-//     *
-//     * @param schema 库名称或者模式名称
-//     * @return 函数列表
-//     */
-//    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
-//    }
+    //
+    //    /**
+    //     * 查询函数列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 函数列表
+    //     */
+    //    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
+    //    }
 
     /**
      * 查询单个函数（方言实现）
@@ -1871,17 +1874,17 @@ public interface DBClient {
         return this.selectProcedure(param);
     }
 
-//    /**
-//     * 查询单个存储过程（简要信息）
-//     *
-//     * @param schema        库名称或者模式名称
-//     * @param procedureName 存储过程名称
-//     * @return 存储过程
-//     */
-//    default <T extends DBProcedure> T selectProcedureSimple(String schema, String procedureName) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
-//    }
+    //    /**
+    //     * 查询单个存储过程（简要信息）
+    //     *
+    //     * @param schema        库名称或者模式名称
+    //     * @param procedureName 存储过程名称
+    //     * @return 存储过程
+    //     */
+    //    default <T extends DBProcedure> T selectProcedureSimple(String schema, String procedureName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
+    //    }
 
     //    /**
     //     * 查询建函数语句
@@ -2207,6 +2210,10 @@ public interface DBClient {
      */
     void printSql(String sql);
 
+   default boolean dropSchema(String database, String schema){
+        return false;
+    }
+
     /**
      * 解释SQL
      *
@@ -2372,7 +2379,9 @@ public interface DBClient {
      * @param feature 特性
      * @return 结果
      */
-    boolean isSupportFeature(DBFeature feature);
+     default boolean isSupportFeature(DBFeature feature){
+        return false;
+    }
 
     /**
      * 是否支持检查约束特性
@@ -2399,7 +2408,9 @@ public interface DBClient {
      * @return 结果
      * @throws Exception 异常
      */
-    Long getGeneratedKeys(Statement statement) throws Exception;
+  default   Long getGeneratedKeys(Statement statement) throws Exception{
+        return null;
+    }
 
     /**
      * 查询记录列表
@@ -2407,7 +2418,9 @@ public interface DBClient {
      * @param param 查询参数
      * @return 记录列表
      */
-    List<? extends DBRecord> selectRecords(ShellRecordSelectParam<?, ?> param);
+    default List<? extends DBRecord> selectRecords(ShellRecordSelectParam<?, ?> param) {
+        return List.of();
+    }
 
     /**
      * 查询记录总数
@@ -2415,8 +2428,16 @@ public interface DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    long selectRecordCount(ShellRecordSelectParam<?, ?> param);
+    default long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
+        return 0;
+    }
 
+    /**
+     * 查询单条记录
+     *
+     * @param param 查询参数
+     * @return 记录对象
+     */
     default DBRecord selectRecord(ShellRecordSelectParam<?, ?> param) {
         return null;
     }
@@ -2427,7 +2448,9 @@ public interface DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    long insertRecord(ShellRecordInsertParam<?> param);
+    default long insertRecord(ShellRecordInsertParam<?> param) {
+        return 0;
+    }
 
     /**
      * 删除记录
@@ -2435,7 +2458,9 @@ public interface DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    long deleteRecord(ShellRecordDeleteParam<?> param);
+    default long deleteRecord(ShellRecordDeleteParam<?> param) {
+        return 0;
+    }
 
     /**
      * 修改记录
@@ -2443,5 +2468,7 @@ public interface DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    long updateRecord(ShellRecordUpdateParam<?> param);
+    default long updateRecord(ShellRecordUpdateParam<?> param) {
+        return 0;
+    }
 }
