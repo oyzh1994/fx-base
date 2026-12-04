@@ -215,7 +215,6 @@ public interface DBClient {
         };
     }
 
-
     default Connection connection(DBScope scope) throws Exception {
         return this.connection(scope.getDbName(), scope.getSchema());
     }
@@ -363,7 +362,9 @@ public interface DBClient {
      * @param database 库名称
      * @return 是否成功
      */
-    boolean dropDatabase(String database);
+    default boolean dropDatabase(String database) {
+        return false;
+    }
 
     /**
      * 查询指定库下的模式列表
@@ -452,7 +453,9 @@ public interface DBClient {
      * @param param 查询参数
      * @return 表
      */
-    <T extends DBTable> T selectTable(ShellTableSelectParam param);
+    default <T extends DBTable> T selectTable(ShellTableSelectParam param) {
+        return null;
+    }
 
     /**
      * 查询单个表
@@ -490,7 +493,18 @@ public interface DBClient {
      * @param schema 模式名称
      * @return 模式对象
      */
+    @Deprecated
     default <T extends DBSchema> T schema(String schema) {
+        return null;
+    }
+
+    /**
+     * 查询模式信息
+     *
+     * @param schema 模式名称
+     * @return 模式对象
+     */
+    default <T extends DBSchema> T schema(String dbName, String schema) {
         return null;
     }
 

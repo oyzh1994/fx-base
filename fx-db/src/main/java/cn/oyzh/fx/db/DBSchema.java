@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 
 /**
@@ -12,7 +13,7 @@ import cn.oyzh.fx.db.object.DBNameObject;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBSchema extends DBNameObject {
+public interface DBSchema extends DBNameObject, DBDatabaseObject {
 
     /**
      * 是否无效
