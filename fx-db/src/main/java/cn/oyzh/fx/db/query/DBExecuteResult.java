@@ -18,14 +18,12 @@ import java.util.List;
  * 值读取、元数据补齐、值规整和记录构造等钩子实现。
  *
  * @param <X> 字段类型
- * @param <C> 字段列表类型
  * @param <R> 记录类型
  * @author oyzh
  * @since 2026-11-30
  */
 public abstract class DBExecuteResult<
         X extends DBColumn,
-        C extends DBColumns<X>,
         R extends DBRecord> extends DBQueryResult {
 
     /**
@@ -35,7 +33,7 @@ public abstract class DBExecuteResult<
      * @return 字段列表
      * @throws Exception 异常
      */
-    protected abstract C parseColumns(ResultSet resultSet) throws Exception;
+    protected abstract DBColumns<X> parseColumns(ResultSet resultSet) throws Exception;
 
     /**
      * 构造记录
@@ -44,7 +42,7 @@ public abstract class DBExecuteResult<
      * @param readonly 是否只读
      * @return 记录
      */
-    protected abstract R createRecord(C columns, boolean readonly);
+    protected abstract R createRecord(DBColumns<X> columns, boolean readonly);
 
     /**
      * 读取字段值
@@ -120,7 +118,7 @@ public abstract class DBExecuteResult<
     public final void parseResult(ResultSet resultSet, Connection connection,
                                   boolean readonly) throws Exception {
         this.readonly = readonly;
-        C columns = this.parseColumns(resultSet);
+        DBColumns<X> columns = this.parseColumns(resultSet);
         this.columns = columns;
         this.records = new ArrayList<>();
         ResultSetMetaData metaData = resultSet.getMetaData();

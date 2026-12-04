@@ -23,6 +23,14 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         super.addAll(columns);
     }
 
+    public static  <T extends DBColumn> DBColumns<T> of(List<? extends DBColumn> columns) {
+        DBColumns<T> dbColumns = new DBColumns<>();
+        for (DBColumn column : columns) {
+            dbColumns.add((T) column);
+        }
+        return dbColumns;
+    }
+
     public boolean exists(String name) {
         return this.column(name) != null;
     }

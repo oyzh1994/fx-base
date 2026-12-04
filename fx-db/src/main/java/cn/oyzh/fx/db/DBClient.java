@@ -535,11 +535,21 @@ public interface DBClient {
     }
 
     /**
+     * 查询视图记录列表
+     *
+     * @param param 参数
+     * @return 记录列表
+     */
+    default List<? extends DBRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
+        return List.of();
+    }
+
+    /**
      * 创建表
      *
      * @param param 创建参数
      */
-    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param) {
+    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param) {
 
     }
 
@@ -1048,6 +1058,11 @@ public interface DBClient {
 
     }
 
+
+    default void createType(DBTypeDefinition definition) {
+
+    }
+
     /**
      * 执行索引相关 SQL（指定库）
      *
@@ -1432,7 +1447,7 @@ public interface DBClient {
      * @return 类型定义列表
      */
     default <T extends DBTypeDefinition> List<T> selectTypes(String database, String schema) {
-        return this.selectTypes(new ShellTypeSelectParam(database,schema));
+        return this.selectTypes(new ShellTypeSelectParam(database, schema));
     }
 
     // ===== 序列 =====
@@ -1837,16 +1852,16 @@ public interface DBClient {
 
     // ===== 统计 =====
 
-//    /**
-//     * 获取表数量
-//     *
-//     * @param dbName 库名称或者模式名称
-//     * @return 表数量
-//     */
-//    default int tableSize(String dbName) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.tableSize(level.database(dbName), level.schema(dbName));
-//    }
+    //    /**
+    //     * 获取表数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 表数量
+    //     */
+    //    default int tableSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.tableSize(level.database(dbName), level.schema(dbName));
+    //    }
 
     /**
      * 获取表数量
@@ -1859,16 +1874,16 @@ public interface DBClient {
         return this.selectTables(database, schema).size();
     }
 
-//    /**
-//     * 获取视图数量
-//     *
-//     * @param dbName 库名称或者模式名称
-//     * @return 视图数量
-//     */
-//    default int viewSize(String dbName) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.viewSize(level.database(dbName), level.schema(dbName));
-//    }
+    //    /**
+    //     * 获取视图数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 视图数量
+    //     */
+    //    default int viewSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.viewSize(level.database(dbName), level.schema(dbName));
+    //    }
 
     /**
      * 获取视图数量
@@ -1881,16 +1896,16 @@ public interface DBClient {
         return this.selectViews(database, schema).size();
     }
 
-//    /**
-//     * 获取存储过程数量
-//     *
-//     * @param dbName 库名称或者模式名称
-//     * @return 存储过程数量
-//     */
-//    default int procedureSize(String dbName) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.procedureSize(level.database(dbName), level.schema(dbName));
-//    }
+    //    /**
+    //     * 获取存储过程数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 存储过程数量
+    //     */
+    //    default int procedureSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.procedureSize(level.database(dbName), level.schema(dbName));
+    //    }
 
     /**
      * 获取存储过程数量
@@ -1903,16 +1918,16 @@ public interface DBClient {
         return this.selectProcedures(database, schema).size();
     }
 
-//    /**
-//     * 获取函数数量
-//     *
-//     * @param dbName 库名称或者模式名称
-//     * @return 函数数量
-//     */
-//    default int functionSize(String dbName) {
-//        DBScopeLevel level = this.dialect().scopeLevel();
-//        return this.functionSize(level.database(dbName), level.schema(dbName));
-//    }
+    //    /**
+    //     * 获取函数数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 函数数量
+    //     */
+    //    default int functionSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.functionSize(level.database(dbName), level.schema(dbName));
+    //    }
 
     /**
      * 获取函数数量

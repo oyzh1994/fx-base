@@ -22,7 +22,7 @@ import java.util.List;
  */
 public class ShellTableCreateParam<
         T extends DBTable,
-        C extends DBColumn, CS extends DBColumns<C>,
+        C extends DBColumn,
         K extends DBCheck, KS extends DBObjectList<K>,
         I extends DBIndex, IS extends DBObjectList<I>,
         G extends DBTrigger, GS extends DBObjectList<G>,
@@ -41,7 +41,7 @@ public class ShellTableCreateParam<
     /**
      * 字段集合
      */
-    private CS columns;
+    private DBColumns<C> columns;
 
     /**
      * 索引集合
@@ -194,7 +194,7 @@ public class ShellTableCreateParam<
      *
      * @return 字段集合
      */
-    public CS getColumns() {
+    public DBColumns<C> getColumns() {
         return this.columns;
     }
 
@@ -203,7 +203,7 @@ public class ShellTableCreateParam<
      *
      * @param columns 字段集合
      */
-    public void setColumns(CS columns) {
+    public void setColumns(DBColumns<C> columns) {
         this.columns = columns;
     }
 
