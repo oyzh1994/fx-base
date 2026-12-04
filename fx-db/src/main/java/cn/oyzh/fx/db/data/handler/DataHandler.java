@@ -13,6 +13,7 @@ import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
 /**
@@ -46,17 +47,17 @@ public abstract class DataHandler implements DataAction {
     /**
      * 进度处理
      */
-    private volatile Consumer<Integer> processedHandler;
+    private volatile Consumer<Long> processedHandler;
 
     /**
      * 待提交成功数量
      */
-    private final AtomicInteger pendingSuccess = new AtomicInteger();
+    private final AtomicLong pendingSuccess = new AtomicLong();
 
     /**
      * 待提交失败数量
      */
-    private final AtomicInteger pendingFail = new AtomicInteger();
+    private final AtomicLong pendingFail = new AtomicLong();
 
     /**
      * 是否请求仅刷新状态
@@ -172,7 +173,7 @@ public abstract class DataHandler implements DataAction {
      *
      * @param processed 进度
      */
-    public void processed(int processed) {
+    public void processed(long processed) {
         if (this.processedHandler == null) {
             return;
         }
@@ -211,15 +212,15 @@ public abstract class DataHandler implements DataAction {
      */
     private void flushProcessed() {
         try {
-            Consumer<Integer> handler = this.processedHandler;
+            Consumer<Long> handler = this.processedHandler;
             if (handler == null) {
                 this.pendingSuccess.set(0);
                 this.pendingFail.set(0);
                 this.statusUpdateRequested.set(false);
                 return;
             }
-            int success = this.pendingSuccess.getAndSet(0);
-            int fail = this.pendingFail.getAndSet(0);
+            long success = this.pendingSuccess.getAndSet(0);
+            long fail = this.pendingFail.getAndSet(0);
             boolean status = this.statusUpdateRequested.getAndSet(false);
             if (success > 0) {
                 handler.accept(success);
@@ -228,7 +229,7 @@ public abstract class DataHandler implements DataAction {
                 handler.accept(-fail);
             }
             if (status && success == 0 && fail == 0) {
-                handler.accept(0);
+                handler.accept(0L);
             }
         } finally {
             this.processedUpdateScheduled.set(false);
@@ -293,7 +294,7 @@ public abstract class DataHandler implements DataAction {
      *
      * @param incr 递增数量，取绝对值
      */
-    protected void processedIncr(int incr) {
+    protected void processedIncr(long incr) {
         if (incr < 0) {
             incr = Math.abs(incr);
         }
@@ -363,7 +364,7 @@ public abstract class DataHandler implements DataAction {
      *
      * @return 处理完成处理器
      */
-    public Consumer<Integer> getProcessedHandler() {
+    public Consumer<Long> getProcessedHandler() {
         return processedHandler;
     }
 
@@ -372,7 +373,7 @@ public abstract class DataHandler implements DataAction {
      *
      * @param processedHandler 处理完成处理器
      */
-    public void setProcessedHandler(Consumer<Integer> processedHandler) {
+    public void setProcessedHandler(Consumer<Long> processedHandler) {
         this.processedHandler = processedHandler;
     }
 

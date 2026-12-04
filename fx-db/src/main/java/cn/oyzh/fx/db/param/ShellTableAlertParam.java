@@ -20,11 +20,11 @@ import java.util.List;
 public class ShellTableAlertParam<
         T extends DBTable,
         C extends DBColumn,
-        K extends DBCheck, KS extends DBObjectList<K>,
-        I extends DBIndex, IS extends DBObjectList<I>,
-        G extends DBTrigger, GS extends DBObjectList<G>,
-        F extends DBForeignKey, FS extends DBObjectList<F>>
-        extends ShellTableCreateParam<T, C, K, KS, I, IS, G, GS, F, FS> {
+        K extends DBCheck,
+        I extends DBIndex,
+        G extends DBTrigger,
+        F extends DBForeignKey>
+        extends ShellTableCreateParam<T, C, K, I, G, F> {
 
     /**
      * 是否存在自动递增

@@ -1582,4 +1582,8 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         this.setGeneratedExpression(column.getGeneratedExpression());
         this.setUpdateOnCurrentTimestamp(column.getUpdateOnCurrentTimestamp());
     }
+
+    default boolean supportGenerated(){
+        return false;
+    }
 }

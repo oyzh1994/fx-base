@@ -31,6 +31,10 @@ public class ShellFunctionCreateParam<T extends DBFunction> extends DBScopeBase 
         return this.function;
     }
 
+    public <F extends DBFunction > F function(){
+        return (F) this.function;
+    }
+
     /**
      * 设置函数
      *

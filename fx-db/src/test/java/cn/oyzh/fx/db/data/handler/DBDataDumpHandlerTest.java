@@ -46,12 +46,12 @@ public class DBDataDumpHandlerTest {
         TestDBDataDumpHandler handler = new TestDBDataDumpHandler();
         handler.setContinueWithErrors(true);
         handler.handle(new IOException("counted"));
-        Assert.assertEquals(List.of(-1), handler.processedValues);
+        Assert.assertEquals(List.of(-1L), handler.processedValues);
     }
 
     private static class TestDBDataDumpHandler extends DBDataDumpHandler {
 
-        private final List<Integer> processedValues = new ArrayList<>();
+        private final List<Long> processedValues = new ArrayList<>();
 
         private TestDBDataDumpHandler() {
             super(DBDialect.MYSQL);
@@ -63,7 +63,7 @@ public class DBDataDumpHandlerTest {
         }
 
         @Override
-        public void processed(int processed) {
+        public void processed(long processed) {
             this.processedValues.add(processed);
         }
 

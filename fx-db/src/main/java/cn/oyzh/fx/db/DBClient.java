@@ -8,6 +8,7 @@ import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
@@ -17,6 +18,7 @@ import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -24,6 +26,7 @@ import cn.oyzh.fx.db.param.ShellTypeSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -165,6 +168,17 @@ public interface DBClient {
         };
     }
 
+    default Connection newConnection(String database, String schema) throws Exception {
+        DBConnectionScope scope = this.dialect().connectionScope();
+        return switch (scope) {
+            case SINGLE -> this.getConnManager().newConnection(null);
+            case SCHEMA -> this.getConnManager().newConnection(schema);
+            case DATABASE -> this.getConnManager().connection(database);
+            case DATABASE_SCHEMA -> this.getConnManager().connection(database, schema);
+        };
+    }
+
+
     default Connection connection(DBScope scope) throws Exception {
         return this.connection(scope.getDbName(), scope.getSchema());
     }
@@ -278,6 +292,41 @@ public interface DBClient {
     default <T extends DBSchema> List<T> selectSchemas() {
         return this.selectSchemas(null);
     }
+
+    /**
+     * 创建库
+     * <p>
+     * DB2 的 CREATE DATABASE 是实例级命令，只能通过命令行（或在实例附件状态下）执行，
+     * JDBC 连接没有该能力，此处保留方法以维持三级入口的完整性。
+     *
+     * @param database 库对象
+     */
+    default void createDatabase(DBDatabase database) {
+
+    }
+
+    /**
+     * 修改库
+     * <p>
+     * DB2 的库属性（页大小、排序规则、字符集等）在创建后不可修改，重命名与删除同样属于实例级操作，
+     * JDBC 连接无法完成，此处保留方法以维持三级入口的完整性。
+     *
+     * @param database 库对象
+     * @return 是否成功
+     */
+    default boolean alterDatabase(DBDatabase database) {
+        return false;
+    }
+
+    /**
+     * 删除库
+     * <p>
+     * DB2 的 DROP DATABASE 是实例级命令，JDBC 连接无法完成，此处保留方法以维持三级入口的完整性。
+     *
+     * @param database 库名称
+     * @return 是否成功
+     */
+    boolean dropDatabase(String database);
 
     /**
      * 查询指定库下的模式列表
@@ -549,7 +598,16 @@ public interface DBClient {
      *
      * @param param 创建参数
      */
-    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> param) {
+    default void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+
+    }
+
+    /**
+     * 修改表
+     *
+     * @param param 修改参数
+     */
+    default void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
 
     }
 
@@ -1064,6 +1122,23 @@ public interface DBClient {
     }
 
     /**
+     * 修改类型
+     *
+     * @param definition 类型定义
+     */
+    default void alertType(DBTypeDefinition definition) {
+
+    }
+
+    default void cloneType(String dbName, String schema, String oldName, String newName) {
+
+    }
+
+    default void renameType(String dbName, String schema, String oldName, String newName) {
+
+    }
+
+    /**
      * 执行索引相关 SQL（指定库）
      *
      * @param database 库名称，可为空
@@ -1115,6 +1190,13 @@ public interface DBClient {
         index.setDbName(database);
         this.dropIndex(index);
     }
+
+    /**
+     * 修改函数
+     *
+     * @param param 参数
+     */
+    void alertFunction(ShellFunctionAlertParam<?> param);
 
     /**
      * 查询作用域下的触发器列表（方言实现）
@@ -1983,7 +2065,10 @@ public interface DBClient {
      * @param sql    sql
      * @return 结果
      */
-    DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql);
+    @Deprecated
+    default DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
+        return this.executeSql(null, schema, sql);
+    }
 
     /**
      * 执行sql
@@ -1994,7 +2079,7 @@ public interface DBClient {
      * @return 结果
      */
     default DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
-        return this.executeSql(this.scopeOf(database, schema), sql);
+        return null;
     }
 
     /**
@@ -2004,7 +2089,9 @@ public interface DBClient {
      * @param sqlList SQL列表
      * @return 插入行数
      */
-    int insertBatch(String dbName, List<String> sqlList);
+    default int insertBatch(String dbName, List<String> sqlList) {
+        return this.insertBatch(null, dbName, sqlList, false);
+    }
 
     /**
      * 批量插入SQL
@@ -2015,7 +2102,19 @@ public interface DBClient {
      * @return 插入行数
      */
     default int insertBatch(String database, String schema, List<String> sqlList) {
-        return this.insertBatch(this.scopeOf(database, schema), sqlList);
+        return this.insertBatch(database, schema, sqlList, false);
+    }
+
+    /**
+     * 批量插入
+     *
+     * @param schema        模式名称
+     * @param sqlList       SQL列表
+     * @param newConnection 是否使用新连接
+     * @return 受影响的行数
+     */
+    default int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
+        return 0;
     }
 
     /**
@@ -2097,6 +2196,17 @@ public interface DBClient {
      * @param sql sql
      */
     void printSql(String sql);
+
+    /**
+     * 解释SQL
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行计划结果
+     */
+    default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql){
+        return null;
+    }
 
     /**
      * 简单执行单条 SQL
@@ -2306,7 +2416,7 @@ public interface DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    int insertRecord(ShellRecordInsertParam<?> param);
+    long insertRecord(ShellRecordInsertParam<?> param);
 
     /**
      * 删除记录
@@ -2314,7 +2424,7 @@ public interface DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    int deleteRecord(ShellRecordDeleteParam<?> param);
+    long deleteRecord(ShellRecordDeleteParam<?> param);
 
     /**
      * 修改记录
@@ -2322,5 +2432,5 @@ public interface DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    int updateRecord(ShellRecordUpdateParam<?> param);
+    long updateRecord(ShellRecordUpdateParam<?> param);
 }

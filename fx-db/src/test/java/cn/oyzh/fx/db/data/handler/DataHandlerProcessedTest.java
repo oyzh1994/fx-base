@@ -32,7 +32,7 @@ public class DataHandlerProcessedTest {
 
     @Test
     public void processedCallbacksAreAsyncCoalescedAndStatusOnlyZeroIsForwarded() throws Exception {
-        List<Integer> values = new ArrayList<>();
+        List<Long> values = new ArrayList<>();
         DataHandler handler = new TestDataHandler();
         handler.setProcessedHandler(count -> {
             assertTrue(Platform.isFxApplicationThread());
@@ -57,7 +57,7 @@ public class DataHandlerProcessedTest {
         long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
         assertTrue("processed callback blocked for " + elapsedMs + " ms", elapsedMs < 200);
 
-        AtomicReference<List<Integer>> snapshot = new AtomicReference<>();
+        AtomicReference<List<Long>> snapshot = new AtomicReference<>();
         CountDownLatch flushed = new CountDownLatch(1);
         Platform.runLater(() -> {
             snapshot.set(new ArrayList<>(values));
@@ -80,7 +80,7 @@ public class DataHandlerProcessedTest {
     public void statusTimerSendsZeroAndStopsAfterFinished() throws Exception {
         TestDataHandler handler = new TestDataHandler();
         CountDownLatch statusReceived = new CountDownLatch(1);
-        AtomicReference<List<Integer>> snapshot = new AtomicReference<>(new ArrayList<>());
+        AtomicReference<List<Long>> snapshot = new AtomicReference<>(new ArrayList<>());
         handler.setProcessedHandler(count -> {
             snapshot.get().add(count);
             if (count == 0) {
@@ -101,7 +101,7 @@ public class DataHandlerProcessedTest {
         Thread.sleep(1_300);
 
         CountDownLatch checked = new CountDownLatch(1);
-        AtomicReference<List<Integer>> afterFinish = new AtomicReference<>();
+        AtomicReference<List<Long>> afterFinish = new AtomicReference<>();
         Platform.runLater(() -> {
             afterFinish.set(new ArrayList<>(snapshot.get()));
             checked.countDown();
@@ -113,7 +113,7 @@ public class DataHandlerProcessedTest {
     @Test
     public void failuresAreCountedInContinueAndStopModes() throws Exception {
         TestDataHandler handler = new TestDataHandler();
-        List<Integer> values = new ArrayList<>();
+        List<Long> values = new ArrayList<>();
         handler.setProcessedHandler(values::add);
 
         Exception failure = new Exception("continue");

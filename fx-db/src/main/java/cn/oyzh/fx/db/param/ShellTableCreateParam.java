@@ -2,12 +2,16 @@ package cn.oyzh.fx.db.param;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.DBScopeBase;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -23,10 +27,10 @@ import java.util.List;
 public class ShellTableCreateParam<
         T extends DBTable,
         C extends DBColumn,
-        K extends DBCheck, KS extends DBObjectList<K>,
-        I extends DBIndex, IS extends DBObjectList<I>,
-        G extends DBTrigger, GS extends DBObjectList<G>,
-        F extends DBForeignKey, FS extends DBObjectList<F>> extends DBScopeBase {
+        K extends DBCheck,
+        I extends DBIndex,
+        G extends DBTrigger,
+        F extends DBForeignKey >extends DBScopeBase {
 
     /**
      * 表
@@ -36,7 +40,7 @@ public class ShellTableCreateParam<
     /**
      * 检查约束集合
      */
-    private KS checks;
+    private DBChecks<K> checks;
 
     /**
      * 字段集合
@@ -46,17 +50,17 @@ public class ShellTableCreateParam<
     /**
      * 索引集合
      */
-    private IS indexes;
+    private DBIndexs<I> indexes;
 
     /**
      * 触发器集合
      */
-    private GS triggers;
+    private DBTriggers<G> triggers;
 
     /**
      * 外键集合
      */
-    private FS foreignKeys;
+    private DBForeignKeys<F> foreignKeys;
 
     public ShellTableCreateParam(T table) {
         super(table.getDbName(), table.getSchema());
@@ -176,7 +180,7 @@ public class ShellTableCreateParam<
      *
      * @return 检查约束集合
      */
-    public KS getChecks() {
+    public DBChecks<K> getChecks() {
         return this.checks;
     }
 
@@ -185,7 +189,7 @@ public class ShellTableCreateParam<
      *
      * @param checks 检查约束集合
      */
-    public void setChecks(KS checks) {
+    public void setChecks(DBChecks<K> checks) {
         this.checks = checks;
     }
 
@@ -212,7 +216,7 @@ public class ShellTableCreateParam<
      *
      * @return 索引集合
      */
-    public IS getIndexes() {
+    public DBIndexs<I> getIndexes() {
         return this.indexes;
     }
 
@@ -221,7 +225,7 @@ public class ShellTableCreateParam<
      *
      * @param indexes 索引集合
      */
-    public void setIndexes(IS indexes) {
+    public void setIndexes(DBIndexs<I> indexes) {
         this.indexes = indexes;
     }
 
@@ -230,7 +234,7 @@ public class ShellTableCreateParam<
      *
      * @return 触发器集合
      */
-    public GS getTriggers() {
+    public DBTriggers<G> getTriggers() {
         return this.triggers;
     }
 
@@ -239,7 +243,7 @@ public class ShellTableCreateParam<
      *
      * @param triggers 触发器集合
      */
-    public void setTriggers(GS triggers) {
+    public void setTriggers(DBTriggers<G> triggers) {
         this.triggers = triggers;
     }
 
@@ -248,7 +252,7 @@ public class ShellTableCreateParam<
      *
      * @return 外键集合
      */
-    public FS getForeignKeys() {
+    public DBForeignKeys<F> getForeignKeys() {
         return this.foreignKeys;
     }
 
@@ -257,7 +261,17 @@ public class ShellTableCreateParam<
      *
      * @param foreignKeys 外键集合
      */
-    public void setForeignKeys(FS foreignKeys) {
+    public void setForeignKeys(DBForeignKeys<F> foreignKeys) {
         this.foreignKeys = foreignKeys;
+    }
+
+    private boolean identitySupported;
+
+    public void setIdentitySupported(boolean identitySupported) {
+        this.identitySupported = identitySupported;
+    }
+
+    public boolean isIdentitySupported() {
+        return identitySupported;
     }
 }
