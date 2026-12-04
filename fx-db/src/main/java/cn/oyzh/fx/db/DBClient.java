@@ -2495,17 +2495,19 @@ public interface DBClient {
         return this.executeSql(null, null, sql);
     }
 
-    /**
-     * 执行sql
-     *
-     * @param schema 模式/库
-     * @param sql    sql
-     * @return 结果
-     */
-    @Deprecated
-    default DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
-        return this.executeSql(null, schema, sql);
-    }
+    // 已下线：单作用域入口，统一使用 executeSql(database, schema, sql)
+
+    //    /**
+    //     * 执行sql
+    //     *
+    //     * @param schema 模式/库
+    //     * @param sql    sql
+    //     * @return 结果
+    //     */
+    //    @Deprecated
+    //    default DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
+    //        return this.executeSql(null, schema, sql);
+    //    }
 
     /**
      * 执行sql
@@ -2519,17 +2521,19 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 批量插入SQL
-     *
-     * @param dbName  库名称
-     * @param sqlList SQL列表
-     * @return 插入行数
-     */
-    @Deprecated
-    default int insertBatch(String dbName, List<String> sqlList) {
-        return this.insertBatch(null, dbName, sqlList, false);
-    }
+    // 已下线：单作用域入口，统一使用 insertBatch(database, schema, sqlList)
+
+    //    /**
+    //     * 批量插入SQL
+    //     *
+    //     * @param dbName  库名称
+    //     * @param sqlList SQL列表
+    //     * @return 插入行数
+    //     */
+    //    @Deprecated
+    //    default int insertBatch(String dbName, List<String> sqlList) {
+    //        return this.insertBatch(null, dbName, sqlList, false);
+    //    }
 
     /**
      * 批量插入SQL
@@ -2694,19 +2698,21 @@ public interface DBClient {
         return null;
     }
 
-    /**
-     * 简单执行单条 SQL
-     * <p>
-     * 统一负责打印、关闭自动提交、提交与回滚，客户端只需关注 SQL 本身。
-     *
-     * @param schema 库名称或者模式名称
-     * @param sql    SQL
-     */
-    @Deprecated
-    default void executeSqlSimple(String schema, String sql) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.executeSqlSimple(level.database(schema), level.schema(schema), sql);
-    }
+    // 已下线：单作用域入口，统一使用 executeSqlSimple(database, schema, sql)
+
+    //    /**
+    //     * 简单执行单条 SQL
+    //     * <p>
+    //     * 统一负责打印、关闭自动提交、提交与回滚，客户端只需关注 SQL 本身。
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param sql    SQL
+    //     */
+    //    @Deprecated
+    //    default void executeSqlSimple(String schema, String sql) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeSqlSimple(level.database(schema), level.schema(schema), sql);
+    //    }
 
     /**
      * 简单执行单条 SQL
