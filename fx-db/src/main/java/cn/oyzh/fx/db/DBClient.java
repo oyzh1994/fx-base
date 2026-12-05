@@ -77,92 +77,70 @@ import java.util.Map;
  */
 public interface DBClient {
 
-    /**
-     * 获取数据库连接管理器
-     *
-     * @return 结果
-     */
-    DBConnManager getConnManager();
+    // ===== 连接与属性 =====
 
     /**
-     * 获取属性列表
+     * 把「库 + 模式」写入查询参数
+     * <p>
+     * 双层级方言（如 PostgreSQL、SQL Server）分别写入库与模式；
+     * 单层级方言把作用域折算后写入对应字段。客户端若以库字段承载模式
+     * （如 H2 以 dbName 表示模式），可覆盖此方法。
      *
-     * @return 结果
+     * @param param    查询参数
+     * @param database 库名称
+     * @param schema   模式名称
      */
-    Map<String, Object> getProperties();
-
-    /**
-     * 获取属性
-     *
-     * @param key 键
-     * @param <T> 属性类型
-     * @return 属性
-     */
-    default <T> T getProperty(String key) {
-        return this.getProperties() == null || key == null ? null : (T) this.getProperties().get(key);
-    }
-
-    /**
-     * 是否有此属性
-     *
-     * @param key 键
-     * @return 结果
-     */
-    default boolean hasProperty(String key) {
-        return this.getProperties() != null && this.getProperties().containsKey(key);
-    }
-
-    /**
-     * 添加属性
-     *
-     * @param key   键
-     * @param value 值
-     */
-    default void putProperty(String key, Object value) {
-        if (key != null && value != null) {
-            this.getProperties().put(key, value);
+    default void applyScope(DBScope param, String database, String schema) {
+        DBDialect dialect = this.dialect();
+        if (dialect.supportDatabase() && dialect.supportSchema()) {
+            param.setDbName(database);
+            param.setSchema(schema);
+        } else if (dialect.supportDatabase()) {
+            param.setDbName(this.scopeOf(database, schema));
+        } else {
+            param.setSchema(this.scopeOf(database, schema));
         }
     }
 
-    // ===== 方言与连接 =====
-
     /**
-     * 创建模式
+     * 把单作用域写入查询参数
      *
-     * @param schema 模式
+     * @param param 查询参数
+     * @param scope 库名称或者模式名称
      */
-    default void createSchema(DBSchema schema) {
-
-    }
-
-
-    /**
-     * 修改模式
-     *
-     * @param schema 模式
-     * @return 修改成功返回true，否则返回false
-     */
-    default boolean alterSchema(DBSchema schema) {
-        return false;
+    default void applyScope(DBScope param, String scope) {
+        DBScopeLevel level = this.dialect().scopeLevel();
+        this.applyScope(param, level.database(scope), level.schema(scope));
     }
 
     /**
-     * 执行单条SQL
+     * 将「库 + 模式」折算为当前方言的主作用域名称
+     * <p>
+     * 供单作用域重载向双入参重载转调时使用：库级方言取库，模式级方言取模式，
+     * 缺失时回退到另一个参数。
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行结果
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 主作用域名称
      */
-    default DBExecuteResult<?, ?> executeSingleSql(String dbName, String schema, String sql) {
-        return null;
+    default String scopeOf(String database, String schema) {
+        if (this.dialect().scopeLevel() == DBScopeLevel.DATABASE) {
+            return StringUtil.blankToDefault(database, schema);
+        }
+        return StringUtil.blankToDefault(schema, database);
     }
 
     /**
-     * 获取数据库方言
+     * 将「库 + 模式」折算为当前方言的主作用域名称
+     * <p>
+     * 供单作用域重载向双入参重载转调时使用：库级方言取库，模式级方言取模式，
+     * 缺失时回退到另一个参数。
      *
-     * @return 方言
+     * @return 主作用域名称
      */
-    DBDialect dialect();
+    default String scopeOf(DBScope scope) {
+        return this.scopeOf(scope.getDbName(), scope.getSchema());
+    }
 
     /**
      * 获取默认连接
@@ -209,6 +187,27 @@ public interface DBClient {
         };
     }
 
+    /**
+     * 获取连接（按作用域）
+     *
+     * @param scope 作用域
+     * @return 连接
+     * @throws Exception 异常
+     */
+    default Connection connection(DBScope scope) throws Exception {
+        return this.connection(scope.getDbName(), scope.getSchema());
+    }
+
+    /**
+     * 新建连接
+     * <p>
+     * 按方言的连接作用域（单连接/模式/库/库+模式）解析实际作用域后创建连接。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     * @return 连接
+     * @throws Exception 异常
+     */
     default Connection newConnection(String database, String schema) throws Exception {
         DBConnectionScope scope = this.dialect().connectionScope();
         return switch (scope) {
@@ -219,74 +218,59 @@ public interface DBClient {
         };
     }
 
-    default Connection connection(DBScope scope) throws Exception {
-        return this.connection(scope.getDbName(), scope.getSchema());
+    /**
+     * 获取数据库方言
+     *
+     * @return 方言
+     */
+    DBDialect dialect();
+
+    /**
+     * 获取连接管理器
+     *
+     * @return 连接管理器
+     */
+    DBConnManager getConnManager();
+
+    /**
+     * 获取属性列表
+     *
+     * @return 结果
+     */
+    Map<String, Object> getProperties();
+
+    /**
+     * 获取属性
+     *
+     * @param key 键
+     * @param <T> 属性类型
+     * @return 属性
+     */
+    default <T> T getProperty(String key) {
+        return this.getProperties() == null || key == null ? null : (T) this.getProperties().get(key);
     }
 
     /**
-     * 将「库 + 模式」折算为当前方言的主作用域名称
-     * <p>
-     * 供单作用域重载向双入参重载转调时使用：库级方言取库，模式级方言取模式，
-     * 缺失时回退到另一个参数。
+     * 是否有此属性
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 主作用域名称
+     * @param key 键
+     * @return 结果
      */
-    default String scopeOf(String database, String schema) {
-        if (this.dialect().scopeLevel() == DBScopeLevel.DATABASE) {
-            return StringUtil.blankToDefault(database, schema);
-        }
-        return StringUtil.blankToDefault(schema, database);
+    default boolean hasProperty(String key) {
+        return this.getProperties() != null && this.getProperties().containsKey(key);
     }
 
     /**
-     * 将「库 + 模式」折算为当前方言的主作用域名称
-     * <p>
-     * 供单作用域重载向双入参重载转调时使用：库级方言取库，模式级方言取模式，
-     * 缺失时回退到另一个参数。
+     * 添加属性
      *
-     * @return 主作用域名称
+     * @param key   键
+     * @param value 值
      */
-    default String scopeOf(DBScope scope) {
-        return this.scopeOf(scope.getDbName(), scope.getSchema());
-    }
-
-    /**
-     * 把「库 + 模式」写入查询参数
-     * <p>
-     * 双层级方言（如 PostgreSQL、SQL Server）分别写入库与模式；
-     * 单层级方言把作用域折算后写入对应字段。客户端若以库字段承载模式
-     * （如 H2 以 dbName 表示模式），可覆盖此方法。
-     *
-     * @param param    查询参数
-     * @param database 库名称
-     * @param schema   模式名称
-     */
-    default void applyScope(DBScope param, String database, String schema) {
-        DBDialect dialect = this.dialect();
-        if (dialect.supportDatabase() && dialect.supportSchema()) {
-            param.setDbName(database);
-            param.setSchema(schema);
-        } else if (dialect.supportDatabase()) {
-            param.setDbName(this.scopeOf(database, schema));
-        } else {
-            param.setSchema(this.scopeOf(database, schema));
+    default void putProperty(String key, Object value) {
+        if (key != null && value != null) {
+            this.getProperties().put(key, value);
         }
     }
-
-    /**
-     * 把单作用域写入查询参数
-     *
-     * @param param 查询参数
-     * @param scope 库名称或者模式名称
-     */
-    default void applyScope(DBScope param, String scope) {
-        DBScopeLevel level = this.dialect().scopeLevel();
-        this.applyScope(param, level.database(scope), level.schema(scope));
-    }
-
-    // ===== JDBC 通用方法 =====
 
     /**
      * 是否只读模式
@@ -304,6 +288,36 @@ public interface DBClient {
      * @return 表空间列表
      */
     default List<String> tableSpaces() {
+        return List.of();
+    }
+
+    // ===== 库与模式 =====
+
+    /**
+     * 查询库列表
+     *
+     * @return 库列表
+     */
+    default <T extends DBDatabase> List<T> selectDatabases() {
+        return List.of();
+    }
+
+    /**
+     * 查询模式列表
+     *
+     * @return 模式列表
+     */
+    default <T extends DBSchema> List<T> selectSchemas() {
+        return this.selectSchemas(null);
+    }
+
+    /**
+     * 查询指定库下的模式列表
+     *
+     * @param database 库名称，为空时使用当前库
+     * @return 模式列表
+     */
+    default <T extends DBSchema> List<T> selectSchemas(String database) {
         return List.of();
     }
 
@@ -325,6 +339,48 @@ public interface DBClient {
                 .orElse(null);
     }
 
+    //    /**
+    //     * 查询单个表
+    //     *
+    //     * @param schema    库名称或者模式名称
+    //     * @param tableName 表名称
+    //     * @param <T>       表类型
+    //     * @return 表
+    //     */
+    //    default <T extends DBTable> T selectTable(String schema, String tableName) {
+    //        return this.selectTable(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //    }
+
+    //    /**
+    //     * 查询模式信息
+    //     *
+    //     * @param schema 模式名称
+    //     * @return 模式对象
+    //     */
+    //    @Deprecated
+    //    default <T extends DBSchema> T schema(String schema) {
+    //        return null;
+    //    }
+
+    /**
+     * 查询模式信息
+     * <p>
+     * 通用实现：从 {@link #selectSchemas(String)} 中按名称匹配，方言无需重复实现。
+     *
+     * @param schema 模式名称
+     * @return 模式对象
+     */
+    default <T extends DBSchema> T schema(String dbName, String schema) {
+        if (StringUtil.isBlank(schema)) {
+            return null;
+        }
+        return this.<T>selectSchemas(dbName).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), schema))
+                .findFirst()
+                .orElse(null);
+    }
+
     /**
      * 库是否存在
      *
@@ -336,15 +392,6 @@ public interface DBClient {
     }
 
     /**
-     * 查询模式列表
-     *
-     * @return 模式列表
-     */
-    default <T extends DBSchema> List<T> selectSchemas() {
-        return this.selectSchemas(null);
-    }
-
-    /**
      * 创建库
      * <p>
      * DB2 的 CREATE DATABASE 是实例级命令，只能通过命令行（或在实例附件状态下）执行，
@@ -353,6 +400,15 @@ public interface DBClient {
      * @param database 库对象
      */
     default void createDatabase(DBDatabase database) {
+
+    }
+
+    /**
+     * 创建模式
+     *
+     * @param schema 模式
+     */
+    default void createSchema(DBSchema schema) {
 
     }
 
@@ -370,6 +426,16 @@ public interface DBClient {
     }
 
     /**
+     * 修改模式
+     *
+     * @param schema 模式
+     * @return 修改成功返回true，否则返回false
+     */
+    default boolean alterSchema(DBSchema schema) {
+        return false;
+    }
+
+    /**
      * 删除库
      * <p>
      * DB2 的 DROP DATABASE 是实例级命令，JDBC 连接无法完成，此处保留方法以维持三级入口的完整性。
@@ -382,25 +448,96 @@ public interface DBClient {
     }
 
     /**
-     * 查询指定库下的模式列表
+     * 删除模式
+     * <p>
+     * 默认不支持；方言按自身模式语义覆写。
      *
-     * @param database 库名称，为空时使用当前库
-     * @return 模式列表
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @return 是否删除成功
      */
-    default <T extends DBSchema> List<T> selectSchemas(String database) {
-        return List.of();
-    }
-
-    /**
-     * 查询库列表
-     *
-     * @return 库列表
-     */
-    default <T extends DBDatabase> List<T> selectDatabases() {
-        return List.of();
+    default boolean dropSchema(String database, String schema) {
+        return false;
     }
 
     // ===== 表 =====
+
+    // 已下线：查询父表统一由 selectParentTables(database, schema, table) 提供
+
+    /**
+     * 查询父表
+     * <p>
+     * 通用实现：从 {@link #selectForeignKeys(DBForeignKeySelectParam)} 的结果中取引用表名称，
+     * 方言只需保证外键查询正确回填 {@link DBForeignKey#getReferencedTable()}。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param table    表名称
+     * @return 父表名称列表
+     */
+    default List<String> selectParentTables(String database, String schema, String table) {
+        DBForeignKeySelectParam param = new DBForeignKeySelectParam(database, schema, table);
+        this.applyScope(param, database, schema);
+        return this.<DBForeignKey>selectForeignKeys(param).stream()
+                .map(DBForeignKey::getReferencedTable)
+                .filter(StringUtil::isNotBlank)
+                .distinct()
+                .toList();
+    }
+
+    //    /**
+    //     * 查询表列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 表列表
+    //     */
+    //    default <T extends DBTable> List<T> selectTablesSimple(String schema) {
+    //        return this.selectTablesSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
+
+    /**
+     * 查询单个表（方言实现）
+     *
+     * @param param 查询参数
+     * @return 表
+     */
+    default <T extends DBTable> T selectTable(DBTableSelectParam param) {
+        return null;
+    }
+
+    /**
+     * 查询单个表
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param <T>       表类型
+     * @return 表
+     */
+    default <T extends DBTable> T selectTable(String database, String schema, String tableName) {
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
+        param.setFull(true);
+        param.setTableName(tableName);
+        this.applyScope(param, database, schema);
+        return this.selectTable(param);
+    }
+
+    /**
+     * 查询单个表（简要信息）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 表
+     */
+    default <T extends DBTable> T selectTableSimple(String database, String schema, String tableName) {
+        DBTableSelectParam param = new DBTableSelectParam(database, schema);
+        param.setFull(false);
+        param.setTableName(tableName);
+        this.applyScope(param, database, schema);
+        return this.selectTable(param);
+    }
 
     /**
      * 查询表列表（方言实现）
@@ -455,101 +592,587 @@ public interface DBClient {
         return this.selectTables(param);
     }
 
-    //    /**
-    //     * 查询表列表（简要信息）
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @return 表列表
-    //     */
-    //    default <T extends DBTable> List<T> selectTablesSimple(String schema) {
-    //        return this.selectTablesSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
-    //    }
+    /**
+     * 创建表
+     *
+     * @param param 创建参数
+     */
+    default void createTable(DBTableCreateParam<?> param) {
+
+    }
 
     /**
-     * 查询单个表（方言实现）
+     * 修改表
      *
-     * @param param 查询参数
-     * @return 表
+     * @param param 修改参数
      */
-    default <T extends DBTable> T selectTable(DBTableSelectParam param) {
+    default void alertTable(DBTableAlertParam<?> param) {
+
+    }
+
+    /**
+     * 重命名表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param oldName  表原名
+     * @param newName  表新名
+     */
+    default void renameTable(String database, String schema, String oldName, String newName) {
+    }
+
+    /**
+     * 克隆表
+     *
+     * @param schema        数据库
+     * @param tableName     表名称
+     * @param newTableName  新表名称
+     * @param includeRecord 是否包含数据
+     * @return 克隆表名称
+     */
+    default String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
         return null;
     }
 
     /**
-     * 查询单个表
+     * 清空表
+     * <p>
+     * 通用实现：{@code DELETE FROM 限定名}，可回滚、不重置自增。
+     * 需要重置自增请使用 {@link #truncateTable(String, String, String)}。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param table    表名称
+     */
+    default void clearTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "DELETE FROM " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    //    /**
+    //     * 清空表并重置自增
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void truncateTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.truncateTable(level.database(schema), level.schema(schema), table);
+    //    }
+
+    /**
+     * 清空表并重置自增
+     * <p>
+     * 通用实现：{@code TRUNCATE TABLE 限定名}。
+     * 方言若有差异（如 SQLite 用 {@code DELETE FROM} 替代）可覆写。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param table    表名称
+     */
+    default void truncateTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "TRUNCATE TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    //    /**
+    //     * 删除表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void dropTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.dropTable(level.database(schema), level.schema(schema), table);
+    //    }
+
+    /**
+     * 删除表
+     * <p>
+     * 通用实现：{@code DROP TABLE 限定名}。方言若有附加子句
+     * （如 Oracle 的 {@code CASCADE CONSTRAINTS}、DB2 的 {@code DROP TABLE ... }）。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param table    表名称
+     */
+    default void dropTable(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "DROP TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
+     * 通过 {@code DBMS_METADATA.GET_DDL} 查询对象定义
+     * <p>
+     * 适用于 Oracle 系（Oracle、达梦）数据库，供各对象 {@code showCreate*} 复用。
+     *
+     * @param database   库名称
+     * @param schema     模式名称
+     * @param objectType 对象类型，如 TABLE、VIEW、FUNCTION、PROCEDURE、TRIGGER、SEQUENCE
+     * @param objectName 对象名称
+     * @return 对象定义
+     */
+    default String showCreateDdl(String database, String schema, String objectType, String objectName) {
+        String sql = "SELECT DBMS_METADATA.GET_DDL('" + objectType + "', ?) FROM DUAL";
+        return this.queryString(database, schema, sql, objectName);
+    }
+
+    /**
+     * 查询建表语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。默认从完整表定义取建表语句。
+     *
+     * @param table 表
+     * @return 建表语句
+     */
+    default String showCreateTable(DBTable table) {
+        if (table == null) {
+            return null;
+        }
+        DBTable full = this.selectTable(table.getDbName(), table.getSchema(), table.getName());
+        return full == null ? table.getCreateDefinition() : full.getCreateDefinition();
+    }
+
+    /**
+     * 查询建表语句
      *
      * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
-     * @param <T>       表类型
-     * @return 表
+     * @return 建表语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateTable(DBTable)}
      */
-    default <T extends DBTable> T selectTable(String database, String schema, String tableName) {
-        DBTableSelectParam param = new DBTableSelectParam(database, schema);
-        param.setFull(true);
-        param.setTableName(tableName);
-        this.applyScope(param, database, schema);
-        return this.selectTable(param);
+    /**
+     * 查询建表语句（过渡入口）
+     *
+     * @param database  库名称，可为空
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 建表语句
+     * @deprecated 改用对象入口 {@link #showCreateTable(DBTable)}
+     */
+    @Deprecated
+
+    default String showCreateTable(String database, String schema, String tableName) {
+        DBTable table = new DBTableBase();
+        table.setDbName(database);
+        table.setSchema(schema);
+        table.setName(tableName);
+        return this.showCreateTable(table);
     }
 
     //    /**
-    //     * 查询单个表
+    //     * 获取表数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 表数量
+    //     */
+    //    default int tableSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.tableSize(level.database(dbName), level.schema(dbName));
+    //    }
+
+    /**
+     * 获取表数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表数量
+     */
+    default int tableSize(String database, String schema) {
+        return this.selectTables(database, schema).size();
+    }
+
+    // ===== 视图 =====
+
+    //    /**
+    //     * 查询视图列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 视图列表
+    //     */
+    //    default <T extends DBView> List<T> selectViewsSimple(String schema) {
+    //        return this.selectViewsSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
+
+    /**
+     * 查询单个视图（方言实现）
+     *
+     * @param param 查询参数
+     * @return 视图
+     */
+    default <T extends DBView> T selectView(DBViewSelectParam param) {
+        return null;
+    }
+
+    /**
+     * 查询单个视图
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param <T>      视图类型
+     * @return 视图
+     */
+    /**
+     * 查询视图（完整定义）
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param <T>      视图类型
+     * @return 视图，不存在时返回 {@code null}
+     */
+    @SuppressWarnings("unchecked")
+
+    default <T extends DBView> T selectView(String database, String schema, String viewName) {
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
+        param.setFull(true);
+        param.setViewName(viewName);
+        this.applyScope(param, database, schema);
+        return this.selectView(param);
+    }
+
+    //    /**
+    //     * 查询单个视图
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @param <T>      视图类型
+    //     * @return 视图
+    //     */
+    //    default <T extends DBView> T selectView(String schema, String viewName) {
+    //        return this.selectView(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //    }
+
+    /**
+     * 查询单个视图（简要信息）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 视图
+     */
+    default <T extends DBView> T selectViewSimple(String database, String schema, String viewName) {
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
+        param.setFull(false);
+        param.setViewName(viewName);
+        this.applyScope(param, database, schema);
+        return this.selectView(param);
+    }
+
+    /**
+     * 查询视图列表（方言实现）
+     *
+     * @param param 查询参数
+     * @return 视图列表
+     */
+    default <T extends DBView> List<T> selectViews(DBViewSelectParam param) {
+        return List.of();
+    }
+
+    /**
+     * 查询视图列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图列表
+     */
+    default <T extends DBView> List<T> selectViews(String database, String schema) {
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
+        param.setFull(true);
+        this.applyScope(param, database, schema);
+        return this.selectViews(param);
+    }
+
+    //    /**
+    //     * 查询视图列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 视图列表
+    //     */
+    //    default <T extends DBView> List<T> selectViews(String schema) {
+    //        return this.selectViews(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema));
+    //    }
+
+    /**
+     * 查询视图列表（简要信息）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图列表
+     */
+    default <T extends DBView> List<T> selectViewsSimple(String database, String schema) {
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
+        param.setFull(false);
+        this.applyScope(param, database, schema);
+        return this.selectViews(param);
+    }
+
+    //    /**
+    //     * 查询建表语句
     //     *
     //     * @param schema    库名称或者模式名称
     //     * @param tableName 表名称
-    //     * @param <T>       表类型
-    //     * @return 表
+    //     * @return 建表语句
     //     */
-    //    default <T extends DBTable> T selectTable(String schema, String tableName) {
-    //        return this.selectTable(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //    default String showCreateTable(String schema, String tableName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
     //    }
 
     //    /**
-    //     * 查询模式信息
+    //     * 查询视图字段
     //     *
-    //     * @param schema 模式名称
-    //     * @return 模式对象
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param viewName 视图名称
+    //     * @return 字段列表
     //     */
-    //    @Deprecated
-    //    default <T extends DBSchema> T schema(String schema) {
-    //        return null;
+    //    default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
+    //        return this.viewColumns(new DBColumnSelectParam(database, schema, viewName));
     //    }
 
     /**
-     * 查询模式信息
-     * <p>
-     * 通用实现：从 {@link #selectSchemas(String)} 中按名称匹配，方言无需重复实现。
+     * 查询视图字段（方言实现）
      *
-     * @param schema 模式名称
-     * @return 模式对象
+     * @param param 参数
+     * @return 字段列表
      */
-    default <T extends DBSchema> T schema(String dbName, String schema) {
-        if (StringUtil.isBlank(schema)) {
-            return null;
-        }
-        return this.<T>selectSchemas(dbName).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), schema))
-                .findFirst()
-                .orElse(null);
+    default List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
+        return List.of();
     }
 
     /**
-     * 查询单个表（简要信息）
+     * 查询视图记录列表
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表
+     * @param param 参数
+     * @return 记录列表
      */
-    default <T extends DBTable> T selectTableSimple(String database, String schema, String tableName) {
-        DBTableSelectParam param = new DBTableSelectParam(database, schema);
-        param.setFull(false);
-        param.setTableName(tableName);
-        this.applyScope(param, database, schema);
-        return this.selectTable(param);
+    default List<? extends DBRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
+        return List.of();
     }
+
+    /**
+     * 视图是否存在
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 是否存在
+     */
+    default boolean existView(String database, String schema, String viewName) {
+        return this.selectView(database, schema, viewName) != null;
+    }
+
+    //    /**
+    //     * 查询作用域下的索引列表
+    //     *
+    //     * @param scope 库名称或者模式名称
+    //     * @return 索引列表
+    //     */
+    //    default <T extends DBIndex> List<T> selectIndexes(String scope) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBIndexSelectParam param = new DBIndexSelectParam(level.database(scope), level.schema(scope), null);
+    //        this.applyScope(param, scope);
+    //        return this.selectIndexes(param);
+    //    }
+
+    /**
+     * 创建视图
+     *
+     * @param param 参数
+     */
+    default void createView(DBViewCreateParam<?> param) {
+
+    }
+
+    /**
+     * 修改视图
+     *
+     * @param param 参数
+     */
+    default void alertView(DBViewAlertParam<?> param) {
+
+    }
+
+    //    /**
+    //     * 清空表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @param table  表名称
+    //     */
+    //    default void clearTable(String schema, String table) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.clearTable(level.database(schema), level.schema(schema), table);
+    //    }
+
+    /**
+     * 重命名视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     */
+    default void renameView(String database, String schema, String oldViewName, String newViewName) {
+
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param dbName      库名称
+     * @param schema      模式名称
+     * @param viewName    原视图名称
+     * @param newViewName 新视图名称
+     */
+    default void cloneView(String dbName, String schema, String viewName, String newViewName) {
+
+    }
+
+    //    /**
+    //     * 查询单个视图（简要信息）
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 视图
+    //     */
+    //    default <T extends DBView> T selectViewSimple(String schema, String viewName) {
+    //        return this.selectViewSimple(this.dialect().scopeLevel().database(schema),
+    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //    }
+
+    //    /**
+    //     * 视图是否存在
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 是否存在
+    //     */
+    //    default boolean existView(String schema, String viewName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.existView(level.database(schema), level.schema(schema), viewName);
+    //    }
+
+    /**
+     * 删除视图
+     * <p>
+     * 通用实现：{@code DROP VIEW 限定名}。方言若有附加子句（如 CASCADE）可覆写。
+     *
+     * @param view 视图
+     */
+    default void dropView(DBView view) {
+        if (view == null || StringUtil.isBlank(view.getName())) {
+            return;
+        }
+        String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
+        this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
+    }
+
+    //    /**
+    //     * 查询建视图语句
+    //     *
+    //     * @param schema   库名称或者模式名称
+    //     * @param viewName 视图名称
+    //     * @return 建视图语句
+    //     */
+    //    default String showCreateView(String schema, String viewName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.showCreateView(level.database(schema), level.schema(schema), viewName);
+    //    }
+
+    /**
+     * 查询建视图语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param view 视图
+     * @return 建视图语句
+     */
+    default String showCreateView(DBView view) {
+        if (view == null) {
+            return null;
+        }
+        DBView full = this.selectView(view.getDbName(), view.getSchema(), view.getName());
+        return full == null ? view.getDefinition() : full.getDefinition();
+    }
+
+    /**
+     * 查询建视图语句
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 建视图语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateView(DBView)}
+     */
+    /**
+     * 查询建视图语句（过渡入口）
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 建视图语句
+     * @deprecated 改用对象入口 {@link #showCreateView(DBView)}
+     */
+    @Deprecated
+
+    default String showCreateView(String database, String schema, String viewName) {
+        DBView view = new DBViewBase();
+        view.setDbName(database);
+        view.setSchema(schema);
+        view.setName(viewName);
+        return this.showCreateView(view);
+    }
+
+    //    /**
+    //     * 获取视图数量
+    //     *
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 视图数量
+    //     */
+    //    default int viewSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.viewSize(level.database(dbName), level.schema(dbName));
+    //    }
+
+    /**
+     * 获取视图数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图数量
+     */
+    default int viewSize(String database, String schema) {
+        return this.selectViews(database, schema).size();
+    }
+
+    // ===== 字段 =====
+
+    /**
+     * 查询表或视图的字段（方言实现）
+     *
+     * @param param 查询参数
+     * @return 字段列表
+     */
+    default <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param) {
+        return null;
+    }
+
+    // ===== 约束与键 =====
 
     //    /**
     //     * 查询单个表（简要信息）
@@ -670,482 +1293,15 @@ public interface DBClient {
         return this.selectForeignKeys(new DBForeignKeySelectParam(database, schema, tableName));
     }
 
+    /**
+     * 查询外键列表（方言实现）
+     *
+     * @param param 查询参数
+     * @param <T>   外键类型
+     * @return 外键列表
+     */
     default <T extends DBForeignKey> List<T> selectForeignKeys(DBForeignKeySelectParam param) {
         return List.of();
-    }
-
-    /**
-     * 查询视图记录列表
-     *
-     * @param param 参数
-     * @return 记录列表
-     */
-    default List<? extends DBRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
-        return List.of();
-    }
-
-    /**
-     * 创建表
-     *
-     * @param param 创建参数
-     */
-    default void createTable(DBTableCreateParam<?> param) {
-
-    }
-
-    /**
-     * 修改表
-     *
-     * @param param 修改参数
-     */
-    default void alertTable(DBTableAlertParam<?> param) {
-
-    }
-
-    /**
-     * 重命名表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param oldName  表原名
-     * @param newName  表新名
-     */
-    default void renameTable(String database, String schema, String oldName, String newName) {
-    }
-
-    //    /**
-    //     * 清空表
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @param table  表名称
-    //     */
-    //    default void clearTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.clearTable(level.database(schema), level.schema(schema), table);
-    //    }
-
-    /**
-     * 重命名视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
-    default void renameView(String database, String schema, String oldViewName, String newViewName) {
-
-    }
-
-    /**
-     * 重命名函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
-    default void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
-
-    }
-
-    /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
-    default void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
-
-    }
-
-    /**
-     * 清空表
-     * <p>
-     * 通用实现：{@code DELETE FROM 限定名}，可回滚、不重置自增。
-     * 需要重置自增请使用 {@link #truncateTable(String, String, String)}。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param table    表名称
-     */
-    default void clearTable(String database, String schema, String table) {
-        if (StringUtil.isBlank(table)) {
-            return;
-        }
-        String sql = "DELETE FROM " + DBUtil.wrap(database, schema, table, this.dialect());
-        this.executeSqlSimple(database, schema, sql);
-    }
-
-    //    /**
-    //     * 清空表并重置自增
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @param table  表名称
-    //     */
-    //    default void truncateTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.truncateTable(level.database(schema), level.schema(schema), table);
-    //    }
-
-    /**
-     * 清空表并重置自增
-     * <p>
-     * 通用实现：{@code TRUNCATE TABLE 限定名}。
-     * 方言若有差异（如 SQLite 用 {@code DELETE FROM} 替代）可覆写。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param table    表名称
-     */
-    default void truncateTable(String database, String schema, String table) {
-        if (StringUtil.isBlank(table)) {
-            return;
-        }
-        String sql = "TRUNCATE TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
-        this.executeSqlSimple(database, schema, sql);
-    }
-
-    //    /**
-    //     * 删除表
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @param table  表名称
-    //     */
-    //    default void dropTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.dropTable(level.database(schema), level.schema(schema), table);
-    //    }
-
-    /**
-     * 删除表
-     * <p>
-     * 通用实现：{@code DROP TABLE 限定名}。方言若有附加子句
-     * （如 Oracle 的 {@code CASCADE CONSTRAINTS}、DB2 的 {@code DROP TABLE ... }）。
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param table    表名称
-     */
-    default void dropTable(String database, String schema, String table) {
-        if (StringUtil.isBlank(table)) {
-            return;
-        }
-        String sql = "DROP TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
-        this.executeSqlSimple(database, schema, sql);
-    }
-
-    //    /**
-    //     * 查询建表语句
-    //     *
-    //     * @param schema    库名称或者模式名称
-    //     * @param tableName 表名称
-    //     * @return 建表语句
-    //     */
-    //    default String showCreateTable(String schema, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
-    //    }
-
-    //    /**
-    //     * 查询视图字段
-    //     *
-    //     * @param database 库名称
-    //     * @param schema   模式名称
-    //     * @param viewName 视图名称
-    //     * @return 字段列表
-    //     */
-    //    default List<? extends DBColumn> viewColumns(String database, String schema, String viewName) {
-    //        return this.viewColumns(new DBColumnSelectParam(database, schema, viewName));
-    //    }
-
-    /**
-     * 查询视图字段（方言实现）
-     *
-     * @param param 参数
-     * @return 字段列表
-     */
-    default List<? extends DBColumn> viewColumns(DBColumnSelectParam param) {
-        return List.of();
-    }
-
-    /**
-     * 查询建表语句
-     * <p>
-     * 统一入口：对象参数优先，方言覆写本方法。默认从完整表定义取建表语句。
-     *
-     * @param table 表
-     * @return 建表语句
-     */
-    default String showCreateTable(DBTable table) {
-        if (table == null) {
-            return null;
-        }
-        DBTable full = this.selectTable(table.getDbName(), table.getSchema(), table.getName());
-        return full == null ? table.getCreateDefinition() : full.getCreateDefinition();
-    }
-
-    /**
-     * 查询建表语句
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     * @deprecated 零散参数不可控，改用 {@link #showCreateTable(DBTable)}
-     */
-    @Deprecated
-    default String showCreateTable(String database, String schema, String tableName) {
-        DBTable table = new DBTableBase();
-        table.setDbName(database);
-        table.setSchema(schema);
-        table.setName(tableName);
-        return this.showCreateTable(table);
-    }
-
-    /**
-     * 通过 {@code DBMS_METADATA.GET_DDL} 查询对象定义
-     * <p>
-     * 适用于 Oracle 系（Oracle、达梦）数据库，供各对象 {@code showCreate*} 复用。
-     *
-     * @param database   库名称
-     * @param schema     模式名称
-     * @param objectType 对象类型，如 TABLE、VIEW、FUNCTION、PROCEDURE、TRIGGER、SEQUENCE
-     * @param objectName 对象名称
-     * @return 对象定义
-     */
-    default String showCreateDdl(String database, String schema, String objectType, String objectName) {
-        String sql = "SELECT DBMS_METADATA.GET_DDL('" + objectType + "', ?) FROM DUAL";
-        return this.queryString(database, schema, sql, objectName);
-    }
-
-    // ===== 视图 =====
-
-    /**
-     * 查询视图列表（方言实现）
-     *
-     * @param param 查询参数
-     * @return 视图列表
-     */
-    default <T extends DBView> List<T> selectViews(DBViewSelectParam param) {
-        return List.of();
-    }
-
-    /**
-     * 查询视图列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    default <T extends DBView> List<T> selectViews(String database, String schema) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
-        param.setFull(true);
-        this.applyScope(param, database, schema);
-        return this.selectViews(param);
-    }
-
-    //    /**
-    //     * 查询视图列表
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @return 视图列表
-    //     */
-    //    default <T extends DBView> List<T> selectViews(String schema) {
-    //        return this.selectViews(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
-    //    }
-
-    /**
-     * 查询视图列表（简要信息）
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    default <T extends DBView> List<T> selectViewsSimple(String database, String schema) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
-        param.setFull(false);
-        this.applyScope(param, database, schema);
-        return this.selectViews(param);
-    }
-
-    //    /**
-    //     * 查询视图列表（简要信息）
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @return 视图列表
-    //     */
-    //    default <T extends DBView> List<T> selectViewsSimple(String schema) {
-    //        return this.selectViewsSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
-    //    }
-
-    /**
-     * 查询单个视图（方言实现）
-     *
-     * @param param 查询参数
-     * @return 视图
-     */
-    default <T extends DBView> T selectView(DBViewSelectParam param) {
-        return null;
-    }
-
-    /**
-     * 查询单个视图
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @param <T>      视图类型
-     * @return 视图
-     */
-    @SuppressWarnings("unchecked")
-    default <T extends DBView> T selectView(String database, String schema, String viewName) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
-        param.setFull(true);
-        param.setViewName(viewName);
-        this.applyScope(param, database, schema);
-        return this.selectView(param);
-    }
-
-    //    /**
-    //     * 查询单个视图
-    //     *
-    //     * @param schema   库名称或者模式名称
-    //     * @param viewName 视图名称
-    //     * @param <T>      视图类型
-    //     * @return 视图
-    //     */
-    //    default <T extends DBView> T selectView(String schema, String viewName) {
-    //        return this.selectView(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), viewName);
-    //    }
-
-    /**
-     * 查询单个视图（简要信息）
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图
-     */
-    default <T extends DBView> T selectViewSimple(String database, String schema, String viewName) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setViewName(viewName);
-        this.applyScope(param, database, schema);
-        return this.selectView(param);
-    }
-
-    //    /**
-    //     * 查询单个视图（简要信息）
-    //     *
-    //     * @param schema   库名称或者模式名称
-    //     * @param viewName 视图名称
-    //     * @return 视图
-    //     */
-    //    default <T extends DBView> T selectViewSimple(String schema, String viewName) {
-    //        return this.selectViewSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), viewName);
-    //    }
-
-    //    /**
-    //     * 视图是否存在
-    //     *
-    //     * @param schema   库名称或者模式名称
-    //     * @param viewName 视图名称
-    //     * @return 是否存在
-    //     */
-    //    default boolean existView(String schema, String viewName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.existView(level.database(schema), level.schema(schema), viewName);
-    //    }
-
-    /**
-     * 删除视图
-     * <p>
-     * 通用实现：{@code DROP VIEW 限定名}。方言若有附加子句（如 CASCADE）可覆写。
-     *
-     * @param view 视图
-     */
-    default void dropView(DBView view) {
-        if (view == null || StringUtil.isBlank(view.getName())) {
-            return;
-        }
-        String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
-        this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
-    }
-
-    /**
-     * 视图是否存在
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 是否存在
-     */
-    default boolean existView(String database, String schema, String viewName) {
-        return this.selectView(database, schema, viewName) != null;
-    }
-
-    //    /**
-    //     * 查询建视图语句
-    //     *
-    //     * @param schema   库名称或者模式名称
-    //     * @param viewName 视图名称
-    //     * @return 建视图语句
-    //     */
-    //    default String showCreateView(String schema, String viewName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.showCreateView(level.database(schema), level.schema(schema), viewName);
-    //    }
-
-    /**
-     * 查询建视图语句
-     * <p>
-     * 统一入口：对象参数优先，方言覆写本方法。
-     *
-     * @param view 视图
-     * @return 建视图语句
-     */
-    default String showCreateView(DBView view) {
-        if (view == null) {
-            return null;
-        }
-        DBView full = this.selectView(view.getDbName(), view.getSchema(), view.getName());
-        return full == null ? view.getDefinition() : full.getDefinition();
-    }
-
-    /**
-     * 查询建视图语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 建视图语句
-     * @deprecated 零散参数不可控，改用 {@link #showCreateView(DBView)}
-     */
-    @Deprecated
-    default String showCreateView(String database, String schema, String viewName) {
-        DBView view = new DBViewBase();
-        view.setDbName(database);
-        view.setSchema(schema);
-        view.setName(viewName);
-        return this.showCreateView(view);
-    }
-
-    // ===== 字段 =====
-
-    /**
-     * 查询表或视图的字段（方言实现）
-     *
-     * @param param 查询参数
-     * @return 字段列表
-     */
-    default <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param) {
-        return null;
     }
 
     //    /**
@@ -1248,37 +1404,6 @@ public interface DBClient {
     }
 
     //    /**
-    //     * 查询作用域下的索引列表
-    //     *
-    //     * @param scope 库名称或者模式名称
-    //     * @return 索引列表
-    //     */
-    //    default <T extends DBIndex> List<T> selectIndexes(String scope) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        DBIndexSelectParam param = new DBIndexSelectParam(level.database(scope), level.schema(scope), null);
-    //        this.applyScope(param, scope);
-    //        return this.selectIndexes(param);
-    //    }
-
-    /**
-     * 创建视图
-     *
-     * @param param 参数
-     */
-    default void createView(DBViewCreateParam<?> param) {
-
-    }
-
-    /**
-     * 修改视图
-     *
-     * @param param 参数
-     */
-    default void alertView(DBViewAlertParam<?> param) {
-
-    }
-
-    //    /**
     //     * 查询指定库、指定模式下的索引列表
     //     *
     //     * @param database 库名称，可为空
@@ -1335,89 +1460,6 @@ public interface DBClient {
     }
 
     //    /**
-    //     * 执行索引相关 SQL
-    //     *
-    //     * @param scope   库名称或者模式名称
-    //     * @param sqlList SQL 列表
-    //     */
-    //    default void executeIndexSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
-    //    }
-
-    /**
-     * 删除类型
-     *
-     * @param definition 类型
-     */
-    default void dropType(DBTypeDefinition definition) {
-
-    }
-
-
-    /**
-     * 创建类型
-     *
-     * @param definition 类型
-     */
-    default void createType(DBTypeDefinition definition) {
-
-    }
-
-    /**
-     * 修改类型
-     *
-     * @param definition 类型定义
-     */
-    default void alertType(DBTypeDefinition definition) {
-
-    }
-
-    /**
-     * 克隆类型
-     *
-     * @param dbName
-     * @param schema
-     * @param oldName
-     * @param newName
-     */
-    default void cloneType(String dbName, String schema, String oldName, String newName) {
-
-    }
-
-    /**
-     * 重命名类型
-     *
-     * @param dbName
-     * @param schema
-     * @param oldName
-     * @param newName
-     */
-    default void renameType(String dbName, String schema, String oldName, String newName) {
-
-    }
-
-    /**
-     * 删除触发器
-     *
-     * @param trigger 触发器
-     */
-    default void dropTrigger(DBTrigger trigger) {
-
-    }
-
-    /**
-     * 执行索引相关 SQL（指定库）
-     *
-     * @param database 库名称，可为空
-     * @param scope    模式名称
-     * @param sqlList  SQL 列表
-     */
-    default void executeIndexSql(String database, String scope, List<String> sqlList) {
-        this.executeSqlList(database, scope, sqlList);
-    }
-
-    //    /**
     //     * 索引是否存在
     //     *
     //     * @param scope     库名称或者模式名称
@@ -1456,7 +1498,17 @@ public interface DBClient {
      * @return 是否存在
      * @deprecated 零散参数不可控，改用 {@link #existIndex(DBIndex)}
      */
+    /**
+     * 索引是否存在（过渡入口）
+     *
+     * @param database  库名称，可为空
+     * @param scope     模式名称
+     * @param indexName 索引名称
+     * @return 是否存在
+     * @deprecated 改用对象入口 {@link #existIndex(DBIndex)}
+     */
     @Deprecated
+
     default boolean existIndex(String database, String scope, String indexName) {
         DBIndex index = new DBIndexBase();
         index.setDbName(database);
@@ -1465,37 +1517,43 @@ public interface DBClient {
         return this.existIndex(index);
     }
 
-    // ===== 触发器 =====
-
-    // 已停用：零散参数不可控，删除索引统一使用 dropIndex(DBIndex)
-    //    default void dropIndex(String database, String schema, String indexName) {
-    //        DBIndex index = new DBIndexBase();
-    //        index.setSchema(schema);
-    //        index.setName(indexName);
-    //        index.setDbName(database);
-    //        this.dropIndex(index);
-    //    }
-
     /**
-     * 修改函数
-     *
-     * @param param 参数
-     */
-    default void alertFunction(DBFunctionAlertParam<?> param) {
-
-    }
-
-    /**
-     * 查询作用域下的触发器列表（方言实现）
+     * 删除索引
      * <p>
-     * 参数语义约定：{@code tableName} 非空时只查该表的触发器，
-     * {@code triggerName} 非空时收窄到指定触发器。
+     * 两种方言语法：{@link DBDialect#indexDropOnTable()} 为真时索引名不可限定、
+     * 所属表用 {@code ON} 指定（MySQL、MariaDB、SQL Server），否则把索引限定到
+     * 模式（或库）（H2、SQLite、PostgreSQL、Oracle、DB2、达梦）。
+     * 前者的索引对象允许不带表名，缺失时按作用域回查索引所属表。
      *
-     * @param param 查询参数
-     * @return 触发器列表
+     * @param index 索引
      */
-    default <T extends DBTrigger> List<T> selectTriggers(DBTriggerSelectParam param) {
-        return List.of();
+    default void dropIndex(DBIndex index) {
+        if (index == null || StringUtil.isBlank(index.getName())) {
+            return;
+        }
+        DBDialect dialect = this.dialect();
+        String indexName = index.getName();
+        String tableName = index.getTableName();
+        if (dialect.indexDropOnTable()) {
+            if (StringUtil.isBlank(tableName)) {
+                DBIndexSelectParam param = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
+                this.applyScope(param, index.getDbName(), index.getSchema());
+                tableName = this.<DBIndex>selectIndexes(param).stream()
+                        .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
+                        .map(DBIndex::getTableName)
+                        .findFirst()
+                        .orElse(null);
+            }
+            if (StringUtil.isBlank(tableName)) {
+                return;
+            }
+            String sql = "DROP INDEX " + DBUtil.wrap(indexName, dialect)
+                    + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), tableName, dialect);
+            this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
+            return;
+        }
+        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), indexName, dialect);
+        this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     }
 
     //    /**
@@ -1574,88 +1632,29 @@ public interface DBClient {
     }
 
     /**
-     * 删除索引
-     * <p>
-     * 两种方言语法：{@link DBDialect#indexDropOnTable()} 为真时索引名不可限定、
-     * 所属表用 {@code ON} 指定（MySQL、MariaDB、SQL Server），否则把索引限定到
-     * 模式（或库）（H2、SQLite、PostgreSQL、Oracle、DB2、达梦）。
-     * 前者的索引对象允许不带表名，缺失时按作用域回查索引所属表。
-     *
-     * @param index 索引
-     */
-    default void dropIndex(DBIndex index) {
-        if (index == null || StringUtil.isBlank(index.getName())) {
-            return;
-        }
-        DBDialect dialect = this.dialect();
-        String indexName = index.getName();
-        String tableName = index.getTableName();
-        if (dialect.indexDropOnTable()) {
-            if (StringUtil.isBlank(tableName)) {
-                DBIndexSelectParam param = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
-                this.applyScope(param, index.getDbName(), index.getSchema());
-                tableName = this.<DBIndex>selectIndexes(param).stream()
-                        .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
-                        .map(DBIndex::getTableName)
-                        .findFirst()
-                        .orElse(null);
-            }
-            if (StringUtil.isBlank(tableName)) {
-                return;
-            }
-            String sql = "DROP INDEX " + DBUtil.wrap(indexName, dialect)
-                    + " ON " + DBUtil.wrap(index.getDbName(), index.getSchema(), tableName, dialect);
-            this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
-            return;
-        }
-        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), indexName, dialect);
-        this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
-    }
-
-    //    /**
-    //     * 查询触发器定义
-    //     * <p>
-    //     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
-    //     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
-    //     *
-    //     * @param database    库名称，可为空
-    //     * @param scope       模式名称
-    //     * @param triggerName 触发器名称
-    //     * @return 触发器定义
-    //     */
-    //    default String selectTriggerDefinition(String database, String scope, String triggerName) {
-    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
-    //        this.applyScope(param, database, scope);
-    //        DBTrigger trigger = this.selectTriggers(param).stream()
-    //                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-    //                .findFirst()
-    //                .orElse(null);
-    //        if (trigger == null) {
-    //            return null;
-    //        }
-    //        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
-    //    }
-
-    //    /**
-    //     * 执行触发器相关 SQL
-    //     *
-    //     * @param scope   库名称或者模式名称
-    //     * @param sqlList SQL 列表
-    //     */
-    //    default void executeTriggerSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.executeTriggerSql(level.database(scope), level.schema(scope), sqlList);
-    //    }
-
-    /**
-     * 执行触发器相关 SQL（指定库）
+     * 执行索引相关 SQL（指定库）
      *
      * @param database 库名称，可为空
      * @param scope    模式名称
      * @param sqlList  SQL 列表
      */
-    default void executeTriggerSql(String database, String scope, List<String> sqlList) {
+    default void executeIndexSql(String database, String scope, List<String> sqlList) {
         this.executeSqlList(database, scope, sqlList);
+    }
+
+    // ===== 触发器 =====
+
+    /**
+     * 查询作用域下的触发器列表（方言实现）
+     * <p>
+     * 参数语义约定：{@code tableName} 非空时只查该表的触发器，
+     * {@code triggerName} 非空时收窄到指定触发器。
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
+    default <T extends DBTrigger> List<T> selectTriggers(DBTriggerSelectParam param) {
+        return List.of();
     }
 
     //    /**
@@ -1698,13 +1697,32 @@ public interface DBClient {
      * @return 是否存在
      * @deprecated 零散参数不可控，改用 {@link #existTrigger(DBTrigger)}
      */
+    /**
+     * 触发器是否存在（过渡入口）
+     *
+     * @param database    库名称，可为空
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @return 是否存在
+     * @deprecated 改用对象入口 {@link #existTrigger(DBTrigger)}
+     */
     @Deprecated
+
     default boolean existTrigger(String database, String scope, String triggerName) {
         DBTrigger trigger = new DBTriggerBase();
         trigger.setDbName(database);
         trigger.setSchema(scope);
         trigger.setName(triggerName);
         return this.existTrigger(trigger);
+    }
+
+    /**
+     * 删除触发器
+     *
+     * @param trigger 触发器
+     */
+    default void dropTrigger(DBTrigger trigger) {
+
     }
 
     //    /**
@@ -1770,13 +1788,69 @@ public interface DBClient {
      * @return 建触发器语句
      * @deprecated 零散参数不可控，改用 {@link #showCreateTrigger(DBTrigger)}
      */
+    /**
+     * 查询建触发器语句（过渡入口）
+     *
+     * @param database    库名称，可为空
+     * @param schema      模式名称
+     * @param triggerName 触发器名称
+     * @return 建触发器语句
+     * @deprecated 改用对象入口 {@link #showCreateTrigger(DBTrigger)}
+     */
     @Deprecated
+
     default String showCreateTrigger(String database, String schema, String triggerName) {
         DBTrigger trigger = new DBTriggerBase();
         trigger.setDbName(database);
         trigger.setSchema(schema);
         trigger.setName(triggerName);
         return this.showCreateTrigger(trigger);
+    }
+
+    //    /**
+    //     * 查询触发器定义
+    //     * <p>
+    //     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
+    //     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
+    //     *
+    //     * @param database    库名称，可为空
+    //     * @param scope       模式名称
+    //     * @param triggerName 触发器名称
+    //     * @return 触发器定义
+    //     */
+    //    default String selectTriggerDefinition(String database, String scope, String triggerName) {
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
+    //        this.applyScope(param, database, scope);
+    //        DBTrigger trigger = this.selectTriggers(param).stream()
+    //                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
+    //                .findFirst()
+    //                .orElse(null);
+    //        if (trigger == null) {
+    //            return null;
+    //        }
+    //        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
+    //    }
+
+    //    /**
+    //     * 执行触发器相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeTriggerSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeTriggerSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
+
+    /**
+     * 执行触发器相关 SQL（指定库）
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeTriggerSql(String database, String scope, List<String> sqlList) {
+        this.executeSqlList(database, scope, sqlList);
     }
 
     // ===== 类型 =====
@@ -1792,51 +1866,6 @@ public interface DBClient {
      */
     default <T extends DBTypeDefinition> List<T> selectTypes(DBTypeSelectParam param) {
         return List.of();
-    }
-
-    // 已下线：类型定义统一由 showCreateType(database, schema, typeName) 提供
-
-    /**
-     * 查询建类型语句
-     * <p>
-     * 通用实现：从 {@link #selectTypes(DBTypeSelectParam)} 的结果中按名称匹配并取创建语句。
-     * 仅有 Oracle、DB2 系支持类型，方言若能拼出更完整的 DDL（如对象类型的 BODY 部分）可覆写。
-     *
-     * @param database 库名称，可为空
-     * @param schema   模式名称
-     * @param typeName 类型名称
-     * @return 建类型语句
-     */
-    default String showCreateType(String database, String schema, String typeName) {
-        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
-        this.applyScope(param, database, schema);
-        DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
-                .findFirst()
-                .orElse(null);
-        return definition == null ? null : definition.getCreateDefinition();
-    }
-
-    //    /**
-    //     * 执行类型相关 SQL
-    //     *
-    //     * @param scope   库名称或者模式名称
-    //     * @param sqlList SQL 列表
-    //     */
-    //    default void executeTypeSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.executeTypeSql(level.database(scope), level.schema(scope), sqlList);
-    //    }
-
-    /**
-     * 执行类型相关 SQL（指定库）
-     *
-     * @param database 库名称，可为空
-     * @param scope    模式名称
-     * @param sqlList  SQL 列表
-     */
-    default void executeTypeSql(String database, String scope, List<String> sqlList) {
-        this.executeSqlList(database, scope, sqlList);
     }
 
     //    /**
@@ -1866,6 +1895,68 @@ public interface DBClient {
         this.applyScope(param, database, scope);
         return this.<DBTypeDefinition>selectTypes(param).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName));
+    }
+
+    /**
+     * 创建类型
+     *
+     * @param definition 类型
+     */
+    default void createType(DBTypeDefinition definition) {
+
+    }
+
+    /**
+     * 修改类型
+     *
+     * @param definition 类型定义
+     */
+    default void alertType(DBTypeDefinition definition) {
+
+    }
+
+    /**
+     * 重命名类型
+     *
+     * @param dbName
+     * @param schema
+     * @param oldName
+     * @param newName
+     */
+    default void renameType(String dbName, String schema, String oldName, String newName) {
+
+    }
+
+    /**
+     * 克隆类型
+     *
+     * @param dbName
+     * @param schema
+     * @param oldName
+     * @param newName
+     */
+    default void cloneType(String dbName, String schema, String oldName, String newName) {
+
+    }
+
+    //    /**
+    //     * 执行索引相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeIndexSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
+
+    /**
+     * 删除类型
+     *
+     * @param definition 类型
+     */
+    default void dropType(DBTypeDefinition definition) {
+
     }
 
     //    /**
@@ -1919,7 +2010,87 @@ public interface DBClient {
     //        return this.selectTypes(new DBTypeSelectParam(database, schema));
     //    }
 
+    // 已下线：类型定义统一由 showCreateType(database, schema, typeName) 提供
+
+    /**
+     * 查询建类型语句
+     * <p>
+     * 通用实现：从 {@link #selectTypes(DBTypeSelectParam)} 的结果中按名称匹配并取创建语句。
+     * 仅有 Oracle、DB2 系支持类型，方言若能拼出更完整的 DDL（如对象类型的 BODY 部分）可覆写。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param typeName 类型名称
+     * @return 建类型语句
+     */
+    default String showCreateType(String database, String schema, String typeName) {
+        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
+        this.applyScope(param, database, schema);
+        DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
+                .findFirst()
+                .orElse(null);
+        return definition == null ? null : definition.getCreateDefinition();
+    }
+
+    //    /**
+    //     * 执行类型相关 SQL
+    //     *
+    //     * @param scope   库名称或者模式名称
+    //     * @param sqlList SQL 列表
+    //     */
+    //    default void executeTypeSql(String scope, List<String> sqlList) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.executeTypeSql(level.database(scope), level.schema(scope), sqlList);
+    //    }
+
+    /**
+     * 执行类型相关 SQL（指定库）
+     *
+     * @param database 库名称，可为空
+     * @param scope    模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeTypeSql(String database, String scope, List<String> sqlList) {
+        this.executeSqlList(database, scope, sqlList);
+    }
+
     // ===== 序列 =====
+
+    //    /**
+    //     * 查询单个序列
+    //     *
+    //     * @param database     库名称
+    //     * @param schema       模式名称
+    //     * @param sequenceName 序列名称
+    //     * @return 序列
+    //     */
+    //    default DBSequence selectSequence(String database, String schema, String sequenceName) {
+    //        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
+    //    }
+
+    /**
+     * 查询单个序列
+     * <p>
+     * 通用实现：从 {@link #selectSequences(DBSequenceSelectParam)} 的结果中按名称匹配，
+     * 参数未指定名称时返回第一个。
+     *
+     * @param param 查询参数
+     * @return 序列
+     */
+    default DBSequence selectSequence(DBSequenceSelectParam param) {
+        if (param == null) {
+            return null;
+        }
+        List<DBSequence> sequences = this.<DBSequence>selectSequences(param);
+        if (StringUtil.isBlank(param.getSequenceName())) {
+            return sequences.stream().findFirst().orElse(null);
+        }
+        return sequences.stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getSequenceName()))
+                .findFirst()
+                .orElse(null);
+    }
 
     /**
      * 查询序列（方言实现）
@@ -1932,6 +2103,20 @@ public interface DBClient {
      */
     default <T extends DBSequence> List<T> selectSequences(DBSequenceSelectParam param) {
         return List.of();
+    }
+
+    /**
+     * 查询序列
+     *
+     * @param database 数据库
+     * @param schema   模式
+     * @return 结果
+     */
+    default <T extends DBSequence> List<T> selectSequencesSimple(String database, String schema) {
+        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
+        param.setFull(false);
+        this.applyScope(param, database, schema);
+        return this.selectSequences(param);
     }
 
     //    /**
@@ -1958,106 +2143,6 @@ public interface DBClient {
     }
 
     /**
-     * 克隆表
-     *
-     * @param schema        数据库
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     * @return 克隆表名称
-     */
-    default String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
-        return null;
-    }
-
-    /**
-     * 克隆视图
-     *
-     * @param dbName      库名称
-     * @param schema      模式名称
-     * @param viewName    原视图名称
-     * @param newViewName 新视图名称
-     */
-    default void cloneView(String dbName, String schema, String viewName, String newViewName) {
-
-    }
-
-    /**
-     * 克隆函数
-     *
-     * @param schema          数据库
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
-    default void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
-
-    }
-
-    /**
-     * 克隆过程
-     *
-     * @param dbName           库名称
-     * @param schema           模式名称
-     * @param procedureName    原过程名称
-     * @param newProcedureName 新过程名称
-     */
-    default void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
-
-    }
-
-    /**
-     * 查询例程参数列表
-     *
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 异常
-     */
-    default List<? extends DBRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
-        return List.of();
-    }
-
-    default List<? extends DBRoutineParam> listFunctionParam(String dbName, String schema, String functionName) throws Exception {
-        return listRoutineParam(dbName, schema, functionName, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    default List<? extends DBRoutineParam> listProcedureParam(String dbName, String schema, String procedureName) throws Exception {
-        return listRoutineParam(dbName, schema, procedureName, "PROCEDURE");
-    }
-
-    // 已下线：查询父表统一由 selectParentTables(database, schema, table) 提供
-
-    /**
-     * 查询父表
-     * <p>
-     * 通用实现：从 {@link #selectForeignKeys(DBForeignKeySelectParam)} 的结果中取引用表名称，
-     * 方言只需保证外键查询正确回填 {@link DBForeignKey#getReferencedTable()}。
-     *
-     * @param database 库名称，可为空
-     * @param schema   模式名称
-     * @param table    表名称
-     * @return 父表名称列表
-     */
-    default List<String> selectParentTables(String database, String schema, String table) {
-        DBForeignKeySelectParam param = new DBForeignKeySelectParam(database, schema, table);
-        this.applyScope(param, database, schema);
-        return this.<DBForeignKey>selectForeignKeys(param).stream()
-                .map(DBForeignKey::getReferencedTable)
-                .filter(StringUtil::isNotBlank)
-                .distinct()
-                .toList();
-    }
-
-    /**
      * 创建序列
      *
      * @param param 参数
@@ -2067,30 +2152,61 @@ public interface DBClient {
     }
 
     /**
-     * 获取序列数量
-     * <p>
-     * 通用实现：复用简表查询，方言无需重复统计 SQL。
+     * 修改序列
      *
-     * @param dbName 库名称
-     * @param schema 模式名称
-     * @return 数量
+     * @param param 修改参数
      */
-    default long sequenceSize(String dbName, String schema) {
-        return this.<DBSequence>selectSequencesSimple(dbName, schema).size();
+    default void alertSequence(DBSequenceAlertParam<?> param) {
+
     }
 
     /**
-     * 查询序列
+     * 重命名序列
      *
-     * @param database 数据库
-     * @param schema   模式
-     * @return 结果
+     * @param dbName          库名称，可为空
+     * @param schema          模式名称
+     * @param oldSequenceName 原序列名称
+     * @param newSequenceName 新序列名称
      */
-    default <T extends DBSequence> List<T> selectSequencesSimple(String database, String schema) {
-        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        this.applyScope(param, database, schema);
-        return this.selectSequences(param);
+    default void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
+
+    }
+
+    //    /**
+    //     * 克隆序列
+    //     *
+    //     * @param schema          模式
+    //     * @param sequenceName    序列名称
+    //     * @param newSequenceName 新序列名称
+    //     */
+    //    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        this.cloneSequence(level.database(schema), level.schema(schema), sequenceName, newSequenceName);
+    //    }
+
+    /**
+     * 克隆序列
+     *
+     * @param database        数据库
+     * @param schema          模式
+     * @param sequenceName    序列名称
+     * @param newSequenceName 新序列名称
+     */
+    default void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
+    }
+
+    /**
+     * 删除序列
+     *
+     * @param sequence 序列
+     * @throws SQLException SQL 异常
+     */
+    default void dropSequence(DBSequence sequence) throws SQLException {
+        String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
     }
 
     //    /**
@@ -2131,7 +2247,17 @@ public interface DBClient {
      * @return 建序列语句
      * @deprecated 零散参数不可控，改用 {@link #showCreateSequence(DBSequence)}
      */
+    /**
+     * 查询建序列语句（过渡入口）
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @return 建序列语句
+     * @deprecated 改用对象入口 {@link #showCreateSequence(DBSequence)}
+     */
     @Deprecated
+
     default String showCreateSequence(String database, String schema, String sequenceName) {
         DBSequence sequence = new DBSequenceBase();
         sequence.setDbName(database);
@@ -2140,134 +2266,20 @@ public interface DBClient {
         return this.showCreateSequence(sequence);
     }
 
-    //    /**
-    //     * 克隆序列
-    //     *
-    //     * @param schema          模式
-    //     * @param sequenceName    序列名称
-    //     * @param newSequenceName 新序列名称
-    //     */
-    //    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        this.cloneSequence(level.database(schema), level.schema(schema), sequenceName, newSequenceName);
-    //    }
-
     /**
-     * 克隆序列
+     * 获取序列数量
+     * <p>
+     * 通用实现：复用简表查询，方言无需重复统计 SQL。
      *
-     * @param database        数据库
-     * @param schema          模式
-     * @param sequenceName    序列名称
-     * @param newSequenceName 新序列名称
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 数量
      */
-    default void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
+    default long sequenceSize(String dbName, String schema) {
+        return this.<DBSequence>selectSequencesSimple(dbName, schema).size();
     }
 
     // ===== 例程（函数/过程） =====
-
-    /**
-     * 查询函数列表（方言实现）
-     *
-     * @param param 查询参数
-     * @return 函数列表
-     */
-    default <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
-        return List.of();
-    }
-
-    /**
-     * 查询函数列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    default <T extends DBFunction> List<T> selectFunctions(String database, String schema) {
-        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
-        param.setFull(true);
-        this.applyScope(param, database, schema);
-        return this.selectFunctions(param);
-    }
-
-    //    /**
-    //     * 查询函数列表
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @return 函数列表
-    //     */
-    //    default <T extends DBFunction> List<T> selectFunctions(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.selectFunctions(level.database(schema), level.schema(schema));
-    //    }
-
-    /**
-     * 查询函数列表（简要信息）
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    default <T extends DBFunction> List<T> selectFunctionsSimple(String database, String schema) {
-        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
-        param.setFull(false);
-        this.applyScope(param, database, schema);
-        return this.selectFunctions(param);
-    }
-    //
-    //    /**
-    //     * 查询函数列表（简要信息）
-    //     *
-    //     * @param schema 库名称或者模式名称
-    //     * @return 函数列表
-    //     */
-    //    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
-    //    }
-
-    /**
-     * 删除存储过程
-     *
-     * @param procedure 存储过程
-     */
-    default void dropProcedure(DBProcedure procedure) throws Exception {
-        String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), procedure.getName(), this.dialect());
-        this.printSql(sql);
-        Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
-        statement.executeUpdate(sql);
-        IOUtil.close(statement);
-    }
-
-    /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
-    default void createProcedure(DBProcedureCreateParam<?> param) {
-
-    }
-
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
-    default void alertProcedure(DBProcedureAlertParam<?> param) {
-
-    }
-
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
-    default void dropFunction(DBFunction function) throws Exception {
-        String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getDbName(), function.getSchema(), function.getName(), this.dialect());
-        this.printSql(sql);
-        Statement statement = this.connection(function.getDbName(), function.getSchema()).createStatement();
-        statement.executeUpdate(sql);
-        IOUtil.close(statement);
-    }
 
     /**
      * 查询单个函数（方言实现）
@@ -2323,65 +2335,53 @@ public interface DBClient {
         return this.selectFunction(param);
     }
 
-    //    /**
-    //     * 查询单个函数（简要信息）
-    //     *
-    //     * @param schema       库名称或者模式名称
-    //     * @param functionName 函数名称
-    //     * @return 函数
-    //     */
-    //    default <T extends DBFunction> T selectFunctionSimple(String schema, String functionName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.selectFunctionSimple(level.database(schema), level.schema(schema), functionName);
-    //    }
-
     /**
-     * 查询存储过程列表（方言实现）
+     * 查询函数列表（方言实现）
      *
      * @param param 查询参数
-     * @return 存储过程列表
+     * @return 函数列表
      */
-    default <T extends DBProcedure> List<T> selectProcedures(DBProcedureSelectParam param) {
+    default <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
         return List.of();
     }
 
     /**
-     * 查询存储过程列表
+     * 查询函数列表
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @return 存储过程列表
+     * @return 函数列表
      */
-    default <T extends DBProcedure> List<T> selectProcedures(String database, String schema) {
-        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
+    default <T extends DBFunction> List<T> selectFunctions(String database, String schema) {
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(true);
         this.applyScope(param, database, schema);
-        return this.selectProcedures(param);
+        return this.selectFunctions(param);
     }
 
     //    /**
-    //     * 查询存储过程列表
+    //     * 查询函数列表
     //     *
     //     * @param schema 库名称或者模式名称
-    //     * @return 存储过程列表
+    //     * @return 函数列表
     //     */
-    //    default <T extends DBProcedure> List<T> selectProcedures(String schema) {
+    //    default <T extends DBFunction> List<T> selectFunctions(String schema) {
     //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.selectProcedures(level.database(schema), level.schema(schema));
+    //        return this.selectFunctions(level.database(schema), level.schema(schema));
     //    }
 
     /**
-     * 查询存储过程列表（简要信息）
+     * 查询函数列表（简要信息）
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @return 存储过程列表
+     * @return 函数列表
      */
-    default <T extends DBProcedure> List<T> selectProceduresSimple(String database, String schema) {
-        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
+    default <T extends DBFunction> List<T> selectFunctionsSimple(String database, String schema) {
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(false);
         this.applyScope(param, database, schema);
-        return this.selectProcedures(param);
+        return this.selectFunctions(param);
     }
 
     //    /**
@@ -2450,6 +2450,235 @@ public interface DBClient {
     }
 
     //    /**
+    //     * 查询单个函数（简要信息）
+    //     *
+    //     * @param schema       库名称或者模式名称
+    //     * @param functionName 函数名称
+    //     * @return 函数
+    //     */
+    //    default <T extends DBFunction> T selectFunctionSimple(String schema, String functionName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunctionSimple(level.database(schema), level.schema(schema), functionName);
+    //    }
+
+    /**
+     * 查询存储过程列表（方言实现）
+     *
+     * @param param 查询参数
+     * @return 存储过程列表
+     */
+    default <T extends DBProcedure> List<T> selectProcedures(DBProcedureSelectParam param) {
+        return List.of();
+    }
+
+    /**
+     * 查询存储过程列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程列表
+     */
+    default <T extends DBProcedure> List<T> selectProcedures(String database, String schema) {
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
+        param.setFull(true);
+        this.applyScope(param, database, schema);
+        return this.selectProcedures(param);
+    }
+
+    //    /**
+    //     * 查询存储过程列表
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 存储过程列表
+    //     */
+    //    default <T extends DBProcedure> List<T> selectProcedures(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectProcedures(level.database(schema), level.schema(schema));
+    //    }
+
+    /**
+     * 查询存储过程列表（简要信息）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程列表
+     */
+    default <T extends DBProcedure> List<T> selectProceduresSimple(String database, String schema) {
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
+        param.setFull(false);
+        this.applyScope(param, database, schema);
+        return this.selectProcedures(param);
+    }
+
+    /**
+     * 查询例程参数列表
+     *
+     * @param schema      模式名称
+     * @param routineName 例程名称
+     * @param routineType 例程类型
+     * @return 例程参数列表
+     * @throws Exception 异常
+     */
+    default List<? extends DBRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
+        return List.of();
+    }
+
+    /**
+     * 查询函数参数列表
+     *
+     * @param dbName       库名称，可为空
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @return 参数列表
+     * @throws Exception 异常
+     */
+    default List<? extends DBRoutineParam> listFunctionParam(String dbName, String schema, String functionName) throws Exception {
+        return listRoutineParam(dbName, schema, functionName, "FUNCTION");
+    }
+
+    /**
+     * 查询过程参数列表
+     *
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @return 参数列表
+     * @throws Exception 异常
+     */
+    default List<? extends DBRoutineParam> listProcedureParam(String dbName, String schema, String procedureName) throws Exception {
+        return listRoutineParam(dbName, schema, procedureName, "PROCEDURE");
+    }
+
+    /**
+     * 创建函数
+     *
+     * @param param 参数
+     */
+    default void createFunction(DBFunctionCreateParam<?> param) {
+
+    }
+
+    /**
+     * 创建过程
+     *
+     * @param param 参数
+     */
+    default void createProcedure(DBProcedureCreateParam<?> param) {
+
+    }
+
+    // 已停用：零散参数不可控，删除索引统一使用 dropIndex(DBIndex)
+    //    default void dropIndex(String database, String schema, String indexName) {
+    //        DBIndex index = new DBIndexBase();
+    //        index.setSchema(schema);
+    //        index.setName(indexName);
+    //        index.setDbName(database);
+    //        this.dropIndex(index);
+    //    }
+
+    /**
+     * 修改函数
+     *
+     * @param param 参数
+     */
+    default void alertFunction(DBFunctionAlertParam<?> param) {
+
+    }
+
+    /**
+     * 修改过程
+     *
+     * @param param 参数
+     */
+    default void alertProcedure(DBProcedureAlertParam<?> param) {
+
+    }
+
+    /**
+     * 重命名函数
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     */
+    default void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+
+    }
+
+    /**
+     * 重命名过程
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     */
+    default void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+
+    }
+
+    /**
+     * 克隆函数
+     *
+     * @param schema          数据库
+     * @param functionName    函数名称
+     * @param newFunctionName 新函数名称
+     */
+    default void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
+
+    }
+
+    /**
+     * 克隆过程
+     *
+     * @param dbName           库名称
+     * @param schema           模式名称
+     * @param procedureName    原过程名称
+     * @param newProcedureName 新过程名称
+     */
+    default void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
+
+    }
+
+    /**
+     * 删除函数
+     *
+     * @param function 函数
+     */
+    default void dropFunction(DBFunction function) throws Exception {
+        String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getDbName(), function.getSchema(), function.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.connection(function.getDbName(), function.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
+    }
+
+    //
+    //    /**
+    //     * 查询函数列表（简要信息）
+    //     *
+    //     * @param schema 库名称或者模式名称
+    //     * @return 函数列表
+    //     */
+    //    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
+    //    }
+
+    /**
+     * 删除存储过程
+     *
+     * @param procedure 存储过程
+     */
+    default void dropProcedure(DBProcedure procedure) throws Exception {
+        String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), procedure.getName(), this.dialect());
+        this.printSql(sql);
+        Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
+        statement.executeUpdate(sql);
+        IOUtil.close(statement);
+    }
+
+    //    /**
     //     * 查询单个存储过程（简要信息）
     //     *
     //     * @param schema        库名称或者模式名称
@@ -2494,7 +2723,17 @@ public interface DBClient {
      * @return 建函数语句
      * @deprecated 零散参数不可控，改用 {@link #showCreateFunction(DBFunction)}
      */
+    /**
+     * 查询建函数语句（过渡入口）
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @return 建函数语句
+     * @deprecated 改用对象入口 {@link #showCreateFunction(DBFunction)}
+     */
     @Deprecated
+
     default String showCreateFunction(String database, String schema, String functionName) {
         DBFunction function = new DBFunctionBase();
         function.setDbName(database);
@@ -2536,81 +2775,23 @@ public interface DBClient {
      * @return 建存储过程语句
      * @deprecated 零散参数不可控，改用 {@link #showCreateProcedure(DBProcedure)}
      */
+    /**
+     * 查询建存储过程语句（过渡入口）
+     *
+     * @param database      库名称，可为空
+     * @param schema        模式名称
+     * @param procedureName 存储过程名称
+     * @return 建存储过程语句
+     * @deprecated 改用对象入口 {@link #showCreateProcedure(DBProcedure)}
+     */
     @Deprecated
+
     default String showCreateProcedure(String database, String schema, String procedureName) {
         DBProcedure procedure = new DBProcedureBase();
         procedure.setDbName(database);
         procedure.setSchema(schema);
         procedure.setName(procedureName);
         return this.showCreateProcedure(procedure);
-    }
-
-    // ===== 统计 =====
-
-    //    /**
-    //     * 获取表数量
-    //     *
-    //     * @param dbName 库名称或者模式名称
-    //     * @return 表数量
-    //     */
-    //    default int tableSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.tableSize(level.database(dbName), level.schema(dbName));
-    //    }
-
-    /**
-     * 获取表数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表数量
-     */
-    default int tableSize(String database, String schema) {
-        return this.selectTables(database, schema).size();
-    }
-
-    //    /**
-    //     * 获取视图数量
-    //     *
-    //     * @param dbName 库名称或者模式名称
-    //     * @return 视图数量
-    //     */
-    //    default int viewSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.viewSize(level.database(dbName), level.schema(dbName));
-    //    }
-
-    /**
-     * 获取视图数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图数量
-     */
-    default int viewSize(String database, String schema) {
-        return this.selectViews(database, schema).size();
-    }
-
-    //    /**
-    //     * 获取存储过程数量
-    //     *
-    //     * @param dbName 库名称或者模式名称
-    //     * @return 存储过程数量
-    //     */
-    //    default int procedureSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
-    //        return this.procedureSize(level.database(dbName), level.schema(dbName));
-    //    }
-
-    /**
-     * 获取存储过程数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 存储过程数量
-     */
-    default int procedureSize(String database, String schema) {
-        return this.selectProcedures(database, schema).size();
     }
 
     //    /**
@@ -2635,77 +2816,91 @@ public interface DBClient {
         return this.selectFunctions(database, schema).size();
     }
 
-    // ===== 元信息 =====
-
-    /**
-     * 获取数据库版本
-     *
-     * @return 版本
-     */
-    String selectVersion();
-
-    /**
-     * 获取数据库产品信息
-     *
-     * @return 产品信息
-     */
-    String selectProduct();
-
-    /**
-     * 查询客户端字符集
-     *
-     * @return 字符集
-     */
-    default String selectClientCharacter() {
-        return "utf-8";
-    }
-
-    /**
-     * 查询支持的字符集列表
-     *
-     * @return 字符集列表
-     */
-    default List<String> charsets() {
-        return List.of();
-    }
-
-    // ===== SQL 执行 =====
-
-    /**
-     * 执行SQL语句
-     *
-     * @param sql SQL语句
-     * @return 执行结果
-     */
-    default DBQueryResults<? extends DBQueryResult> executeSql(String sql) {
-        return this.executeSql(null, null, sql);
-    }
-
-    // 已下线：单作用域入口，统一使用 executeSql(database, schema, sql)
-
     //    /**
-    //     * 执行sql
+    //     * 获取存储过程数量
     //     *
-    //     * @param schema 模式/库
-    //     * @param sql    sql
-    //     * @return 结果
+    //     * @param dbName 库名称或者模式名称
+    //     * @return 存储过程数量
     //     */
-    //    @Deprecated
-    //    default DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
-    //        return this.executeSql(null, schema, sql);
+    //    default int procedureSize(String dbName) {
+    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        return this.procedureSize(level.database(dbName), level.schema(dbName));
     //    }
 
     /**
-     * 执行sql
+     * 获取存储过程数量
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param sql      sql
-     * @return 结果
+     * @return 存储过程数量
      */
-    default DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+    default int procedureSize(String database, String schema) {
+        return this.selectProcedures(database, schema).size();
+    }
+
+    // ===== 记录 =====
+
+    /**
+     * 查询单条记录
+     *
+     * @param param 查询参数
+     * @return 记录对象
+     */
+    default DBRecord selectRecord(DBRecordSelectParam<?, ?> param) {
         return null;
     }
+
+    /**
+     * 查询记录总数
+     *
+     * @param param 查询参数
+     * @return 记录总数
+     */
+    default long selectRecordCount(DBRecordSelectParam<?, ?> param) {
+        return 0;
+    }
+
+    /**
+     * 查询记录列表
+     *
+     * @param param 查询参数
+     * @return 记录列表
+     */
+    default List<? extends DBRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
+        return List.of();
+    }
+
+    /**
+     * 新增记录
+     *
+     * @param param 新增参数
+     * @return 受影响的行数
+     */
+    default long insertRecord(DBRecordInsertParam<?> param) {
+        return 0;
+    }
+
+    /**
+     * 修改记录
+     *
+     * @param param 修改参数
+     * @return 受影响的行数
+     */
+    default long updateRecord(DBRecordUpdateParam<?> param) {
+        return 0;
+    }
+
+    /**
+     * 删除记录
+     *
+     * @param param 删除参数
+     * @return 受影响的行数
+     */
+    default long deleteRecord(DBRecordDeleteParam<?> param) {
+        return 0;
+    }
+
+    // ===== SQL 执行 =====
 
     // 已下线：单作用域入口，统一使用 insertBatch(database, schema, sqlList)
 
@@ -2750,6 +2945,84 @@ public interface DBClient {
         }
         this.executeSqlList(database, schema, sqlList);
         return sqlList.size();
+    }
+
+    /**
+     * 执行单条SQL
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行结果
+     */
+    default DBExecuteResult<?, ?> executeSingleSql(String dbName, String schema, String sql) {
+        return null;
+    }
+
+    /**
+     * 执行SQL语句
+     *
+     * @param sql SQL语句
+     * @return 执行结果
+     */
+    default DBQueryResults<? extends DBQueryResult> executeSql(String sql) {
+        return this.executeSql(null, null, sql);
+    }
+
+    // 已下线：单作用域入口，统一使用 executeSql(database, schema, sql)
+
+    //    /**
+    //     * 执行sql
+    //     *
+    //     * @param schema 模式/库
+    //     * @param sql    sql
+    //     * @return 结果
+    //     */
+    //    @Deprecated
+    //    default DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
+    //        return this.executeSql(null, schema, sql);
+    //    }
+
+    /**
+     * 执行sql
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      sql
+     * @return 结果
+     */
+    default DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+        return null;
+    }
+
+    /**
+     * 执行一组 SQL，全部成功才提交
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sqlList  SQL 列表
+     */
+    default void executeSqlList(String database, String schema, List<String> sqlList) {
+        if (CollectionUtil.isEmpty(sqlList)) {
+            return;
+        }
+        Connection connection = null;
+        try {
+            connection = this.connection(database, schema);
+            connection.setAutoCommit(false);
+            try (Statement statement = connection.createStatement()) {
+                for (String sql : sqlList) {
+                    if (StringUtil.isBlank(sql)) {
+                        continue;
+                    }
+                    this.printSql(sql);
+                    statement.execute(sql);
+                }
+            }
+            connection.commit();
+        } catch (Exception ex) {
+            DBUtil.rollback(connection);
+            throw new DBException(ex);
+        }
     }
 
     /**
@@ -2811,79 +3084,6 @@ public interface DBClient {
         return this.executeSqlRaw(null, sql);
     }
 
-    //    /**
-    //     * 查询单个序列
-    //     *
-    //     * @param database     库名称
-    //     * @param schema       模式名称
-    //     * @param sequenceName 序列名称
-    //     * @return 序列
-    //     */
-    //    default DBSequence selectSequence(String database, String schema, String sequenceName) {
-    //        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-    //    }
-
-    /**
-     * 查询单个序列
-     * <p>
-     * 通用实现：从 {@link #selectSequences(DBSequenceSelectParam)} 的结果中按名称匹配，
-     * 参数未指定名称时返回第一个。
-     *
-     * @param param 查询参数
-     * @return 序列
-     */
-    default DBSequence selectSequence(DBSequenceSelectParam param) {
-        if (param == null) {
-            return null;
-        }
-        List<DBSequence> sequences = this.<DBSequence>selectSequences(param);
-        if (StringUtil.isBlank(param.getSequenceName())) {
-            return sequences.stream().findFirst().orElse(null);
-        }
-        return sequences.stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getSequenceName()))
-                .findFirst()
-                .orElse(null);
-    }
-
-    default void dropSequence(DBSequence sequence) throws SQLException {
-        String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
-        this.printSql(sql);
-        Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
-        statement.executeUpdate(sql);
-        IOUtil.close(statement);
-    }
-
-    default void alertSequence(DBSequenceAlertParam<?> param) {
-
-    }
-
-    default void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
-
-    }
-
-    /**
-     * 打印sql
-     *
-     * @param sql sql
-     */
-    void printSql(String sql);
-
-    default boolean dropSchema(String database, String schema) {
-        return false;
-    }
-
-    /**
-     * 解释SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行计划结果
-     */
-    default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql) {
-        return null;
-    }
-
     // 已下线：单作用域入口，统一使用 executeSqlSimple(database, schema, sql)
 
     //    /**
@@ -2925,34 +3125,31 @@ public interface DBClient {
     }
 
     /**
-     * 执行一组 SQL，全部成功才提交
+     * 解释SQL
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行计划结果
+     */
+    default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql) {
+        return null;
+    }
+
+    /**
+     * 统计数量
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param sqlList  SQL 列表
+     * @param sql      统计 SQL，首列为数量
+     * @param params   参数
+     * @return 数量
      */
-    default void executeSqlList(String database, String schema, List<String> sqlList) {
-        if (CollectionUtil.isEmpty(sqlList)) {
-            return;
+    default int count(String database, String schema, String sql, Object... params) {
+        String value = this.queryString(database, schema, sql, params);
+        if (StringUtil.isBlank(value)) {
+            return 0;
         }
-        Connection connection = null;
-        try {
-            connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            try (Statement statement = connection.createStatement()) {
-                for (String sql : sqlList) {
-                    if (StringUtil.isBlank(sql)) {
-                        continue;
-                    }
-                    this.printSql(sql);
-                    statement.execute(sql);
-                }
-            }
-            connection.commit();
-        } catch (Exception ex) {
-            DBUtil.rollback(connection);
-            throw new DBException(ex);
-        }
+        return Integer.parseInt(value.trim());
     }
 
     /**
@@ -2980,23 +3177,6 @@ public interface DBClient {
         } catch (Exception ex) {
             throw new DBException(ex);
         }
-    }
-
-    /**
-     * 统计数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      统计 SQL，首列为数量
-     * @param params   参数
-     * @return 数量
-     */
-    default int count(String database, String schema, String sql, Object... params) {
-        String value = this.queryString(database, schema, sql, params);
-        if (StringUtil.isBlank(value)) {
-            return 0;
-        }
-        return Integer.parseInt(value.trim());
     }
 
     /**
@@ -3032,58 +3212,128 @@ public interface DBClient {
         }
     }
 
-    // ===== 特性 =====
-
     /**
-     * 是否支持指定特性
+     * 获取自增列
+     * <p>
+     * 通用实现：读取 JDBC 生成键的第一列。方言只需以
+     * {@code RETURN_GENERATED_KEYS}（或 {@code Statement.RETURN_GENERATED_KEYS}）执行插入即可复用。
      *
-     * @param feature 特性
+     * @param statement 语句块
      * @return 结果
+     * @throws Exception 异常
      */
-    default boolean isSupportFeature(DBFeature feature) {
-        return false;
+    default Long getGeneratedKeys(Statement statement) throws Exception {
+        if (statement == null) {
+            return null;
+        }
+        try (ResultSet resultSet = statement.getGeneratedKeys()) {
+            return resultSet != null && resultSet.next() ? resultSet.getLong(1) : null;
+        }
     }
 
     /**
-     * 是否支持检查约束特性
+     * 打印sql
      *
-     * @return 结果
+     * @param sql sql
      */
-    default boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
+    void printSql(String sql);
+
+    // ===== 事件 =====
+
+    /**
+     * 查询事件
+     *
+     * @param param 查询参数
+     * @param <T>   事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
+        try {
+            String dbName = param.getDbName();
+            String eventName = param.getEventName();
+            String sql = """
+                    SELECT
+                        *
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    AND
+                        `EVENT_NAME` = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, eventName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            T event = this.newEventInstance();
+            event.setDbName(dbName);
+            event.setName(eventName);
+            if (resultSet.next()) {
+                event.setType(resultSet.getString("EVENT_TYPE"));
+                event.setStarts(resultSet.getDate("STARTS"));
+                event.setEnds(resultSet.getDate("ENDS"));
+                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
+                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
+                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
+                event.setEventStatus(resultSet.getString("STATUS"));
+                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
+                event.setComment(resultSet.getString("EVENT_COMMENT"));
+                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
+                if (param.isFull()) {
+                    event.setCreateDefinition(this.showCreateEvent(event));
+                }
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return event;
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
     }
 
     /**
-     * 是否支持事件/调度器特性
+     * 查询事件（完整信息）
      *
-     * @return 结果
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param <T>       事件类型
+     * @return 事件
      */
-    default boolean isSupportEventFeature() {
-        return this.isSupportFeature(DBFeature.EVENT);
-    }
-
-    /*
-     * 事件（调度器事件）
-     */
-
-    /**
-     * 创建方言的事件模型
-     *
-     * @return 事件实例
-     */
-    default DBEvent newEvent() {
-        throw new UnsupportedOperationException("当前方言未实现事件模型");
+    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName) {
+        return this.selectEvent(database, schema, eventName, true);
     }
 
     /**
-     * 创建方言的事件模型
+     * 查询事件
      *
-     * @param <T> 事件类型
-     * @return 事件实例
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param full      是否查询完整信息
+     * @param <T>       事件类型
+     * @return 事件
      */
-    @SuppressWarnings("unchecked")
-    default <T extends DBEvent> T newEventInstance() {
-        return (T) this.newEvent();
+    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName, boolean full) {
+        DBEventSelectParam param = new DBEventSelectParam(database, schema, eventName);
+        param.setFull(full);
+        this.applyScope(param, database, schema);
+        return this.selectEvent(param);
+    }
+
+    /**
+     * 查询事件（简要信息）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @param <T>       事件类型
+     * @return 事件
+     */
+    default <T extends DBEvent> T selectEventSimple(String database, String schema, String eventName) {
+        return this.selectEvent(database, schema, eventName, false);
     }
 
     /**
@@ -3153,18 +3403,6 @@ public interface DBClient {
     }
 
     /**
-     * 查询事件列表（简要信息）
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param <T>      事件类型
-     * @return 事件列表
-     */
-    default <T extends DBEvent> List<T> selectEventsSimple(String database, String schema) {
-        return this.selectEvents(database, schema, false);
-    }
-
-    /**
      * 查询事件列表
      *
      * @param database 库名称
@@ -3181,175 +3419,46 @@ public interface DBClient {
     }
 
     /**
-     * 查询事件
-     *
-     * @param param 查询参数
-     * @param <T>   事件类型
-     * @return 事件
-     */
-    default <T extends DBEvent> T selectEvent(DBEventSelectParam param) {
-        try {
-            String dbName = param.getDbName();
-            String eventName = param.getEventName();
-            String sql = """
-                    SELECT
-                        *
-                    FROM
-                        `INFORMATION_SCHEMA`.`EVENTS`
-                    WHERE
-                        `EVENT_SCHEMA` = ?
-                    AND
-                        `EVENT_NAME` = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(param.getDbName(), param.getSchema()).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, eventName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            T event = this.newEventInstance();
-            event.setDbName(dbName);
-            event.setName(eventName);
-            if (resultSet.next()) {
-                event.setType(resultSet.getString("EVENT_TYPE"));
-                event.setStarts(resultSet.getDate("STARTS"));
-                event.setEnds(resultSet.getDate("ENDS"));
-                event.setExecuteAt(resultSet.getDate("EXECUTE_AT"));
-                event.setIntervalValue(resultSet.getInt("INTERVAL_VALUE"));
-                event.setIntervalField(resultSet.getString("INTERVAL_FIELD"));
-                event.setEventStatus(resultSet.getString("STATUS"));
-                event.setOnCompletion(resultSet.getString("ON_COMPLETION"));
-                event.setComment(resultSet.getString("EVENT_COMMENT"));
-                event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
-                if (param.isFull()) {
-                    event.setCreateDefinition(this.showCreateEvent(event));
-                }
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return event;
-        } catch (Exception ex) {
-            throw new DBException(ex);
-        }
-    }
-
-    /**
-     * 查询事件（完整信息）
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
-     * @param <T>       事件类型
-     * @return 事件
-     */
-    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName) {
-        return this.selectEvent(database, schema, eventName, true);
-    }
-
-    /**
-     * 查询事件（简要信息）
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
-     * @param <T>       事件类型
-     * @return 事件
-     */
-    default <T extends DBEvent> T selectEventSimple(String database, String schema, String eventName) {
-        return this.selectEvent(database, schema, eventName, false);
-    }
-
-    /**
-     * 查询事件
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
-     * @param full      是否查询完整信息
-     * @param <T>       事件类型
-     * @return 事件
-     */
-    default <T extends DBEvent> T selectEvent(String database, String schema, String eventName, boolean full) {
-        DBEventSelectParam param = new DBEventSelectParam(database, schema, eventName);
-        param.setFull(full);
-        this.applyScope(param, database, schema);
-        return this.selectEvent(param);
-    }
-
-    /**
-     * 查询事件数量
+     * 查询事件列表（简要信息）
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @return 事件数量
+     * @param <T>      事件类型
+     * @return 事件列表
      */
-    default int eventSize(String database, String schema) {
-        try {
-            String dbName = this.scopeOf(database, schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        `INFORMATION_SCHEMA`.`EVENTS`
-                    WHERE
-                        `EVENT_SCHEMA` = ?
-                    """;
-            this.printSql(sql);
-            try (PreparedStatement statement = this.connection(database, schema).prepareStatement(sql)) {
-                statement.setString(1, dbName);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    DBUtil.printMetaData(resultSet);
-                    return resultSet.next() ? resultSet.getInt(1) : 0;
-                }
-            }
-        } catch (Exception ex) {
-            throw new DBException(ex);
-        }
+    default <T extends DBEvent> List<T> selectEventsSimple(String database, String schema) {
+        return this.selectEvents(database, schema, false);
+    }
+
+    /*
+     * 事件（调度器事件）
+     */
+
+    /**
+     * 创建方言的事件模型
+     *
+     * @return 事件实例
+     */
+    default DBEvent newEvent() {
+        throw new UnsupportedOperationException("当前方言未实现事件模型");
     }
 
     /**
-     * 查询建事件语句
+     * 创建方言的事件模型
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
-     * @return 建事件语句
-     * @deprecated 零散参数不可控，改用 {@link #showCreateEvent(DBEvent)}
+     * @param <T> 事件类型
+     * @return 事件实例
      */
-    @Deprecated
-    default String showCreateEvent(String database, String schema, String eventName) {
-        DBEvent event = new DBEventBase();
-        event.setDbName(database);
-        event.setSchema(schema);
-        event.setName(eventName);
-        return this.showCreateEvent(event);
-    }
-
     /**
-     * 查询建事件语句
-     * <p>
-     * 统一入口：对象参数优先，方言覆写本方法。
+     * 创建方言事件实例
      *
-     * @param event 事件
-     * @return 建事件语句
+     * @param <T> 事件类型
+     * @return 事件实例
      */
-    default String showCreateEvent(DBEvent event) {
-        if (event == null) {
-            return null;
-        }
-        try {
-            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.dialect());
-            this.printSql(sql);
-            try (Statement statement = this.connection(event.getDbName(), event.getSchema()).createStatement();
-                 ResultSet resultSet = statement.executeQuery(sql)) {
-                if (resultSet.next()) {
-                    return resultSet.getString("Create Event");
-                }
-                return StringUtil.blankToDefault(event.getCreateDefinition(), event.getDefinition());
-            }
-        } catch (Exception ex) {
-            throw new DBException(ex);
-        }
+    @SuppressWarnings("unchecked")
+
+    default <T extends DBEvent> T newEventInstance() {
+        return (T) this.newEvent();
     }
 
     /**
@@ -3368,16 +3477,6 @@ public interface DBClient {
      */
     default void alertEvent(DBEventAlertParam<?> param) {
         this.executeSqlSimple(param.getDbName(), param.getSchema(), this.eventAlertSql(param));
-    }
-
-    /**
-     * 删除事件
-     *
-     * @param event 事件
-     */
-    default void dropEvent(DBEvent event) {
-        String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
-        this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 
     /**
@@ -3417,6 +3516,60 @@ public interface DBClient {
         sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, this.dialect()),
                 "EVENT " + DBUtil.wrap(dbName, newEventName, this.dialect()));
         this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
+     * 删除事件
+     *
+     * @param event 事件
+     */
+    default void dropEvent(DBEvent event) {
+        String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
+        this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
+    }
+
+    /**
+     * 查询建事件语句（过渡入口）
+     *
+     * @param database  库名称，可为空
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @return 建事件语句
+     * @deprecated 改用对象入口 {@link #showCreateEvent(DBEvent)}
+     */
+    default String showCreateEvent(String database, String schema, String eventName) {
+        DBEvent event = new DBEventBase();
+        event.setDbName(database);
+        event.setSchema(schema);
+        event.setName(eventName);
+        return this.showCreateEvent(event);
+    }
+
+    /**
+     * 查询建事件语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param event 事件
+     * @return 建事件语句
+     */
+    default String showCreateEvent(DBEvent event) {
+        if (event == null) {
+            return null;
+        }
+        try {
+            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.dialect());
+            this.printSql(sql);
+            try (Statement statement = this.connection(event.getDbName(), event.getSchema()).createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                if (resultSet.next()) {
+                    return resultSet.getString("Create Event");
+                }
+                return StringUtil.blankToDefault(event.getCreateDefinition(), event.getDefinition());
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
+        }
     }
 
     /**
@@ -3532,90 +3685,115 @@ public interface DBClient {
     }
 
     /**
-     * 获取自增列
-     * <p>
-     * 通用实现：读取 JDBC 生成键的第一列。方言只需以
-     * {@code RETURN_GENERATED_KEYS}（或 {@code Statement.RETURN_GENERATED_KEYS}）执行插入即可复用。
+     * 查询事件数量
      *
-     * @param statement 语句块
-     * @return 结果
-     * @throws Exception 异常
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 事件数量
      */
-    default Long getGeneratedKeys(Statement statement) throws Exception {
-        if (statement == null) {
-            return null;
-        }
-        try (ResultSet resultSet = statement.getGeneratedKeys()) {
-            return resultSet != null && resultSet.next() ? resultSet.getLong(1) : null;
+    default int eventSize(String database, String schema) {
+        try {
+            String dbName = this.scopeOf(database, schema);
+            String sql = """
+                    SELECT
+                        COUNT(*)
+                    FROM
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
+                        `EVENT_SCHEMA` = ?
+                    """;
+            this.printSql(sql);
+            try (PreparedStatement statement = this.connection(database, schema).prepareStatement(sql)) {
+                statement.setString(1, dbName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    DBUtil.printMetaData(resultSet);
+                    return resultSet.next() ? resultSet.getInt(1) : 0;
+                }
+            }
+        } catch (Exception ex) {
+            throw new DBException(ex);
         }
     }
 
     /**
-     * 查询记录列表
+     * 查询建事件语句
      *
-     * @param param 查询参数
-     * @return 记录列表
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     * @return 建事件语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateEvent(DBEvent)}
      */
-    default List<? extends DBRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
+    @Deprecated
+
+    // ===== 元信息 =====
+
+    /**
+     * 查询客户端字符集
+     *
+     * @return 字符集
+     */
+    default String selectClientCharacter() {
+        return "utf-8";
+    }
+
+    /**
+     * 获取数据库产品信息
+     *
+     * @return 产品信息
+     */
+    String selectProduct();
+
+    /**
+     * 获取数据库版本
+     *
+     * @return 版本
+     */
+    String selectVersion();
+
+    /**
+     * 查询支持的字符集列表
+     *
+     * @return 字符集列表
+     */
+    default List<String> charsets() {
         return List.of();
     }
 
+    // ===== 特性 =====
+
     /**
-     * 查询记录总数
+     * 是否支持指定特性
      *
-     * @param param 查询参数
-     * @return 记录总数
+     * @param feature 特性
+     * @return 结果
      */
-    default long selectRecordCount(DBRecordSelectParam<?, ?> param) {
-        return 0;
+    default boolean isSupportFeature(DBFeature feature) {
+        return false;
     }
 
     /**
-     * 创建函数
+     * 是否支持检查约束特性
      *
-     * @param param 参数
+     * @return 结果
      */
-    default void createFunction(DBFunctionCreateParam<?> param) {
-
+    default boolean isSupportCheckFeature() {
+        return this.isSupportFeature(DBFeature.CHECK);
     }
 
     /**
-     * 查询单条记录
+     * 是否支持事件/调度器特性
      *
-     * @param param 查询参数
-     * @return 记录对象
+     * @return 结果
      */
-    default DBRecord selectRecord(DBRecordSelectParam<?, ?> param) {
-        return null;
+    default boolean isSupportEventFeature() {
+        return this.isSupportFeature(DBFeature.EVENT);
     }
 
     /**
-     * 新增记录
+     * 获取数据库连接管理器
      *
-     * @param param 新增参数
-     * @return 受影响的行数
+     * @return 结果
      */
-    default long insertRecord(DBRecordInsertParam<?> param) {
-        return 0;
-    }
 
-    /**
-     * 删除记录
-     *
-     * @param param 删除参数
-     * @return 受影响的行数
-     */
-    default long deleteRecord(DBRecordDeleteParam<?> param) {
-        return 0;
-    }
-
-    /**
-     * 修改记录
-     *
-     * @param param 修改参数
-     * @return 受影响的行数
-     */
-    default long updateRecord(DBRecordUpdateParam<?> param) {
-        return 0;
-    }
 }
