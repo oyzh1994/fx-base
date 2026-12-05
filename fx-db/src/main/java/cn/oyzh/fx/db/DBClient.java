@@ -873,17 +873,35 @@ public interface DBClient {
     /**
      * 查询建表语句
      * <p>
-     * 通用实现：从 {@link #selectTable(String, String, String)}（完整模式）取建表语句。
-     * 方言若有更可靠的系统函数（如 MySQL 的 SHOW CREATE TABLE），可覆写。
+     * 统一入口：对象参数优先，方言覆写本方法。默认从完整表定义取建表语句。
+     *
+     * @param table 表
+     * @return 建表语句
+     */
+    default String showCreateTable(DBTable table) {
+        if (table == null) {
+            return null;
+        }
+        DBTable full = this.selectTable(table.getDbName(), table.getSchema(), table.getName());
+        return full == null ? table.getCreateDefinition() : full.getCreateDefinition();
+    }
+
+    /**
+     * 查询建表语句
      *
      * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 建表语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateTable(DBTable)}
      */
+    @Deprecated
     default String showCreateTable(String database, String schema, String tableName) {
-        DBTable table = this.selectTable(database, schema, tableName);
-        return table == null ? null : table.getCreateDefinition();
+        DBTable table = new DBTableBase();
+        table.setDbName(database);
+        table.setSchema(schema);
+        table.setName(tableName);
+        return this.showCreateTable(table);
     }
 
     /**
@@ -1087,17 +1105,35 @@ public interface DBClient {
     /**
      * 查询建视图语句
      * <p>
-     * 通用实现：从 {@link #selectView(String, String, String)}（完整模式）取视图定义。
-     * 方言若有系统函数可取定义（如 SHOW CREATE VIEW），可覆写。
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param view 视图
+     * @return 建视图语句
+     */
+    default String showCreateView(DBView view) {
+        if (view == null) {
+            return null;
+        }
+        DBView full = this.selectView(view.getDbName(), view.getSchema(), view.getName());
+        return full == null ? view.getDefinition() : full.getDefinition();
+    }
+
+    /**
+     * 查询建视图语句
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 建视图语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateView(DBView)}
      */
+    @Deprecated
     default String showCreateView(String database, String schema, String viewName) {
-        DBView view = this.selectView(database, schema, viewName);
-        return view == null ? null : view.getDefinition();
+        DBView view = new DBViewBase();
+        view.setDbName(database);
+        view.setSchema(schema);
+        view.setName(viewName);
+        return this.showCreateView(view);
     }
 
     // ===== 字段 =====
@@ -1351,12 +1387,22 @@ public interface DBClient {
 
     /**
      * 重命名类型
+     *
      * @param dbName
      * @param schema
      * @param oldName
      * @param newName
      */
     default void renameType(String dbName, String schema, String oldName, String newName) {
+
+    }
+
+    /**
+     * 删除触发器
+     *
+     * @param trigger 触发器
+     */
+    default void dropTrigger(DBTrigger trigger) {
 
     }
 
@@ -1385,35 +1431,50 @@ public interface DBClient {
 
     /**
      * 索引是否存在
+     * <p>
+     * 统一入口：对象参数优先。
+     *
+     * @param index 索引
+     * @return 是否存在
+     */
+    default boolean existIndex(DBIndex index) {
+        if (index == null || StringUtil.isBlank(index.getName())) {
+            return false;
+        }
+        DBIndexSelectParam param = new DBIndexSelectParam(index.getDbName(), index.getSchema(), index.getName());
+        this.applyScope(param, index.getDbName(), index.getSchema());
+        return this.selectIndexes(param).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), index.getName()));
+    }
+
+    /**
+     * 索引是否存在
      *
      * @param database  库名称，可为空
      * @param scope     模式名称
      * @param indexName 索引名称
      * @return 是否存在
+     * @deprecated 零散参数不可控，改用 {@link #existIndex(DBIndex)}
      */
+    @Deprecated
     default boolean existIndex(String database, String scope, String indexName) {
-        DBIndexSelectParam param = new DBIndexSelectParam(null, null, indexName);
-        this.applyScope(param, database, scope);
-        return this.selectIndexes(param).stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
+        DBIndex index = new DBIndexBase();
+        index.setDbName(database);
+        index.setSchema(scope);
+        index.setName(indexName);
+        return this.existIndex(index);
     }
 
     // ===== 触发器 =====
 
-    /**
-     * 删除索引
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     */
-    default void dropIndex(String database, String schema, String indexName) {
-        DBIndex index = new DBIndexBase();
-        index.setSchema(schema);
-        index.setName(indexName);
-        index.setDbName(database);
-        this.dropIndex(index);
-    }
+    // 已停用：零散参数不可控，删除索引统一使用 dropIndex(DBIndex)
+    //    default void dropIndex(String database, String schema, String indexName) {
+    //        DBIndex index = new DBIndexBase();
+    //        index.setSchema(schema);
+    //        index.setName(indexName);
+    //        index.setDbName(database);
+    //        this.dropIndex(index);
+    //    }
 
     /**
      * 修改函数
@@ -1490,21 +1551,26 @@ public interface DBClient {
     //        return this.selectTriggerDefinition(level.database(scope), level.schema(scope), triggerName);
     //    }
 
+    // 已停用：零散参数不可控，删除索引统一使用 dropIndex(DBIndex)
+    //    default void dropIndex(String database, String schema, String indexName, String tableName) {
+    //        DBIndex index = new DBIndexBase();
+    //        index.setSchema(schema);
+    //        index.setName(indexName);
+    //        index.setDbName(database);
+    //        index.setTableName(tableName);
+    //        this.dropIndex(index);
+    //    }
+
     /**
-     * 删除索引
+     * 查询建索引语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。默认取索引对象自带的创建定义。
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
+     * @param index 索引
+     * @return 建索引语句
      */
-    default void dropIndex(String database, String schema, String indexName, String tableName) {
-        DBIndex index = new DBIndexBase();
-        index.setSchema(schema);
-        index.setName(indexName);
-        index.setDbName(database);
-        index.setTableName(tableName);
-        this.dropIndex(index);
+    default String showCreateIndex(DBIndex index) {
+        return index == null ? null : index.getCreateDefinition();
     }
 
     /**
@@ -1607,19 +1673,38 @@ public interface DBClient {
     /**
      * 触发器是否存在
      * <p>
-     * 通用实现：按名称从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中匹配。
-     * 名称过滤在此统一兜底，方言的 {@code selectTriggers} 不必再实现名称收窄。
+     * 统一入口：对象参数优先。
+     *
+     * @param trigger 触发器
+     * @return 是否存在
+     */
+    default boolean existTrigger(DBTrigger trigger) {
+        if (trigger == null || StringUtil.isBlank(trigger.getName())) {
+            return false;
+        }
+        DBTriggerSelectParam param = new DBTriggerSelectParam(
+                trigger.getDbName(), trigger.getSchema(), trigger.getName());
+        this.applyScope(param, trigger.getDbName(), trigger.getSchema());
+        return this.selectTriggers(param).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), trigger.getName()));
+    }
+
+    /**
+     * 触发器是否存在
      *
      * @param database    库名称，可为空
      * @param scope       模式名称
      * @param triggerName 触发器名称
      * @return 是否存在
+     * @deprecated 零散参数不可控，改用 {@link #existTrigger(DBTrigger)}
      */
+    @Deprecated
     default boolean existTrigger(String database, String scope, String triggerName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, scope, triggerName);
-        this.applyScope(param, database, scope);
-        return this.selectTriggers(param).stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName));
+        DBTrigger trigger = new DBTriggerBase();
+        trigger.setDbName(database);
+        trigger.setSchema(scope);
+        trigger.setName(triggerName);
+        return this.existTrigger(trigger);
     }
 
     //    /**
@@ -1634,16 +1719,9 @@ public interface DBClient {
     //        this.dropTrigger(level.database(scope), level.schema(scope), triggerName, tableName);
     //    }
 
-    /**
-     * 删除触发器（指定库）
-     *
-     * @param database    库名称，可为空
-     * @param scope       模式名称
-     * @param triggerName 触发器名称
-     * @param tableName   表名称
-     */
-    default void dropTrigger(String database, String scope, String triggerName, String tableName) {
-    }
+    // 已停用：零散参数不可控，删除触发器统一使用 dropTrigger(DBTrigger)
+    //    default void dropTrigger(String database, String scope, String triggerName, String tableName) {
+    //    }
 
     //    /**
     //     * 查询建触发器语句
@@ -1660,26 +1738,45 @@ public interface DBClient {
     /**
      * 查询建触发器语句
      * <p>
-     * 通用实现：从 {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配，
-     * 优先取完整创建语句（{@link DBTrigger#getCreateDefinition()}），缺失时退回动作主体。
-     * 方言若有更可靠的系统函数（如 MySQL 的 SHOW CREATE TRIGGER），可覆写。
+     * 统一入口：对象参数优先，方言覆写本方法。默认从
+     * {@link #selectTriggers(DBTriggerSelectParam)} 的结果中按名称匹配。
+     *
+     * @param trigger 触发器
+     * @return 建触发器语句
+     */
+    default String showCreateTrigger(DBTrigger trigger) {
+        if (trigger == null) {
+            return null;
+        }
+        DBTriggerSelectParam param = new DBTriggerSelectParam(
+                trigger.getDbName(), trigger.getSchema(), trigger.getName());
+        this.applyScope(param, trigger.getDbName(), trigger.getSchema());
+        DBTrigger found = this.<DBTrigger>selectTriggers(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), trigger.getName()))
+                .findFirst()
+                .orElse(null);
+        if (found == null) {
+            return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
+        }
+        return StringUtil.blankToDefault(found.getCreateDefinition(), found.getDefinition());
+    }
+
+    /**
+     * 查询建触发器语句
      *
      * @param database    库名称
      * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 建触发器语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateTrigger(DBTrigger)}
      */
+    @Deprecated
     default String showCreateTrigger(String database, String schema, String triggerName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, triggerName);
-        this.applyScope(param, database, schema);
-        DBTrigger trigger = this.<DBTrigger>selectTriggers(param).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                .findFirst()
-                .orElse(null);
-        if (trigger == null) {
-            return null;
-        }
-        return StringUtil.blankToDefault(trigger.getCreateDefinition(), trigger.getDefinition());
+        DBTrigger trigger = new DBTriggerBase();
+        trigger.setDbName(database);
+        trigger.setSchema(schema);
+        trigger.setName(triggerName);
+        return this.showCreateTrigger(trigger);
     }
 
     // ===== 类型 =====
@@ -1851,7 +1948,7 @@ public interface DBClient {
     /**
      * 判断表是否存在自增列
      *
-     * @param dbName  库名称
+     * @param dbName    库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 存在返回true，否则返回false
@@ -1876,7 +1973,7 @@ public interface DBClient {
     /**
      * 克隆视图
      *
-     * @param dbName    库名称
+     * @param dbName      库名称
      * @param schema      模式名称
      * @param viewName    原视图名称
      * @param newViewName 新视图名称
@@ -1899,7 +1996,7 @@ public interface DBClient {
     /**
      * 克隆过程
      *
-     * @param dbName         库名称
+     * @param dbName           库名称
      * @param schema           模式名称
      * @param procedureName    原过程名称
      * @param newProcedureName 新过程名称
@@ -2011,16 +2108,36 @@ public interface DBClient {
     /**
      * 查询建序列语句
      * <p>
-     * 通用实现：从 {@link #selectSequence(DBSequenceSelectParam)} 取创建语句。
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param sequence 序列
+     * @return 建序列语句
+     */
+    default String showCreateSequence(DBSequence sequence) {
+        if (sequence == null) {
+            return null;
+        }
+        DBSequence full = this.selectSequence(new DBSequenceSelectParam(
+                sequence.getDbName(), sequence.getSchema(), sequence.getName()));
+        return full == null ? sequence.getCreateDefinition() : full.getCreateDefinition();
+    }
+
+    /**
+     * 查询建序列语句
      *
      * @param database     库名称
      * @param schema       模式名称
      * @param sequenceName 序列名称
      * @return 建序列语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateSequence(DBSequence)}
      */
+    @Deprecated
     default String showCreateSequence(String database, String schema, String sequenceName) {
-        DBSequence sequence = this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-        return sequence == null ? null : sequence.getCreateDefinition();
+        DBSequence sequence = new DBSequenceBase();
+        sequence.setDbName(database);
+        sequence.setSchema(schema);
+        sequence.setName(sequenceName);
+        return this.showCreateSequence(sequence);
     }
 
     //    /**
@@ -2358,14 +2475,32 @@ public interface DBClient {
 
     /**
      * 查询建函数语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param function 函数
+     * @return 建函数语句
+     */
+    default String showCreateFunction(DBFunction function) {
+        return null;
+    }
+
+    /**
+     * 查询建函数语句
      *
      * @param database     库名称
      * @param schema       模式名称
      * @param functionName 函数名称
      * @return 建函数语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateFunction(DBFunction)}
      */
+    @Deprecated
     default String showCreateFunction(String database, String schema, String functionName) {
-        return null;
+        DBFunction function = new DBFunctionBase();
+        function.setDbName(database);
+        function.setSchema(schema);
+        function.setName(functionName);
+        return this.showCreateFunction(function);
     }
 
     //    /**
@@ -2382,14 +2517,32 @@ public interface DBClient {
 
     /**
      * 查询建存储过程语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param procedure 存储过程
+     * @return 建存储过程语句
+     */
+    default String showCreateProcedure(DBProcedure procedure) {
+        return null;
+    }
+
+    /**
+     * 查询建存储过程语句
      *
      * @param database      库名称
      * @param schema        模式名称
      * @param procedureName 存储过程名称
      * @return 建存储过程语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateProcedure(DBProcedure)}
      */
+    @Deprecated
     default String showCreateProcedure(String database, String schema, String procedureName) {
-        return null;
+        DBProcedure procedure = new DBProcedureBase();
+        procedure.setDbName(database);
+        procedure.setSchema(schema);
+        procedure.setName(procedureName);
+        return this.showCreateProcedure(procedure);
     }
 
     // ===== 统计 =====
@@ -2974,7 +3127,7 @@ public interface DBClient {
                 event.setComment(resultSet.getString("EVENT_COMMENT"));
                 event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
                 if (param.isFull()) {
-                    event.setCreateDefinition(this.showCreateEvent(dbName, param.getSchema(), event.getName()));
+                    event.setCreateDefinition(this.showCreateEvent(event));
                 }
                 list.add(event);
             }
@@ -3069,7 +3222,7 @@ public interface DBClient {
                 event.setComment(resultSet.getString("EVENT_COMMENT"));
                 event.setDefinition(resultSet.getString("EVENT_DEFINITION"));
                 if (param.isFull()) {
-                    event.setCreateDefinition(this.showCreateEvent(dbName, param.getSchema(), eventName));
+                    event.setCreateDefinition(this.showCreateEvent(event));
                 }
             }
             IOUtil.close(resultSet);
@@ -3161,14 +3314,38 @@ public interface DBClient {
      * @param schema    模式名称
      * @param eventName 事件名称
      * @return 建事件语句
+     * @deprecated 零散参数不可控，改用 {@link #showCreateEvent(DBEvent)}
      */
+    @Deprecated
     default String showCreateEvent(String database, String schema, String eventName) {
+        DBEvent event = new DBEventBase();
+        event.setDbName(database);
+        event.setSchema(schema);
+        event.setName(eventName);
+        return this.showCreateEvent(event);
+    }
+
+    /**
+     * 查询建事件语句
+     * <p>
+     * 统一入口：对象参数优先，方言覆写本方法。
+     *
+     * @param event 事件
+     * @return 建事件语句
+     */
+    default String showCreateEvent(DBEvent event) {
+        if (event == null) {
+            return null;
+        }
         try {
-            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(eventName, this.dialect());
+            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.dialect());
             this.printSql(sql);
-            try (Statement statement = this.connection(database, schema).createStatement();
+            try (Statement statement = this.connection(event.getDbName(), event.getSchema()).createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
-                return resultSet.next() ? resultSet.getString("Create Event") : "";
+                if (resultSet.next()) {
+                    return resultSet.getString("Create Event");
+                }
+                return StringUtil.blankToDefault(event.getCreateDefinition(), event.getDefinition());
             }
         } catch (Exception ex) {
             throw new DBException(ex);
@@ -3229,7 +3406,11 @@ public interface DBClient {
      * @param newEventName 新事件名称
      */
     default void cloneEvent(String database, String schema, String eventName, String newEventName) {
-        String sql = this.showCreateEvent(database, schema, eventName);
+        DBEvent sourceEvent = new DBEventBase();
+        sourceEvent.setDbName(database);
+        sourceEvent.setSchema(schema);
+        sourceEvent.setName(eventName);
+        String sql = this.showCreateEvent(sourceEvent);
         String dbName = this.scopeOf(database, schema);
         sql = sql.replace("EVENT " + DBUtil.wrap(eventName, this.dialect()),
                 "EVENT " + DBUtil.wrap(newEventName, this.dialect()));
