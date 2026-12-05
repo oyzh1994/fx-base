@@ -41,6 +41,7 @@ import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.math.BigInteger;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -270,6 +271,33 @@ public interface DBClient {
         if (key != null && value != null) {
             this.getProperties().put(key, value);
         }
+    }
+
+    /**
+     * 开启/关闭外键约束检查（会话级）
+     * <p>
+     * 仅 MySQL、MariaDB 等支持会话开关的方言覆写；不支持的方言保持空实现，
+     * 由数据库自身约束策略决定。
+     *
+     * @param database 库名称，可为空
+     * @param enabled  是否启用
+     */
+    default void setForeignKeyChecks(String database, boolean enabled) {
+
+    }
+
+    /**
+     * 开启/关闭自增列显式插入（会话级）
+     * <p>
+     * SQL Server、达梦等需要 {@code SET IDENTITY_INSERT} 的方言覆写。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     * @param table    表名称
+     * @param enabled  是否启用
+     */
+    default void setIdentityInsert(String database, String schema, String table, boolean enabled) {
+
     }
 
     /**
@@ -711,6 +739,37 @@ public interface DBClient {
     }
 
     /**
+     * 表是否存在
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 是否存在
+     */
+    default boolean existTable(String database, String schema, String tableName) {
+        return this.selectTableSimple(database, schema, tableName) != null;
+    }
+
+    /**
+     * 删除表（不存在时跳过）
+     * <p>
+     * 通用实现：先查简要表信息，存在才删除。方言若有原生
+     * {@code DROP TABLE IF EXISTS}，可覆写以避免一次元数据查询。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param table    表名称
+     */
+    default void dropTableIfExists(String database, String schema, String table) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        if (this.existTable(database, schema, table)) {
+            this.dropTable(database, schema, table);
+        }
+    }
+
+    /**
      * 通过 {@code DBMS_METADATA.GET_DDL} 查询对象定义
      * <p>
      * 适用于 Oracle 系（Oracle、达梦）数据库，供各对象 {@code showCreate*} 复用。
@@ -1080,6 +1139,26 @@ public interface DBClient {
         }
         String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
         this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
+    }
+
+    /**
+     * 删除视图（不存在时跳过）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     */
+    default void dropViewIfExists(String database, String schema, String viewName) {
+        if (StringUtil.isBlank(viewName)) {
+            return;
+        }
+        if (this.existView(database, schema, viewName)) {
+            DBView view = new DBViewBase();
+            view.setDbName(database);
+            view.setSchema(schema);
+            view.setName(viewName);
+            this.dropView(view);
+        }
     }
 
     //    /**
@@ -1556,6 +1635,26 @@ public interface DBClient {
         this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     }
 
+    /**
+     * 删除索引（不存在时跳过）
+     *
+     * @param database  库名称，可为空
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     */
+    default void dropIndexIfExists(String database, String schema, String indexName) {
+        if (StringUtil.isBlank(indexName)) {
+            return;
+        }
+        DBIndex index = new DBIndexBase();
+        index.setDbName(database);
+        index.setSchema(schema);
+        index.setName(indexName);
+        if (this.existIndex(index)) {
+            this.dropIndex(index);
+        }
+    }
+
     //    /**
     //     * 查询指定库、指定模式下的触发器列表
     //     *
@@ -1723,6 +1822,35 @@ public interface DBClient {
      */
     default void dropTrigger(DBTrigger trigger) {
 
+    }
+
+    /**
+     * 删除触发器（不存在时跳过）
+     *
+     * @param trigger 触发器
+     */
+    default void dropTriggerIfExists(DBTrigger trigger) {
+        if (trigger == null || StringUtil.isBlank(trigger.getName())) {
+            return;
+        }
+        if (this.existTrigger(trigger)) {
+            this.dropTrigger(trigger);
+        }
+    }
+
+    /**
+     * 删除触发器（不存在时跳过）
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param triggerName 触发器名称
+     */
+    default void dropTriggerIfExists(String database, String schema, String triggerName) {
+        DBTrigger trigger = new DBTriggerBase();
+        trigger.setDbName(database);
+        trigger.setSchema(schema);
+        trigger.setName(triggerName);
+        this.dropTriggerIfExists(trigger);
     }
 
     //    /**
@@ -1988,6 +2116,40 @@ public interface DBClient {
         this.dropType(definition);
     }
 
+    /**
+     * 删除类型（不存在时跳过）
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     */
+    default void dropTypeIfExists(String database, String schema, String typeName, String objectType) {
+        if (StringUtil.isBlank(typeName)) {
+            return;
+        }
+        if (this.existType(database, schema, typeName)) {
+            this.dropType(database, schema, typeName, objectType);
+        }
+    }
+
+    /**
+     * 删除类型（不存在时跳过，可要求级联删除依赖对象）
+     * <p>
+     * 数据迁移会在重建类型前清理目标端，此时目标端可能仍有表引用该类型，
+     * 需要方言按 {@code cascade} 追加 {@code CASCADE}（PostgreSQL）等子句；
+     * 不支持级联的方言忽略该参数，按其自身语义删除（如 Oracle 的 {@code FORCE}）。
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     * @param cascade    是否删除依赖对象
+     */
+    default void dropTypeIfExists(String database, String schema, String typeName, String objectType, boolean cascade) {
+        this.dropTypeIfExists(database, schema, typeName, objectType);
+    }
+
     //    /**
     //     * 查询用户自定义类型，并按依赖顺序排列。
     //     *
@@ -2209,6 +2371,27 @@ public interface DBClient {
         IOUtil.close(statement);
     }
 
+    /**
+     * 删除序列（不存在时跳过）
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @throws SQLException 异常
+     */
+    default void dropSequenceIfExists(String database, String schema, String sequenceName) throws SQLException {
+        if (StringUtil.isBlank(sequenceName)) {
+            return;
+        }
+        DBSequence sequence = new DBSequenceBase();
+        sequence.setDbName(database);
+        sequence.setSchema(schema);
+        sequence.setName(sequenceName);
+        if (this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName)) != null) {
+            this.dropSequence(sequence);
+        }
+    }
+
     //    /**
     //     * 查询建序列语句
     //     *
@@ -2277,6 +2460,21 @@ public interface DBClient {
      */
     default long sequenceSize(String dbName, String schema) {
         return this.<DBSequence>selectSequencesSimple(dbName, schema).size();
+    }
+
+    /**
+     * 重置序列的下一个取值
+     * <p>
+     * 数据迁移在导入带序列默认值的数据后，需要把目标端序列推进到与来源端一致的位置，
+     * 避免后续插入与已有主键冲突。不支持序列的方言保持空实现。
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @param nextValue    下一个取值
+     */
+    default void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
+
     }
 
     // ===== 例程（函数/过程） =====
@@ -2653,6 +2851,29 @@ public interface DBClient {
         IOUtil.close(statement);
     }
 
+    /**
+     * 删除函数（不存在时跳过）
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @throws Exception 异常
+     */
+    default void dropFunctionIfExists(String database, String schema, String functionName) throws Exception {
+        if (StringUtil.isBlank(functionName)) {
+            return;
+        }
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, functionName);
+        this.applyScope(param, database, schema);
+        if (!this.<DBFunction>selectFunctions(param).isEmpty()) {
+            DBFunction function = new DBFunctionBase();
+            function.setDbName(database);
+            function.setSchema(schema);
+            function.setName(functionName);
+            this.dropFunction(function);
+        }
+    }
+
     //
     //    /**
     //     * 查询函数列表（简要信息）
@@ -2676,6 +2897,29 @@ public interface DBClient {
         Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
         statement.executeUpdate(sql);
         IOUtil.close(statement);
+    }
+
+    /**
+     * 删除存储过程（不存在时跳过）
+     *
+     * @param database      库名称，可为空
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @throws Exception 异常
+     */
+    default void dropProcedureIfExists(String database, String schema, String procedureName) throws Exception {
+        if (StringUtil.isBlank(procedureName)) {
+            return;
+        }
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, procedureName);
+        this.applyScope(param, database, schema);
+        if (!this.<DBProcedure>selectProcedures(param).isEmpty()) {
+            DBProcedure procedure = new DBProcedureBase();
+            procedure.setDbName(database);
+            procedure.setSchema(schema);
+            procedure.setName(procedureName);
+            this.dropProcedure(procedure);
+        }
     }
 
     //    /**
@@ -3526,6 +3770,76 @@ public interface DBClient {
     default void dropEvent(DBEvent event) {
         String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
         this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
+    }
+
+    /**
+     * 删除事件（不存在时跳过）
+     *
+     * @param database  库名称，可为空
+     * @param schema    模式名称
+     * @param eventName 事件名称
+     */
+    default void dropEventIfExists(String database, String schema, String eventName) {
+        if (StringUtil.isBlank(eventName)) {
+            return;
+        }
+        DBEventSelectParam param = new DBEventSelectParam(database, schema, eventName);
+        this.applyScope(param, database, schema);
+        if (!this.<DBEvent>selectEvents(param).isEmpty()) {
+            DBEvent event = new DBEventBase();
+            event.setDbName(database);
+            event.setSchema(schema);
+            event.setName(eventName);
+            this.dropEvent(event);
+        }
+    }
+
+    /**
+     * 删除对象（不存在时跳过，按对象类型分派）
+     * <p>
+     * 供数据迁移等「按对象类型批量清理目标端」的场景使用：调用方只持有对象类型
+     * 与名称，无需自行拼装 {@code DROP xxx} 语句。
+     * 支持的对象类型：TABLE、VIEW、FUNCTION、PROCEDURE、TRIGGER、SEQUENCE、EVENT、TYPE。
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param objectName 对象名称
+     * @param objectType 对象类型
+     * @throws Exception 异常
+     */
+    default void dropObjectIfExists(String database, String schema, String objectName, String objectType) throws Exception {
+        if (StringUtil.isBlank(objectName) || StringUtil.isBlank(objectType)) {
+            return;
+        }
+        switch (objectType.toUpperCase()) {
+            case "TABLE" -> this.dropTableIfExists(database, schema, objectName);
+            case "VIEW" -> this.dropViewIfExists(database, schema, objectName);
+            case "INDEX" -> this.dropIndexIfExists(database, schema, objectName);
+            case "FUNCTION" -> this.dropFunctionIfExists(database, schema, objectName);
+            case "PROCEDURE" -> this.dropProcedureIfExists(database, schema, objectName);
+            case "TRIGGER" -> this.dropTriggerIfExists(database, schema, objectName);
+            case "SEQUENCE" -> this.dropSequenceIfExists(database, schema, objectName);
+            case "EVENT" -> this.dropEventIfExists(database, schema, objectName);
+            case "TYPE", "DOMAIN", "CLASS" -> this.dropTypeIfExists(database, schema, objectName, objectType, true);
+            default -> {
+            }
+        }
+    }
+
+    /**
+     * 删除对象（不存在时跳过，可要求级联删除依赖对象）
+     * <p>
+     * 默认实现忽略 {@code cascade}，方言按自身语义删除；需要额外子句的方言覆写本方法。
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param objectName 对象名称
+     * @param objectType 对象类型
+     * @param cascade    是否删除依赖对象
+     * @throws Exception 异常
+     */
+    default void dropObjectIfExists(String database, String schema, String objectName, String objectType, boolean cascade) throws Exception {
+        this.dropObjectIfExists(database, schema, objectName, objectType);
     }
 
     /**
