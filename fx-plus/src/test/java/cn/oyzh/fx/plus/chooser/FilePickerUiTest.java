@@ -708,6 +708,49 @@ public class FilePickerUiTest {
         });
     }
 
+    @Test
+    public void testGrouping() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.MIXED)
+                    .setMultiple(true).setInitialDirectory(root).setRememberDirectory(false));
+            javafx.scene.Parent sceneRoot = picker.getScene().getRoot();
+            sceneRoot.resize(1000, 700);
+            sceneRoot.applyCss();
+            sceneRoot.layout();
+            javafx.scene.control.TableView<?> table =
+                    (javafx.scene.control.TableView<?>) picker.getScene().lookup("#fc-table");
+            @SuppressWarnings("unchecked")
+            javafx.scene.control.ComboBox<FileChooserUtil.FileGroupMode> box =
+                    (javafx.scene.control.ComboBox<FileChooserUtil.FileGroupMode>)
+                            picker.getScene().lookup("#fc-group-box");
+            Assert.assertNotNull(table);
+            Assert.assertNotNull(box);
+            // 其它用例会在共享目录中创建文件，以当前实际条目数为基准
+            int baseline = table.getItems().size();
+            Assert.assertTrue("测试目录条目过少", baseline >= 4);
+            box.getSelectionModel().select(FileChooserUtil.FileGroupMode.TYPE);
+            List<?> items = table.getItems();
+            long headers = items.stream().filter(item -> item instanceof FileChooserEntry entry
+                    && entry.isGroupHeader()).count();
+            Assert.assertTrue("应插入分组标题", headers >= 2);
+            Assert.assertEquals("标题不应计入条目数", baseline, items.size() - headers);
+            // 全选不能把分组标题算进去
+            picker.selectAll();
+            Assert.assertEquals(baseline, picker.getSelectedFiles().size());
+            // 切换到名称分组，文件数保持不变
+            box.getSelectionModel().select(FileChooserUtil.FileGroupMode.NAME);
+            long nameHeaders = table.getItems().stream().filter(item -> item instanceof FileChooserEntry entry
+                    && entry.isGroupHeader()).count();
+            Assert.assertTrue("名称分组应插入标题", nameHeaders > 0);
+            Assert.assertEquals(baseline, table.getItems().size() - nameHeaders);
+            // 关闭分组后标题消失
+            box.getSelectionModel().select(FileChooserUtil.FileGroupMode.NONE);
+            Assert.assertEquals(baseline, table.getItems().size());
+            return null;
+        });
+    }
+
     /**
      * 调用选择器的私有导航方法（界面测试中模拟真实的目录切换）
      *

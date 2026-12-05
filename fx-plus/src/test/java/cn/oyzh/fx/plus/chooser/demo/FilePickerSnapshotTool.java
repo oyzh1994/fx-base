@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.chooser.demo;
 
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;
+import cn.oyzh.fx.plus.chooser.FileChooserUtil;
 import cn.oyzh.fx.plus.chooser.FileChooserView;
 import cn.oyzh.fx.plus.chooser.FXFilePicker;
 import cn.oyzh.fx.plus.font.FontManager;
@@ -188,7 +189,43 @@ public class FilePickerSnapshotTool {
                     new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
                             .setView(FileChooserView.GRID).setInitialDirectory(sample), null,
                     picker -> picker.selectFile(new File(sample, "Alpha"))));
+            // 五种分组方式
+            this.scenarios.add(new Scenario("16-light-group-kind", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.KIND)));
+            this.scenarios.add(new Scenario("17-light-group-type", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.TYPE)));
+            this.scenarios.add(new Scenario("18-light-group-time", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.TIME)));
+            this.scenarios.add(new Scenario("19-light-group-size", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.SIZE)));
+            this.scenarios.add(new Scenario("20-light-group-name", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.NAME)));
+            this.scenarios.add(new Scenario("21-dark-group-grid", Themes.PRIMER_DARK,
+                    new FileChooserOption(FileChooserMode.MIXED).setView(FileChooserView.GRID)
+                            .setInitialDirectory(sample), null,
+                    picker -> this.selectGroup(picker, FileChooserUtil.FileGroupMode.TYPE)));
             this.next();
+        }
+
+        /**
+         * 切换分组方式
+         *
+         * @param picker 选择器
+         * @param mode   分组方式
+         */
+        @SuppressWarnings("unchecked")
+        private void selectGroup(FXFilePicker picker, FileChooserUtil.FileGroupMode mode) {
+            javafx.scene.control.ComboBox<FileChooserUtil.FileGroupMode> box =
+                    (javafx.scene.control.ComboBox<FileChooserUtil.FileGroupMode>)
+                            picker.getScene().lookup("#fc-group-box");
+            if (box != null) {
+                box.getSelectionModel().select(mode);
+            }
         }
 
         /**
@@ -245,6 +282,17 @@ public class FilePickerSnapshotTool {
                 this.createFile(dir, "config.json", 1024);
                 this.createFile(dir, "README", 2 * 1024);
                 this.createFile(dir, ".hidden-file", 512);
+                // 为时间分组准备各区间样本
+                long day = 24L * 60 * 60 * 1000;
+                new File(dir, "report.pdf").setLastModified(System.currentTimeMillis() - day);
+                new File(dir, "notes.md").setLastModified(System.currentTimeMillis() - 3 * day);
+                new File(dir, "data.csv").setLastModified(
+                        java.time.YearMonth.from(java.time.LocalDate.now()).minusMonths(1).atDay(15)
+                                .atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
+                new File(dir, "script.py").setLastModified(
+                        java.time.LocalDate.now().withDayOfYear(1)
+                                .atTime(12, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli());
+                new File(dir, "photo.png").setLastModified(System.currentTimeMillis() - 400 * day);
                 return dir;
             } catch (Exception ex) {
                 ex.printStackTrace();

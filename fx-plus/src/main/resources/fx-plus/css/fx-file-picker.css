@@ -229,6 +229,21 @@
     -fx-opacity: 0.4;
 }
 
+/* 分组标题行 */
+.fc-table .table-row-cell.fc-group-row,
+.fc-table .table-cell.fc-group-row {
+    -fx-background-color: -color-bg-subtle;
+}
+.fc-table .table-row-cell.fc-group-row:filled:hover,
+.fc-table .table-row-cell.fc-group-row:filled:selected {
+    -fx-background-color: -color-bg-subtle;
+}
+.fc-group-label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-weight: bold;
+    -fx-text-overrun: ellipsis;
+}
+
 .fc-table .placeholder > .label {
     -fx-text-fill: -color-fg-subtle;
 }
@@ -288,6 +303,14 @@
 
 .fc-grid-empty {
     -fx-text-fill: -color-fg-subtle;
+}
+
+/* 网格视图的分组标题 */
+.fc-grid-group {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-weight: bold;
+    -fx-padding: 4 0 2 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
 }
 
 /* 视图切换下拉框 */

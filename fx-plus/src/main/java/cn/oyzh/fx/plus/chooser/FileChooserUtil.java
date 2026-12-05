@@ -14,8 +14,15 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.Collator;
+import java.text.Normalizer;
+import java.time.DayOfWeek;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -39,6 +46,183 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 2026-12-05
  */
 public class FileChooserUtil {
+
+    /**
+     * 分组方式
+     */
+    public enum FileGroupMode {
+
+        /**
+         * 不分组
+         */
+        NONE,
+        /**
+         * 按类别（文件夹、文件）
+         */
+        KIND,
+        /**
+         * 按文件类型
+         */
+        TYPE,
+        /**
+         * 按修改时间
+         */
+        TIME,
+        /**
+         * 按文件大小
+         */
+        SIZE,
+        /**
+         * 按名称首字母（中文取拼音首字母）
+         */
+        NAME
+    }
+
+    /**
+     * 文件分组
+     */
+    public enum FileGroup {
+
+        /**
+         * 文件夹
+         */
+        FOLDER,
+        /**
+         * 文件
+         */
+        FILE,
+        // 已由 OTHER 取代（无扩展名归入「其他」），待清理
+        // /**
+        //  * 无扩展名
+        //  */
+        // NO_EXTENSION,
+        /**
+         * 音频
+         */
+        AUDIO,
+        /**
+         * 视频
+         */
+        VIDEO,
+        /**
+         * 文档
+         */
+        DOCUMENT,
+        /**
+         * 程序
+         */
+        PROGRAM,
+        /**
+         * 压缩文件
+         */
+        ARCHIVE,
+        /**
+         * 其它
+         */
+        OTHER,
+        /**
+         * 今天
+         */
+        TODAY,
+        /**
+         * 昨天
+         */
+        YESTERDAY,
+        /**
+         * 本周
+         */
+        THIS_WEEK,
+        /**
+         * 上个月
+         */
+        LAST_MONTH,
+        /**
+         * 今年早些时候
+         */
+        EARLIER_THIS_YEAR,
+        /**
+         * 很久以前
+         */
+        LONG_AGO,
+        /**
+         * 极小（小于 128 KB）
+         */
+        TINY,
+        /**
+         * 小（128 KB 到 1 MB）
+         */
+        SMALL,
+        /**
+         * 中（1 MB 到 16 MB）
+         */
+        MEDIUM,
+        /**
+         * 大（16 MB 到 128 MB）
+         */
+        LARGE,
+        /**
+         * 巨大（128 MB 以上）
+         */
+        HUGE
+    }
+
+    /**
+     * 音频扩展名
+     */
+    private static final Set<String> AUDIO_EXTENSIONS = Set.of(
+            "mp3", "wav", "flac", "aac", "m4a", "ogg", "oga", "wma", "aiff", "aif", "mid", "midi");
+
+    /**
+     * 视频扩展名
+     */
+    private static final Set<String> VIDEO_EXTENSIONS = Set.of(
+            "mp4", "avi", "mkv", "mov", "wmv", "flv", "webm", "m4v", "mpg", "mpeg", "3gp", "ts");
+
+    /**
+     * 文档扩展名
+     */
+    private static final Set<String> DOCUMENT_EXTENSIONS = Set.of(
+            "txt", "doc", "docx", "pdf", "xls", "xlsx", "ppt", "pptx", "md", "csv", "rtf", "odt", "ods", "odp");
+
+    /**
+     * 程序扩展名
+     */
+    private static final Set<String> PROGRAM_EXTENSIONS = Set.of(
+            "exe", "msi", "sh", "bat", "cmd", "com", "dmg", "pkg", "apk", "jar", "deb", "rpm",
+            "appimage", "py", "js", "ts", "java", "c", "cpp", "h", "hpp", "cs", "go", "rs",
+            "php", "rb", "pl", "lua", "swift", "kt", "scala", "ps1");
+
+    /**
+     * 压缩文件扩展名
+     */
+    private static final Set<String> ARCHIVE_EXTENSIONS = Set.of(
+            "zip", "rar", "7z", "tar", "gz", "bz2", "xz", "tgz", "tbz2", "zst", "iso");
+
+    /**
+     * 大小分组边界（字节）
+     */
+    private static final long SIZE_TINY = 128L * 1024;
+    private static final long SIZE_SMALL = 1024L * 1024;
+    private static final long SIZE_MEDIUM = 16L * 1024 * 1024;
+    private static final long SIZE_LARGE = 128L * 1024 * 1024;
+
+    /**
+     * 各拼音首字母的参照汉字，用于通过中文排序规则判定汉字的拼音首字母
+     */
+    private static final String[] PINYIN_BOUNDARIES = {
+            "阿", "八", "擦", "搭", "蛾", "发", "嘎", "哈", "击", "喀", "垃", "妈",
+            "拿", "哦", "啪", "期", "然", "撒", "塌", "挖", "昔", "压", "匝"
+    };
+
+    /**
+     * 与 {@link #PINYIN_BOUNDARIES} 对应的拼音首字母（按汉语拼音顺序，不含 v）
+     */
+    private static final String PINYIN_LETTERS = "ABCDEFGHJKLMNOPQRSTWXYZ";
+
+    /**
+     * 中文排序器，按拼音排序
+     */
+    private static final Collator PINYIN_COLLATOR = Collator.getInstance(Locale.CHINA);
 
     /**
      * 私有构造，禁止实例化
@@ -383,6 +567,211 @@ public class FileChooserUtil {
             return true;
         }
         return lowerName.endsWith("." + pattern);
+    }
+
+    /**
+     * 获取条目所属分组
+     *
+     * @param entry 文件条目
+     * @param mode  分组方式
+     * @return 分组，不分组或条目为分组标题时返回 null
+     */
+    public static FileGroup group(FileChooserEntry entry, FileGroupMode mode) {
+        if (entry == null || entry.isGroupHeader() || mode == null || mode == FileGroupMode.NONE) {
+            return null;
+        }
+        if (mode == FileGroupMode.KIND) {
+            return entry.isDirectory() ? FileGroup.FOLDER : FileGroup.FILE;
+        }
+        if (mode == FileGroupMode.TIME) {
+            return timeGroup(entry.getLastModified(), System.currentTimeMillis());
+        }
+        if (mode == FileGroupMode.SIZE) {
+            return sizeGroup(entry.getSize(), entry.isDirectory());
+        }
+        // NAME 模式使用字符串键（A-Z 或 #），不走枚举
+        if (mode == FileGroupMode.NAME) {
+            return null;
+        }
+        String name = entry.getName();
+        // macOS 的 .app 是程序包（目录），归入程序组
+        if (entry.isDirectory()) {
+            if (OSUtil.isMacOSX() && name != null && name.toLowerCase(Locale.ROOT).endsWith(".app")) {
+                return FileGroup.PROGRAM;
+            }
+            return FileGroup.FOLDER;
+        }
+        String ext = entry.getExtension();
+        if (ext.isEmpty()) {
+            // 无扩展名归入「其他」，不再单独分组
+            // return FileGroup.NO_EXTENSION;
+            return FileGroup.OTHER;
+        }
+        if (AUDIO_EXTENSIONS.contains(ext)) {
+            return FileGroup.AUDIO;
+        }
+        if (VIDEO_EXTENSIONS.contains(ext)) {
+            return FileGroup.VIDEO;
+        }
+        if (DOCUMENT_EXTENSIONS.contains(ext)) {
+            return FileGroup.DOCUMENT;
+        }
+        if (PROGRAM_EXTENSIONS.contains(ext)) {
+            return FileGroup.PROGRAM;
+        }
+        if (ARCHIVE_EXTENSIONS.contains(ext)) {
+            return FileGroup.ARCHIVE;
+        }
+        return FileGroup.OTHER;
+    }
+
+    /**
+     * 获取条目所属分组的键
+     *
+     * @param entry 条目
+     * @param mode  分组方式
+     * @return 分组键，不分组时返回 null
+     */
+    public static String groupKey(FileChooserEntry entry, FileGroupMode mode) {
+        if (entry == null || entry.isGroupHeader() || mode == null || mode == FileGroupMode.NONE) {
+            return null;
+        }
+        if (mode == FileGroupMode.NAME) {
+            return nameGroup(entry.getName());
+        }
+        FileGroup group = group(entry, mode);
+        return group == null ? null : group.name();
+    }
+
+    /**
+     * 获取某种分组方式下的全部分组键，按展示顺序排列
+     *
+     * @param mode 分组方式
+     * @return 分组键列表，不分组时为空列表
+     */
+    public static List<String> groupKeys(FileGroupMode mode) {
+        if (mode == null || mode == FileGroupMode.NONE) {
+            return Collections.emptyList();
+        }
+        if (mode == FileGroupMode.NAME) {
+            List<String> keys = new ArrayList<>();
+            keys.add("#");
+            for (char c = 'A'; c <= 'Z'; c++) {
+                keys.add(String.valueOf(c));
+            }
+            return keys;
+        }
+        FileGroup[] groups = switch (mode) {
+            case KIND -> new FileGroup[]{FileGroup.FOLDER, FileGroup.FILE};
+            // 已移除 NO_EXTENSION 分组：无扩展名归并到 OTHER，待清理
+            // case TYPE -> new FileGroup[]{FileGroup.FOLDER, FileGroup.NO_EXTENSION, FileGroup.AUDIO,
+            //         FileGroup.VIDEO, FileGroup.DOCUMENT, FileGroup.PROGRAM, FileGroup.ARCHIVE, FileGroup.OTHER};
+            case TYPE -> new FileGroup[]{FileGroup.FOLDER, FileGroup.AUDIO,
+                    FileGroup.VIDEO, FileGroup.DOCUMENT, FileGroup.PROGRAM, FileGroup.ARCHIVE, FileGroup.OTHER};
+            case TIME -> new FileGroup[]{FileGroup.TODAY, FileGroup.YESTERDAY, FileGroup.THIS_WEEK,
+                    FileGroup.LAST_MONTH, FileGroup.EARLIER_THIS_YEAR, FileGroup.LONG_AGO};
+            case SIZE -> new FileGroup[]{FileGroup.FOLDER, FileGroup.TINY, FileGroup.SMALL,
+                    FileGroup.MEDIUM, FileGroup.LARGE, FileGroup.HUGE};
+            case NONE, NAME -> new FileGroup[0];
+        };
+        List<String> keys = new ArrayList<>(groups.length);
+        for (FileGroup group : groups) {
+            keys.add(group.name());
+        }
+        return keys;
+    }
+
+    /**
+     * 按修改时间分组（相对今天）。测试时可通过 nowMillis 指定基准时间。
+     *
+     * @param lastModified 修改时间（毫秒），小于等于 0 时按很久以前处理
+     * @param nowMillis    当前时间（毫秒）
+     * @return 时间分组
+     */
+    static FileGroup timeGroup(long lastModified, long nowMillis) {
+        if (lastModified <= 0) {
+            return FileGroup.LONG_AGO;
+        }
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate date = Instant.ofEpochMilli(lastModified).atZone(zone).toLocalDate();
+        LocalDate today = Instant.ofEpochMilli(nowMillis).atZone(zone).toLocalDate();
+        if (date.equals(today)) {
+            return FileGroup.TODAY;
+        }
+        if (date.equals(today.minusDays(1))) {
+            return FileGroup.YESTERDAY;
+        }
+        if (date.with(DayOfWeek.MONDAY).equals(today.with(DayOfWeek.MONDAY))) {
+            return FileGroup.THIS_WEEK;
+        }
+        if (YearMonth.from(date).equals(YearMonth.from(today).minusMonths(1))) {
+            return FileGroup.LAST_MONTH;
+        }
+        if (date.getYear() == today.getYear()) {
+            return FileGroup.EARLIER_THIS_YEAR;
+        }
+        return FileGroup.LONG_AGO;
+    }
+
+    /**
+     * 按文件大小分组，目录统一归入文件夹组
+     *
+     * @param size      大小（字节）
+     * @param directory 是否目录
+     * @return 大小分组
+     */
+    static FileGroup sizeGroup(long size, boolean directory) {
+        if (directory) {
+            return FileGroup.FOLDER;
+        }
+        if (size < SIZE_TINY) {
+            return FileGroup.TINY;
+        }
+        if (size < SIZE_SMALL) {
+            return FileGroup.SMALL;
+        }
+        if (size < SIZE_MEDIUM) {
+            return FileGroup.MEDIUM;
+        }
+        if (size < SIZE_LARGE) {
+            return FileGroup.LARGE;
+        }
+        return FileGroup.HUGE;
+    }
+
+    /**
+     * 按名称首字母分组，中文取拼音首字母，其它无法归类的字符归入 # 组
+     *
+     * @param name 名称
+     * @return 大写字母或 #
+     */
+    static String nameGroup(String name) {
+        if (name == null || name.isEmpty()) {
+            return "#";
+        }
+        int codePoint = name.codePointAt(0);
+        String first = new String(Character.toChars(codePoint));
+        // 带变音符号的拉丁字母（如 é）折算为对应字母
+        String normalized = Normalizer.normalize(first, Normalizer.Form.NFKD);
+        StringBuilder latin = new StringBuilder();
+        for (int i = 0; i < normalized.length(); i++) {
+            char c = normalized.charAt(i);
+            if (Character.isLetter(c) && c < 128) {
+                latin.append(Character.toUpperCase(c));
+            }
+        }
+        if (latin.length() > 0) {
+            return String.valueOf(latin.charAt(0));
+        }
+        if ((codePoint >= 0x3400 && codePoint <= 0x9FFF) || (codePoint >= 0xF900 && codePoint <= 0xFAFF)) {
+            for (int i = PINYIN_BOUNDARIES.length - 1; i >= 0; i--) {
+                if (PINYIN_COLLATOR.compare(first, PINYIN_BOUNDARIES[i]) >= 0) {
+                    return String.valueOf(PINYIN_LETTERS.charAt(i));
+                }
+            }
+            return "A";
+        }
+        return "#";
     }
 
     /**

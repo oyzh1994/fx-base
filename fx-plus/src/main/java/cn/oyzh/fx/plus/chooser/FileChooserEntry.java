@@ -24,9 +24,19 @@ import java.util.Locale;
 public class FileChooserEntry {
 
     /**
-     * 文件
+     * 文件，分组标题行为空
      */
     private final File file;
+
+    /**
+     * 是否为分组标题行
+     */
+    private final boolean groupHeader;
+
+    /**
+     * 分组名称
+     */
+    private final String groupLabel;
 
     /**
      * 名称
@@ -60,6 +70,8 @@ public class FileChooserEntry {
 
     private FileChooserEntry(File file) {
         this.file = file;
+        this.groupHeader = false;
+        this.groupLabel = null;
         this.name = file.getName();
         boolean dir = file.isDirectory();
         boolean link = false;
@@ -103,6 +115,51 @@ public class FileChooserEntry {
             return null;
         }
         return new FileChooserEntry(file);
+    }
+
+    /**
+     * 构建分组标题条目
+     *
+     * @param label 分组名称
+     * @return 分组标题条目
+     */
+    public static FileChooserEntry group(String label) {
+        return new FileChooserEntry(label);
+    }
+
+    /**
+     * 构建分组标题条目
+     *
+     * @param label 分组名称
+     */
+    private FileChooserEntry(String label) {
+        this.file = null;
+        this.groupHeader = true;
+        this.groupLabel = label;
+        this.name = label;
+        this.directory = false;
+        this.symbolicLink = false;
+        this.hidden = false;
+        this.size = 0;
+        this.lastModified = 0;
+    }
+
+    /**
+     * 是否为分组标题行
+     *
+     * @return 结果
+     */
+    public boolean isGroupHeader() {
+        return groupHeader;
+    }
+
+    /**
+     * 获取分组名称
+     *
+     * @return 分组名称，非标题行为空
+     */
+    public String getGroupLabel() {
+        return groupLabel;
     }
 
     /**
@@ -199,7 +256,7 @@ public class FileChooserEntry {
      * @return 大小文本
      */
     public String getSizeText() {
-        if (this.directory) {
+        if (this.groupHeader || this.directory) {
             return "";
         }
         return FileChooserUtil.formatSize(this.size);
@@ -223,6 +280,9 @@ public class FileChooserEntry {
      * @return 类型描述
      */
     public String getTypeText() {
+        if (this.groupHeader) {
+            return "";
+        }
         if (this.directory) {
             return I18nHelper.folder();
         }
@@ -239,6 +299,9 @@ public class FileChooserEntry {
      * @return 图标地址
      */
     public String getIconPath() {
+        if (this.groupHeader) {
+            return "";
+        }
         return FileChooserUtil.iconOf(this);
     }
 

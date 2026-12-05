@@ -78,7 +78,9 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -282,6 +284,16 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 内容视图切换下拉框
      */
     private ComboBox<FileChooserView> viewBox;
+
+    /**
+     * 分组方式下拉框
+     */
+    private ComboBox<FileChooserUtil.FileGroupMode> groupBox;
+
+    /**
+     * 当前分组方式
+     */
+    private FileChooserUtil.FileGroupMode groupMode = FileChooserUtil.FileGroupMode.NONE;
 
     /**
      * 是否正在同步视图下拉框，避免选中事件递归
@@ -699,6 +711,34 @@ public class FXFilePicker extends Stage implements StageAdapter {
             }
         });
 
+        // 分组方式：不分组 / 类别 / 类型
+        this.groupBox = new ComboBox<>(FXCollections.observableArrayList(FileChooserUtil.FileGroupMode.values()));
+        this.groupBox.getStyleClass().add("fc-group-box");
+        this.groupBox.setId("fc-group-box");
+        this.groupBox.setPrefWidth(90);
+        this.groupBox.setMinWidth(Region.USE_PREF_SIZE);
+        this.groupBox.setMaxWidth(Region.USE_PREF_SIZE);
+        this.groupBox.setFocusTraversable(false);
+        this.groupBox.setTooltip(new Tooltip(I18nHelper.category()));
+        this.groupBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(FileChooserUtil.FileGroupMode mode) {
+                return FilePickerI18n.groupModeLabel(mode);
+            }
+
+            @Override
+            public FileChooserUtil.FileGroupMode fromString(String string) {
+                return null;
+            }
+        });
+        this.groupBox.getSelectionModel().select(this.groupMode);
+        this.groupBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue != null) {
+                this.groupMode = newValue;
+                this.applySearch(this.searchField == null ? null : this.searchField.getText());
+            }
+        });
+
         bar.getChildren().addAll(
                 this.upButton,
                 this.backButton,
@@ -710,6 +750,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 spacer,
                 this.searchField,
                 this.separator(),
+                this.groupBox,
                 this.viewBox,
                 this.hiddenBox
         );
@@ -1258,6 +1299,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.table.getSelectionModel().clearSelection();
             if (base != null) {
                 for (FileChooserEntry entry : base) {
+                    if (entry.isGroupHeader()) {
+                        continue;
+                    }
                     int index = this.items.indexOf(entry);
                     if (index >= 0) {
                         this.table.getSelectionModel().select(index);
@@ -1265,7 +1309,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 }
             }
             for (Integer index : indices) {
-                this.table.getSelectionModel().select(index);
+                FileChooserEntry entry = index >= 0 && index < this.items.size() ? this.items.get(index) : null;
+                if (entry != null && !entry.isGroupHeader()) {
+                    this.table.getSelectionModel().select(index);
+                }
             }
         } finally {
             this.adjustingSelection = false;
@@ -1851,13 +1898,20 @@ public class FXFilePicker extends Stage implements StageAdapter {
             protected void updateItem(FileChooserEntry item, boolean empty) {
                 super.updateItem(item, empty);
                 this.getStyleClass().remove("fc-blocked");
-                if (!empty && item != null && isBlocked(item)) {
+                this.getStyleClass().remove("fc-group-row");
+                if (empty || item == null) {
+                    return;
+                }
+                if (item.isGroupHeader()) {
+                    this.getStyleClass().add("fc-group-row");
+                } else if (isBlocked(item)) {
                     this.getStyleClass().add("fc-blocked");
                 }
             }
         };
         row.setOnMousePressed(event -> {
-            if (row.isEmpty() || row.getItem() == null) {
+            if (row.isEmpty() || row.getItem() == null || row.getItem().isGroupHeader()) {
+                event.consume();
                 return;
             }
             FileChooserEntry item = row.getItem();
@@ -1870,7 +1924,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
             }
         });
         row.setOnMouseClicked(event -> {
-            if (row.isEmpty() || row.getItem() == null) {
+            if (row.isEmpty() || row.getItem() == null || row.getItem().isGroupHeader()) {
+                event.consume();
                 return;
             }
             if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2) {
@@ -1887,7 +1942,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
         });
         // 右键时先选中该行，保证菜单作用于正确的条目
         row.setOnContextMenuRequested(event -> {
-            if (row.isEmpty() || row.getItem() == null) {
+            if (row.isEmpty() || row.getItem() == null || row.getItem().isGroupHeader()) {
+                event.consume();
                 return;
             }
             if (!row.isSelected()) {
@@ -1911,6 +1967,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
         if (item == null) {
             return false;
         }
+        if (item.isGroupHeader()) {
+            return true;
+        }
         if (!this.mode.isFileSelectable() && !item.isDirectory()) {
             return true;
         }
@@ -1932,6 +1991,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
             return;
         }
         List<FileChooserEntry> selected = new ArrayList<>(this.table.getSelectionModel().getSelectedItems());
+        selected.removeIf(FileChooserEntry::isGroupHeader);
         if (this.exclusive && selected.size() > 1) {
             boolean hasDirectory = selected.stream().anyMatch(FileChooserEntry::isDirectory);
             boolean hasFile = selected.stream().anyMatch(item -> !item.isDirectory());
@@ -2009,7 +2069,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.statusLabel.setText(count == 0 ? FilePickerI18n.noneSelected() : FilePickerI18n.selectedCount(count));
         }
         if (this.countLabel != null) {
-            this.countLabel.setText(FilePickerI18n.totalCount(this.items.size()));
+            this.countLabel.setText(FilePickerI18n.totalCount(this.visibleCount()));
         }
         if (this.okButton != null) {
             this.okButton.setDisable(!this.canConfirm());
@@ -2032,7 +2092,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 continue;
             }
             FileChooserEntry item = row.getItem() instanceof FileChooserEntry entry ? entry : null;
-            boolean blocked = this.isBlocked(item);
+            boolean blocked = item != null && !item.isGroupHeader() && this.isBlocked(item);
             if (blocked) {
                 if (!row.getStyleClass().contains("fc-blocked")) {
                     row.getStyleClass().add("fc-blocked");
@@ -2216,7 +2276,19 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.updateGridCellStates();
             this.updateState();
         } else if (this.table != null) {
-            this.table.getSelectionModel().selectAll();
+            this.adjustingSelection = true;
+            try {
+                this.table.getSelectionModel().clearSelection();
+                for (int i = 0; i < this.items.size(); i++) {
+                    FileChooserEntry entry = this.items.get(i);
+                    if (!entry.isGroupHeader() && !this.isBlocked(entry)) {
+                        this.table.getSelectionModel().select(i);
+                    }
+                }
+            } finally {
+                this.adjustingSelection = false;
+            }
+            this.syncSelection();
         }
     }
 
@@ -2762,25 +2834,71 @@ public class FXFilePicker extends Stage implements StageAdapter {
         if (this.table == null && this.gridPane == null) {
             return;
         }
+        List<FileChooserEntry> visible = new ArrayList<>();
         if (StringUtil.isBlank(keyword)) {
-            this.items.setAll(this.allItems);
+            visible.addAll(this.allItems);
         } else {
             String lower = keyword.trim().toLowerCase(java.util.Locale.ROOT);
-            List<FileChooserEntry> matched = new ArrayList<>();
             for (FileChooserEntry entry : this.allItems) {
                 String name = entry.getName();
                 if (name != null && name.toLowerCase(java.util.Locale.ROOT).contains(lower)) {
-                    matched.add(entry);
+                    visible.add(entry);
                 }
             }
-            this.items.setAll(matched);
         }
+        this.items.setAll(this.groupEntries(visible));
         if (this.countLabel != null) {
-            this.countLabel.setText(FilePickerI18n.totalCount(this.items.size()));
+            this.countLabel.setText(FilePickerI18n.totalCount(this.visibleCount()));
         }
         // 无结果时给出对应提示
         this.viewSetPlaceholder(this.items.isEmpty() && StringUtil.isNotBlank(keyword)
                 ? FilePickerI18n.noMatched() : FilePickerI18n.emptyDirectory());
+    }
+
+    /**
+     * 按当前分组方式插入分组标题
+     *
+     * @param source 过滤后的条目
+     * @return 可直接设置到列表的条目（含分组标题）
+     */
+    private List<FileChooserEntry> groupEntries(List<FileChooserEntry> source) {
+        if (this.groupMode == FileChooserUtil.FileGroupMode.NONE) {
+            return new ArrayList<>(source);
+        }
+        Map<String, List<FileChooserEntry>> buckets = new LinkedHashMap<>();
+        for (String key : FileChooserUtil.groupKeys(this.groupMode)) {
+            buckets.put(key, new ArrayList<>());
+        }
+        for (FileChooserEntry entry : source) {
+            String key = FileChooserUtil.groupKey(entry, this.groupMode);
+            if (key != null) {
+                buckets.computeIfAbsent(key, value -> new ArrayList<>()).add(entry);
+            }
+        }
+        List<FileChooserEntry> result = new ArrayList<>();
+        for (Map.Entry<String, List<FileChooserEntry>> bucket : buckets.entrySet()) {
+            if (bucket.getValue().isEmpty()) {
+                continue;
+            }
+            result.add(FileChooserEntry.group(FilePickerI18n.groupKeyLabel(this.groupMode, bucket.getKey())));
+            result.addAll(bucket.getValue());
+        }
+        return result;
+    }
+
+    /**
+     * 当前列表中的实际文件条目数（不含分组标题）
+     *
+     * @return 条目数
+     */
+    private int visibleCount() {
+        int count = 0;
+        for (FileChooserEntry entry : this.items) {
+            if (!entry.isGroupHeader()) {
+                count++;
+            }
+        }
+        return count;
     }
 
     /**
@@ -3157,6 +3275,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
 
         private final Label label = new Label();
 
+        /**
+         * 分组标题专用标签，避免复用名称标签导致其脱离 box
+         */
+        private final Label groupLabel = new Label();
+
         private final HBox box = new HBox(8, icon, label);
 
         private String currentIcon;
@@ -3165,6 +3288,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.box.setAlignment(Pos.CENTER_LEFT);
             this.label.getStyleClass().add("fc-name-label");
             this.label.setMaxWidth(Double.MAX_VALUE);
+            this.groupLabel.getStyleClass().add("fc-group-label");
+            this.groupLabel.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(this.label, Priority.ALWAYS);
             this.setGraphic(this.box);
         }
@@ -3175,6 +3300,12 @@ public class FXFilePicker extends Stage implements StageAdapter {
             if (empty || item == null) {
                 this.setText(null);
                 this.setGraphic(null);
+                return;
+            }
+            if (item.isGroupHeader()) {
+                this.groupLabel.setText(item.getGroupLabel());
+                this.setGraphic(this.groupLabel);
+                this.setText(null);
                 return;
             }
             String iconPath = item.getIconPath();
@@ -3291,7 +3422,14 @@ public class FXFilePicker extends Stage implements StageAdapter {
             return;
         }
         for (FileChooserEntry entry : this.items) {
-            this.gridPane.getChildren().add(new GridCell(entry));
+            if (entry.isGroupHeader()) {
+                Label header = new Label(entry.getGroupLabel());
+                header.getStyleClass().add("fc-grid-group");
+                header.prefWidthProperty().bind(this.gridPane.widthProperty().subtract(24));
+                this.gridPane.getChildren().add(header);
+            } else {
+                this.gridPane.getChildren().add(new GridCell(entry));
+            }
         }
     }
 

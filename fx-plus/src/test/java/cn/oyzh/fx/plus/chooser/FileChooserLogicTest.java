@@ -10,6 +10,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DayOfWeek;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -633,5 +637,122 @@ public class FileChooserLogicTest {
         // 空列表返回空串
         Assert.assertEquals("", FileChooserUtil.pathsText(List.of()));
         Assert.assertEquals("", FileChooserUtil.pathsText(null));
+    }
+
+    @Test
+    public void testFileTypeGroup() {
+        FileChooserUtil.FileGroupMode mode = FileChooserUtil.FileGroupMode.TYPE;
+        Assert.assertEquals(FileChooserUtil.FileGroup.FOLDER, groupOf("folder", true));
+        // 无扩展名归入「其他」
+        Assert.assertEquals(FileChooserUtil.FileGroup.OTHER, groupOf("song", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.OTHER, groupOf("README", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.AUDIO, groupOf("song.mp3", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.VIDEO, groupOf("movie.mp4", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.DOCUMENT, groupOf("doc.pdf", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.PROGRAM, groupOf("run.sh", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.PROGRAM, groupOf("hello.py", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.ARCHIVE, groupOf("pack.zip", false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.OTHER, groupOf("unknown.xyz", false));
+        Assert.assertNull(FileChooserUtil.group(FileChooserEntry.group("分组"), mode));
+    }
+
+    private FileChooserUtil.FileGroup groupOf(String name, boolean directory) {
+        File file = this.tempDir.resolve(name).toFile();
+        if (directory) {
+            Assert.assertTrue(file.mkdirs());
+        } else {
+            try {
+                Files.write(file.toPath(), new byte[]{1});
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        }
+        return FileChooserUtil.group(FileChooserEntry.of(file), FileChooserUtil.FileGroupMode.TYPE);
+    }
+
+    @Test
+    public void testTimeGroup() {
+        ZoneId zone = ZoneId.systemDefault();
+        LocalDate today = LocalDate.now();
+        long now = today.atTime(12, 0).atZone(zone).toInstant().toEpochMilli();
+        Assert.assertEquals(FileChooserUtil.FileGroup.TODAY, FileChooserUtil.timeGroup(now, now));
+        Assert.assertEquals(FileChooserUtil.FileGroup.YESTERDAY,
+                FileChooserUtil.timeGroup(at(today.minusDays(1)), now));
+        LocalDate monday = today.with(DayOfWeek.MONDAY);
+        if (!monday.equals(today) && !monday.equals(today.minusDays(1))) {
+            Assert.assertEquals(FileChooserUtil.FileGroup.THIS_WEEK,
+                    FileChooserUtil.timeGroup(at(monday), now));
+        }
+        LocalDate lastMonth = YearMonth.from(today).minusMonths(1).atDay(15);
+        if (!lastMonth.isAfter(today.minusDays(2)) && !lastMonth.with(DayOfWeek.MONDAY).equals(monday)) {
+            Assert.assertEquals(FileChooserUtil.FileGroup.LAST_MONTH,
+                    FileChooserUtil.timeGroup(at(lastMonth), now));
+        }
+        if (today.getMonthValue() > 1 || today.getDayOfYear() > 3) {
+            LocalDate earlier = today.withDayOfYear(1);
+            if (!earlier.isAfter(today.minusDays(2)) && !earlier.with(DayOfWeek.MONDAY).equals(monday)) {
+                Assert.assertEquals(FileChooserUtil.FileGroup.EARLIER_THIS_YEAR,
+                        FileChooserUtil.timeGroup(at(earlier), now));
+            }
+        }
+        Assert.assertEquals(FileChooserUtil.FileGroup.LONG_AGO,
+                FileChooserUtil.timeGroup(at(today.minusYears(1)), now));
+        Assert.assertEquals(FileChooserUtil.FileGroup.LONG_AGO, FileChooserUtil.timeGroup(0, now));
+    }
+
+    private long at(LocalDate date) {
+        return date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    }
+
+    @Test
+    public void testSizeGroup() {
+        Assert.assertEquals(FileChooserUtil.FileGroup.FOLDER, FileChooserUtil.sizeGroup(0, true));
+        Assert.assertEquals(FileChooserUtil.FileGroup.TINY, FileChooserUtil.sizeGroup(0, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.TINY, FileChooserUtil.sizeGroup(128 * 1024 - 1, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.SMALL, FileChooserUtil.sizeGroup(128 * 1024, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.SMALL, FileChooserUtil.sizeGroup(1024 * 1024 - 1, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.MEDIUM, FileChooserUtil.sizeGroup(1024 * 1024, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.MEDIUM, FileChooserUtil.sizeGroup(16L * 1024 * 1024 - 1, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.LARGE, FileChooserUtil.sizeGroup(16L * 1024 * 1024, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.LARGE, FileChooserUtil.sizeGroup(128L * 1024 * 1024 - 1, false));
+        Assert.assertEquals(FileChooserUtil.FileGroup.HUGE, FileChooserUtil.sizeGroup(128L * 1024 * 1024, false));
+    }
+
+    @Test
+    public void testNameGroup() {
+        Assert.assertEquals("Y", FileChooserUtil.nameGroup("音乐.mp3"));
+        Assert.assertEquals("Z", FileChooserUtil.nameGroup("中文.md"));
+        Assert.assertEquals("C", FileChooserUtil.nameGroup("测试.txt"));
+        Assert.assertEquals("A", FileChooserUtil.nameGroup("App.exe"));
+        Assert.assertEquals("S", FileChooserUtil.nameGroup("SD 卡"));
+        Assert.assertEquals("E", FileChooserUtil.nameGroup("éclair.txt"));
+        Assert.assertEquals("#", FileChooserUtil.nameGroup("123.txt"));
+        Assert.assertEquals("#", FileChooserUtil.nameGroup("#note"));
+        Assert.assertEquals("#", FileChooserUtil.nameGroup(null));
+        Assert.assertEquals("#", FileChooserUtil.nameGroup(""));
+    }
+
+    @Test
+    public void testGroupKeys() {
+        Assert.assertTrue(FileChooserUtil.groupKeys(FileChooserUtil.FileGroupMode.NONE).isEmpty());
+        Assert.assertEquals(List.of("FOLDER", "FILE"),
+                FileChooserUtil.groupKeys(FileChooserUtil.FileGroupMode.KIND));
+        Assert.assertEquals(List.of("FOLDER", "AUDIO", "VIDEO", "DOCUMENT", "PROGRAM", "ARCHIVE", "OTHER"),
+                FileChooserUtil.groupKeys(FileChooserUtil.FileGroupMode.TYPE));
+        Assert.assertEquals(List.of("TODAY", "YESTERDAY", "THIS_WEEK", "LAST_MONTH", "EARLIER_THIS_YEAR", "LONG_AGO"),
+                FileChooserUtil.groupKeys(FileChooserUtil.FileGroupMode.TIME));
+        List<String> nameKeys = FileChooserUtil.groupKeys(FileChooserUtil.FileGroupMode.NAME);
+        Assert.assertEquals(27, nameKeys.size());
+        Assert.assertEquals("#", nameKeys.get(0));
+        Assert.assertEquals("A", nameKeys.get(1));
+        Assert.assertEquals("Z", nameKeys.get(26));
+        FileChooserEntry header = FileChooserEntry.group("音乐");
+        Assert.assertTrue(header.isGroupHeader());
+        Assert.assertEquals("音乐", header.getGroupLabel());
+        Assert.assertEquals("", header.getSizeText());
+        Assert.assertEquals("", header.getTypeText());
+        Assert.assertEquals("", header.getIconPath());
+        Assert.assertNull(FileChooserUtil.groupKey(header, FileChooserUtil.FileGroupMode.TIME));
+        Assert.assertNull(FileChooserUtil.groupKey(null, FileChooserUtil.FileGroupMode.NAME));
     }
 }

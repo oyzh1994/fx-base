@@ -370,4 +370,85 @@ final class FilePickerI18n {
     static String link() {
         return I18nHelper.link();
     }
+
+    /**
+     * 分组名称
+     *
+     * @param group 分组
+     * @return 名称
+     */
+    static String groupLabel(FileChooserUtil.FileGroup group) {
+        if (group == null) {
+            return "";
+        }
+        return switch (group) {
+            case FOLDER -> I18nHelper.folder();
+            case FILE -> I18nHelper.file();
+            // 无扩展名归入「其他」，不再需要单独文案
+            // case NO_EXTENSION -> I18nHelper.noExtension();
+            case AUDIO -> I18nHelper.audio();
+            case VIDEO -> I18nHelper.video();
+            case DOCUMENT -> I18nHelper.document();
+            case PROGRAM -> I18nHelper.program();
+            case ARCHIVE -> I18nHelper.compressedFile();
+            case OTHER -> I18nHelper.other();
+            case TODAY -> I18nHelper.today();
+            case YESTERDAY -> I18nHelper.yesterday();
+            case THIS_WEEK -> I18nHelper.thisWeek();
+            case LAST_MONTH -> I18nHelper.lastMonth();
+            case EARLIER_THIS_YEAR -> I18nHelper.earlierThisYear();
+            case LONG_AGO -> I18nHelper.longAgo();
+            case TINY -> I18nHelper.tiny();
+            case SMALL -> I18nHelper.small();
+            case MEDIUM -> I18nHelper.medium();
+            case LARGE -> I18nHelper.large();
+            case HUGE -> I18nHelper.huge();
+        };
+    }
+
+    /**
+     * 分组键的显示名称
+     *
+     * @param mode 分组方式
+     * @param key  分组键
+     * @return 名称
+     */
+    static String groupKeyLabel(FileChooserUtil.FileGroupMode mode, String key) {
+        if (key == null) {
+            return "";
+        }
+        if (mode == FileChooserUtil.FileGroupMode.NAME) {
+            return key;
+        }
+        try {
+            return groupLabel(FileChooserUtil.FileGroup.valueOf(key));
+        } catch (IllegalArgumentException ex) {
+            return key;
+        }
+    }
+
+    /**
+     * 分组方式名称
+     *
+     * @param mode 分组方式
+     * @return 名称
+     */
+    static String groupModeLabel(FileChooserUtil.FileGroupMode mode) {
+        if (mode == FileChooserUtil.FileGroupMode.KIND) {
+            return I18nHelper.category();
+        }
+        if (mode == FileChooserUtil.FileGroupMode.TYPE) {
+            return I18nHelper.type();
+        }
+        if (mode == FileChooserUtil.FileGroupMode.TIME) {
+            return I18nHelper.time();
+        }
+        if (mode == FileChooserUtil.FileGroupMode.SIZE) {
+            return I18nHelper.size();
+        }
+        if (mode == FileChooserUtil.FileGroupMode.NAME) {
+            return I18nHelper.initial();
+        }
+        return I18nHelper.noGroup();
+    }
 }
