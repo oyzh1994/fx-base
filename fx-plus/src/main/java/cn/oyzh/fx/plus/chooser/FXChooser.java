@@ -75,6 +75,7 @@ public class FXChooser extends FileChooserOption {
             this.setShowHidden(option.isShowHidden());
             this.setRememberDirectory(option.isRememberDirectory());
             this.setSave(option.isSave());
+            this.setView(option.getView());
         }
     }
 
@@ -147,6 +148,12 @@ public class FXChooser extends FileChooserOption {
     @Override
     public FXChooser setSave(boolean save) {
         super.setSave(save);
+        return this;
+    }
+
+    @Override
+    public FXChooser setView(FileChooserView view) {
+        super.setView(view);
         return this;
     }
 

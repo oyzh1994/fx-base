@@ -162,9 +162,24 @@ public class FXFilePicker extends Stage implements StageAdapter {
     private PickerRoot root;
 
     /**
-     * 表格
+     * 表格（列表视图）
      */
     private TableView<FileChooserEntry> table;
+
+    /**
+     * 网格视图容器（FlowPane 承载网格单元格）
+     */
+    private javafx.scene.layout.FlowPane gridPane;
+
+    /**
+     * 网格视图滚动容器
+     */
+    private ScrollPane gridScroll;
+
+    /**
+     * 当前内容视图
+     */
+    private FileChooserView view = FileChooserView.LIST;
 
     /**
      * 框选矩形（浮于表格之上，随拖动实时变化）
@@ -255,6 +270,21 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 是否处于路径编辑状态
      */
     private boolean editingPath;
+
+    /**
+     * 网格视图中上次点击的条目索引（用于 Shift 范围选择）
+     */
+    private int gridAnchorIndex = -1;
+
+    /**
+     * 内容视图切换下拉框
+     */
+    private ComboBox<FileChooserView> viewBox;
+
+    /**
+     * 是否正在同步视图下拉框，避免选中事件递归
+     */
+    private boolean updatingView;
 
     /**
      * 名称输入框
@@ -409,6 +439,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.mode = this.save ? FileChooserMode.FILE : this.option.getMode();
         this.multiple = !this.save && this.option.isMultiple();
         this.exclusive = !this.save && this.option.isExclusive();
+        this.view = this.option.getView() == null ? FileChooserView.LIST : this.option.getView();
         // 使用扩展标题栏，标题栏与内容融为一体
         this.initStyle(FXStageStyle.EXTENDED.toStageStyle());
         this.buildUi();
@@ -456,8 +487,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
             if (this.save && this.nameField != null) {
                 this.nameField.requestFocus();
                 this.nameField.selectAll();
-            } else if (this.table != null) {
-                this.table.requestFocus();
+            } else {
+                this.viewRequestFocus();
             }
         });
     }
@@ -629,6 +660,33 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.reload();
         });
 
+        // 内容视图切换：下拉框（列表 / 网格），默认列表
+        this.viewBox = new ComboBox<>(FXCollections.observableArrayList(FileChooserView.values()));
+        this.viewBox.getStyleClass().add("fc-view-box");
+        this.viewBox.setId("fc-view-box");
+        this.viewBox.setFocusTraversable(false);
+        this.viewBox.setTooltip(new Tooltip(I18nHelper.view()));
+        this.viewBox.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(FileChooserView view) {
+                if (view == FileChooserView.GRID) {
+                    return I18nHelper.grid();
+                }
+                return I18nHelper.list();
+            }
+
+            @Override
+            public FileChooserView fromString(String string) {
+                return null;
+            }
+        });
+        this.viewBox.getSelectionModel().select(this.view);
+        this.viewBox.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (!this.updatingView && newValue != null) {
+                this.switchView(newValue);
+            }
+        });
+
         bar.getChildren().addAll(
                 this.upButton,
                 this.backButton,
@@ -639,6 +697,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 newFileButton,
                 spacer,
                 this.searchField,
+                this.separator(),
+                this.viewBox,
                 this.hiddenBox
         );
         return bar;
@@ -757,9 +817,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.crumbPane.setVisible(true);
             this.crumbPane.setManaged(true);
         }
-        if (this.table != null) {
-            this.table.requestFocus();
-        }
+        this.viewRequestFocus();
     }
 
     /**
@@ -828,6 +886,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
      */
     private Node buildTableArea() {
         this.table = new TableView<>(this.items);
+        this.table.setId("fc-table");
         this.table.getStyleClass().add("fc-table");
         this.table.setEditable(false);
         this.table.setFixedCellSize(30);
@@ -884,36 +943,111 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 this.syncSelection();
             }
         });
-        this.table.setOnKeyPressed(event -> {
-            KeyCode code = event.getCode();
-            if (code == KeyCode.ENTER) {
-                this.confirm();
-                event.consume();
-            } else if (code == KeyCode.BACK_SPACE) {
-                if (!(event.getTarget() instanceof javafx.scene.control.TextInputControl)) {
-                    this.goUp();
-                    event.consume();
-                }
-            } else if (code == KeyCode.F5) {
-                this.reload();
-                event.consume();
-            } else if (new KeyCodeCombination(KeyCode.A, KeyCombination.CONTROL_DOWN).match(event)) {
-                // 右键菜单不再提供全选，快捷键保留该能力
-                this.selectAll();
-                event.consume();
-            } else if (code == KeyCode.ESCAPE) {
-                this.cancel();
-                event.consume();
-            }
-        });
+        this.table.setOnKeyPressed(this::handleViewKey);
 
-        // 表格与框选层叠放，框选层只负责绘制矩形，不参与鼠标事件
-        StackPane content = new StackPane(this.table, this.buildMarqueeLayer());
+        // 列表、网格与框选层叠放，框选层只负责绘制矩形，不参与鼠标事件
+        StackPane content = new StackPane(this.table, this.buildGridView(), this.buildMarqueeLayer());
         content.getStyleClass().add("fc-table-content");
         VBox box = new VBox(content, this.buildRenameBar(), this.buildStatusBar());
         box.getStyleClass().add("fc-table-area");
         VBox.setVgrow(content, Priority.ALWAYS);
+        this.applyViewVisibility();
         return box;
+    }
+
+    /**
+     * 内容视图通用键盘处理（列表与网格共用）
+     *
+     * @param event 键盘事件
+     */
+    private void handleViewKey(javafx.scene.input.KeyEvent event) {
+        KeyCode code = event.getCode();
+        if (code == KeyCode.ENTER) {
+            this.confirm();
+            event.consume();
+        } else if (code == KeyCode.BACK_SPACE) {
+            if (!(event.getTarget() instanceof javafx.scene.control.TextInputControl)) {
+                this.goUp();
+                event.consume();
+            }
+        } else if (code == KeyCode.F5) {
+            this.reload();
+            event.consume();
+        } else if (new KeyCodeCombination(KeyCode.A, KeyCombination.CONTROL_DOWN).match(event)) {
+            // 右键菜单不再提供全选，快捷键保留该能力
+            this.selectAll();
+            event.consume();
+        } else if (code == KeyCode.ESCAPE) {
+            this.cancel();
+            event.consume();
+        }
+    }
+
+    /**
+     * 构建网格视图
+     *
+     * @return 网格视图滚动容器
+     */
+    private Node buildGridView() {
+        this.gridPane = new javafx.scene.layout.FlowPane(10, 10);
+        this.gridPane.getStyleClass().add("fc-grid-pane");
+        this.gridPane.setPadding(new Insets(12));
+        this.gridScroll = new ScrollPane(this.gridPane);
+        this.gridScroll.setId("fc-grid-scroll");
+        this.gridScroll.getStyleClass().add("fc-grid-scroll");
+        this.gridScroll.setFitToWidth(true);
+        this.gridScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        this.gridScroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        this.gridScroll.setContextMenu(this.buildContextMenu());
+        // 网格条目随 items 变化重建
+        this.items.addListener((ListChangeListener<FileChooserEntry>) change -> this.rebuildGridCells());
+        this.gridScroll.setOnKeyPressed(this::handleViewKey);
+        return this.gridScroll;
+    }
+
+    /**
+     * 应用当前视图的可见性
+     */
+    private void applyViewVisibility() {
+        boolean grid = this.view == FileChooserView.GRID;
+        if (this.table != null) {
+            this.table.setVisible(!grid);
+            this.table.setManaged(!grid);
+        }
+        if (this.gridScroll != null) {
+            this.gridScroll.setVisible(grid);
+            this.gridScroll.setManaged(grid);
+        }
+        if (grid) {
+            this.rebuildGridCells();
+        }
+    }
+
+    /**
+     * 切换到指定内容视图
+     *
+     * @param view 内容视图
+     */
+    private void switchView(FileChooserView view) {
+        if (view == null || view == this.view) {
+            return;
+        }
+        this.view = view;
+        if (this.viewBox != null && this.viewBox.getSelectionModel().getSelectedItem() != view) {
+            this.updatingView = true;
+            try {
+                this.viewBox.getSelectionModel().select(view);
+            } finally {
+                this.updatingView = false;
+            }
+        }
+        this.applyViewVisibility();
+        this.updateBlockedStyles();
+        if (view == FileChooserView.GRID) {
+            this.gridScroll.requestFocus();
+        } else {
+            this.table.requestFocus();
+        }
     }
 
     /**
@@ -1196,7 +1330,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         );
         menu.getStyleClass().add("fc-context-menu");
         menu.setOnShowing(event -> {
-            int count = this.table == null ? 0 : this.table.getSelectionModel().getSelectedItems().size();
+            int count = this.selectedEntries().size();
             boolean hasSelection = count > 0;
             boolean single = count == 1;
             boolean singleFile = single && !this.selectedEntries().get(0).isDirectory();
@@ -1369,6 +1503,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * @return 条目列表
      */
     private List<FileChooserEntry> selectedEntries() {
+        if (this.view == FileChooserView.GRID) {
+            return new ArrayList<>(this.selection);
+        }
         if (this.table == null) {
             return List.of();
         }
@@ -1448,9 +1585,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.renameBar.setVisible(false);
             this.renameBar.setManaged(false);
         }
-        if (this.table != null) {
-            this.table.requestFocus();
-        }
+        this.viewRequestFocus();
     }
 
     /**
@@ -1733,7 +1868,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 异步清理另一类型的选中项（不能在选中变更回调中直接修改选中模型，否则会破坏 JavaFX 内部状态）。
      */
     private void syncSelection() {
-        if (this.table == null) {
+        if (this.table == null || this.view == FileChooserView.GRID) {
             return;
         }
         List<FileChooserEntry> selected = new ArrayList<>(this.table.getSelectionModel().getSelectedItems());
@@ -1845,6 +1980,231 @@ public class FXFilePicker extends Stage implements StageAdapter {
             } else {
                 row.getStyleClass().remove("fc-blocked");
             }
+        }
+        // 网格视图同步禁用样式
+        if (this.gridPane != null) {
+            for (Node node : this.gridPane.getChildren()) {
+                if (node instanceof GridCell cell) {
+                    cell.refreshState();
+                }
+            }
+        }
+    }
+
+    /**
+     * 网格单元格按下：按单击/Ctrl/Shift 维护选中项
+     *
+     * @param entry 条目
+     * @param event 鼠标事件
+     */
+    private void onGridCellPressed(FileChooserEntry entry, javafx.scene.input.MouseEvent event) {
+        if (!this.multiple) {
+            this.gridSelectOnly(entry);
+            return;
+        }
+        int index = this.items.indexOf(entry);
+        if (event.isShiftDown() && this.gridAnchorIndex >= 0) {
+            // Shift 范围选择：保留已有选中并补上区间
+            int from = Math.min(this.gridAnchorIndex, index);
+            int to = Math.max(this.gridAnchorIndex, index);
+            for (int i = from; i <= to; i++) {
+                FileChooserEntry item = this.items.get(i);
+                if (!this.isBlocked(item)) {
+                    this.addSelection(item);
+                }
+            }
+        } else if (event.isControlDown()) {
+            this.gridAnchorIndex = index;
+            this.toggleSelection(entry);
+        } else {
+            this.gridAnchorIndex = index;
+            this.gridSelectOnly(entry);
+        }
+        this.afterGridSelectionChange();
+    }
+
+    /**
+     * 网格视图：仅选中指定条目
+     */
+    private void gridSelectOnly(FileChooserEntry entry) {
+        this.gridAnchorIndex = this.items.indexOf(entry);
+        this.selection.setAll(entry);
+        this.afterGridSelectionChange();
+    }
+
+    /**
+     * 网格视图：切换指定条目的选中状态
+     */
+    private void gridToggleSelect(FileChooserEntry entry) {
+        this.toggleSelection(entry);
+        this.afterGridSelectionChange();
+    }
+
+    /**
+     * 加入选中（已存在时忽略）
+     */
+    private void addSelection(FileChooserEntry entry) {
+        if (entry != null && !this.selection.contains(entry)) {
+            this.selection.add(entry);
+        }
+    }
+
+    /**
+     * 切换选中状态
+     */
+    private void toggleSelection(FileChooserEntry entry) {
+        if (entry == null) {
+            return;
+        }
+        if (this.selection.contains(entry)) {
+            this.selection.remove(entry);
+        } else if (!this.isBlocked(entry)) {
+            this.selection.add(entry);
+        }
+    }
+
+    /**
+     * 网格选中变化后的界面同步
+     */
+    private void afterGridSelectionChange() {
+        // 排斥模式下裁剪冲突类型
+        if (this.exclusive && this.selection.size() > 1) {
+            this.trimExclusiveSelection();
+        }
+        this.updateState();
+        this.updateGridCellStates();
+    }
+
+    /**
+     * 排斥模式下，按最后交互的类型裁剪选中项
+     */
+    private void trimExclusiveSelection() {
+        boolean keepDirectory = this.lastInteracted != null && this.lastInteracted.isDirectory();
+        List<FileChooserEntry> keep = new ArrayList<>();
+        for (FileChooserEntry entry : this.selection) {
+            if (entry.isDirectory() == keepDirectory) {
+                keep.add(entry);
+            }
+        }
+        this.selection.setAll(keep);
+    }
+
+    /**
+     * 刷新所有网格单元格的选中/禁用样式
+     */
+    private void updateGridCellStates() {
+        if (this.gridPane == null) {
+            return;
+        }
+        for (Node node : this.gridPane.getChildren()) {
+            if (node instanceof GridCell cell) {
+                cell.refreshState();
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 视图无关的选择操作：屏蔽列表 / 网格的实现差异
+    // ------------------------------------------------------------------
+
+    /**
+     * 清空当前视图的选中项
+     */
+    private void viewClearSelection() {
+        this.adjustingSelection = true;
+        try {
+            if (this.view == FileChooserView.GRID) {
+                this.selection.clear();
+                this.updateGridCellStates();
+            } else if (this.table != null) {
+                this.table.getSelectionModel().clearSelection();
+            }
+        } finally {
+            this.adjustingSelection = false;
+        }
+        this.selection.clear();
+    }
+
+    /**
+     * 在当前视图中选中指定条目
+     *
+     * @param entry 条目
+     */
+    private void viewSelect(FileChooserEntry entry) {
+        if (entry == null) {
+            return;
+        }
+        if (this.view == FileChooserView.GRID) {
+            this.gridSelectOnly(entry);
+        } else if (this.table != null) {
+            this.adjustingSelection = true;
+            try {
+                this.table.getSelectionModel().select(entry);
+            } finally {
+                this.adjustingSelection = false;
+            }
+            this.syncSelection();
+        }
+    }
+
+    /**
+     * 在当前视图中全选
+     */
+    private void viewSelectAll() {
+        if (this.view == FileChooserView.GRID) {
+            this.selection.setAll(this.items.filtered(item -> !this.isBlocked(item)));
+            this.updateGridCellStates();
+            this.updateState();
+        } else if (this.table != null) {
+            this.table.getSelectionModel().selectAll();
+        }
+    }
+
+    /**
+     * 滚动到指定条目
+     *
+     * @param entry 条目
+     */
+    private void viewScrollTo(FileChooserEntry entry) {
+        if (entry == null) {
+            return;
+        }
+        if (this.view == FileChooserView.GRID) {
+            int index = this.items.indexOf(entry);
+            if (index < 0 || this.gridPane == null) {
+                return;
+            }
+            Node cell = this.gridPane.getChildren().get(index);
+            Bounds bounds = cell.getBoundsInParent();
+            this.gridScroll.setVvalue(bounds.getMinY() / Math.max(1, this.gridPane.getHeight()));
+        } else if (this.table != null) {
+            this.table.scrollTo(entry);
+        }
+    }
+
+    /**
+     * 当前视图请求焦点
+     */
+    private void viewRequestFocus() {
+        if (this.view == FileChooserView.GRID && this.gridScroll != null) {
+            this.gridScroll.requestFocus();
+        } else if (this.table != null) {
+            this.table.requestFocus();
+        }
+    }
+
+    /**
+     * 设置空内容提示
+     *
+     * @param text 提示文本
+     */
+    private void viewSetPlaceholder(String text) {
+        if (this.table != null) {
+            this.table.setPlaceholder(new Label(text));
+        }
+        // 网格空态由 rebuildGridCells 按 items 与搜索词统一处理
+        if (this.view == FileChooserView.GRID) {
+            this.rebuildGridCells();
         }
     }
 
@@ -2319,7 +2679,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 加载目录条目
      */
     private void loadEntries() {
-        if (this.table == null) {
+        if (this.table == null && this.gridPane == null) {
             return;
         }
         List<FileChooserEntry> list = FileChooserUtil.list(this.currentDirectory,
@@ -2328,8 +2688,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.allItems.addAll(list);
         String keyword = this.searchField == null ? null : this.searchField.getText();
         this.applySearch(keyword);
-        this.table.getSelectionModel().clearSelection();
-        this.selection.clear();
+        this.viewClearSelection();
         this.updateHistory();
         this.updateState();
     }
@@ -2340,7 +2699,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * @param keyword 关键字
      */
     private void applySearch(String keyword) {
-        if (this.table == null) {
+        if (this.table == null && this.gridPane == null) {
             return;
         }
         if (StringUtil.isBlank(keyword)) {
@@ -2360,10 +2719,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.countLabel.setText(FilePickerI18n.totalCount(this.items.size()));
         }
         // 无结果时给出对应提示
-        if (this.table != null) {
-            this.table.setPlaceholder(new Label(this.items.isEmpty() && StringUtil.isNotBlank(keyword)
-                    ? FilePickerI18n.noMatched() : FilePickerI18n.emptyDirectory()));
-        }
+        this.viewSetPlaceholder(this.items.isEmpty() && StringUtil.isNotBlank(keyword)
+                ? FilePickerI18n.noMatched() : FilePickerI18n.emptyDirectory());
     }
 
     /**
@@ -2389,14 +2746,14 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * @param file 文件
      */
     public void selectFile(File file) {
-        if (file == null || this.table == null) {
+        if (file == null || (this.table == null && this.gridPane == null)) {
             return;
         }
         for (FileChooserEntry entry : this.items) {
             if (FileChooserUtil.isSameFile(entry.getFile(), file)) {
                 this.lastInteracted = entry;
-                this.table.getSelectionModel().select(entry);
-                this.table.scrollTo(entry);
+                this.viewSelect(entry);
+                this.viewScrollTo(entry);
                 return;
             }
         }
@@ -2406,8 +2763,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 选中当前列表中的全部条目
      */
     public void selectAll() {
-        if (this.table != null && this.multiple) {
-            this.table.getSelectionModel().selectAll();
+        if ((this.table != null || this.gridPane != null) && this.multiple) {
+            this.viewSelectAll();
         }
     }
 
@@ -2593,6 +2950,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.backStack.clear();
             this.forwardStack.clear();
             this.table = null;
+            this.gridPane = null;
+            this.gridScroll = null;
+            this.viewBox = null;
             this.marquee = null;
             this.marqueeActive = false;
             this.marqueeBase = null;
@@ -2742,6 +3102,109 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.label.setText(item.getName());
             this.setGraphic(this.box);
             this.setText(null);
+        }
+    }
+
+    /**
+     * 网格单元格（大图标 + 名称）
+     */
+    private class GridCell extends VBox {
+
+        private final FileChooserEntry entry;
+
+        private final SVGGlyph icon;
+
+        private final Label label = new Label();
+
+        GridCell(FileChooserEntry entry) {
+            this.entry = entry;
+            this.getStyleClass().add("fc-grid-cell");
+            this.setAlignment(Pos.CENTER);
+            this.setSpacing(6);
+            this.setPrefWidth(96);
+            this.setMaxWidth(96);
+            this.setMinWidth(96);
+
+            String path = entry.getIconPath();
+            this.icon = new SVGGlyph(path, 40);
+            Paint color = entry.isDirectory() ? ThemeManager.currentAccentColor()
+                    : ThemeManager.currentForegroundColor();
+            this.icon.setColor(color);
+            this.label.setText(entry.getName());
+            this.label.getStyleClass().add("fc-grid-label");
+            this.label.setMaxWidth(Double.MAX_VALUE);
+            this.label.setAlignment(Pos.CENTER);
+            this.label.setWrapText(true);
+            this.getChildren().addAll(this.icon, this.label);
+            this.refreshState();
+
+            this.setOnMousePressed(event -> {
+                if (event.getButton() != MouseButton.PRIMARY) {
+                    return;
+                }
+                FXFilePicker.this.lastInteracted = entry;
+                // 目录模式下文件不可选
+                if (!FXFilePicker.this.mode.isFileSelectable() && !entry.isDirectory()) {
+                    event.consume();
+                    return;
+                }
+                FXFilePicker.this.onGridCellPressed(entry, event);
+            });
+            this.setOnMouseClicked(event -> {
+                if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2) {
+                    return;
+                }
+                if (entry.isDirectory()) {
+                    FXFilePicker.this.navigate(entry.getFile());
+                } else if (FXFilePicker.this.mode.isFileSelectable()) {
+                    FXFilePicker.this.gridSelectOnly(entry);
+                    FXFilePicker.this.confirm();
+                }
+            });
+            this.setOnContextMenuRequested(event -> {
+                if (!FXFilePicker.this.selection.contains(entry)) {
+                    FXFilePicker.this.lastInteracted = entry;
+                    if (!FXFilePicker.this.multiple) {
+                        FXFilePicker.this.gridSelectOnly(entry);
+                    } else {
+                        FXFilePicker.this.gridToggleSelect(entry);
+                    }
+                }
+            });
+        }
+
+        /**
+         * 刷新单元格的选中与禁用样式
+         */
+        void refreshState() {
+            this.getStyleClass().removeAll("fc-grid-cell-selected", "fc-blocked");
+            if (FXFilePicker.this.selection.contains(this.entry)) {
+                this.getStyleClass().add("fc-grid-cell-selected");
+            }
+            if (FXFilePicker.this.isBlocked(this.entry)) {
+                this.getStyleClass().add("fc-blocked");
+            }
+        }
+    }
+
+    /**
+     * 重建网格单元格
+     */
+    private void rebuildGridCells() {
+        if (this.gridPane == null) {
+            return;
+        }
+        this.gridPane.getChildren().clear();
+        if (this.items.isEmpty()) {
+            String keyword = this.searchField == null ? null : this.searchField.getText();
+            Label empty = new Label(StringUtil.isNotBlank(keyword)
+                    ? FilePickerI18n.noMatched() : FilePickerI18n.emptyDirectory());
+            empty.getStyleClass().add("fc-grid-empty");
+            this.gridPane.getChildren().add(empty);
+            return;
+        }
+        for (FileChooserEntry entry : this.items) {
+            this.gridPane.getChildren().add(new GridCell(entry));
         }
     }
 

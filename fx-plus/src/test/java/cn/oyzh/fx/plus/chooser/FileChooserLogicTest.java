@@ -474,6 +474,22 @@ public class FileChooserLogicTest {
     }
 
     @Test
+    public void testViewOption() {
+        // 默认列表视图
+        Assert.assertEquals(FileChooserView.LIST, new FileChooserOption().getView());
+        // 可设置网格视图
+        Assert.assertEquals(FileChooserView.GRID,
+                new FileChooserOption().setView(FileChooserView.GRID).getView());
+        // 空值回退到列表视图
+        Assert.assertEquals(FileChooserView.LIST,
+                new FileChooserOption().setView(FileChooserView.GRID).setView(null).getView());
+        // FXChooser 由配置构造时透传视图
+        FXChooser chooser = new FXChooser(new FileChooserOption().setView(FileChooserView.GRID));
+        Assert.assertEquals(FileChooserView.GRID, chooser.getView());
+        Assert.assertEquals(FileChooserView.LIST, new FXChooser().getView());
+    }
+
+    @Test
     public void testPathsText() {
         File a = new File(this.tempDir.toFile(), "a.txt");
         File b = new File(this.tempDir.toFile(), "b.txt");

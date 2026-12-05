@@ -79,6 +79,11 @@ public class FileChooserOption {
     private boolean save;
 
     /**
+     * 内容视图，默认列表
+     */
+    private FileChooserView view = FileChooserView.LIST;
+
+    /**
      * 构造文件选择器配置
      */
     public FileChooserOption() {
@@ -370,6 +375,26 @@ public class FileChooserOption {
             this.multiple = false;
             this.exclusive = false;
         }
+        return this;
+    }
+
+    /**
+     * 获取内容视图
+     *
+     * @return 内容视图
+     */
+    public FileChooserView getView() {
+        return view;
+    }
+
+    /**
+     * 设置内容视图
+     *
+     * @param view 内容视图，为空时回退到列表视图
+     * @return 当前配置
+     */
+    public FileChooserOption setView(FileChooserView view) {
+        this.view = view == null ? FileChooserView.LIST : view;
         return this;
     }
 }

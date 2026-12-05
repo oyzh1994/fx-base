@@ -241,10 +241,66 @@
     -fx-opacity: 0.6;
 }
 
+/* ------------------------------ 网格视图 ------------------------------ */
+
+.fc-grid-scroll {
+    -fx-background-color: -color-bg-default;
+    -fx-border-width: 0;
+}
+
+.fc-grid-scroll > .viewport {
+    -fx-background-color: -color-bg-default;
+}
+
+.fc-grid-pane {
+    -fx-background-color: -color-bg-default;
+}
+
+.fc-grid-cell {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-padding: 10 4 8 4;
+    -fx-cursor: hand;
+}
+
+.fc-grid-cell:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.fc-grid-cell:selected,
+.fc-grid-cell.fc-grid-cell-selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-accent-emphasis;
+}
+
+.fc-grid-cell.fc-blocked {
+    -fx-opacity: 0.4;
+}
+
+.fc-grid-label {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 0.9em;
+    -fx-text-alignment: center;
+}
+
+.fc-grid-empty {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* 视图切换下拉框 */
+.fc-view-box {
+    -fx-background-radius: 6;
+    -fx-padding: 2 4 2 4;
+}
+
 /* 滚动条样式优化，保持轻盈 */
 .fc-table .scroll-bar:vertical,
 .fc-table .scroll-bar:horizontal,
-.fc-places .scroll-bar:vertical {
+.fc-places .scroll-bar:vertical,
+.fc-grid-scroll .scroll-bar:vertical {
     -fx-background-color: transparent;
 }
 

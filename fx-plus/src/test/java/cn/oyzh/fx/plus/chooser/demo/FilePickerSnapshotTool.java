@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.chooser.demo;
 
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;
+import cn.oyzh.fx.plus.chooser.FileChooserView;
 import cn.oyzh.fx.plus.chooser.FXFilePicker;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.theme.ThemeManager;
@@ -175,6 +176,18 @@ public class FilePickerSnapshotTool {
                         this.drag(table, javafx.scene.input.MouseEvent.MOUSE_PRESSED, x, bottom, true);
                         this.drag(table, javafx.scene.input.MouseEvent.MOUSE_DRAGGED, table.getWidth() * 0.3, top, true);
                     })));
+            // 网格视图：默认打开即为网格（验证 FileChooserOption.setView 与网格样式）
+            this.scenarios.add(new Scenario("13-light-grid", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
+                            .setView(FileChooserView.GRID).setInitialDirectory(sample), null, null));
+            this.scenarios.add(new Scenario("14-dark-grid", Themes.PRIMER_DARK,
+                    new FileChooserOption(FileChooserMode.FILE).setMultiple(true)
+                            .setView(FileChooserView.GRID).setInitialDirectory(sample), null, null));
+            // 网格视图选中：通过公开 selectFile 触发选中（验证选中态与状态栏）
+            this.scenarios.add(new Scenario("15-light-grid-selected", Themes.PRIMER_LIGHT,
+                    new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
+                            .setView(FileChooserView.GRID).setInitialDirectory(sample), null,
+                    picker -> picker.selectFile(new File(sample, "Alpha"))));
             this.next();
         }
 

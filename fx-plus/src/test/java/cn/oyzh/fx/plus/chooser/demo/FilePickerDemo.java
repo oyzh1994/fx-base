@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.plus.FXStyle;
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;
+import cn.oyzh.fx.plus.chooser.FileChooserView;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.chooser.FilePicker;
 import cn.oyzh.fx.plus.font.FontManager;
@@ -292,12 +293,17 @@ public class FilePickerDemo extends Application {
         mixedExclusive.setOnAction(event -> this.run("混合·多选·排斥",
                 new FileChooserOption(FileChooserMode.MIXED).setMultiple(true).setExclusive(true), owner));
 
+        Button gridView = new Button("网格 · 多选");
+        gridView.setOnAction(event -> this.run("网格·多选",
+                new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
+                        .setView(FileChooserView.GRID), owner));
+
         Button save = new Button("保存 · 文件");
         save.setOnAction(event -> this.runSave(owner));
 
         HBox first = new HBox(8, fileSingle, fileMultiple, fileFilter, dirSingle);
         HBox second = new HBox(8, dirMultiple, mixed, mixedExclusive);
-        HBox third = new HBox(8, save);
+        HBox third = new HBox(8, gridView, save);
         first.setAlignment(Pos.CENTER_LEFT);
         second.setAlignment(Pos.CENTER_LEFT);
         third.setAlignment(Pos.CENTER_LEFT);

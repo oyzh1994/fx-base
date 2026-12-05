@@ -177,6 +177,59 @@ public class FilePickerUiTest {
     }
 
     @Test
+    public void testGridViewSelection() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
+                    .setView(FileChooserView.GRID).setInitialDirectory(root).setRememberDirectory(false));
+            // 未显示的窗口需先布局，才能查找到内容区节点
+            picker.getScene().getRoot().resize(1000, 700);
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            // 网格视图默认展示且选中可用
+            Assert.assertNotNull("视图下拉框应存在", picker.getScene().lookup("#fc-view-box"));
+            javafx.scene.Node grid = picker.getScene().lookup("#fc-grid-scroll");
+            Assert.assertNotNull("网格视图应存在", grid);
+            Assert.assertTrue("网格视图应可见", grid.isVisible());
+            picker.selectFile(new File(root, "file-a.txt"));
+            Assert.assertEquals(List.of(new File(root, "file-a.txt")), picker.getSelectedFiles());
+            // 网格单元格应有选中样式
+            long selected = picker.getScene().getRoot().lookupAll("*").stream()
+                    .filter(n -> n.getStyleClass().contains("fc-grid-cell-selected"))
+                    .filter(javafx.scene.Node::isVisible).count();
+            Assert.assertTrue("应有选中的网格单元格", selected > 0);
+            return null;
+        });
+    }
+
+    @Test
+    public void testViewSwitchCombo() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.MIXED).setMultiple(true)
+                    .setInitialDirectory(root).setRememberDirectory(false));
+            picker.getScene().getRoot().resize(1000, 700);
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            javafx.scene.control.ComboBox<FileChooserView> viewBox =
+                    (javafx.scene.control.ComboBox<FileChooserView>) picker.getScene().lookup("#fc-view-box");
+            Assert.assertNotNull(viewBox);
+            // 默认列表视图
+            Assert.assertEquals(FileChooserView.LIST, viewBox.getSelectionModel().getSelectedItem());
+            Assert.assertTrue(picker.getScene().lookup("#fc-table").isVisible());
+            // 下拉框选择网格切换
+            viewBox.getSelectionModel().select(FileChooserView.GRID);
+            Assert.assertEquals(FileChooserView.GRID, viewBox.getSelectionModel().getSelectedItem());
+            Assert.assertTrue(picker.getScene().lookup("#fc-grid-scroll").isVisible());
+            // 切回列表
+            viewBox.getSelectionModel().select(FileChooserView.LIST);
+            Assert.assertEquals(FileChooserView.LIST, viewBox.getSelectionModel().getSelectedItem());
+            Assert.assertTrue(picker.getScene().lookup("#fc-table").isVisible());
+            return null;
+        });
+    }
+
+    @Test
     public void testExclusiveSelection() throws Throwable {
         Assume.assumeTrue(available);
         FXFilePicker[] holder = new FXFilePicker[1];
@@ -347,7 +400,7 @@ public class FilePickerUiTest {
                 picker.selectFile(new File(root, "ui-created.txt"));
                 Assert.assertEquals(1, picker.getSelectedFiles().size());
                 javafx.scene.control.TableView<?> table =
-                        (javafx.scene.control.TableView<?>) picker.getScene().lookup(".fc-table");
+                        (javafx.scene.control.TableView<?>) picker.getScene().lookup("#fc-table");
                 javafx.scene.control.MenuItem rename = table.getContextMenu().getItems().stream()
                         .filter(item -> !(item instanceof javafx.scene.control.SeparatorMenuItem)
                                 && item.getText() != null
@@ -549,7 +602,7 @@ public class FilePickerUiTest {
             picker.getScene().getRoot().applyCss();
             picker.getScene().getRoot().layout();
             javafx.scene.control.TableView<?> table =
-                    (javafx.scene.control.TableView<?>) picker.getScene().lookup(".fc-table");
+                    (javafx.scene.control.TableView<?>) picker.getScene().lookup("#fc-table");
             Assert.assertNotNull(table);
             javafx.scene.control.ContextMenu menu = table.getContextMenu();
             Assert.assertNotNull("表格未绑定右键菜单", menu);
@@ -592,7 +645,7 @@ public class FilePickerUiTest {
             root.applyCss();
             root.layout();
             javafx.scene.control.TableView<?> table =
-                    (javafx.scene.control.TableView<?>) picker.getScene().lookup(".fc-table");
+                    (javafx.scene.control.TableView<?>) picker.getScene().lookup("#fc-table");
             Assert.assertNotNull(table);
             int total = table.getItems().size();
             Assert.assertTrue("测试目录条目过少，无法验证框选", total >= 3);
@@ -633,7 +686,7 @@ public class FilePickerUiTest {
             root.applyCss();
             root.layout();
             javafx.scene.control.TableView<?> table =
-                    (javafx.scene.control.TableView<?>) picker.getScene().lookup(".fc-table");
+                    (javafx.scene.control.TableView<?>) picker.getScene().lookup("#fc-table");
             Assert.assertNotNull(table);
             Assert.assertTrue("测试目录条目过少，无法验证框选", table.getItems().size() >= 3);
             javafx.scene.control.TableRow<?> first = null;
