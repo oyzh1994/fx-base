@@ -20,6 +20,18 @@ public class FileCopyStreamEvent extends CopyStreamEvent {
      */
     private final boolean skip;
 
+    /**
+     * 构造FileCopyStreamEvent实例
+     *
+     * @param source 来源
+     * @param filename 文件名
+     * @param remaining 参数
+     * @param index 索引
+     * @param totalBytesTransferred 总数字节数组Transferred
+     * @param bytesTransferred 字节数组Transferred
+     * @param streamSize 流大小
+     * @param skip 参数
+     */
     public FileCopyStreamEvent(
             Object source,
             String filename,
@@ -55,14 +67,29 @@ public class FileCopyStreamEvent extends CopyStreamEvent {
         return filename;
     }
 
+    /**
+     * 获取Remaining
+     *
+     * @return 获取到的Remaining
+     */
     public int getRemaining() {
         return remaining;
     }
 
+    /**
+     * 获取索引
+     *
+     * @return 获取到的索引
+     */
     public int getIndex() {
         return index;
     }
 
+    /**
+     * 判断是否为Skip
+     *
+     * @return 是否满足条件
+     */
     public boolean isSkip() {
         return skip;
     }

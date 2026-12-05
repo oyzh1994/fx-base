@@ -8,7 +8,7 @@ import javafx.scene.paint.Color;
  * 特性：石墨黑分层背景、冷蓝强调色、低干扰边框
  *
  * @author oyzh
- * @since 2026-11-05
+ * @since 2023-12-25
  */
 public class AuroraDarkTheme implements ThemeStyle {
 

@@ -30,6 +30,9 @@ class HeadlessWindowTest {
 
     private static final Rectangle SHOWING = new Rectangle(0, 0, 200, 150);
 
+    /**
+     * 执行后端No窗口IsNotDescribedAsHavingOpenedOne处理
+     */
     @Test
     void aBackendWithNoWindowIsNotDescribedAsHavingOpenedOne() {
         String said = XServer.openedMessage(new HeadlessBackend(), 95, SHOWING, null);
@@ -41,6 +44,9 @@ class HeadlessWindowTest {
         assertTrue(said.contains(SHOWING.toString()), () -> "and what it is showing: " + said);
     }
 
+    /**
+     * 执行窗口后端Is处理
+     */
     @Test
     void andAWindowBackendIs() {
         String said = XServer.openedMessage(new SwingBackend("cn/oyzh/fx/xserver"), 95, SHOWING,

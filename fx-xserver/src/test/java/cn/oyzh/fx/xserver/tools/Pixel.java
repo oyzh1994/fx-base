@@ -13,6 +13,12 @@ import java.io.File;
  */
 public class Pixel {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         BufferedImage image = ImageIO.read(new File(args[0]));
         int x = Integer.parseInt(args[1]);

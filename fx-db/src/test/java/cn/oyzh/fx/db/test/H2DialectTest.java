@@ -15,10 +15,13 @@ import static org.junit.Assert.assertTrue;
 /**
  * H2 通用方言测试。
  *
- * @since 2026-11-28
+ * @since 2026-11-03
  */
 public class H2DialectTest {
 
+    /**
+     * 测试DialectSQL
+     */
     @Test
     public void testDialectAndSql() {
         assertTrue(DBDialect.valueList().contains(DBDialect.H2));

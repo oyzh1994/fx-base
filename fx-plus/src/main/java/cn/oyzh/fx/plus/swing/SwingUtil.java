@@ -23,6 +23,11 @@ import java.awt.Font;
  */
 @Deprecated
 public class SwingUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private SwingUtil() {
+    }
 
     /**
      * 在awt的ui线程同步运行函数

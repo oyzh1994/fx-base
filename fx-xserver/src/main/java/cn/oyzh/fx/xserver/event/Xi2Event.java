@@ -144,6 +144,15 @@ public final class Xi2Event implements XEvent {
         final int valuatorWords;
         final int axisValues;
 
+        /**
+         * 构造Shape实例
+         *
+         * @param size 大小
+         * @param fixed 参数
+         * @param buttonWords buttonWords
+         * @param valuatorWords valuatorWords
+         * @param axisValues axis值列表
+         */
         Shape(int size, int fixed, int buttonWords, int valuatorWords, int axisValues) {
             this.size = size;
             this.fixed = fixed;
@@ -170,6 +179,14 @@ public final class Xi2Event implements XEvent {
     /** The order this event's fields were written in, which is the recipient's to read them back. */
     private final boolean bigEndian;
 
+    /**
+     * 构造Xi2Event实例
+     *
+     * @param bytes 字节数组
+     * @param sequenceNumber sequence数值
+     * @param shape 参数
+     * @param bigEndian bigEndian
+     */
     private Xi2Event(byte[] bytes, short sequenceNumber, Shape shape, boolean bigEndian) {
         this.bytes = bytes;
         this.sequenceNumber = sequenceNumber;
@@ -177,28 +194,31 @@ public final class Xi2Event implements XEvent {
         this.bigEndian = bigEndian;
     }
 
-    /** The bytes as they go on the wire, for a test that wants to read the layout back. */
+    /**
+     * The bytes as they go on the wire, for a test that wants to read the layout back.
+     */
     public byte[] wire() {
         return bytes.clone();
     }
 
-    /**
-     * What this event is, for a log line.
-     *
-     * <p>The class name alone says {@code Xi2Event} forty times over, and which device event it is
-     * - a key or a button, delivered or withheld - is exactly what a delivery question turns on. The
-     * dispatcher logs events by class, so this is where the two numbers that identify it have to be.
-     */
     @Override
     public String toString() {
         return "Xi2Event[evtype=" + evtype() + " device=" + card16(10) + "]";
     }
 
-    /** The XI2 event number, as the header carries it. */
+    /**
+     * The XI2 event number, as the header carries it.
+     */
     public int evtype() {
         return card16(8);
     }
 
+    /**
+     * 获取card16
+     *
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private int card16(int offset) {
         return bigEndian ? ((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF)
                 : (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8);
@@ -234,7 +254,9 @@ public final class Xi2Event implements XEvent {
         return shape.size;
     }
 
-    /** The shape this event was laid out in, which decides its size and where its masks start. */
+    /**
+     * The shape this event was laid out in, which decides its size and where its masks start.
+     */
     public Shape shape() {
         return shape;
     }
@@ -244,13 +266,24 @@ public final class Xi2Event implements XEvent {
         return "xinput";
     }
 
-    /** Starts building a device event for one recipient, in its own byte order. */
+    /**
+     * Starts building a device event for one recipient, in its own byte order.
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     */
     public static Builder builder(ClientConnection recipient, int extensionOpcode) {
         return new Builder(recipient.isBigEndian(), recipient.sequenceNumber(), extensionOpcode,
                 Shape.DEVICE);
     }
 
-    /** The same, in the shape the event a reference sends has. */
+    /**
+     * The same, in the shape the event a reference sends has.
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     * @param shape 参数
+     */
     public static Builder builder(ClientConnection recipient, int extensionOpcode, Shape shape) {
         return new Builder(recipient.isBigEndian(), recipient.sequenceNumber(), extensionOpcode,
                 shape);
@@ -261,12 +294,23 @@ public final class Xi2Event implements XEvent {
      *
      * <p>Separate because a test has no connection to give - building one needs a server behind it -
      * and the layout is exactly what a test has to be able to pin.
+     *
+     * @param bigEndian bigEndian
+     * @param sequenceNumber sequence数值
+     * @param extensionOpcode extensionOpcode
      */
     public static Builder builder(boolean bigEndian, short sequenceNumber, int extensionOpcode) {
         return new Builder(bigEndian, sequenceNumber, extensionOpcode, Shape.DEVICE);
     }
 
-    /** The same, in a chosen shape: what a test uses to pin the crossing and focus layouts. */
+    /**
+     * The same, in a chosen shape: what a test uses to pin the crossing and focus layouts.
+     *
+     * @param bigEndian bigEndian
+     * @param sequenceNumber sequence数值
+     * @param extensionOpcode extensionOpcode
+     * @param shape 参数
+     */
     public static Builder builder(boolean bigEndian, short sequenceNumber, int extensionOpcode,
                                   Shape shape) {
         return new Builder(bigEndian, sequenceNumber, extensionOpcode, shape);
@@ -279,6 +323,14 @@ public final class Xi2Event implements XEvent {
         private final short sequenceNumber;
         private final Shape shape;
 
+        /**
+         * 构造Builder实例
+         *
+         * @param bigEndian bigEndian
+         * @param sequenceNumber sequence数值
+         * @param extensionOpcode extensionOpcode
+         * @param shape 参数
+         */
         private Builder(boolean bigEndian, short sequenceNumber, int extensionOpcode, Shape shape) {
             this.bigEndian = bigEndian;
             this.sequenceNumber = sequenceNumber;
@@ -306,12 +358,22 @@ public final class Xi2Event implements XEvent {
             }
         }
 
-        /** The XI2 event number - which is also the bit a client selects it by. */
+        /**
+         * The XI2 event number - which is also the bit a client selects it by.
+         *
+         * @param eventNumber 事件数值
+         */
         public Builder evtype(int eventNumber) {
             card16(8, eventNumber);
             return this;
         }
 
+        /**
+         * 获取device
+         *
+         * @param deviceId device标识
+         * @return 处理结果
+         */
         public Builder device(int deviceId) {
             card16(10, deviceId);
             return this;
@@ -323,6 +385,8 @@ public final class Xi2Event implements XEvent {
          * <p>Two different fields with the same meaning in the two shapes - at 52 in a device event
          * and at 16 in a crossing, where a device event has nothing (the detail it carries there is
          * the event's own, at 16 for both).
+         *
+         * @param deviceId device标识
          */
         public Builder source(int deviceId) {
             if (shape == Shape.DEVICE) {
@@ -340,6 +404,8 @@ public final class Xi2Event implements XEvent {
          * <p>The detail is not passed here: {@link #detail(int)} writes it where each shape keeps it
          * - a CARD32 for a device or focus event, and the byte before this one for a crossing - so
          * that neither field can clobber the other whatever order a caller sets them in.
+         *
+         * @param mode 模式
          */
         public Builder crossing(byte mode) {
             if (shape == Shape.CROSSING) {
@@ -348,7 +414,11 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
-        /** Whether the event's window is on the same screen as its root - 1, as a reference sends it. */
+        /**
+         * Whether the event's window is on the same screen as its root - 1, as a reference sends it.
+         *
+         * @param yes 参数
+         */
         public Builder sameScreen(boolean yes) {
             if (shape != Shape.DEVICE) {
                 bytes[48] = (byte) (yes ? 1 : 0);
@@ -356,7 +426,11 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
-        /** Whether the event's window is the focus window, as a crossing in this shape carries it. */
+        /**
+         * Whether the event's window is the focus window, as a crossing in this shape carries it.
+         *
+         * @param yes 参数
+         */
         public Builder focus(boolean yes) {
             if (shape != Shape.DEVICE) {
                 bytes[49] = (byte) (yes ? 1 : 0);
@@ -364,6 +438,12 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
+        /**
+         * 获取时间
+         *
+         * @param time 时间
+         * @return 处理结果
+         */
         public Builder time(int time) {
             card32(12, time);
             return this;
@@ -376,6 +456,8 @@ public final class Xi2Event implements XEvent {
          * for it, at 19, because {@code sourceid} and {@code mode} take the three before. A crossing
          * whose detail does not fit a byte - a crossing's detail is a value from nought to four - is
          * written as its low byte, which is what the field can hold.
+         *
+         * @param detail 参数
          */
         public Builder detail(int detail) {
             if (shape == Shape.CROSSING) {
@@ -386,29 +468,57 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
+        /**
+         * 获取根
+         *
+         * @param rootId 根标识
+         * @return 处理结果
+         */
         public Builder root(int rootId) {
             card32(20, rootId);
             return this;
         }
 
+        /**
+         * 获取事件
+         *
+         * @param windowId 窗口标识
+         * @return 处理结果
+         */
         public Builder event(int windowId) {
             card32(24, windowId);
             return this;
         }
 
+        /**
+         * 获取子级
+         *
+         * @param childId 子级标识
+         * @return 处理结果
+         */
         public Builder child(int childId) {
             card32(28, childId);
             return this;
         }
 
-        /** The pointer's position on the screen, which XI2 carries as {@code FP1616}. */
+        /**
+         * The pointer's position on the screen, which XI2 carries as {@code FP1616}.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public Builder rootPosition(int x, int y) {
             card32(32, x << 16);
             card32(36, y << 16);
             return this;
         }
 
-        /** The position in the event window's coordinates, as the core events also carry it. */
+        /**
+         * The position in the event window's coordinates, as the core events also carry it.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public Builder windowPosition(int x, int y) {
             card32(40, x << 16);
             card32(44, y << 16);
@@ -429,6 +539,8 @@ public final class Xi2Event implements XEvent {
          * the state a device event spends on its source id. The button mask that follows - one word
          * for a crossing, eight for a focus - is the buttons the state holds, because that is what a
          * client reads it for.
+         *
+         * @param state 状态
          */
         public Builder modifiers(int state) {
             int mods = state & 0xFF;
@@ -468,6 +580,8 @@ public final class Xi2Event implements XEvent {
          * <p>This server left the whole mask zero for every device event, which no client notices
          * until it matters: a toolkit reads the drag state from it, so a window whose title bar was
          * being dragged never moved - the pointer was reported as moving with nothing held.
+         *
+         * @param state 状态
          */
         public Builder buttons(int state) {
             int buttons = ((state >> 8) & 0x1F) << 1;   // Button1Mask..Button5Mask, one-based
@@ -486,6 +600,9 @@ public final class Xi2Event implements XEvent {
          * array</b> - {@code valuators_len} words of it, not one - which is the mistake that crashed
          * GDK the first time this was written: the values four bytes early are read as one value of
          * garbage and one of nought.
+         *
+         * @param x 参数
+         * @param y 参数
          */
         public Builder axes(int x, int y) {
             if (shape != Shape.MOTION) {
@@ -501,7 +618,11 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
-        /** A device event's flags word; a crossing or focus event has no such field. */
+        /**
+         * A device event's flags word; a crossing or focus event has no such field.
+         *
+         * @param flags 参数
+         */
         public Builder flags(int flags) {
             if (shape == Shape.DEVICE || shape == Shape.MOTION) {
                 card32(56, flags);
@@ -509,12 +630,23 @@ public final class Xi2Event implements XEvent {
             return this;
         }
 
+        /**
+         * 构建
+         *
+         * @return 处理结果
+         */
         public Xi2Event build() {
             return new Xi2Event(bytes, sequenceNumber, shape, bigEndian);
         }
 
         private static final int LOCK_MASK = 0x02;       // LockMask, which is Caps Lock
 
+        /**
+         * 执行card16处理
+         *
+         * @param offset 偏移量
+         * @param value 值
+         */
         private void card16(int offset, int value) {
             if (bigEndian) {
                 bytes[offset] = (byte) (value >> 8);
@@ -525,6 +657,12 @@ public final class Xi2Event implements XEvent {
             }
         }
 
+        /**
+         * 执行card32处理
+         *
+         * @param offset 偏移量
+         * @param value 值
+         */
         private void card32(int offset, int value) {
             if (bigEndian) {
                 bytes[offset] = (byte) (value >> 24);

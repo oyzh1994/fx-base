@@ -166,14 +166,6 @@ public final class DbeExtension implements Extension {
     // Decoding
     // ------------------------------------------------------------------
 
-    /**
-     * Every DBE request, decoded here: the library generates no module for this extension, and the
-     * layouts above are the measured ones rather than the specification's tables.
-     *
-     * <p>The four header bytes are consumed the way every generated reader consumes them - the minor
-     * opcode and the length, both already known to the dispatcher - so the stream is left exactly
-     * where the next request begins.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, X11Input in) throws IOException {
         int minor = minorOpcode & 0xFF;
@@ -280,7 +272,12 @@ public final class DbeExtension implements Extension {
         throw new IllegalArgumentException("unhandled DOUBLE-BUFFER request " + request.getClass());
     }
 
-    /** The server's own version, to every client that asks, whatever it asked for. */
+    /**
+     * The server's own version, to every client that asks, whatever it asked for.
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void handleGetVersion(ClientConnection client, GetVersion request) {
         client.sendReply(new VersionReply(client.sequenceNumber(), MAJOR_VERSION, MINOR_VERSION));
     }
@@ -290,6 +287,10 @@ public final class DbeExtension implements Extension {
      * client's own id so that every core request can draw into it, and remembered as this window's
      * first (or next) buffer. No reply - a client learns the window from
      * {@code GetBackBufferAttributes}.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void handleAllocate(XServer server, ClientConnection client, AllocateBackBuffer request) {
         XResource resource = server.resources().get(request.window());
@@ -321,6 +322,9 @@ public final class DbeExtension implements Extension {
      * buffer of theirs, which is {@code BadBuffer} - this extension's own error, raised for an id
      * that is not a buffer of the requesting client, whether it never was one or belongs to somebody
      * else.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void handleDeallocate(ClientConnection client, DeallocateBackBuffer request) {
         synchronized (this) {
@@ -339,6 +343,10 @@ public final class DbeExtension implements Extension {
      * <p>The whole request is validated before any of it happens, which is measured:
      * {@code SwapBuffers} with two pairs, the second on a window that has no buffers, left the first
      * window's pixels exactly as they were on the reference.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void handleSwap(XServer server, ClientConnection client, SwapBuffers request) {
         List<XWindow> windows = new ArrayList<>(request.swaps().size());
@@ -367,6 +375,10 @@ public final class DbeExtension implements Extension {
      * <p>Written as two copies of the whole surface rather than by exchanging pixel arrays, because
      * the window's store is shared with the compositor, the damage path and {@code NameWindowPixmap}'s
      * view of it: replacing the array would leave every one of them reading the old pixels.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     * @param action 参数
      */
     private void swap(XServer server, XWindow window, int action) {
         List<Buffer> live = liveBuffers(window);
@@ -413,6 +425,10 @@ public final class DbeExtension implements Extension {
      * every visual of that screen (144 of them, and 289 units of reply for one drawable, which is
      * where the flat reading stops adding up), and **for a request that names no drawable at all it
      * answers one section per screen of the display** - measured, and not an empty reply.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void handleGetVisualInfo(XServer server, ClientConnection client,
                                      GetVisualInfo request) {
@@ -441,6 +457,9 @@ public final class DbeExtension implements Extension {
     /**
      * The variable part of a {@code GetVisualInfo} reply: one section per screen, each a count of
      * visuals followed by that many eight byte records.
+     *
+     * @param screens 参数
+     * @param bigEndian bigEndian
      */
     private static byte[] sections(List<Screen> screens, boolean bigEndian) {
         int size = 0;
@@ -472,6 +491,10 @@ public final class DbeExtension implements Extension {
      * a buffer and for one that belongs to somebody else. It does not raise: a client asking about an
      * id it has not allocated is asking a question, and an answer it can read is more use than an
      * error it has to handle.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void handleGetAttributes(XServer server, ClientConnection client,
                                      GetBackBufferAttributes request) {
@@ -485,14 +508,6 @@ public final class DbeExtension implements Extension {
         client.sendReply(new AttributesReply(client.sequenceNumber(), window));
     }
 
-    /**
-     * A resize reallocates a window's buffers and fills them with its background.
-     *
-     * <p>Measured: after the window grew, a reference's buffer follows the new size and reads as the
-     * window's background - not as an error outside its old bounds and not as what it held before.
-     * The pixmap is replaced rather than resized, because a resource's pixels and size are fixed at
-     * allocation; the id the client holds is the same, and every request resolves it again.
-     */
     @Override
     public void windowResized(XServer server, XWindow window, int oldWidth, int oldHeight) {
         if (window.width() == oldWidth && window.height() == oldHeight) {
@@ -512,7 +527,6 @@ public final class DbeExtension implements Extension {
         }
     }
 
-    /** Lets go of a departing client's buffers; the resource table frees the pixels themselves. */
     @Override
     public void clientDisconnected(XServer server, ClientConnection client) {
         synchronized (this) {
@@ -530,6 +544,8 @@ public final class DbeExtension implements Extension {
      * <p>Pruned on the way through: a buffer's pixmap can be freed by a core {@code FreePixmap} rather
      * than by {@code DeallocateBackBufferName}, and a window can be destroyed with buffers on it, so
      * "what this extension remembers" is checked against the resource table instead of trusted.
+     *
+     * @param window 窗口
      */
     private synchronized List<Buffer> liveBuffers(XWindow window) {
         List<Buffer> live = new ArrayList<>(2);
@@ -543,7 +559,13 @@ public final class DbeExtension implements Extension {
         return live;
     }
 
-    /** The copy of a surface this server takes to remember what the front held before a swap. */
+    /**
+     * The copy of a surface this server takes to remember what the front held before a swap.
+     *
+     * @param store 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private static int[] snapshot(Framebuffer store, int width, int height) {
         int[] copy = new int[width * height];
         for (int y = 0; y < height; y++) {
@@ -554,6 +576,14 @@ public final class DbeExtension implements Extension {
         return copy;
     }
 
+    /**
+     * 恢复
+     *
+     * @param pixmap 参数
+     * @param pixels 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private static void restore(XPixmap pixmap, int[] pixels, int width, int height) {
         for (int y = 0; y < Math.min(height, pixmap.height()); y++) {
             for (int x = 0; x < Math.min(width, pixmap.width()); x++) {
@@ -562,11 +592,25 @@ public final class DbeExtension implements Extension {
         }
     }
 
+    /**
+     * 获取bad缓冲区
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private ProtocolException badBuffer(int id) {
         return new ProtocolException((byte) (firstError() + BAD_BUFFER), id,
                 "bad back buffer 0x" + Integer.toHexString(id));
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -577,6 +621,14 @@ public final class DbeExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);

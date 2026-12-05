@@ -56,6 +56,11 @@ class TranslucentWindowTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         // --single-window so the client's windows are on the screen these tests read pixels from.
@@ -64,6 +69,9 @@ class TranslucentWindowTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -71,6 +79,11 @@ class TranslucentWindowTest {
         }
     }
 
+    /**
+     * 执行TranslucentFillsAlphaReachesScreen处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aTranslucentFillsAlphaReachesTheScreen() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -112,6 +125,11 @@ class TranslucentWindowTest {
         }
     }
 
+    /**
+     * 执行Covered窗口ItsOwnPixelsKeepsThem处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aCoveredWindowWithItsOwnPixelsKeepsThem() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -146,6 +164,11 @@ class TranslucentWindowTest {
         }
     }
 
+    /**
+     * 执行Ordinary窗口KeepsItsPixelsToo处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void anOrdinaryWindowKeepsItsPixelsToo() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -188,6 +211,11 @@ class TranslucentWindowTest {
         }
     }
 
+    /**
+     * 执行StoreIs窗口NotScreen处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theStoreIsAWindowAndNotAScreen() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -214,7 +242,11 @@ class TranslucentWindowTest {
     /** The screen's own colour, which is what shows where nothing has been painted. */
     private static final int SCREEN_BACKGROUND = Screen.DEFAULT_BACKGROUND_ARGB;
 
-    /** One channel of a colour, 0..255. */
+    /**
+     * One channel of a colour, 0..255.
+     *
+     * @param argb 参数
+     */
     private static int red(int argb) {
         return (argb >> 16) & 0xFF;
     }
@@ -224,16 +256,32 @@ class TranslucentWindowTest {
     /**
      * Waits for the server to have processed everything sent so far, which a round trip does: the
      * reply to this request cannot come before the requests in front of it have run.
+     *
+     * @param client 客户端
+     * @param window 窗口
      */
     private static void sync(RawXClient client, int window) throws IOException {
         client.geometry(window);
     }
 
-    /** The screen's pixel, which is where the composited result is read from. */
+    /**
+     * The screen's pixel, which is where the composited result is read from.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private static int colorAt(int x, int y) {
         return server.screen().framebuffer().pixel(x, y) | 0xFF000000;
     }
 
+    /**
+     * 等待For颜色
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param expected 参数
+     * @param what 参数
+     */
     private static void waitForColor(int x, int y, int expected, String what) {
         long deadline = System.currentTimeMillis() + 4000;
         int last = 0;
@@ -252,7 +300,9 @@ class TranslucentWindowTest {
         assertEquals(expected, last, what + " (at " + x + "," + y + ")");
     }
 
-    /** This server's 32 bit ARGB visual, from its own list rather than from a hard-coded id. */
+    /**
+     * This server's 32 bit ARGB visual, from its own list rather than from a hard-coded id.
+     */
     private static int alphaVisual() {
         for (VisualInfo visual : server.screen().visuals()) {
             if (visual.hasAlpha()) {

@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 序列查询参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBSequenceSelectParam extends DBScopeBase {
 
@@ -20,6 +20,13 @@ public class DBSequenceSelectParam extends DBScopeBase {
      */
     private String sequenceName;
 
+    /**
+     * 构造DBSequenceSelectParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @param sequenceName sequence名称
+     */
     public DBSequenceSelectParam(String dbName, String schema, String sequenceName) {
         super(dbName, schema);
         this.sequenceName = sequenceName;

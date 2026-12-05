@@ -60,6 +60,11 @@ class KeyboardGrabFocusTest {
     private int first;
     private int second;
 
+    /**
+     * 启动服务端TwoWindows
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndTwoWindows() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -79,6 +84,11 @@ class KeyboardGrabFocusTest {
         quiet();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -108,6 +118,13 @@ class KeyboardGrabFocusTest {
     private record Focus(int type, int window, int detail, int mode) {
     }
 
+    /**
+     * 读取Focus
+     *
+     * @param type 类型
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Focus readFocus(int type) throws Exception {
         byte[] event = client.readEvent();
         assertNotNull(event, type == FOCUS_IN ? "no FocusIn arrived" : "no FocusOut arrived");

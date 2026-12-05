@@ -76,6 +76,11 @@ class AllowEventsTest {
     private int xtest;
     private int window;
 
+    /**
+     * 启动服务端TwoClients
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndTwoClients() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -99,6 +104,9 @@ class AllowEventsTest {
         quiet(application);
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         close(actor);
@@ -106,6 +114,11 @@ class AllowEventsTest {
         server.stop();
     }
 
+    /**
+     * 关闭
+     *
+     * @param client 客户端
+     */
     private void close(RawXClient client) {
         try {
             client.close();
@@ -114,12 +127,26 @@ class AllowEventsTest {
         }
     }
 
+    /**
+     * 断言Nothing
+     *
+     * @param client 客户端
+     * @param type 类型
+     * @param why 参数
+     * @throws Exception 异常
+     */
     private void assertNothing(RawXClient client, int type, String why) throws Exception {
         client.readTimeoutMillis(200);
         assertNull(client.readEvent(type), why);
         client.readTimeoutMillis(5000);
     }
 
+    /**
+     * 执行quiet处理
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private void quiet(RawXClient client) throws Exception {
         client.readTimeoutMillis(200);
         while (client.readEvent() != null) {
@@ -128,7 +155,13 @@ class AllowEventsTest {
         client.readTimeoutMillis(5000);
     }
 
-    /** Arms a button grab on the root - a global shortcut - with the modes spelled out. */
+    /**
+     * Arms a button grab on the root - a global shortcut - with the modes spelled out.
+     *
+     * @param client 客户端
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
+     */
     private void armButtonGrab(RawXClient client, int pointerMode, int keyboardMode)
             throws Exception {
         client.grabButton(client.root(), false, BUTTON, ANY, ANY_MODIFIER, pointerMode,
@@ -137,6 +170,11 @@ class AllowEventsTest {
         client.queryInputFocus();                   // a round trip: the arm is in place afterwards
     }
 
+    /**
+     * 执行press移动Release处理
+     *
+     * @throws Exception 异常
+     */
     private void pressMoveRelease() throws Exception {
         actor.fakeButton(xtest, 1, true);
         actor.fakeMotion(xtest, 220, 220);

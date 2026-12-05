@@ -26,12 +26,28 @@ package com.glavsoft.exceptions;
 @SuppressWarnings("serial")
 public class CommonException extends Exception {
 
+	/**
+	 * 构造CommonException实例
+	 *
+	 * @param exception 异常
+	 */
 	public CommonException(Throwable exception) {
 		super(exception);
 	}
+	/**
+	 * 构造CommonException实例
+	 *
+	 * @param message 消息
+	 * @param exception 异常
+	 */
 	public CommonException(String message, Throwable exception) {
 		super(message, exception);
 	}
+	/**
+	 * 构造CommonException实例
+	 *
+	 * @param message 消息
+	 */
 	public CommonException(String message) {
 		super(message);
 	}

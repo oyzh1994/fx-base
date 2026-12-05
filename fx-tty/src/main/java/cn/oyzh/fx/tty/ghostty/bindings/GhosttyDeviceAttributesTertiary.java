@@ -21,6 +21,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyDeviceAttributesTertiary {
 
+    /**
+     * 构造GhosttyDeviceAttributesTertiary实例
+     */
     GhosttyDeviceAttributesTertiary() {
         // Should not be called directly
     }
@@ -65,6 +68,8 @@ public class GhosttyDeviceAttributesTertiary {
      * {@snippet lang=c :
      * uint32_t unit_id
      * }
+     *
+     * @param struct 参数
      */
     public static int unit_id(MemorySegment struct) {
         return struct.get(unit_id$LAYOUT, unit_id$OFFSET);
@@ -75,6 +80,9 @@ public class GhosttyDeviceAttributesTertiary {
      * {@snippet lang=c :
      * uint32_t unit_id
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void unit_id(MemorySegment struct, int fieldValue) {
         struct.set(unit_id$LAYOUT, unit_id$OFFSET, fieldValue);
@@ -83,6 +91,9 @@ public class GhosttyDeviceAttributesTertiary {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -95,6 +106,8 @@ public class GhosttyDeviceAttributesTertiary {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -103,6 +116,9 @@ public class GhosttyDeviceAttributesTertiary {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -111,6 +127,10 @@ public class GhosttyDeviceAttributesTertiary {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -119,6 +139,11 @@ public class GhosttyDeviceAttributesTertiary {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

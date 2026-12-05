@@ -4,6 +4,12 @@ import java.util.Objects;
 import java.util.regex.MatchResult;
 
 record ActiveLink(TerminalLink terminalLink, Selection selection, Runnable action) {
+    /**
+     * 判断是否same目标
+     *
+     * @param other 参数
+     * @return 是否满足条件
+     */
     boolean sameTarget(ActiveLink other) {
         if (other == null || !selection.equals(other.selection)) {
             return false;
@@ -19,6 +25,13 @@ record ActiveLink(TerminalLink terminalLink, Selection selection, Runnable actio
         };
     }
 
+    /**
+     * 判断是否sameMatch
+     *
+     * @param match 参数
+     * @param other 参数
+     * @return 是否满足条件
+     */
     private static boolean sameMatch(MatchResult match, MatchResult other) {
         if (match.groupCount() != other.groupCount()) {
             return false;

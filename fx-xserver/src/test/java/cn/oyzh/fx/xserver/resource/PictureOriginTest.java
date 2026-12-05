@@ -32,11 +32,28 @@ class PictureOriginTest {
 
     private static final int ROOT = 900;
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     private static Screen screen() {
         VisualInfo visual = VisualInfo.trueColor24(0x200);
         return new Screen(0, ROOT, ROOT, List.of(visual), 24, visual.id());
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         XWindow window = new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
@@ -48,6 +65,9 @@ class PictureOriginTest {
     /**
      * A picture over a window, as {@code CreatePicture} builds one: on the window's own store, in the
      * window's own coordinates (B5).
+     *
+     * @param screen 参数
+     * @param window 窗口
      */
     private static Picture picture(Screen screen, XWindow window) {
         return new Picture(9, null, window,
@@ -55,6 +75,9 @@ class PictureOriginTest {
                 0, 0, window);
     }
 
+    /**
+     * 执行PictureIsAddressedInWindowsOwnCoordinates处理
+     */
     @Test
     void aPictureIsAddressedInTheWindowsOwnCoordinates() {
         Screen screen = screen();
@@ -74,6 +97,9 @@ class PictureOriginTest {
         assertEquals(0xFF445566, contents.pixelAt(304, 129), "and at its far corner");
     }
 
+    /**
+     * 执行PictureOver窗口Never地址列表Screen处理
+     */
     @Test
     void aPictureOverAWindowNeverAddressesTheScreen() {
         Screen screen = screen();

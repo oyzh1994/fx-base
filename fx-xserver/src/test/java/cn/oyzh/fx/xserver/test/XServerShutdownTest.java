@@ -33,6 +33,11 @@ class XServerShutdownTest {
     /** How long the tests give a client to close itself, well inside the five second socket timeout. */
     private static final int GRACE_MILLIS = 300;
 
+    /**
+     * 将closing窗口AsksClients转换为CloseThenDisconnectsThem
+     *
+     * @throws Exception 异常
+     */
     @Test
     void closingTheWindowAsksTheClientsToCloseAndThenDisconnectsThem() throws Exception {
         TestServer server = new TestServer(97);
@@ -65,6 +70,11 @@ class XServerShutdownTest {
         }
     }
 
+    /**
+     * 将stopping服务端AsksClients转换为CloseBeforeItCutsThemOff
+     *
+     * @throws Exception 异常
+     */
     @Test
     void stoppingTheServerAsksTheClientsToCloseBeforeItCutsThemOff() throws Exception {
         // The stop path, not the window-close one: Ctrl-C, a signal, the control port - a server that
@@ -106,6 +116,11 @@ class XServerShutdownTest {
         }
     }
 
+    /**
+     * 执行DisplayLoopEndsWhen服务端Does处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theDisplayLoopEndsWhenTheServerDoes() throws Exception {
         // `Main` waits for this thread and then ends the process - which is what the macOS Quit
@@ -125,6 +140,11 @@ class XServerShutdownTest {
         }
     }
 
+    /**
+     * 将客户端ThatDoesNotWant转换为BeToldIsJustDisconnected
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aClientThatDoesNotWantToBeToldIsJustDisconnected() throws Exception {
         TestServer server = new TestServer(94);
@@ -144,6 +164,11 @@ class XServerShutdownTest {
         }
     }
 
+    /**
+     * 执行no客户端MeansNoFramesUntilOneConnectsAgain处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void noClientMeansNoFramesUntilOneConnectsAgain() throws Exception {
         TestServer server = new TestServer(93);
@@ -185,6 +210,12 @@ class XServerShutdownTest {
         /** The display loop, which is what an entry point that quits the process waits for. */
         final Thread loop;
 
+        /**
+         * 构造TestServer实例
+         *
+         * @param display 参数
+         * @throws Exception 异常
+         */
         TestServer(int display) throws Exception {
             this.display = display;
             // Single window mode: these tests are about the semantics of the one shared window -
@@ -197,6 +228,9 @@ class XServerShutdownTest {
             this.loop = xserver.startEventLoop();
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             xserver.stop();
         }
@@ -239,6 +273,13 @@ class XServerShutdownTest {
         }
     }
 
+    /**
+     * 等待Until
+     *
+     * @param condition 条件
+     * @param message 消息
+     * @throws InterruptedException 异常
+     */
     private static void waitUntil(BooleanSupplier condition, String message) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {

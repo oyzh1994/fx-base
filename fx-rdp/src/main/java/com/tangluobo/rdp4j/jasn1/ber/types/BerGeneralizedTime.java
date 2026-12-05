@@ -22,13 +22,26 @@ public class BerGeneralizedTime extends BerVisibleString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.GENERALIZED_TIME_TAG);
 
+    /**
+     * 构造BerGeneralizedTime实例
+     */
     public BerGeneralizedTime() {
     }
 
+    /**
+     * 构造BerGeneralizedTime实例
+     *
+     * @param value 值
+     */
     public BerGeneralizedTime(byte[] value) {
         super(value);
     }
 
+    /**
+     * 构造BerGeneralizedTime实例
+     *
+     * @param valueAsString 值As字符串
+     */
     public BerGeneralizedTime(String valueAsString) {
         super(valueAsString);
     }
@@ -71,6 +84,12 @@ public class BerGeneralizedTime extends BerVisibleString {
 
     private final static Pattern generalizedTimePattern = Pattern.compile(GENERALIZED_TIME_PATTERN);
 
+    /**
+     * 作为Calendar
+     *
+     * @return 处理结果
+     * @throws ParseException 异常
+     */
     Calendar asCalendar() throws ParseException {
 
         Matcher matcher = generalizedTimePattern.matcher(toString());
@@ -131,6 +150,12 @@ public class BerGeneralizedTime extends BerVisibleString {
         return calendar;
     }
 
+    /**
+     * 作为日期
+     *
+     * @return 处理结果
+     * @throws ParseException 异常
+     */
     Date asDate() throws ParseException {
         return asCalendar().getTime();
     }

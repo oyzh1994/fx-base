@@ -26,6 +26,11 @@ public final class GhosttyTerminalDemo extends Application {
         view.requestFocus();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }

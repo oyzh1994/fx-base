@@ -36,6 +36,12 @@ public final class Keys {
     private static final int ESCAPE = 0xFF1B;
     private static final int DELETE = 0xFFFF;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: Keys <host> <port> [--delay ms] <text>");
@@ -95,7 +101,11 @@ public final class Keys {
         }
     }
 
-    /** The keysym a character stands for: its own code, or the control key it names. */
+    /**
+     * The keysym a character stands for: its own code, or the control key it names.
+     *
+     * @param c 参数
+     */
     private static int keysymFor(char c) {
         return switch (c) {
             case '\n', '\r' -> RETURN;
@@ -107,7 +117,13 @@ public final class Keys {
         };
     }
 
-    /** The first keycode whose unshifted keysym is the wanted one, or 0 when the keyboard has none. */
+    /**
+     * The first keycode whose unshifted keysym is the wanted one, or 0 when the keyboard has none.
+     *
+     * @param keysyms 参数
+     * @param perKeycode perKeycode
+     * @param wanted 参数
+     */
     private static int keycodeFor(int[] keysyms, int perKeycode, int wanted) {
         for (int keycode = Keymap.MIN_KEYCODE; keycode < Keymap.MIN_KEYCODE + Keymap.SPAN; keycode++) {
             int at = (keycode - Keymap.MIN_KEYCODE) * perKeycode;
@@ -120,12 +136,25 @@ public final class Keys {
         return 0;
     }
 
-    /** True when the wanted keysym sits above the first level, i.e. the key needs Shift. */
+    /**
+     * True when the wanted keysym sits above the first level, i.e. the key needs Shift.
+     *
+     * @param keysyms 参数
+     * @param perKeycode perKeycode
+     * @param keycode 参数
+     * @param wanted 参数
+     */
     private static boolean shifted(int[] keysyms, int perKeycode, int keycode, int wanted) {
         int at = (keycode - Keymap.MIN_KEYCODE) * perKeycode;
         return perKeycode > 1 && keysyms[at] != wanted && keysyms[at + 1] == wanted;
     }
 
+    /**
+     * 获取describe
+     *
+     * @param c 参数
+     * @return 结果字符串
+     */
     private static String describe(char c) {
         return c < 0x20 || c > 0x7E ? String.format("U+%04X", (int) c) : "'" + c + "'";
     }
@@ -140,6 +169,9 @@ public final class Keys {
         static final int SPAN = 248;
     }
 
+    /**
+     * 构造Keys实例
+     */
     private Keys() {
     }
 }

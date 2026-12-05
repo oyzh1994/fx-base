@@ -111,41 +111,88 @@ public final class XGC extends XResource {
      */
     private VisualInfo visual;
 
+    /**
+     * 构造XGC实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     */
     public XGC(int id, ClientConnection owner, Screen screen) {
         this(id, owner, screen, screen == null ? null : screen.rootVisual());
     }
 
+    /**
+     * 构造XGC实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     * @param visual 参数
+     */
     public XGC(int id, ClientConnection owner, Screen screen, VisualInfo visual) {
         super(id, CLASS_GC, owner);
         this.screen = screen;
         this.visual = visual != null ? visual : screen == null ? null : screen.rootVisual();
     }
 
-    /** The visual this context's pixel values are converted in. */
+    /**
+     * The visual this context's pixel values are converted in.
+     */
     public VisualInfo visual() {
         return visual;
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
+    /**
+     * 获取function
+     *
+     * @return 处理结果
+     */
     public int function() {
         return function;
     }
 
+    /**
+     * 设置Function
+     *
+     * @param function 参数
+     */
     public void setFunction(int function) {
         this.function = function;
     }
 
+    /**
+     * 获取planeMask
+     *
+     * @return 处理结果
+     */
     public int planeMask() {
         return planeMask;
     }
 
+    /**
+     * 设置PlaneMask
+     *
+     * @param planeMask planeMask
+     */
     public void setPlaneMask(int planeMask) {
         this.planeMask = planeMask;
     }
 
+    /**
+     * 获取foreground
+     *
+     * @return 处理结果
+     */
     public int foreground() {
         return foreground;
     }
@@ -154,205 +201,454 @@ public final class XGC extends XResource {
      * Takes a pixel value in the visual the GC will be used with. A GC is not bound to a visual,
      * so the screen's default visual does the conversion; that is exact for the TrueColor visuals
      * every modern client uses.
+     *
+     * @param foreground 参数
      */
     public void setForeground(int foreground) {
         this.foreground = convert(foreground);
     }
 
+    /**
+     * 设置ForegroundArgb
+     *
+     * @param argb 参数
+     */
     public void setForegroundArgb(int argb) {
         this.foreground = argb;
     }
 
+    /**
+     * 获取background
+     *
+     * @return 处理结果
+     */
     public int background() {
         return background;
     }
 
+    /**
+     * 设置Background
+     *
+     * @param background 参数
+     */
     public void setBackground(int background) {
         this.background = convert(background);
     }
 
+    /**
+     * 设置BackgroundArgb
+     *
+     * @param argb 参数
+     */
     public void setBackgroundArgb(int argb) {
         this.background = argb;
     }
 
+    /**
+     * 转换
+     *
+     * @param pixel 参数
+     * @return 处理结果
+     */
     private int convert(int pixel) {
         return visual == null ? 0xFF000000 | pixel : visual.toArgb(pixel);
     }
 
+    /**
+     * 获取行宽度
+     *
+     * @return 处理结果
+     */
     public int lineWidth() {
         return lineWidth;
     }
 
+    /**
+     * 设置行宽度
+     *
+     * @param lineWidth 行宽度
+     */
     public void setLineWidth(int lineWidth) {
         this.lineWidth = Math.max(0, lineWidth);
     }
 
+    /**
+     * 获取行Style
+     *
+     * @return 处理结果
+     */
     public int lineStyle() {
         return lineStyle;
     }
 
+    /**
+     * 设置行Style
+     *
+     * @param lineStyle 行Style
+     */
     public void setLineStyle(int lineStyle) {
         this.lineStyle = lineStyle;
     }
 
+    /**
+     * 获取capStyle
+     *
+     * @return 处理结果
+     */
     public int capStyle() {
         return capStyle;
     }
 
+    /**
+     * 设置CapStyle
+     *
+     * @param capStyle capStyle
+     */
     public void setCapStyle(int capStyle) {
         this.capStyle = capStyle;
     }
 
+    /**
+     * 拼接Style
+     *
+     * @return 处理结果
+     */
     public int joinStyle() {
         return joinStyle;
     }
 
+    /**
+     * 设置JoinStyle
+     *
+     * @param joinStyle joinStyle
+     */
     public void setJoinStyle(int joinStyle) {
         this.joinStyle = joinStyle;
     }
 
+    /**
+     * 获取fillStyle
+     *
+     * @return 处理结果
+     */
     public int fillStyle() {
         return fillStyle;
     }
 
+    /**
+     * 设置FillStyle
+     *
+     * @param fillStyle fillStyle
+     */
     public void setFillStyle(int fillStyle) {
         this.fillStyle = fillStyle;
     }
 
+    /**
+     * 获取fill规则
+     *
+     * @return 处理结果
+     */
     public int fillRule() {
         return fillRule;
     }
 
+    /**
+     * 设置Fill规则
+     *
+     * @param fillRule fill规则
+     */
     public void setFillRule(int fillRule) {
         this.fillRule = fillRule;
     }
 
+    /**
+     * 获取arc模式
+     *
+     * @return 处理结果
+     */
     public int arcMode() {
         return arcMode;
     }
 
+    /**
+     * 设置Arc模式
+     *
+     * @param arcMode arc模式
+     */
     public void setArcMode(int arcMode) {
         this.arcMode = arcMode;
     }
 
+    /**
+     * 获取tileStipple原始值X
+     *
+     * @return 处理结果
+     */
     public int tileStippleOriginX() {
         return tileStippleOriginX;
     }
 
+    /**
+     * 设置TileStipple原始值X
+     *
+     * @param value 值
+     */
     public void setTileStippleOriginX(int value) {
         this.tileStippleOriginX = value;
     }
 
+    /**
+     * 获取tileStipple原始值Y
+     *
+     * @return 处理结果
+     */
     public int tileStippleOriginY() {
         return tileStippleOriginY;
     }
 
+    /**
+     * 设置TileStipple原始值Y
+     *
+     * @param value 值
+     */
     public void setTileStippleOriginY(int value) {
         this.tileStippleOriginY = value;
     }
 
+    /**
+     * 获取stipple原始值X
+     *
+     * @return 处理结果
+     */
     public int stippleOriginX() {
         return stippleOriginX;
     }
 
+    /**
+     * 设置Stipple原始值X
+     *
+     * @param value 值
+     */
     public void setStippleOriginX(int value) {
         this.stippleOriginX = value;
     }
 
+    /**
+     * 获取stipple原始值Y
+     *
+     * @return 处理结果
+     */
     public int stippleOriginY() {
         return stippleOriginY;
     }
 
+    /**
+     * 设置Stipple原始值Y
+     *
+     * @param value 值
+     */
     public void setStippleOriginY(int value) {
         this.stippleOriginY = value;
     }
 
+    /**
+     * 获取clip原始值X
+     *
+     * @return 处理结果
+     */
     public int clipOriginX() {
         return clipOriginX;
     }
 
+    /**
+     * 设置Clip原始值X
+     *
+     * @param value 值
+     */
     public void setClipOriginX(int value) {
         this.clipOriginX = value;
     }
 
+    /**
+     * 获取clip原始值Y
+     *
+     * @return 处理结果
+     */
     public int clipOriginY() {
         return clipOriginY;
     }
 
+    /**
+     * 设置Clip原始值Y
+     *
+     * @param value 值
+     */
     public void setClipOriginY(int value) {
         this.clipOriginY = value;
     }
 
+    /**
+     * 获取dash偏移量
+     *
+     * @return 处理结果
+     */
     public int dashOffset() {
         return dashOffset;
     }
 
+    /**
+     * 设置Dash偏移量
+     *
+     * @param dashOffset dash偏移量
+     */
     public void setDashOffset(int dashOffset) {
         this.dashOffset = dashOffset;
     }
 
+    /**
+     * 获取dashes
+     *
+     * @return 结果集合
+     */
     public byte[] dashes() {
         return dashes;
     }
 
+    /**
+     * 设置Dashes
+     *
+     * @param dashes 参数
+     */
     public void setDashes(byte[] dashes) {
         this.dashes = dashes;
     }
 
+    /**
+     * 获取subwindow模式
+     *
+     * @return 处理结果
+     */
     public int subwindowMode() {
         return subwindowMode;
     }
 
+    /**
+     * 设置Subwindow模式
+     *
+     * @param subwindowMode subwindow模式
+     */
     public void setSubwindowMode(int subwindowMode) {
         this.subwindowMode = subwindowMode;
     }
 
+    /**
+     * 判断是否graphicsExposures
+     *
+     * @return 是否满足条件
+     */
     public boolean graphicsExposures() {
         return graphicsExposures;
     }
 
+    /**
+     * 设置GraphicsExposures
+     *
+     * @param graphicsExposures graphicsExposures
+     */
     public void setGraphicsExposures(boolean graphicsExposures) {
         this.graphicsExposures = graphicsExposures;
     }
 
+    /**
+     * 获取字体
+     *
+     * @return 处理结果
+     */
     public XFont font() {
         return font;
     }
 
+    /**
+     * 设置字体
+     *
+     * @param font 字体
+     */
     public void setFont(XFont font) {
         this.font = font;
     }
 
+    /**
+     * 获取tile
+     *
+     * @return 处理结果
+     */
     public XResource tile() {
         return tile;
     }
 
+    /**
+     * 设置Tile
+     *
+     * @param tile 参数
+     */
     public void setTile(XResource tile) {
         this.tile = tile;
     }
 
+    /**
+     * 获取stipple
+     *
+     * @return 处理结果
+     */
     public XResource stipple() {
         return stipple;
     }
 
+    /**
+     * 设置Stipple
+     *
+     * @param stipple 参数
+     */
     public void setStipple(XResource stipple) {
         this.stipple = stipple;
     }
 
+    /**
+     * 获取clipMask
+     *
+     * @return 处理结果
+     */
     public XResource clipMask() {
         return clipMask;
     }
 
+    /**
+     * 设置ClipMask
+     *
+     * @param clipMask clipMask
+     */
     public void setClipMask(XResource clipMask) {
         this.clipMask = clipMask;
         this.clipByRectangles = false;
         this.clipRectangles = new ArrayList<>();
     }
 
+    /**
+     * 获取clipRectangles
+     *
+     * @return 结果集合
+     */
     public List<Rectangle2> clipRectangles() {
         return clipRectangles;
     }
 
+    /**
+     * 设置ClipRectangles
+     *
+     * @param rectangles 参数
+     * @param ordering 参数
+     */
     public void setClipRectangles(List<Rectangle2> rectangles, int ordering) {
         this.clipRectangles = rectangles;
         this.clipOrdering = ordering;
@@ -360,10 +656,20 @@ public final class XGC extends XResource {
         this.clipMask = null;
     }
 
+    /**
+     * 判断是否为ClipByRectangles
+     *
+     * @return 是否满足条件
+     */
     public boolean isClipByRectangles() {
         return clipByRectangles;
     }
 
+    /**
+     * 获取clipOrdering
+     *
+     * @return 处理结果
+     */
     public int clipOrdering() {
         return clipOrdering;
     }

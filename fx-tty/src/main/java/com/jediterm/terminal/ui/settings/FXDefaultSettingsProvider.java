@@ -10,6 +10,11 @@ public class FXDefaultSettingsProvider extends DefaultSettingsProvider {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
+    /**
+     * 获取FX终端字体
+     *
+     * @return 获取到的FX终端字体
+     */
     public Font getFXTerminalFont() {
 //        String fontName;
 //        if (OSUtil.isWindows()) {

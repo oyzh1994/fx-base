@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.DBView;
  * 视图修改参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBViewAlertParam<T extends DBView> extends DBViewCreateParam<T> {
 

@@ -31,6 +31,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ZModemSendTest {
 
+    /**
+     * 执行checksum错误DoesNotReprocess前一个数据包处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void checksumErrorDoesNotReprocessPreviousPacket() throws Exception {
         Path file = Files.createTempFile("zmodem-send-", ".bin");
@@ -75,6 +80,11 @@ public class ZModemSendTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 将repositions转换为Absolute偏移量WhenRetransmitting
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void repositionsToAbsoluteOffsetWhenRetransmitting() throws Exception {
         Path file = Files.createTempFile("zmodem-send-retransmit-", ".bin");
@@ -108,6 +118,11 @@ public class ZModemSendTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 执行duplicateZrinitDoesNotCloseActive文件处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void duplicateZrinitDoesNotCloseActiveFile() throws Exception {
         Path file = Files.createTempFile("zmodem-send-duplicate-zrinit-", ".bin");
@@ -155,6 +170,11 @@ public class ZModemSendTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 执行runtimeFailureSendsCancelSequence处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void runtimeFailureSendsCancelSequence() throws Exception {
         Path file = Files.createTempFile("zmodem-send-cancel-", ".bin");
@@ -185,6 +205,11 @@ public class ZModemSendTest {
         throw new AssertionError("runtime failure was not propagated");
     }
 
+    /**
+     * 执行ignoresDuplicateAckAfterEof处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void ignoresDuplicateAckAfterEof() throws Exception {
         Path file = Files.createTempFile("zmodem-send-duplicate-ack-", ".bin");
@@ -216,6 +241,11 @@ public class ZModemSendTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 执行sendsFinishSequenceWithoutWaitingForReceiver处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sendsFinishSequenceWithoutWaitingForReceiver() throws Exception {
         Path file = Files.createTempFile("zmodem-send-finish-", ".bin");
@@ -238,12 +268,25 @@ public class ZModemSendTest {
         Files.deleteIfExists(file);
     }
 
+    /**
+     * 获取数据包字节数组
+     *
+     * @param packet 数据包
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] packetBytes(ZMPacket packet) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         new ZMPacketOutputStream(output).write(packet);
         return output.toByteArray();
     }
 
+    /**
+     * 获取concat
+     *
+     * @param parts 参数
+     * @return 结果集合
+     */
     private static byte[] concat(byte[]... parts) {
         int length = 0;
         for (byte[] part : parts) {
@@ -258,6 +301,12 @@ public class ZModemSendTest {
         return result;
     }
 
+    /**
+     * 判断是否endsCancel
+     *
+     * @param data 数据
+     * @return 是否满足条件
+     */
     private static boolean endsWithCancel(byte[] data) {
         byte[] cancel = packetBytesUnchecked(new Cancel());
         if (data.length < cancel.length) {
@@ -271,6 +320,12 @@ public class ZModemSendTest {
         return true;
     }
 
+    /**
+     * 获取数据包字节数组Unchecked
+     *
+     * @param packet 数据包
+     * @return 结果集合
+     */
     private static byte[] packetBytesUnchecked(ZMPacket packet) {
         try {
             return packetBytes(packet);

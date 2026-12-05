@@ -6,7 +6,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * SQLite 数据库 SVG 图标控件
  *
  * @author oyzh
- * @since 2025-11-04
+ * @since 2026-11-03
  */
 public class SqliteSVGGlyph extends SVGGlyph {
 

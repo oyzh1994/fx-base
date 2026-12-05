@@ -18,58 +18,129 @@ public class TSRequest implements BerPayload {
 	private Integer errorCode = null;
 	private byte[] clientNonce = null;
 
+	/**
+	 * 构造TSRequest实例
+	 *
+	 * @param negoData nego数据
+	 */
 	public TSRequest(byte[] negoData) {
 		this.negoData = negoData;
 	}
 
+	/**
+	 * 获取版本
+	 *
+	 * @return 获取到的版本
+	 */
 	public int getVersion() {
 		return version;
 	}
 
+	/**
+	 * 设置版本
+	 *
+	 * @param version 版本
+	 */
 	public void setVersion(int version) {
 		this.version = version;
 	}
 
+	/**
+	 * 获取Nego数据
+	 *
+	 * @return 获取到的Nego数据
+	 */
 	public byte[] getNegoData() {
 		return negoData;
 	}
 
+	/**
+	 * 设置Nego数据
+	 *
+	 * @param negoData nego数据
+	 */
 	public void setNegoData(byte[] negoData) {
 		this.negoData = negoData;
 	}
 
+	/**
+	 * 获取Auth信息
+	 *
+	 * @return 获取到的Auth信息
+	 */
 	public byte[] getAuthInfo() {
 		return authInfo;
 	}
 
+	/**
+	 * 设置Auth信息
+	 *
+	 * @param authInfo auth信息
+	 */
 	public void setAuthInfo(byte[] authInfo) {
 		this.authInfo = authInfo;
 	}
 
+	/**
+	 * 获取Pub键Auth
+	 *
+	 * @return 获取到的Pub键Auth
+	 */
 	public byte[] getPubKeyAuth() {
 		return pubKeyAuth;
 	}
 
+	/**
+	 * 设置Pub键Auth
+	 *
+	 * @param pubKeyAuth pub键Auth
+	 */
 	public void setPubKeyAuth(byte[] pubKeyAuth) {
 		this.pubKeyAuth = pubKeyAuth;
 	}
 
+	/**
+	 * 获取错误代码
+	 *
+	 * @return 获取到的错误代码
+	 */
 	public Integer getErrorCode() {
 		return errorCode;
 	}
 
+	/**
+	 * 设置错误代码
+	 *
+	 * @param errorCode 错误代码
+	 */
 	public void setErrorCode(Integer errorCode) {
 		this.errorCode = errorCode;
 	}
 
+	/**
+	 * 获取客户端Nonce
+	 *
+	 * @return 获取到的客户端Nonce
+	 */
 	public byte[] getClientNonce() {
 		return clientNonce;
 	}
 
+	/**
+	 * 设置客户端Nonce
+	 *
+	 * @param clientNonce 客户端Nonce
+	 */
 	public void setClientNonce(byte[] clientNonce) {
 		this.clientNonce = clientNonce;
 	}
 
+	/**
+	 * 读取
+	 *
+	 * @param type 类型
+	 * @throws IOException 异常
+	 */
 	public void read(BerType type) throws IOException {
 		BerSequence seq = (BerSequence) type;
 		BerInteger errBer = seq.get(BerInteger.class, 4);

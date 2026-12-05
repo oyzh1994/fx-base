@@ -32,10 +32,46 @@ import com.glavsoft.transport.Transport;
  * Interface for sending repaint event from worker thread to GUI thread
  */
 public interface IRepaintController extends IChangeSettingsListener {
+	/**
+	 * 执行repaintBitmap处理
+	 *
+	 * @param rect 参数
+	 */
 	void repaintBitmap(FramebufferUpdateRectangle rect);
+	/**
+	 * 执行repaintBitmap处理
+	 *
+	 * @param x 参数
+	 * @param y 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 */
 	void repaintBitmap(int x, int y, int width, int height);
+	/**
+	 * 执行repaintCursor处理
+	 */
 	void repaintCursor();
+	/**
+	 * 更新Cursor位置
+	 *
+	 * @param x 参数
+	 * @param y 参数
+	 */
 	void updateCursorPosition(short x, short y);
+	/**
+	 * 创建渲染器
+	 *
+	 * @param transport 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param pixelFormat pixel格式
+	 * @return 处理结果
+	 */
 	Renderer createRenderer(Transport transport, int width, int height, PixelFormat pixelFormat);
+	/**
+	 * 设置Pixel格式
+	 *
+	 * @param pixelFormat pixel格式
+	 */
 	void setPixelFormat(PixelFormat pixelFormat);
 }

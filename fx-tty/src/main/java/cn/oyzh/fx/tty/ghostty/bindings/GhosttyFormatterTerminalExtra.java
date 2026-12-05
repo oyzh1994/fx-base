@@ -28,6 +28,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyFormatterTerminalExtra {
 
+    /**
+     * 构造GhosttyFormatterTerminalExtra实例
+     */
     GhosttyFormatterTerminalExtra() {
         // Should not be called directly
     }
@@ -80,6 +83,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -90,6 +95,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -124,6 +132,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool palette
      * }
+     *
+     * @param struct 参数
      */
     public static boolean palette(MemorySegment struct) {
         return struct.get(palette$LAYOUT, palette$OFFSET);
@@ -134,6 +144,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool palette
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void palette(MemorySegment struct, boolean fieldValue) {
         struct.set(palette$LAYOUT, palette$OFFSET, fieldValue);
@@ -168,6 +181,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool modes
      * }
+     *
+     * @param struct 参数
      */
     public static boolean modes(MemorySegment struct) {
         return struct.get(modes$LAYOUT, modes$OFFSET);
@@ -178,6 +193,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool modes
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void modes(MemorySegment struct, boolean fieldValue) {
         struct.set(modes$LAYOUT, modes$OFFSET, fieldValue);
@@ -212,6 +230,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool scrolling_region
      * }
+     *
+     * @param struct 参数
      */
     public static boolean scrolling_region(MemorySegment struct) {
         return struct.get(scrolling_region$LAYOUT, scrolling_region$OFFSET);
@@ -222,6 +242,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool scrolling_region
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void scrolling_region(MemorySegment struct, boolean fieldValue) {
         struct.set(scrolling_region$LAYOUT, scrolling_region$OFFSET, fieldValue);
@@ -256,6 +279,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool tabstops
      * }
+     *
+     * @param struct 参数
      */
     public static boolean tabstops(MemorySegment struct) {
         return struct.get(tabstops$LAYOUT, tabstops$OFFSET);
@@ -266,6 +291,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool tabstops
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void tabstops(MemorySegment struct, boolean fieldValue) {
         struct.set(tabstops$LAYOUT, tabstops$OFFSET, fieldValue);
@@ -300,6 +328,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool pwd
      * }
+     *
+     * @param struct 参数
      */
     public static boolean pwd(MemorySegment struct) {
         return struct.get(pwd$LAYOUT, pwd$OFFSET);
@@ -310,6 +340,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool pwd
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void pwd(MemorySegment struct, boolean fieldValue) {
         struct.set(pwd$LAYOUT, pwd$OFFSET, fieldValue);
@@ -344,6 +377,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool keyboard
      * }
+     *
+     * @param struct 参数
      */
     public static boolean keyboard(MemorySegment struct) {
         return struct.get(keyboard$LAYOUT, keyboard$OFFSET);
@@ -354,6 +389,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * _Bool keyboard
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void keyboard(MemorySegment struct, boolean fieldValue) {
         struct.set(keyboard$LAYOUT, keyboard$OFFSET, fieldValue);
@@ -388,6 +426,8 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * GhosttyFormatterScreenExtra screen
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment screen(MemorySegment struct) {
         return struct.asSlice(screen$OFFSET, screen$LAYOUT.byteSize());
@@ -398,6 +438,9 @@ public class GhosttyFormatterTerminalExtra {
      * {@snippet lang=c :
      * GhosttyFormatterScreenExtra screen
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void screen(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, screen$OFFSET, screen$LAYOUT.byteSize());
@@ -406,6 +449,9 @@ public class GhosttyFormatterTerminalExtra {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -418,6 +464,8 @@ public class GhosttyFormatterTerminalExtra {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -426,6 +474,9 @@ public class GhosttyFormatterTerminalExtra {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -434,6 +485,10 @@ public class GhosttyFormatterTerminalExtra {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -442,6 +497,11 @@ public class GhosttyFormatterTerminalExtra {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

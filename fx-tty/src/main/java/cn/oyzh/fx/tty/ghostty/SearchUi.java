@@ -63,6 +63,17 @@ final class SearchUi {
     private TerminalSession.SearchSnapshot snapshot = TerminalSession.SearchSnapshot.empty();
     private long lastProgress;
 
+    /**
+     * 构造SearchUi实例
+     *
+     * @param terminalSession 终端会话
+     * @param font 字体
+     * @param searchPromptText searchPrompt文本
+     * @param terminalWidth 终端宽度
+     * @param matchSelected matchSelected
+     * @param render 参数
+     * @param closeAction closeAction
+     */
     SearchUi(
             TerminalSession terminalSession,
             ObjectProperty<Font> font,
@@ -134,50 +145,110 @@ final class SearchUi {
         close.setOnMousePrimaryClicked(event -> this.closeAction.run());
     }
 
+    /**
+     * 创建下一个Button
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createNextButton() {
         return new Down1SVGGlyph();
     }
 
+    /**
+     * 创建前一个Button
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createPreviousButton() {
         return new Up1SVGGlyph();
     }
 
+    /**
+     * 创建CloseButton
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createCloseButton() {
         return new CloseSVGGlyph();
     }
 
+    /**
+     * 获取视图
+     *
+     * @return 处理结果
+     */
     HBox view() {
         return view;
     }
 
+    /**
+     * 判断是否visible
+     *
+     * @return 是否满足条件
+     */
     boolean visible() {
         return view.isVisible();
     }
 
+    /**
+     * 判断是否字段Focused
+     *
+     * @return 是否满足条件
+     */
     boolean fieldFocused() {
         return visible() && field.getScene() != null && field.getScene().getFocusOwner() == field;
     }
 
+    /**
+     * 获取结果
+     *
+     * @return 处理结果
+     */
     TerminalSession.SearchResult result() {
         return snapshot.result();
     }
 
+    /**
+     * 获取selectedMatch
+     *
+     * @return 处理结果
+     */
     int selectedMatch() {
         return snapshot.highlightedMatch();
     }
 
+    /**
+     * 获取selected索引
+     *
+     * @return 处理结果
+     */
     int selectedIndex() {
         return snapshot.selectedIndex();
     }
 
+    /**
+     * 匹配数量
+     *
+     * @return 处理结果
+     */
     int matchCount() {
         return snapshot.totalMatches();
     }
 
+    /**
+     * 获取文本
+     *
+     * @return 结果字符串
+     */
     String text() {
         return field.getText();
     }
 
+    /**
+     * 打开
+     *
+     * @param query 查询
+     */
     void open(String query) {
         var wasVisible = visible();
         view.setVisible(true);
@@ -191,11 +262,17 @@ final class SearchUi {
         }
     }
 
+    /**
+     * 关闭
+     */
     void close() {
         view.setVisible(false);
         cancel();
     }
 
+    /**
+     * 执行cancel处理
+     */
     void cancel() {
         if (!Platform.isFxApplicationThread()) {
             Platform.runLater(this::cancel);
@@ -208,6 +285,9 @@ final class SearchUi {
         count.setText("");
     }
 
+    /**
+     * 启动Search
+     */
     private void startSearch() {
         if (!visible()) {
             return;
@@ -216,6 +296,9 @@ final class SearchUi {
         refresh();
     }
 
+    /**
+     * 刷新
+     */
     void refresh() {
         if (visible()) {
             refreshResults();
@@ -223,6 +306,11 @@ final class SearchUi {
         }
     }
 
+    /**
+     * 刷新Results
+     *
+     * @return 是否满足条件
+     */
     boolean refreshResults() {
         if (!visible()) {
             return false;
@@ -235,6 +323,9 @@ final class SearchUi {
         return changed;
     }
 
+    /**
+     * 更新数量
+     */
     private void updateCount() {
         if (field.getText().isEmpty()) {
             count.setText("");
@@ -248,14 +339,30 @@ final class SearchUi {
         count.setText((selected < 0 ? 1 : selected + 1) + " of " + snapshot.totalMatches());
     }
 
+    /**
+     * 查询下一个
+     *
+     * @return 是否满足条件
+     */
     boolean selectNext() {
         return selectMatch(true);
     }
 
+    /**
+     * 查询前一个
+     *
+     * @return 是否满足条件
+     */
     boolean selectPrevious() {
         return selectMatch(false);
     }
 
+    /**
+     * 查询Match
+     *
+     * @param next 下一个
+     * @return 是否满足条件
+     */
     private boolean selectMatch(boolean next) {
         if (!visible()) {
             return false;
@@ -279,6 +386,9 @@ final class SearchUi {
         return true;
     }
 
+    /**
+     * 更新SearchTimer
+     */
     private void updateSearchTimer() {
         if (field.getScene() != null && visible() && !snapshot.complete()) {
             searchTimer.start();
@@ -287,6 +397,11 @@ final class SearchUi {
         }
     }
 
+    /**
+     * 应用Theme
+     *
+     * @param theme 参数
+     */
     void applyTheme(TerminalTheme theme) {
         // 搜索栏使用应用主题的控件样式，与 JediTerm 搜索组件保持一致。
     }

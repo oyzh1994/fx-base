@@ -45,12 +45,26 @@ public class ZModemSend {
     private InputStream fileIs;
 
 
+    /**
+     * 构造ZModemSend实例
+     *
+     * @param destinationSupplier destinationSupplier
+     * @param netin 参数
+     * @param netout 参数
+     * @throws IOException 异常
+     */
     public ZModemSend(Supplier<List<FileAdapter>> destinationSupplier, InputStream netin, OutputStream netout) throws IOException {
         this.destinationSupplier = destinationSupplier;
         netIs = netin;
         netOs = netout;
     }
 
+    /**
+     * 判断是否下一个文件
+     *
+     * @return 是否满足条件
+     * @throws IOException 异常
+     */
     public boolean nextFile() throws IOException {
         closeFile();
 
@@ -88,15 +102,31 @@ public class ZModemSend {
     }
 
 
+    /**
+     * 添加复制流监听器
+     *
+     * @param listener 监听器
+     */
     public void addCopyStreamListener(CopyStreamListener listener) {
         adapter.addCopyStreamListener(listener);
     }
 
+    /**
+     * 删除复制流监听器
+     *
+     * @param listener 监听器
+     */
     public void removeCopyStreamListener(CopyStreamListener listener) {
         adapter.removeCopyStreamListener(listener);
     }
 
 
+    /**
+     * 执行位置处理
+     *
+     * @param offset 偏移量
+     * @throws IOException 异常
+     */
     private void position(long offset) throws IOException {
         if (offset < 0 || offset > this.filesize) {
             throw new IOException("Invalid ZModem resume position: " + offset);
@@ -115,6 +145,12 @@ public class ZModemSend {
         fOffset = offset;
     }
 
+    /**
+     * 获取下一个Block
+     *
+     * @return 获取到的下一个Block
+     * @throws IOException 异常
+     */
     private byte[] getNextBlock() throws IOException {
         // 防御性恢复：EOF 后流已置空，但状态机仍可能收到重传请求。
         if (fileIs == null) {
@@ -140,6 +176,12 @@ public class ZModemSend {
             return data;
     }
 
+    /**
+     * 获取下一个数据数据包
+     *
+     * @return 获取到的下一个数据数据包
+     * @throws IOException 异常
+     */
     private DataPacket getNextDataPacket() throws IOException {
         byte[] data = getNextBlock();
 
@@ -156,6 +198,12 @@ public class ZModemSend {
         return new DataPacket(fe, data);
     }
 
+    /**
+     * 发送下一个数据
+     *
+     * @param os 参数
+     * @throws IOException 异常
+     */
     private void sendNextData(ZMPacketOutputStream os) throws IOException {
         os.write(new Header(Format.BIN, ZModemCharacter.ZDATA, (int) fOffset));
         os.write(getNextDataPacket());
@@ -167,6 +215,9 @@ public class ZModemSend {
 
     /**
      * 发送下一个文件的信息；没有更多文件时发送 ZFIN。
+     *
+     * @param os 参数
+     * @param factory 工厂
      */
     private void sendNextFileOrFinish(ZMPacketOutputStream os, ZMPacketFactory factory) throws IOException {
         if (!nextFile()) {
@@ -178,6 +229,9 @@ public class ZModemSend {
 
     /**
      * 发送当前文件的信息，不改变文件读取位置。
+     *
+     * @param os 参数
+     * @param factory 工厂
      */
     private void sendFileInfo(ZMPacketOutputStream os, ZMPacketFactory factory) throws IOException {
         os.write(new Header(Format.BIN, ZModemCharacter.ZFILE, new byte[]{0, 0, 0, ZMOptions.with(ZMOptions.ZCBIN)}));
@@ -186,6 +240,12 @@ public class ZModemSend {
         fireBytesTransferred(false);
     }
 
+    /**
+     * 发送
+     *
+     * @param isCancelled isCancelled
+     * @throws IOException 异常
+     */
     public void send(Supplier<Boolean> isCancelled) throws IOException {
         ZMPacketFactory factory = new ZMPacketFactory();
 
@@ -291,6 +351,11 @@ public class ZModemSend {
 
     }
 
+    /**
+     * 执行fire字节数组Transferred处理
+     *
+     * @param skip 参数
+     */
     private void fireBytesTransferred(boolean skip) {
         if (this.file == null || this.files == null) {
             return;

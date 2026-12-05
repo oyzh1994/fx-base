@@ -9,6 +9,11 @@ import org.jetbrains.annotations.NotNull;
 public final class FXMouseEvent extends MouseEvent {
     private final javafx.scene.input.MouseEvent myFxMouseEvent;
 
+    /**
+     * 构造FXMouseEvent实例
+     *
+     * @param e 参数
+     */
     public FXMouseEvent(@NotNull javafx.scene.input.MouseEvent e) {
         super(createButtonType(e), createButtonCode(e), getModifierKeys(e));
         myFxMouseEvent = e;
@@ -19,6 +24,12 @@ public final class FXMouseEvent extends MouseEvent {
         return myFxMouseEvent.toString();
     }
 
+    /**
+     * 创建Button类型
+     *
+     * @param fxMouseEvent fx鼠标事件
+     * @return 处理结果
+     */
     static Type createButtonType(@NotNull javafx.scene.input.MouseEvent fxMouseEvent) {
         if (fxMouseEvent.getEventType() == javafx.scene.input.MouseEvent.MOUSE_MOVED) {
             return Type.MOVED;
@@ -35,6 +46,12 @@ public final class FXMouseEvent extends MouseEvent {
         return Type.WHEEL;
     }
 
+    /**
+     * 创建Button代码
+     *
+     * @param fxMouseEvent fx鼠标事件
+     * @return 处理结果
+     */
     static int createButtonCode(@NotNull javafx.scene.input.MouseEvent fxMouseEvent) {
         // for mouse dragged, button is stored in modifiers
         if (fxMouseEvent.getButton() == MouseButton.PRIMARY) {
@@ -47,6 +64,12 @@ public final class FXMouseEvent extends MouseEvent {
         return MouseButtonCodes.NONE;
     }
 
+    /**
+     * 获取ModifierKeys
+     *
+     * @param fxMouseEvent fx鼠标事件
+     * @return 获取到的ModifierKeys
+     */
     static int getModifierKeys(@NotNull javafx.scene.input.MouseEvent fxMouseEvent) {
         int modifier = 0;
         if (fxMouseEvent.isControlDown()) {

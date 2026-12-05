@@ -554,6 +554,7 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
      * 是否异步语法着色
      *
      * @param lineCount 行总数
+     * @param contentLength content长度
      * @return 结果
      */
     private boolean isAsyncSyntax(long lineCount, long contentLength) {
@@ -643,6 +644,11 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
 
     /**
      * 仅重建本次编辑影响的段落，避免每次输入都扫描整篇文档。
+     *
+     * @param model 模型
+     * @param start 参数
+     * @param end 参数
+     * @param linesAdded linesAdded
      */
     private void updateChangedParagraphs(CodeTextModel model, TextPos start, TextPos end, int linesAdded) {
         List<RichParagraph> previous = this.myParagraphs;
@@ -687,6 +693,8 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
 
     /**
      * 计算文档文本长度，含换行符。
+     *
+     * @param model 模型
      */
     private long calculateDocumentChars(CodeTextModel model) {
         long chars = 0;
@@ -702,6 +710,9 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
 
     /**
      * 防抖提交完整语法着色，连续输入时取消旧任务。
+     *
+     * @param model 模型
+     * @param currentVersion 当前版本
      */
     private void scheduleRichParagraphs(CodeTextModel model, int currentVersion) {
         if (this.pendingStyleTask != null) {
@@ -764,6 +775,8 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
 
     /**
      * 快速构建模型中的全部段落，不执行语法分词。
+     *
+     * @param model 模型
      */
     private List<RichParagraph> buildFastParagraphs(CodeTextModel model) {
         List<RichParagraph> paragraphs = new ArrayList<>(model.size());
@@ -776,6 +789,9 @@ public class EditorSyntaxDecorator extends StatelessSyntaxDecorator {
 
     /**
      * 快速构建单个段落，仅应用提示词和搜索高亮。
+     *
+     * @param index 索引
+     * @param line 行
      */
     private RichParagraph buildFastParagraph(int index, String line) {
         RichParagraph.Builder builder = RichParagraph.builder();

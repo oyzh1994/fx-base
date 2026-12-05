@@ -17,13 +17,21 @@ public final class IntArrayDisplay implements Display {
     private final int[] pixels;
     private RdpPalette palette;
 
+    /**
+     * 构造IntArrayDisplay实例
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     public IntArrayDisplay(int width, int height) {
         this.width = width;
         this.height = height;
         this.pixels = new int[width * height];
     }
 
-    /** The backing pixels, opaque {@code 0xffRRGGBB}. Treat as read-only. */
+    /**
+     * The backing pixels, opaque {@code 0xffRRGGBB}. Treat as read-only.
+     */
     public int[] getPixels() {
         return pixels;
     }
@@ -124,6 +132,17 @@ public final class IntArrayDisplay implements Display {
         copyOpaque(x, y, cx, cy, data, offset, scanWidth);
     }
 
+    /**
+     * 复制Opaque
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param cx 参数
+     * @param cy 参数
+     * @param data 数据
+     * @param offset 偏移量
+     * @param scanWidth scan宽度
+     */
     private void copyOpaque(int x, int y, int cx, int cy, int[] data, int offset, int scanWidth) {
         for (int row = 0; row < cy; row++) {
             int sourceIndex = offset + row * scanWidth;

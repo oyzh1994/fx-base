@@ -26,6 +26,13 @@ public abstract class VChannel {
 	protected Secure secure;
 	private int mcs_id = 0;
 
+	/**
+	 * 启动
+	 *
+	 * @param context 上下文
+	 * @param state 状态
+	 * @param secure 参数
+	 */
 	public final void start(IContext context, State state, Secure secure) {
 		this.state = state;
 		this.secure = secure;
@@ -33,6 +40,9 @@ public abstract class VChannel {
 		onStart();
 	}
 
+	/**
+	 * 执行onStart处理
+	 */
 	protected void onStart() {
 	}
 
@@ -58,6 +68,11 @@ public abstract class VChannel {
 		return s;
 	}
 
+	/**
+	 * 获取mcs标识
+	 *
+	 * @return 处理结果
+	 */
 	public int mcs_id() {
 		return mcs_id;
 	}

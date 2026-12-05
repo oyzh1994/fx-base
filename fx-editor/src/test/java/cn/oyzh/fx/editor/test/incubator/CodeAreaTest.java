@@ -19,6 +19,11 @@ import jfx.incubator.scene.control.richtext.RichTextArea;
  */
 public class CodeAreaTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(CodeAreaTest.class, args);
     }
@@ -32,6 +37,11 @@ public class CodeAreaTest extends Application {
         stage.setTitle("code area");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
 
         Button button = new Button("新页面");
@@ -61,6 +71,11 @@ public class CodeAreaTest extends Application {
 
     public static class CodeAreaTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             CodeAreaTest.main(args);
         }

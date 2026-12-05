@@ -10,6 +10,11 @@ import cn.oyzh.fx.db.DBDialect;
  */
 public abstract class DataRunFileHandler extends DataHandler {
 
+    /**
+     * 构造DataRunFileHandler实例
+     *
+     * @param dialect 参数
+     */
     public DataRunFileHandler(DBDialect dialect) {
         super(dialect);
     }

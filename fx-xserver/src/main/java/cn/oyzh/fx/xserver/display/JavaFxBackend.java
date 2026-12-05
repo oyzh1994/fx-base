@@ -185,12 +185,18 @@ public final class JavaFxBackend implements DisplayBackend {
      * that offered only the macOS one leaves a Windows or Linux user with no way out of a full screen
      * window at all - which is what the user of this project found ("我记得你有个全屏退出快捷键就是仅
      * 适配macos"). Package-private and taking the name as a value so both answers can be pinned.
+     *
+     * @param osName os名称
      */
     static javafx.scene.input.KeyCombination fullScreenExitKey(String osName) {
         return javafx.scene.input.KeyCombination.valueOf(keyFor(osName));
     }
 
-    /** The name of that key: {@code Ctrl+Meta+F} on macOS, {@code F11} everywhere else. */
+    /**
+     * The name of that key: {@code Ctrl+Meta+F} on macOS, {@code F11} everywhere else.
+     *
+     * @param osName os名称
+     */
     static String keyFor(String osName) {
         return osName != null && osName.toLowerCase(java.util.Locale.ROOT).startsWith("mac")
                 ? "Ctrl+Meta+F"
@@ -379,6 +385,11 @@ public final class JavaFxBackend implements DisplayBackend {
     private int pointerY;
     private int heldButtons;
 
+    /**
+     * 构造JavaFxBackend实例
+     *
+     * @param title 参数
+     */
     public JavaFxBackend(String title) {
         this.title = title;
     }
@@ -631,12 +642,20 @@ public final class JavaFxBackend implements DisplayBackend {
         return headerBar != null && headerBar.isManaged() ? HEADER_HEIGHT : 0;
     }
 
-    /** The window's width for a content width, in points: the content plus the platform's frame. */
+    /**
+     * The window's width for a content width, in points: the content plus the platform's frame.
+     *
+     * @param contentWidth content宽度
+     */
     private double frameWidth(double contentWidth) {
         return contentWidth + sceneBorderWidth;
     }
 
-    /** The window's height for a content height, in points: the content plus the header and frame. */
+    /**
+     * The window's height for a content height, in points: the content plus the header and frame.
+     *
+     * @param contentHeight content高度
+     */
     private double frameHeight(double contentHeight) {
         return windowHeight(contentHeight, headerHeight(), sceneBorderHeight);
     }
@@ -650,6 +669,10 @@ public final class JavaFxBackend implements DisplayBackend {
      * is *outside* it. Either way the client is not shown it, so either way it belongs to this sum.
      * Package-private and static so the one piece of arithmetic the header bar changed can be pinned
      * without a window.
+     *
+     * @param contentHeight content高度
+     * @param headerHeight 头信息高度
+     * @param sceneBorderHeight 场景Border高度
      */
     static double windowHeight(double contentHeight, double headerHeight, double sceneBorderHeight) {
         return contentHeight + headerHeight + sceneBorderHeight;
@@ -809,7 +832,9 @@ public final class JavaFxBackend implements DisplayBackend {
         input.windowResized(width, height);
     }
 
-    /** The window was moved by the user, unless this backend was the one moving it. */
+    /**
+     * The window was moved by the user, unless this backend was the one moving it.
+     */
     private void windowMovedByUser() {
         if (placingWindow || adjustingWindow || stage == null || input == null
                 || stage.isFullScreen()) {
@@ -876,6 +901,11 @@ public final class JavaFxBackend implements DisplayBackend {
      * tick would answer by resizing the client to the size it already has - for ever. The two that
      * are not the backend's own are told apart by {@code adjusting} while it is working and by the
      * size being one the client has not already been told.
+     *
+     * @param adjusting 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param viewport 参数
      */
     static boolean isUserResize(boolean adjusting, int width, int height, Rectangle viewport) {
         if (adjusting || width <= 0 || height <= 0) {
@@ -1023,6 +1053,12 @@ public final class JavaFxBackend implements DisplayBackend {
      * {@link #frameWidth} and {@link #windowHeight} are: the cases are one rule, and forgetting one of
      * them is what a maximized window that would not come back to its size looked like - three times
      * over, in the end.
+     *
+     * @param fullScreen fullScreen
+     * @param maximized 参数
+     * @param dragging 参数
+     * @param platformGesture platformGesture
+     * @param zoomedGeometry zoomedGeometry
      */
     static boolean platformOwnsFrame(boolean fullScreen, boolean maximized, boolean dragging,
                                      boolean platformGesture, boolean zoomedGeometry) {
@@ -1060,7 +1096,9 @@ public final class JavaFxBackend implements DisplayBackend {
         return false;
     }
 
-    /** Remembers the frame as it stands while no drag is in flight; see {@link #settledFrameX}. */
+    /**
+     * Remembers the frame as it stands while no drag is in flight; see {@link #settledFrameX}.
+     */
     private void rememberSettledFrame() {
         if (stage == null || scene == null || userDragPending) {
             return;
@@ -1068,7 +1106,14 @@ public final class JavaFxBackend implements DisplayBackend {
         rememberSettledFrame(stage.getX(), stage.getY(), stage.getWidth(), stage.getHeight());
     }
 
-    /** The same, for a geometry this backend has just asked for and the platform has not shown yet. */
+    /**
+     * The same, for a geometry this backend has just asked for and the platform has not shown yet.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param frameWidth 帧宽度
+     * @param frameHeight 帧高度
+     */
     private void rememberSettledFrame(double x, double y, double frameWidth, double frameHeight) {
         settledFrameX = x;
         settledFrameY = y;
@@ -1250,6 +1295,10 @@ public final class JavaFxBackend implements DisplayBackend {
      * Runs on the FX thread. The canvas is deliberately not rebuilt: it draws the part of the screen
      * the viewport shows, so its own size is the viewport's and does not change with the screen's -
      * only the image it draws from is a different size now.
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param pixels 参数
      */
     private void showNewScreenSize(int width, int height, IntBuffer pixels) {
         if (closed) {
@@ -1328,6 +1377,10 @@ public final class JavaFxBackend implements DisplayBackend {
 
     /**
      * Runs on the FX thread.
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param pixels 参数
      */
     private void openWindow(int width, int height, IntBuffer pixels) {
         screenWidth = width;
@@ -1685,6 +1738,9 @@ public final class JavaFxBackend implements DisplayBackend {
      * frame, not the default fallback - and macOS still draws its own arrow over the window. That is
      * true of a fully opaque image as much as a transparent one, so no choice of pixels fixes it:
      * an opaque red 32x32 cursor was measured drawing the standard arrow.
+     *
+     * @param pointerOverWindow pointerOver窗口
+     * @param applicationActive applicationActive
      */
     static Cursor hostCursor(boolean pointerOverWindow, boolean applicationActive) {
         return pointerOverWindow && applicationActive ? Cursor.NONE : Cursor.DEFAULT;
@@ -1716,7 +1772,11 @@ public final class JavaFxBackend implements DisplayBackend {
         return FOCUSED_WINDOWS.get() > 0;
     }
 
-    /** Records this window's focus, for {@link #applicationActive}. Runs on the FX thread. */
+    /**
+     * Records this window's focus, for {@link #applicationActive}. Runs on the FX thread.
+     *
+     * @param focused 参数
+     */
     private void setWindowFocused(boolean focused) {
         if (focused == countedFocused) {
             return;
@@ -1986,6 +2046,13 @@ public final class JavaFxBackend implements DisplayBackend {
      *
      * <p>Package-private and static because it is the half of the pointer decision a test can pin -
      * the other half is where the platform says the pointer is.
+     *
+     * @param windowX 窗口X
+     * @param windowY 窗口Y
+     * @param windowWidth 窗口宽度
+     * @param windowHeight 窗口高度
+     * @param pointX 点X
+     * @param pointY 点Y
      */
     static boolean pointerInside(double windowX, double windowY, double windowWidth,
                                  double windowHeight, int pointX, int pointY) {
@@ -2041,7 +2108,9 @@ public final class JavaFxBackend implements DisplayBackend {
         JulLog.debug("window shown ({}x{})", windowSize.width, windowSize.height);
     }
 
-    /** Takes the window off the screen without closing it. Runs on the FX thread. */
+    /**
+     * Takes the window off the screen without closing it. Runs on the FX thread.
+     */
     private void hideWindow() {
         if (stage == null || !shown) {
             return;
@@ -2117,6 +2186,9 @@ public final class JavaFxBackend implements DisplayBackend {
 
     /**
      * Moves and resizes the window so all of it lands inside the usable part of the display.
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     private void placeOnScreen(int width, int height) {
         // Fully qualified: this class is in the same package as the server's own Screen.
@@ -2161,6 +2233,10 @@ public final class JavaFxBackend implements DisplayBackend {
      * paint that throws is usually the **first** one, so the window never opens at all - measured as
      * "sometimes, when the pointer is at the right edge". 48 wide is exactly the union of the sprite's
      * box with the 24 wide position it came from, which is how this was recognised.
+     *
+     * @param damage 参数
+     * @param cursor 参数
+     * @param bounds 参数
      */
     static Rectangle damageWithSprite(Rectangle damage, CursorSprite cursor, Rectangle bounds) {
         Rectangle wanted = cursor == null
@@ -2175,6 +2251,9 @@ public final class JavaFxBackend implements DisplayBackend {
      * the edge of the screen or of this window's viewport, and drawing the whole of it asks Prism for
      * a destination region outside the canvas, which is the same exception {@link #damageWithSprite}
      * exists to avoid. An empty rectangle means the pointer is not on this window at all.
+     *
+     * @param sprite 参数
+     * @param viewport 参数
      */
     static Rectangle visibleSprite(CursorSprite sprite, Rectangle viewport) {
         if (sprite == null) {
@@ -2184,6 +2263,9 @@ public final class JavaFxBackend implements DisplayBackend {
                 .intersection(viewport);
     }
 
+    /**
+     * 执行flushDamage处理
+     */
     private void flushDamage() {
         fitWindowToViewport();
         Rectangle region;
@@ -2252,6 +2334,8 @@ public final class JavaFxBackend implements DisplayBackend {
      * nothing behind without touching the framebuffer itself.
      *
      * <p>Runs on the FX thread.
+     *
+     * @param sprite 参数
      */
     private void drawCursor(CursorSprite sprite) {
         if (sprite == null || graphics == null) {
@@ -2362,6 +2446,8 @@ public final class JavaFxBackend implements DisplayBackend {
 
     /**
      * Runs on the JavaFX thread.
+     *
+     * @param path 路径
      */
     private void dumpImage(String path) {
         if (image == null) {
@@ -2388,6 +2474,8 @@ public final class JavaFxBackend implements DisplayBackend {
      * of it. A scene that failed to repaint its canvas, or a canvas whose pixels never reached it,
      * leaves both of the other dumps correct while the window on screen shows something else
      * entirely, which is the one failure a window on a display nobody can look at hides.
+     *
+     * @param path 路径
      */
     private void dumpScene(String path) {
         Scene current = stage == null ? null : stage.getScene();
@@ -2442,6 +2530,8 @@ public final class JavaFxBackend implements DisplayBackend {
 
     /**
      * Runs on the JavaFX thread; reads the framebuffer array, not the shared IntBuffer.
+     *
+     * @param path 路径
      */
     private void dumpFramebuffer(String path) {
         int[] source = framebuffer == null ? null : framebuffer.pixels();
@@ -2454,6 +2544,12 @@ public final class JavaFxBackend implements DisplayBackend {
         write(out, path);
     }
 
+    /**
+     * 写入
+     *
+     * @param image 图片
+     * @param path 路径
+     */
     private static void write(java.awt.image.BufferedImage image, String path) {
         try {
             javax.imageio.ImageIO.write(image, "png", new java.io.File(path));
@@ -2473,6 +2569,9 @@ public final class JavaFxBackend implements DisplayBackend {
      * from the client: the host window never passed the event on (the platform took it, or the
      * toolkit did not deliver it), or it passed on an event the client then ignored. The client side
      * is logged too, by {@code InputState} and the request log; this is the other end of the wire.
+     *
+     * @param what 参数
+     * @param event 事件
      */
     private void hostEvent(String what, MouseEvent event) {
         if (JulLog.isDebugEnabled()) {
@@ -2490,18 +2589,30 @@ public final class JavaFxBackend implements DisplayBackend {
      * would deliver a click at the top row of the screen for every attempt to move the window. A
      * button that is already held is the exception - a drag that wanders out of the content keeps
      * going until it is released, which is what a client with a selection riding on it expects.
+     *
+     * @param event 事件
      */
     private boolean overContent(MouseEvent event) {
         return overContent(event.getSceneX(), event.getSceneY());
     }
 
-    /** The same, for events that are not mouse events: a scroll reports its own coordinates. */
+    /**
+     * The same, for events that are not mouse events: a scroll reports its own coordinates.
+     *
+     * @param sceneX 场景X
+     * @param sceneY 场景Y
+     */
     private boolean overContent(double sceneX, double sceneY) {
         Point2D local = canvas.sceneToLocal(sceneX, sceneY);
         return local.getX() >= 0 && local.getY() >= 0
                 && local.getX() < canvas.getWidth() && local.getY() < canvas.getHeight();
     }
 
+    /**
+     * 执行pointerMoved处理
+     *
+     * @param event 事件
+     */
     private void pointerMoved(MouseEvent event) {
         // **A move is where the pointer can cross between the client's page and the window's chrome,
         // and that crossing is neither an enter nor a leave of the window.** The platform's arrow is
@@ -2527,6 +2638,12 @@ public final class JavaFxBackend implements DisplayBackend {
         input.pointerMoved(x, y);
     }
 
+    /**
+     * 执行鼠标Button处理
+     *
+     * @param event 事件
+     * @param pressed 参数
+     */
     private void mouseButton(MouseEvent event, boolean pressed) {
         pointerSceneX = event.getSceneX();
         pointerSceneY = event.getSceneY();
@@ -2563,6 +2680,11 @@ public final class JavaFxBackend implements DisplayBackend {
         }
     }
 
+    /**
+     * 执行scrolled处理
+     *
+     * @param event 事件
+     */
     private void scrolled(ScrollEvent event) {
         if (!overContent(event.getSceneX(), event.getSceneY())) {
             return;
@@ -2580,11 +2702,24 @@ public final class JavaFxBackend implements DisplayBackend {
         }
     }
 
+    /**
+     * 执行wheel处理
+     *
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private void wheel(int button, int x, int y) {
         input.buttonChanged(button, true, x, y);
         input.buttonChanged(button, false, x, y);
     }
 
+    /**
+     * 执行键Changed处理
+     *
+     * @param event 事件
+     * @param pressed 参数
+     */
     private void keyChanged(javafx.scene.input.KeyEvent event, boolean pressed) {
         if (carriesACharacterNoKeyHas(event)) {
             // **The platform is telling us the character, not the key.** An input method that hands
@@ -2622,7 +2757,12 @@ public final class JavaFxBackend implements DisplayBackend {
         keyChanged(event.getCode(), pressed);
     }
 
-    /** A key this side decided to press, with no event behind it: the input method's own BackSpaces. */
+    /**
+     * A key this side decided to press, with no event behind it: the input method's own BackSpaces.
+     *
+     * @param code 代码
+     * @param pressed 参数
+     */
     private void keyChanged(KeyCode code, boolean pressed) {
         int keycode = xKeycode(code);
         if (keycode == 0) {
@@ -2639,6 +2779,8 @@ public final class JavaFxBackend implements DisplayBackend {
      * <p>What a key press carries otherwise is text too (Shift+1 is {@code !}), so the test cannot be
      * "the text differs from the key": it is whether the *keyboard* could have typed it at all, which
      * is the same question {@link Keymap#keycodeForKeysym} answers for every character.
+     *
+     * @param event 事件
      */
     private static boolean carriesACharacterNoKeyHas(javafx.scene.input.KeyEvent event) {
         String text = event.getText();
@@ -2660,6 +2802,8 @@ public final class JavaFxBackend implements DisplayBackend {
      * works for everything printed on a keyboard and for nothing else. The composition itself is the
      * platform's own window and never reaches the X client; what goes is the committed text, and
      * {@link InputSink#keyTyped} is what turns each character into a keystroke a client can read.
+     *
+     * @param event 事件
      */
     private void inputMethodText(InputMethodEvent event) {
         String committed = event.getCommitted() == null ? "" : event.getCommitted();
@@ -2692,7 +2836,9 @@ public final class JavaFxBackend implements DisplayBackend {
         preEditLength = composed.length();
     }
 
-    /** Takes one character of the pre-edit back out of the client's field. */
+    /**
+     * Takes one character of the pre-edit back out of the client's field.
+     */
     private void pressBackspace() {
         keyChanged(KeyCode.BACK_SPACE, true);
         keyChanged(KeyCode.BACK_SPACE, false);
@@ -2749,13 +2895,22 @@ public final class JavaFxBackend implements DisplayBackend {
      * not: a menu then stops recognising the pointer near its edges and closes as soon as the
      * pointer is moved, because the position the client is told about has left the menu even though
      * the pointer has not.
+     *
+     * @param sceneCoordinate 场景Coordinate
+     * @param viewportOrigin viewport原始值
+     * @param scale 参数
+     * @param screenSize screen大小
      */
     static int screenCoordinate(double sceneCoordinate, int viewportOrigin, int scale,
                                 int screenSize) {
         return clamp(viewportOrigin + sceneCoordinate * scale, screenSize);
     }
 
-    /** A framebuffer measurement in the logical units the window is laid out in. */
+    /**
+     * A framebuffer measurement in the logical units the window is laid out in.
+     *
+     * @param framebufferPixels framebufferPixels
+     */
     private double logical(double framebufferPixels) {
         return framebufferPixels / scale;
     }
@@ -2792,6 +2947,9 @@ public final class JavaFxBackend implements DisplayBackend {
      * frame the platform puts around it and this backend's own header bar - stays inside the
      * display's usable area. 1 when it already does, and 1 for a full screen window, whose frame is
      * the display's own and is as large as the display can make it.
+     *
+     * @param contentWidth content宽度
+     * @param contentHeight content高度
      */
     private double fitScale(double contentWidth, double contentHeight) {
         if (stage != null && stage.isFullScreen()) {
@@ -2808,6 +2966,11 @@ public final class JavaFxBackend implements DisplayBackend {
      * The same for a content of a given size and an area of a given size, which is the half a test
      * can pin without a display. Zero and negative numbers answer 1: a window with no content, or a
      * display with no room, is not a window to draw smaller.
+     *
+     * @param contentWidth content宽度
+     * @param contentHeight content高度
+     * @param availableWidth available宽度
+     * @param availableHeight available高度
      */
     static double fitScale(double contentWidth, double contentHeight, double availableWidth,
                            double availableHeight) {
@@ -2837,6 +3000,11 @@ public final class JavaFxBackend implements DisplayBackend {
         return contentExtent(scene.getWidth() / viewScale, scale);
     }
 
+    /**
+     * 获取content高度
+     *
+     * @return 处理结果
+     */
     private int contentHeight() {
         return contentExtent((scene.getHeight() - headerHeight()) / viewScale, scale);
     }
@@ -2846,16 +3014,31 @@ public final class JavaFxBackend implements DisplayBackend {
      *
      * <p>Package-private and static so the one piece of arithmetic {@link #contentWidth} and
      * {@link #contentHeight} are is pinned without a window, next to {@link #windowHeight}.
+     *
+     * @param logical 参数
+     * @param scale 参数
      */
     static int contentExtent(double logical, int scale) {
         return (int) Math.round(Math.max(0, logical) * scale);
     }
 
+    /**
+     * 获取screenX
+     *
+     * @param sceneX 场景X
+     * @return 处理结果
+     */
     private int screenX(double sceneX) {
         return screenCoordinate((sceneX - contentOrigin().getX()) / viewScale, viewport.x, scale,
                 screenWidth);
     }
 
+    /**
+     * 获取screenY
+     *
+     * @param sceneY 场景Y
+     * @return 处理结果
+     */
     private int screenY(double sceneY) {
         return screenCoordinate((sceneY - contentOrigin().getY()) / viewScale, viewport.y, scale,
                 screenHeight);
@@ -2873,11 +3056,20 @@ public final class JavaFxBackend implements DisplayBackend {
 
     /**
      * Clamps a scene coordinate to the screen; a drag can leave it by a pixel or two.
+     *
+     * @param value 值
+     * @param limit 限制
      */
     private static int clamp(double value, int limit) {
         return Math.max(0, Math.min(limit - 1, (int) value));
     }
 
+    /**
+     * 获取xButton
+     *
+     * @param button 参数
+     * @return 处理结果
+     */
     private static int xButton(MouseButton button) {
         return switch (button) {
             case PRIMARY -> 1;
@@ -2901,6 +3093,8 @@ public final class JavaFxBackend implements DisplayBackend {
      *
      * <p>JavaFX reports one key code for both copies of a modifier, so Shift, Control and Alt
      * always produce the left variant (50, 37, 64) and the right handed keycodes are never sent.
+     *
+     * @param code 代码
      */
     static int xKeycode(KeyCode code) {
         int keycode = switch (code) {
@@ -2984,6 +3178,12 @@ public final class JavaFxBackend implements DisplayBackend {
         return keycode != 0 ? keycode : xKeycodeOfChar(code.getChar());
     }
 
+    /**
+     * 获取xKeycode字符
+     *
+     * @param character 参数
+     * @return 处理结果
+     */
     private static int xKeycodeOfChar(String character) {
         if (character == null || character.length() != 1) {
             return 0;

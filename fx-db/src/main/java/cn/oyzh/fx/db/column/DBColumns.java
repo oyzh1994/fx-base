@@ -12,17 +12,32 @@ import java.util.stream.Collectors;
  * SQLite 字段列表。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-11-30
  */
 public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
 
+    /**
+     * 构造DBColumns实例
+     */
     public DBColumns() {
     }
 
+    /**
+     * 构造DBColumns实例
+     *
+     * @param columns 参数
+     */
     public DBColumns(List<E> columns) {
         super.addAll(columns);
     }
 
+    /**
+     * 获取
+     *
+     * @param <T> 泛型类型
+     * @param columns 参数
+     * @return 处理结果
+     */
     public static  <T extends DBColumn> DBColumns<T> of(List<? extends DBColumn> columns) {
         DBColumns<T> dbColumns = new DBColumns<>();
         for (DBColumn column : columns) {
@@ -31,10 +46,21 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return dbColumns;
     }
 
+    /**
+     * 判断是否exists
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     public boolean exists(String name) {
         return this.column(name) != null;
     }
 
+    /**
+     * 获取primaryKeys
+     *
+     * @return 结果集合
+     */
     public List<E> primaryKeys() {
         List<E> columns = new ArrayList<>();
         for (E column : this) {
@@ -47,6 +73,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 判断是否primary键Changed
+     *
+     * @return 是否满足条件
+     */
     public boolean primaryKeyChanged() {
         for (E column : this) {
             if (column.isPrimaryKey() && column.isColumnChanged()) {
@@ -56,6 +87,12 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return false;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     public E column(String name) {
         if (!this.isEmpty()) {
             for (E column : this) {
@@ -67,6 +104,12 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取索引
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     public int index(String name) {
         for (int index = 0; index < this.size(); index++) {
             if (StringUtil.equals(this.get(index).getName(), name)) {
@@ -76,6 +119,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return -1;
     }
 
+    /**
+     * 排序位置
+     *
+     * @return 结果集合
+     */
     public List<E> sortOfPosition() {
         return this.parallelStream()
                 .sorted(Comparator.comparing(E::getPosition,
@@ -83,6 +131,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 结果字符串
+     */
     public String tableName() {
         for (E column : this) {
             return column.getTableName();
@@ -90,6 +143,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         for (E column : this) {
             return column.getDbName();
@@ -97,6 +155,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取schema
+     *
+     * @return 结果字符串
+     */
     public String schema() {
         for (E column : this) {
             return column.getSchema();
@@ -104,6 +167,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取列Names
+     *
+     * @return 结果字符串
+     */
     public List<String> columnNames() {
         List<String> names = new ArrayList<>();
         for (E column : this) {
@@ -112,6 +180,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return names;
     }
 
+    /**
+     * 判断是否包含Primary键
+     *
+     * @return 是否满足条件
+     */
     public boolean hasPrimaryKey() {
         for (E column : this) {
             if (column.isPrimaryKey() || column.isAutoIncrement()) {
@@ -121,6 +194,11 @@ public class DBColumns<E extends DBColumn> extends DBObjectList<E> {
         return false;
     }
 
+    /**
+     * 判断是否包含AutoIncrement
+     *
+     * @return 是否满足条件
+     */
     public boolean hasAutoIncrement() {
         for (E column : this) {
             if (column.isAutoIncrement()) {

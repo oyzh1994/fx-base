@@ -11,6 +11,11 @@ import javafx.scene.control.TreeItem;
  */
 public class ParentTreeItem1 extends TreeItem implements DragNodeItem {
 
+    /**
+     * 构造ParentTreeItem1实例
+     *
+     * @param text 文本
+     */
     public ParentTreeItem1(String text) {
         super(text);
     }

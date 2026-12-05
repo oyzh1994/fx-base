@@ -24,6 +24,12 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  */
 public final class RepaintProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: RepaintProbe <host> <port> [intervalMillis] [seconds]");

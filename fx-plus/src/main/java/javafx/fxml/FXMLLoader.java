@@ -115,10 +115,18 @@ public class FXMLLoader {
         public final LinkedList<Attribute> staticPropertyAttributes = new LinkedList<>();
         public final LinkedList<PropertyElement> staticPropertyElements = new LinkedList<>();
 
+        /**
+         * 构造Element实例
+         */
         public Element() {
             parent = current;
         }
 
+        /**
+         * 判断是否为Collection
+         *
+         * @return 是否满足条件
+         */
         public boolean isCollection() {
             // Return true if value is a list, or if the value's type defines
             // a default property that is a list
@@ -139,6 +147,11 @@ public class FXMLLoader {
             return collection;
         }
 
+        /**
+         * 添加
+         *
+         * @param element 元素
+         */
         @SuppressWarnings("unchecked")
         public void add(Object element) {
             // If value is a list, add element to it; otherwise, get the value
@@ -165,6 +178,12 @@ public class FXMLLoader {
             list.add(element);
         }
 
+        /**
+         * 设置
+         *
+         * @param value 值
+         * @throws LoadException 异常
+         */
         public void set(Object value) throws LoadException {
             if (this.value == null) {
                 throw constructLoadException("Cannot set value on this element.");
@@ -180,15 +199,30 @@ public class FXMLLoader {
             getProperties().put(defaultProperty.value(), value);
         }
 
+        /**
+         * 更新值
+         *
+         * @param value 值
+         */
         public void updateValue(Object value) {
             this.value = value;
             valueAdapter = null;
         }
 
+        /**
+         * 判断是否为Typed
+         *
+         * @return 是否满足条件
+         */
         public boolean isTyped() {
             return !(value instanceof Map<?, ?>);
         }
 
+        /**
+         * 获取值Adapter
+         *
+         * @return 获取到的值Adapter
+         */
         public BeanAdapter getValueAdapter() {
             if (valueAdapter == null) {
                 valueAdapter = new BeanAdapter(value);
@@ -197,11 +231,21 @@ public class FXMLLoader {
             return valueAdapter;
         }
 
+        /**
+         * 获取Properties
+         *
+         * @return 获取到的Properties
+         */
         @SuppressWarnings("unchecked")
         public Map<String, Object> getProperties() {
             return (isTyped()) ? getValueAdapter() : (Map<String, Object>)value;
         }
 
+        /**
+         * 处理Start元素
+         *
+         * @throws IOException 异常
+         */
         public void processStartElement() throws IOException {
             for (int i = 0, n = xmlStreamReader.getAttributeCount(); i < n; i++) {
                 String prefix = xmlStreamReader.getAttributePrefix(i);
@@ -219,16 +263,27 @@ public class FXMLLoader {
         }
 
         /**
+         *
          * @throws IOException when I/O by implementation fails
          */
         public void processEndElement() throws IOException {
             // No-op
         }
 
+        /**
+         * 处理Characters
+         *
+         * @throws IOException 异常
+         */
         public void processCharacters() throws IOException {
             throw constructLoadException("Unexpected characters in input stream.");
         }
 
+        /**
+         * 处理实例属性属性
+         *
+         * @throws IOException 异常
+         */
         public void processInstancePropertyAttributes() throws IOException {
             if (instancePropertyAttributes.size() > 0) {
                 for (Attribute attribute : instancePropertyAttributes) {
@@ -237,6 +292,14 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理属性
+         *
+         * @param prefix 前缀
+         * @param localName local名称
+         * @param value 值
+         * @throws IOException 异常
+         */
         public void processAttribute(String prefix, String localName, String value)
             throws IOException{
             if (prefix == null) {
@@ -284,6 +347,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理属性属性
+         *
+         * @param attribute 属性
+         * @throws IOException 异常
+         */
         public void processPropertyAttribute(Attribute attribute) throws IOException {
             String value = attribute.value;
             if (isBindingExpression(value)) {
@@ -325,15 +394,36 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 判断是否为BindingExpression
+         *
+         * @param aValue 值
+         * @return 是否满足条件
+         */
         private boolean isBindingExpression(String aValue) {
             return aValue.startsWith(BINDING_EXPRESSION_PREFIX)
                    && aValue.endsWith(BINDING_EXPRESSION_SUFFIX);
         }
 
+        /**
+         * 判断是否为BidirectionalBindingExpression
+         *
+         * @param aValue 值
+         * @return 是否满足条件
+         */
         private boolean isBidirectionalBindingExpression(String aValue) {
             return aValue.startsWith(BI_DIRECTIONAL_BINDING_PREFIX);
         }
 
+        /**
+         * 处理值
+         *
+         * @param sourceType 来源类型
+         * @param propertyName 属性名称
+         * @param aValue 值
+         * @return 是否满足条件
+         * @throws LoadException 异常
+         */
         private boolean processValue(Class sourceType, String propertyName, String aValue)
             throws LoadException {
 
@@ -367,6 +457,8 @@ public class FXMLLoader {
 
         /**
          * Resolves value prefixed with RELATIVE_PATH_PREFIX and RESOURCE_KEY_PREFIX.
+         *
+         * @param aValue 值
          */
         private Object resolvePrefixedValue(String aValue) throws LoadException {
             if (aValue.startsWith(ESCAPE_PREFIX)) {
@@ -449,6 +541,9 @@ public class FXMLLoader {
          * a string where tokens are separated by ARRAY_COMPONENT_DELIMITER.
          * If token is prefixed with RELATIVE_PATH_PREFIX a value added to
          * the array becomes relative to document location.
+         *
+         * @param type 类型
+         * @param stringValue 字符串值
          */
         private Object populateArrayFromString(
                 Class<?>type,
@@ -476,6 +571,10 @@ public class FXMLLoader {
          * Populates list with values from a string where tokens are separated
          * by ARRAY_COMPONENT_DELIMITER. If token is prefixed with RELATIVE_PATH_PREFIX
          * a value added to the list becomes relative to document location.
+         *
+         * @param valueAdapter 值Adapter
+         * @param listPropertyName 列表属性名称
+         * @param stringValue 字符串值
          */
         private void populateListFromString(
                 BeanAdapter valueAdapter,
@@ -502,11 +601,23 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 警告DeprecatedEscapeSequence
+         *
+         * @param prefix 前缀
+         */
         public void warnDeprecatedEscapeSequence(String prefix) {
             System.err.println(prefix + prefix + " is a deprecated escape sequence. "
                 + "Please use \\" + prefix + " instead.");
         }
 
+        /**
+         * 应用属性
+         *
+         * @param name 名称
+         * @param sourceType 来源类型
+         * @param value 值
+         */
         public void applyProperty(String name, Class<?> sourceType, Object value) {
             if (sourceType == null) {
                 getProperties().put(name, value);
@@ -515,6 +626,13 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 获取Expression对象
+         *
+         * @param handlerValue 处理器值
+         * @return 获取到的Expression对象
+         * @throws LoadException 异常
+         */
         private Object getExpressionObject(String handlerValue) throws LoadException{
             if (handlerValue.startsWith(EXPRESSION_PREFIX)) {
                 handlerValue = handlerValue.substring(EXPRESSION_PREFIX.length());
@@ -532,6 +650,15 @@ public class FXMLLoader {
             return null;
         }
 
+        /**
+         * 获取Expression对象类型
+         *
+         * @param <T> 泛型类型
+         * @param handlerValue 处理器值
+         * @param type 类型
+         * @return 获取到的Expression对象类型
+         * @throws LoadException 异常
+         */
         private <T> T getExpressionObjectOfType(String handlerValue, Class<T> type) throws LoadException{
             Object expression = getExpressionObject(handlerValue);
             if (expression != null) {
@@ -544,6 +671,14 @@ public class FXMLLoader {
             return null;
         }
 
+        /**
+         * 获取Controller方法Handle
+         *
+         * @param handlerName 处理器名称
+         * @param types 参数
+         * @return 获取到的Controller方法Handle
+         * @throws LoadException 异常
+         */
         private MethodHandler getControllerMethodHandle(String handlerName, SupportedType... types) throws LoadException {
             if (handlerName.startsWith(CONTROLLER_METHOD_PREFIX)) {
                 handlerName = handlerName.substring(CONTROLLER_METHOD_PREFIX.length());
@@ -582,6 +717,11 @@ public class FXMLLoader {
             return null;
         }
 
+        /**
+         * 处理事件处理器属性
+         *
+         * @throws LoadException 异常
+         */
         public void processEventHandlerAttributes() throws LoadException {
             if (eventHandlerAttributes.size() > 0 && !staticLoad) {
                 for (Attribute attribute : eventHandlerAttributes) {
@@ -621,6 +761,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理Observable列表处理器
+         *
+         * @param handlerValue 处理器值
+         * @throws LoadException 异常
+         */
         private void processObservableListHandler(String handlerValue) throws LoadException {
             ObservableList list = (ObservableList)value;
             if (handlerValue.startsWith(CONTROLLER_METHOD_PREFIX)) {
@@ -643,6 +789,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理Observable映射处理器
+         *
+         * @param handlerValue 处理器值
+         * @throws LoadException 异常
+         */
         private void processObservableMapHandler(String handlerValue) throws LoadException {
             ObservableMap map = (ObservableMap)value;
             if (handlerValue.startsWith(CONTROLLER_METHOD_PREFIX)) {
@@ -665,6 +817,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理ObservableSet处理器
+         *
+         * @param handlerValue 处理器值
+         * @throws LoadException 异常
+         */
         private void processObservableSetHandler(String handlerValue) throws LoadException {
             ObservableSet set = (ObservableSet)value;
             if (handlerValue.startsWith(CONTROLLER_METHOD_PREFIX)) {
@@ -687,6 +845,13 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 处理属性处理器
+         *
+         * @param attributeName 属性名称
+         * @param handlerValue 处理器值
+         * @throws LoadException 异常
+         */
         private void processPropertyHandler(String attributeName, String handlerValue) throws LoadException {
             int i = EVENT_HANDLER_PREFIX.length();
             int j = attributeName.length() - CHANGE_EVENT_HANDLER_SUFFIX.length();
@@ -792,6 +957,14 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 获取列表值
+         *
+         * @param parent 父级
+         * @param listPropertyName 列表属性名称
+         * @param value 值
+         * @return 获取到的列表值
+         */
         private Object getListValue(Element parent, String listPropertyName, Object value) {
             // If possible, coerce the value to the list item type
             if (parent.isTyped()) {
@@ -811,6 +984,11 @@ public class FXMLLoader {
             return value;
         }
 
+        /**
+         * 处理值
+         *
+         * @throws LoadException 异常
+         */
         private void processValue() throws LoadException {
             // If this is the root element, update the value
             if (parent == null) {
@@ -948,6 +1126,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 获取construct值
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         public abstract Object constructValue() throws IOException;
     }
 
@@ -958,6 +1142,11 @@ public class FXMLLoader {
         public String constant = null;
         public String factory = null;
 
+        /**
+         * 构造InstanceDeclarationElement实例
+         *
+         * @param type 类型
+         */
         public InstanceDeclarationElement(Class<?> type) {
             this.type = type;
         }
@@ -1165,6 +1354,13 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 执行injectFields处理
+     *
+     * @param fieldName 字段名称
+     * @param value 值
+     * @throws LoadException 异常
+     */
     private void injectFields(String fieldName, Object value) throws LoadException {
         if (controller != null && fieldName != null) {
             List<Field> fields = controllerAccessor.getControllerFields().get(fieldName);
@@ -1354,6 +1550,13 @@ public class FXMLLoader {
         public final Class<?> sourceType;
         public final boolean readOnly;
 
+        /**
+         * 构造PropertyElement实例
+         *
+         * @param name 名称
+         * @param sourceType 来源类型
+         * @throws LoadException 异常
+         */
         public PropertyElement(String name, Class<?> sourceType) throws LoadException {
             if (parent == null) {
                 throw constructLoadException("Invalid root element.");
@@ -1471,6 +1674,11 @@ public class FXMLLoader {
 
     // Element representing an unknown static property
     private class UnknownStaticPropertyElement extends Element {
+        /**
+         * 构造UnknownStaticPropertyElement实例
+         *
+         * @throws LoadException 异常
+         */
         public UnknownStaticPropertyElement() throws LoadException {
             if (parent == null) {
                 throw constructLoadException("Invalid root element.");
@@ -1705,6 +1913,13 @@ public class FXMLLoader {
         public final Class<?> sourceType;
         public final String value;
 
+        /**
+         * 构造Attribute实例
+         *
+         * @param name 名称
+         * @param sourceType 来源类型
+         * @param value 值
+         */
         public Attribute(String name, Class<?> sourceType, String value) {
             this.name = name;
             this.sourceType = sourceType;
@@ -1716,6 +1931,11 @@ public class FXMLLoader {
     private static class ControllerMethodEventHandler<T extends Event> implements EventHandler<T> {
         private final MethodHandler handler;
 
+        /**
+         * 构造ControllerMethodEventHandler实例
+         *
+         * @param handler 处理器
+         */
         public ControllerMethodEventHandler(MethodHandler handler) {
             this.handler = handler;
         }
@@ -1734,6 +1954,13 @@ public class FXMLLoader {
         public CompiledScript compiledScript;
         public boolean isCompiled = false;
 
+        /**
+         * 构造ScriptEventHandler实例
+         *
+         * @param script 参数
+         * @param scriptEngine scriptEngine
+         * @param filename 文件名
+         */
         public ScriptEventHandler(String script, ScriptEngine scriptEngine, String filename) {
             this.script = script;
             this.scriptEngine = scriptEngine;
@@ -1777,6 +2004,11 @@ public class FXMLLoader {
     private static class ObservableListChangeAdapter implements ListChangeListener {
         private final MethodHandler handler;
 
+        /**
+         * 构造ObservableListChangeAdapter实例
+         *
+         * @param handler 处理器
+         */
         public ObservableListChangeAdapter(MethodHandler handler) {
             this.handler = handler;
         }
@@ -1793,6 +2025,11 @@ public class FXMLLoader {
     private static class ObservableMapChangeAdapter implements MapChangeListener {
         public final MethodHandler handler;
 
+        /**
+         * 构造ObservableMapChangeAdapter实例
+         *
+         * @param handler 处理器
+         */
         public ObservableMapChangeAdapter(MethodHandler handler) {
             this.handler = handler;
         }
@@ -1809,6 +2046,11 @@ public class FXMLLoader {
     private static class ObservableSetChangeAdapter implements SetChangeListener {
         public final MethodHandler handler;
 
+        /**
+         * 构造ObservableSetChangeAdapter实例
+         *
+         * @param handler 处理器
+         */
         public ObservableSetChangeAdapter(MethodHandler handler) {
             this.handler = handler;
         }
@@ -1825,6 +2067,11 @@ public class FXMLLoader {
     private static class PropertyChangeAdapter implements ChangeListener<Object> {
         public final MethodHandler handler;
 
+        /**
+         * 构造PropertyChangeAdapter实例
+         *
+         * @param handler 处理器
+         */
         public PropertyChangeAdapter(MethodHandler handler) {
             this.handler = handler;
         }
@@ -1840,12 +2087,24 @@ public class FXMLLoader {
         private final Method method;
         private final SupportedType type;
 
+        /**
+         * 构造MethodHandler实例
+         *
+         * @param controller 参数
+         * @param method 方法
+         * @param type 类型
+         */
         private MethodHandler(Object controller, Method method, SupportedType type) {
             this.method = method;
             this.controller = controller;
             this.type = type;
         }
 
+        /**
+         * 执行invoke处理
+         *
+         * @param params 参数
+         */
         public void invoke(Object... params) {
             try {
                 if (type != SupportedType.PARAMETERLESS) {
@@ -2237,6 +2496,7 @@ public class FXMLLoader {
 
     /**
      * Returns the location used to resolve relative path attribute values.
+     *
      * @return the location used to resolve relative path attribute values
      */
     public URL getLocation() {
@@ -2254,6 +2514,7 @@ public class FXMLLoader {
 
     /**
      * Returns the resources used to resolve resource key attribute values.
+     *
      * @return the resources used to resolve resource key attribute values
      */
     public ResourceBundle getResources() {
@@ -2271,6 +2532,7 @@ public class FXMLLoader {
 
     /**
      * Returns the namespace used by this loader.
+     *
      * @return the namespace
      */
     public ObservableMap<String, Object> getNamespace() {
@@ -2279,6 +2541,7 @@ public class FXMLLoader {
 
     /**
      * Returns the root of the object hierarchy.
+     *
      * @param <T> the type of the root object
      * @return the root of the object hierarchy
      */
@@ -2321,6 +2584,13 @@ public class FXMLLoader {
         return h;
     }
 
+    /**
+     * 判断是否为Cyclic
+     *
+     * @param currentLoader 当前Loader
+     * @param node 节点
+     * @return 是否满足条件
+     */
     private boolean isCyclic(
                             FXMLLoader currentLoader,
                             FXMLLoader node) {
@@ -2335,6 +2605,7 @@ public class FXMLLoader {
 
     /**
      * Returns the controller associated with the root object.
+     *
      * @param <T> the type of the controller
      * @return the controller associated with the root object
      */
@@ -2368,6 +2639,7 @@ public class FXMLLoader {
 
     /**
      * Returns the builder factory used by this loader.
+     *
      * @return the builder factory
      */
     public BuilderFactory getBuilderFactory() {
@@ -2385,6 +2657,7 @@ public class FXMLLoader {
 
     /**
      * Returns the controller factory used by this loader.
+     *
      * @return the controller factory
      * @since JavaFX 2.1
      */
@@ -2404,6 +2677,7 @@ public class FXMLLoader {
 
     /**
      * Returns the character set used by this loader.
+     *
      * @return the character set
      */
     public Charset getCharset() {
@@ -2426,6 +2700,7 @@ public class FXMLLoader {
 
     /**
      * Returns the classloader used by this loader.
+     *
      * @return the classloader
      * @since JavaFX 2.1
      */
@@ -2456,6 +2731,11 @@ public class FXMLLoader {
     /*
      * Returns the static load flag.
      */
+    /**
+     * 判断是否为Static加载
+     *
+     * @return 是否满足条件
+     */
     boolean isStaticLoad() {
         // SB-dependency: JDK-8102312 has been filed to track this
         return staticLoad;
@@ -2465,6 +2745,11 @@ public class FXMLLoader {
      * Sets the static load flag.
      *
      * @param staticLoad
+     */
+    /**
+     * 设置Static加载
+     *
+     * @param staticLoad static加载
      */
     void setStaticLoad(boolean staticLoad) {
         // SB-dependency: JDK-8102312 has been filed to track this
@@ -2523,6 +2808,13 @@ public class FXMLLoader {
         return loadImpl(inputStream);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private <T> T loadImpl() throws IOException {
         if (location == null) {
             throw new IllegalStateException("Location is not set.");
@@ -2542,6 +2834,14 @@ public class FXMLLoader {
         return value;
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param inputStream 输入流
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     @SuppressWarnings("unchecked")
     private <T> T loadImpl(InputStream inputStream) throws IOException {
         if (inputStream == null) {
@@ -2683,23 +2983,50 @@ public class FXMLLoader {
         return (T)root;
     }
 
+    /**
+     * 清空Imports
+     */
     private void clearImports() {
         packages.clear();
         classes.clear();
     }
 
+    /**
+     * 获取construct加载异常
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     private LoadException constructLoadException(String message){
         return new LoadException(message + constructFXMLTrace());
     }
 
+    /**
+     * 获取construct加载异常
+     *
+     * @param cause 异常
+     * @return 处理结果
+     */
     private LoadException constructLoadException(Throwable cause) {
         return new LoadException(constructFXMLTrace(), cause);
     }
 
+    /**
+     * 获取construct加载异常
+     *
+     * @param message 消息
+     * @param cause 异常
+     * @return 处理结果
+     */
     private LoadException constructLoadException(String message, Throwable cause){
         return new LoadException(message + constructFXMLTrace(), cause);
     }
 
+    /**
+     * 获取constructFXML跟踪信息
+     *
+     * @return 结果字符串
+     */
     private String constructFXMLTrace() {
         StringBuilder messageBuilder = new StringBuilder("\n");
 
@@ -2738,6 +3065,11 @@ public class FXMLLoader {
         return parseTrace;
     }
 
+    /**
+     * 处理ProcessingInstruction
+     *
+     * @throws LoadException 异常
+     */
     private void processProcessingInstruction() throws LoadException {
         String piTarget = xmlStreamReader.getPITarget().trim();
 
@@ -2752,6 +3084,12 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 判断是否为语言JavaScript
+     *
+     * @param str 字符串
+     * @return 是否满足条件
+     */
     private boolean isLanguageJavaScript(String str) {
         if (str == null) return false;
 
@@ -2767,6 +3105,11 @@ public class FXMLLoader {
         return false;
     }
 
+    /**
+     * 处理语言
+     *
+     * @throws LoadException 异常
+     */
     private void processLanguage() throws LoadException {
         if (scriptEngine != null) {
             throw constructLoadException("Page language already set.");
@@ -2799,6 +3142,11 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 处理Import
+     *
+     * @throws LoadException 异常
+     */
     private void processImport() throws LoadException {
         String target = xmlStreamReader.getPIData().trim();
 
@@ -2813,12 +3161,20 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 处理Comment
+     */
     private void processComment() {
         if (loadListener != null) {
             loadListener.readComment(xmlStreamReader.getText());
         }
     }
 
+    /**
+     * 处理Start元素
+     *
+     * @throws IOException 异常
+     */
     private void processStartElement() throws IOException {
         // Create the element
         createElement();
@@ -2832,6 +3188,11 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 创建元素
+     *
+     * @throws IOException 异常
+     */
     private void createElement() throws IOException {
         String prefix = xmlStreamReader.getPrefix();
         String localName = xmlStreamReader.getLocalName();
@@ -2939,6 +3300,11 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 处理End元素
+     *
+     * @throws IOException 异常
+     */
     private void processEndElement() throws IOException {
         current.processEndElement();
 
@@ -2950,6 +3316,11 @@ public class FXMLLoader {
         current = current.parent;
     }
 
+    /**
+     * 处理Characters
+     *
+     * @throws IOException 异常
+     */
     private void processCharacters() throws IOException {
         // Process the characters
         if (!xmlStreamReader.isWhiteSpace()) {
@@ -2957,10 +3328,21 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 执行importPackage处理
+     *
+     * @param name 名称
+     */
     private void importPackage(String name) {
         packages.add(name);
     }
 
+    /**
+     * 执行import类处理
+     *
+     * @param name 名称
+     * @throws LoadException 异常
+     */
     private void importClass(String name) throws LoadException {
         try {
             loadType(name, true);
@@ -2969,6 +3351,12 @@ public class FXMLLoader {
         }
     }
 
+    /**
+     * 获取类型
+     *
+     * @param name 名称
+     * @return 获取到的类型
+     */
     private Class<?> getType(String name) {
         Class<?> type = null;
 
@@ -3006,6 +3394,14 @@ public class FXMLLoader {
         return type;
     }
 
+    /**
+     * 加载类型
+     *
+     * @param name 名称
+     * @param cache 缓存
+     * @return 处理结果
+     * @throws ClassNotFoundException 异常
+     */
     private Class<?> loadType(String name, boolean cache) throws ClassNotFoundException {
         int i = name.indexOf('.');
         int n = name.length();
@@ -3092,9 +3488,21 @@ public class FXMLLoader {
 
         };
 
+        /**
+         * 判断是否方法Is类型
+         *
+         * @param m 参数
+         * @return 是否满足条件
+         */
         protected abstract boolean methodIsOfType(Method m);
     }
 
+    /**
+     * 转换为Supported类型
+     *
+     * @param m 参数
+     * @return 处理结果
+     */
     private static SupportedType toSupportedType(Method m) {
         for (SupportedType t : SupportedType.values()) {
             if (t.methodIsOfType(m)) {
@@ -3104,6 +3512,11 @@ public class FXMLLoader {
         return null;
     }
 
+    /**
+     * 获取ScriptEngineManager
+     *
+     * @return 获取到的ScriptEngineManager
+     */
     private ScriptEngineManager getScriptEngineManager() {
         if (scriptEngineManager == null) {
             scriptEngineManager = new javax.script.ScriptEngineManager();
@@ -3148,6 +3561,7 @@ public class FXMLLoader {
 
     /**
      * Returns the default class loader.
+     *
      * @return the default class loader
      * @since JavaFX 2.1
      */
@@ -3161,7 +3575,7 @@ public class FXMLLoader {
     /**
      * Sets the default class loader.
      *
-     * @param defaultClassLoader
+     * @param defaultClassLoader 默认值类Loader
      * The default class loader to use when loading classes.
      * @since JavaFX 2.1
      */
@@ -3186,6 +3600,14 @@ public class FXMLLoader {
         return loadImpl(location);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param location 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static <T> T loadImpl(URL location)
             throws IOException {
         return loadImpl(location, null);
@@ -3206,6 +3628,15 @@ public class FXMLLoader {
         return loadImpl(location, resources);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param location 参数
+     * @param resources 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static <T> T loadImpl(URL location, ResourceBundle resources) throws IOException {
         return loadImpl(location, resources,  null);
     }
@@ -3227,6 +3658,16 @@ public class FXMLLoader {
         return loadImpl(location, resources, builderFactory);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param location 参数
+     * @param resources 参数
+     * @param builderFactory 构建器工厂
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static <T> T loadImpl(URL location, ResourceBundle resources,
                                   BuilderFactory builderFactory) throws IOException {
         return loadImpl(location, resources, builderFactory, null);
@@ -3253,6 +3694,17 @@ public class FXMLLoader {
         return loadImpl(location, resources, builderFactory, controllerFactory);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param location 参数
+     * @param resources 参数
+     * @param builderFactory 构建器工厂
+     * @param controllerFactory controller工厂
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static <T> T loadImpl(URL location, ResourceBundle resources,
                                   BuilderFactory builderFactory,
                                   Callback<Class<?>, Object> controllerFactory) throws IOException {
@@ -3283,6 +3735,18 @@ public class FXMLLoader {
                         charset);
     }
 
+    /**
+     * 加载Impl
+     *
+     * @param <T> 泛型类型
+     * @param location 参数
+     * @param resources 参数
+     * @param builderFactory 构建器工厂
+     * @param controllerFactory controller工厂
+     * @param charset 字符集
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static <T> T loadImpl(URL location, ResourceBundle resources,
                                   BuilderFactory builderFactory,
                                   Callback<Class<?>, Object> controllerFactory,
@@ -3301,6 +3765,7 @@ public class FXMLLoader {
 
     /**
      * Utility method for comparing two JavaFX version strings (such as 2.2.5, 8.0.0-ea)
+     *
      * @param rtVer String representation of JavaFX runtime version, including - or _ appendix
      * @param nsVer String representation of JavaFX version to compare against runtime version
      * @return number &lt; 0 if runtime version is lower, 0 when both versions are the same,
@@ -3398,6 +3863,11 @@ public class FXMLLoader {
         private Map<String, List<Field>> controllerFields;
         private Map<SupportedType, Map<String, Method>> controllerMethods;
 
+        /**
+         * 设置Controller
+         *
+         * @param controller 参数
+         */
         void setController(final Object controller) {
             if (this.controller != controller) {
                 this.controller = controller;
@@ -3405,11 +3875,19 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 重置
+         */
         void reset() {
             controllerFields = null;
             controllerMethods = null;
         }
 
+        /**
+         * 获取ControllerFields
+         *
+         * @return 获取到的ControllerFields
+         */
         Map<String, List<Field>> getControllerFields() {
             if (controllerFields == null) {
                 controllerFields = new HashMap<>();
@@ -3423,6 +3901,11 @@ public class FXMLLoader {
             return controllerFields;
         }
 
+        /**
+         * 获取ControllerMethods
+         *
+         * @return 获取到的ControllerMethods
+         */
         Map<SupportedType, Map<String, Method>> getControllerMethods() {
             if (controllerMethods == null) {
                 controllerMethods = new EnumMap<>(SupportedType.class);
@@ -3439,6 +3922,14 @@ public class FXMLLoader {
             return controllerMethods;
         }
 
+        /**
+         * 添加AccessibleMembers
+         *
+         * @param type 类型
+         * @param allowedClassAccess allowed类Access
+         * @param allowedMemberAccess allowedMemberAccess
+         * @param membersType members类型
+         */
         private void addAccessibleMembers(final Class<?> type,
                                           final int allowedClassAccess,
                                           final int allowedMemberAccess,
@@ -3467,6 +3958,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 添加AccessibleFields
+         *
+         * @param type 类型
+         * @param allowedMemberAccess allowedMemberAccess
+         */
         private void addAccessibleFields(final Class<?> type,
                                          final int allowedMemberAccess) {
             final boolean isPublicType = Modifier.isPublic(type.getModifiers());
@@ -3503,6 +4000,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 添加AccessibleMethods
+         *
+         * @param type 类型
+         * @param allowedMemberAccess allowedMemberAccess
+         */
         private void addAccessibleMethods(final Class<?> type,
                                           final int allowedMemberAccess) {
             final boolean isPublicType = Modifier.isPublic(type.getModifiers());
@@ -3544,6 +4047,12 @@ public class FXMLLoader {
             }
         }
 
+        /**
+         * 获取Access
+         *
+         * @param fullModifiers fullModifiers
+         * @return 获取到的Access
+         */
         private static int getAccess(final int fullModifiers) {
             final int untransformedAccess =
                     fullModifiers & (Modifier.PRIVATE | Modifier.PROTECTED

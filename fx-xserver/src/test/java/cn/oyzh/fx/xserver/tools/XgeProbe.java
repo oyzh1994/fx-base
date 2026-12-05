@@ -24,6 +24,12 @@ public final class XgeProbe {
 
     private static final int QUERY_VERSION = 0;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: XgeProbe <host> <port>");
@@ -53,6 +59,9 @@ public final class XgeProbe {
         }
     }
 
+    /**
+     * 构造XgeProbe实例
+     */
     private XgeProbe() {
     }
 }

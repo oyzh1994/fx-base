@@ -64,10 +64,20 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
      */
     protected int dataType;
 
+    /**
+     * 获取数据类型
+     *
+     * @return 获取到的数据类型
+     */
     public int getDataType() {
         return dataType;
     }
 
+    /**
+     * 设置数据类型
+     *
+     * @param dataType 数据类型
+     */
     public void setDataType(int dataType) {
         this.dataType = dataType;
     }

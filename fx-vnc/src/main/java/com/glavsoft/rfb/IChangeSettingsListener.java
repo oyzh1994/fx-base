@@ -29,5 +29,10 @@ import com.glavsoft.core.SettingsChangedEvent;
  * @author dime at tightvnc.com
  */
 public interface IChangeSettingsListener {
+	/**
+	 * 执行settingsChanged处理
+	 *
+	 * @param event 事件
+	 */
 	void settingsChanged(SettingsChangedEvent event);
 }

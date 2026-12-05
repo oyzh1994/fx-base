@@ -54,6 +54,11 @@ public class NTLMState implements NTLM {
 			(byte) 0x25 };
 	static final long MILLISECONDS_BETWEEN_1970_AND_1601 = 11644473600000L;
 
+	/**
+	 * 构造NTLMState实例
+	 *
+	 * @param state 状态
+	 */
 	public NTLMState(State state) {
 		this(state,
 				NTLMSSP_NEGOTIATE_56 
@@ -70,59 +75,128 @@ public class NTLMState implements NTLM {
 				| NTLMSSP_NEGOTIATE_UNICODE);
 	}
 
+	/**
+	 * 构造NTLMState实例
+	 *
+	 * @param state 状态
+	 * @param flags 参数
+	 */
 	public NTLMState(State state, int flags) {
 		this.state = state;
 		this.flags = flags;
 	}
 
+	/**
+	 * 获取下一个Sequence
+	 *
+	 * @return 处理结果
+	 */
 	public int nextSequence() {
 		return sendSequence++;
 	}
 
+	/**
+	 * 获取客户端Seal
+	 *
+	 * @return 获取到的客户端Seal
+	 */
 	public Cipher getClientSeal() {
 		return clientSeal;
 	}
 
+	/**
+	 * 设置客户端Seal
+	 *
+	 * @param clientSeal 客户端Seal
+	 */
 	public void setClientSeal(Cipher clientSeal) {
 		this.clientSeal = clientSeal;
 	}
 
+	/**
+	 * 获取服务端Seal
+	 *
+	 * @return 获取到的服务端Seal
+	 */
 	public Cipher getServerSeal() {
 		return serverSeal;
 	}
 
+	/**
+	 * 设置服务端Seal
+	 *
+	 * @param serverSeal 服务端Seal
+	 */
 	public void setServerSeal(Cipher serverSeal) {
 		this.serverSeal = serverSeal;
 	}
 
+	/**
+	 * 获取服务端Sign键
+	 *
+	 * @return 获取到的服务端Sign键
+	 */
 	public byte[] getServerSignKey() {
 		return serverSignKey;
 	}
 
+	/**
+	 * 设置服务端Sign键
+	 *
+	 * @param serverSignKey 服务端Sign键
+	 */
 	public void setServerSignKey(byte[] serverSignKey) {
 		this.serverSignKey = serverSignKey;
 	}
 
+	/**
+	 * 获取服务端Seal键
+	 *
+	 * @return 获取到的服务端Seal键
+	 */
 	public byte[] getServerSealKey() {
 		return serverSealKey;
 	}
 
+	/**
+	 * 设置服务端Seal键
+	 *
+	 * @param serverSealKey 服务端Seal键
+	 */
 	public void setServerSealKey(byte[] serverSealKey) {
 		this.serverSealKey = serverSealKey;
 	}
 
+	/**
+	 * 设置客户端Seal键
+	 *
+	 * @param clientSealKey 客户端Seal键
+	 */
 	public void setClientSealKey(byte[] clientSealKey) {
 		this.clientSealKey = clientSealKey;
 	}
 
+	/**
+	 * 获取AvPairs
+	 *
+	 * @return 获取到的AvPairs
+	 */
 	public NTLMAVPairs getAvPairs() {
 		return avPairs;
 	}
 
+	/**
+	 * 设置AvPairs
+	 *
+	 * @param avPairs avPairs
+	 */
 	public void setAvPairs(NTLMAVPairs avPairs) {
 		this.avPairs = avPairs;
 	}
 
+	/**
+	 * 输出Flags
+	 */
 	public void dumpFlags() {
 		List<String> f = new ArrayList<>();
 		if ((flags & NTLM.NTLMSSP_NEGOTIATE_56) != 0) {
@@ -225,14 +299,33 @@ public class NTLMState implements NTLM {
 				String.format("Flags: %d (decimal) %x (hex) %s (bin) %s (flags)", flags, flags, Integer.toBinaryString(flags), f));
 	}
 
+	/**
+	 * 获取Exported会话键
+	 *
+	 * @return 获取到的Exported会话键
+	 */
 	public byte[] getExportedSessionKey() {
 		return exportedSessionKey;
 	}
 
+	/**
+	 * 设置Exported会话键
+	 *
+	 * @param exportedSessionKey exported会话键
+	 */
 	public void setExportedSessionKey(byte[] exportedSessionKey) {
 		this.exportedSessionKey = exportedSessionKey;
 	}
 
+	/**
+	 * 加密消息
+	 *
+	 * @param key 键
+	 * @param bytes 字节数组
+	 * @param seal 参数
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public byte[] encryptMessage(byte[] key, byte[] bytes, Cipher seal) throws RdesktopCryptoException {
 		int seq = nextSequence();
 		try {
@@ -251,6 +344,15 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 签名消息
+	 *
+	 * @param key 键
+	 * @param bytes 字节数组
+	 * @param seal 参数
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public byte[] signMessage(byte[] key, byte[] bytes, Cipher seal) throws RdesktopCryptoException {
 		int seq = nextSequence();
 		try {
@@ -268,6 +370,15 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 验证Signature
+	 *
+	 * @param key 键
+	 * @param bytes 字节数组
+	 * @param signature 参数
+	 * @param seal 参数
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public void verifySignature(byte[] key, byte[] bytes, byte[] signature, Cipher seal)
 			throws RdesktopCryptoException {
 		if (signature == null || signature.length != 16)
@@ -293,6 +404,15 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 解密消息
+	 *
+	 * @param key 键
+	 * @param sealed 参数
+	 * @param seal 参数
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public byte[] decryptMessage(byte[] key, byte[] sealed, Cipher seal) throws RdesktopCryptoException {
 		if (sealed == null || sealed.length < 16) {
 			throw new RdesktopCryptoException("Invalid NTLM sealed message.");
@@ -327,6 +447,13 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取littleEndianInt
+	 *
+	 * @param value 值
+	 * @param offset 偏移量
+	 * @return 处理结果
+	 */
 	private int littleEndianInt(byte[] value, int offset) {
 		return (value[offset] & 0xff)
 				| ((value[offset + 1] & 0xff) << 8)
@@ -334,6 +461,13 @@ public class NTLMState implements NTLM {
 				| ((value[offset + 3] & 0xff) << 24);
 	}
 
+	/**
+	 * 初始化Seal
+	 *
+	 * @param key 键
+	 * @return 处理结果
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public Cipher initSeal(byte[] key) throws RdesktopCryptoException {
 		try {
 			Cipher seal = Cipher.getInstance("RC4");
@@ -348,6 +482,11 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 初始化服务端Seal
+	 *
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public void initServerSeal() throws RdesktopCryptoException {
 		try {
 			serverSeal = Cipher.getInstance("RC4");
@@ -361,34 +500,78 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取客户端Sign键
+	 *
+	 * @return 获取到的客户端Sign键
+	 */
 	public byte[] getClientSignKey() {
 		return clientSignKey;
 	}
 
+	/**
+	 * 设置客户端Sign键
+	 *
+	 * @param clientSignKey 客户端Sign键
+	 */
 	public void setClientSignKey(byte[] clientSignKey) {
 		this.clientSignKey = clientSignKey;
 	}
 
+	/**
+	 * 获取客户端Seal键
+	 *
+	 * @return 获取到的客户端Seal键
+	 */
 	public byte[] getClientSealKey() {
 		return clientSealKey;
 	}
 
+	/**
+	 * 获取会话Base键
+	 *
+	 * @return 获取到的会话Base键
+	 */
 	public byte[] getSessionBaseKey() {
 		return sessionBaseKey;
 	}
 
+	/**
+	 * 设置会话Base键
+	 *
+	 * @param sessionBaseKey 会话Base键
+	 */
 	public void setSessionBaseKey(byte[] sessionBaseKey) {
 		this.sessionBaseKey = sessionBaseKey;
 	}
 
+	/**
+	 * 获取客户端版本
+	 *
+	 * @return 获取到的客户端版本
+	 */
 	public NTLMVersion getClientVersion() {
 		return clientVersion;
 	}
 
+	/**
+	 * 设置客户端版本
+	 *
+	 * @param clientVersion 客户端版本
+	 */
 	public void setClientVersion(NTLMVersion clientVersion) {
 		this.clientVersion = clientVersion;
 	}
 
+	/**
+	 * 获取lmowfv1
+	 *
+	 * @param password 密码
+	 * @param user 用户
+	 * @param domain 参数
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public byte[] lmowfv1(char[] password, String user, String domain) throws RdesktopCryptoException {
 		try {
 			byte[] passwordBytes = Utilities.padBytes(new String(password).toUpperCase().getBytes(NTLMState.STANDARD_ENCODING), 14);
@@ -414,6 +597,12 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取ntowf
+	 *
+	 * @param password 密码
+	 * @return 结果集合
+	 */
 	public byte[] ntowf(char[] password) {
 		try {
 			MD4 md4 = new MD4();
@@ -424,6 +613,14 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取ntowfv2
+	 *
+	 * @param domain 参数
+	 * @param user 用户
+	 * @param password 密码
+	 * @return 结果集合
+	 */
 	public byte[] ntowfv2(String domain, String user, char[] password) {
 		try {
 			Mac mac = Mac.getInstance("HmacMD5");
@@ -437,6 +634,14 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取desl
+	 *
+	 * @param key 键
+	 * @param data 数据
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public byte[] desl(byte[] key, byte[] data) throws RdesktopCryptoException {
 		try {
 			Cipher des = Cipher.getInstance("DES/ECB/NoPadding");
@@ -461,22 +666,48 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取会话键
+	 *
+	 * @return 获取到的会话键
+	 */
 	public byte[] getSessionKey() {
 		return sessionKey;
 	}
 
+	/**
+	 * 设置会话键
+	 *
+	 * @param sessionKey 会话键
+	 */
 	public void setSessionKey(byte[] sessionKey) {
 		this.sessionKey = sessionKey;
 	}
 
+	/**
+	 * 获取Kex键
+	 *
+	 * @return 获取到的Kex键
+	 */
 	public byte[] getKexKey() {
 		return kexKey;
 	}
 
+	/**
+	 * 设置Kex键
+	 *
+	 * @param kexKey kex键
+	 */
 	public void setKexKey(byte[] kexKey) {
 		this.kexKey = kexKey;
 	}
 
+	/**
+	 * 获取Encoded字符串字节数组
+	 *
+	 * @param str 字符串
+	 * @return 获取到的Encoded字符串字节数组
+	 */
 	public byte[] getEncodedStringBytes(String str) {
 		try {
 			if (str == null || str.length() == 0)
@@ -488,6 +719,11 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取Random会话键
+	 *
+	 * @return 获取到的Random会话键
+	 */
 	public byte[] getRandomSessionKey() {
 		if (randomSessionKey == null) {
 			randomSessionKey = new byte[16];
@@ -496,14 +732,29 @@ public class NTLMState implements NTLM {
 		return randomSessionKey;
 	}
 
+	/**
+	 * 设置Random会话键
+	 *
+	 * @param randomSessionKey random会话键
+	 */
 	public void setRandomSessionKey(byte[] randomSessionKey) {
 		this.randomSessionKey = randomSessionKey;
 	}
 
+	/**
+	 * 获取Flags
+	 *
+	 * @return 获取到的Flags
+	 */
 	public int getFlags() {
 		return flags;
 	}
 
+	/**
+	 * 设置Flags
+	 *
+	 * @param flags 参数
+	 */
 	public void setFlags(int flags) {
 		if (flags != this.flags) {
 			this.flags = flags;
@@ -514,34 +765,76 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取Random
+	 *
+	 * @return 获取到的Random
+	 */
 	public SecureRandom getRandom() {
 		return random;
 	}
 
+	/**
+	 * 设置Random
+	 *
+	 * @param random 参数
+	 */
 	public void setRandom(SecureRandom random) {
 		this.random = random;
 	}
 
+	/**
+	 * 获取状态
+	 *
+	 * @return 获取到的状态
+	 */
 	public State getState() {
 		return state;
 	}
 
+	/**
+	 * 获取Challenge
+	 *
+	 * @return 获取到的Challenge
+	 */
 	public byte[] getChallenge() {
 		return challenge;
 	}
 
+	/**
+	 * 设置Challenge
+	 *
+	 * @param challenge 参数
+	 */
 	public void setChallenge(byte[] challenge) {
 		this.challenge = challenge;
 	}
 
+	/**
+	 * 获取目标
+	 *
+	 * @return 获取到的目标
+	 */
 	public String getTarget() {
 		return target;
 	}
 
+	/**
+	 * 设置目标
+	 *
+	 * @param target 目标
+	 */
 	public void setTarget(String target) {
 		this.target = target;
 	}
 
+	/**
+	 * 获取LMv2响应
+	 *
+	 * @param ntlmv2Hash ntlmv2Hash
+	 * @param nonce 参数
+	 * @return 获取到的LMv2响应
+	 */
 	public byte[] getLMv2Response(byte[] ntlmv2Hash, byte[] nonce) {
 		try {
 			Mac mac = Mac.getInstance("HmacMD5");
@@ -555,6 +848,13 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取NTLMv2Blob
+	 *
+	 * @param nonce 参数
+	 * @return 获取到的NTLMv2Blob
+	 * @throws IOException 异常
+	 */
 	public byte[] getNTLMv2Blob(byte[] nonce) throws IOException {
 		long nanos1601 = ntlmV2TimestampFileTimeOverride != null
 				? ntlmV2TimestampFileTimeOverride
@@ -578,10 +878,21 @@ public class NTLMState implements NTLM {
 		return p.getBytes();
 	}
 
+	/**
+	 * 设置NtlmV2Timestamp文件时间Override
+	 *
+	 * @param fileTime 文件时间
+	 */
 	void setNtlmV2TimestampFileTimeOverride(long fileTime) {
 		this.ntlmV2TimestampFileTimeOverride = fileTime;
 	}
 
+	/**
+	 * 获取Decoded字符串
+	 *
+	 * @param data 数据
+	 * @return 获取到的Decoded字符串
+	 */
 	public String getDecodedString(byte[] data) {
 		try {
 			return new String(data, ((flags & NTLM.NTLMSSP_NEGOTIATE_UNICODE) != 0) ? UNICODE_ENCODING : STANDARD_ENCODING);
@@ -590,10 +901,20 @@ public class NTLMState implements NTLM {
 		}
 	}
 
+	/**
+	 * 获取EncryptedRandom会话键
+	 *
+	 * @return 获取到的EncryptedRandom会话键
+	 */
 	public byte[] getEncryptedRandomSessionKey() {
 		return encryptedRandomSessionKey;
 	}
 
+	/**
+	 * 设置EncryptedRandom会话键
+	 *
+	 * @param encryptedRandomSessionKey encryptedRandom会话键
+	 */
 	public void setEncryptedRandomSessionKey(byte[] encryptedRandomSessionKey) {
 		this.encryptedRandomSessionKey = encryptedRandomSessionKey;
 	}

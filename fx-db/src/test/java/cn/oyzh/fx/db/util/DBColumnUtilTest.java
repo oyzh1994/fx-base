@@ -9,6 +9,9 @@ import org.junit.Test;
  */
 public class DBColumnUtilTest {
 
+    /**
+     * 判断是否应当解析Common日期时间Types
+     */
     @Test
     public void shouldResolveCommonDateAndTimeTypes() {
         Assert.assertTrue(DBColumnUtil.isYearType(DBDialect.MYSQL, "YEAR"));
@@ -26,6 +29,9 @@ public class DBColumnUtilTest {
         Assert.assertFalse(DBColumnUtil.isDateType(DBDialect.MONGODB, "date"));
     }
 
+    /**
+     * 判断是否应当解析DialectSpecificTypes
+     */
     @Test
     public void shouldResolveDialectSpecificTypes() {
         Assert.assertTrue(DBColumnUtil.isEnumType(DBDialect.MYSQL, "ENUM('a','b')"));
@@ -42,6 +48,9 @@ public class DBColumnUtilTest {
         Assert.assertTrue(DBColumnUtil.isAnyDataType(DBDialect.DB2, "ANYDATA"));
     }
 
+    /**
+     * 判断是否应当解析IdentityTypes
+     */
     @Test
     public void shouldResolveIdentityTypes() {
         Assert.assertTrue(DBColumnUtil.isIdentityAutoIncrementType(DBDialect.MYSQL, "IDENTITY"));
@@ -50,6 +59,9 @@ public class DBColumnUtilTest {
         Assert.assertFalse(DBColumnUtil.isIdentityAutoIncrementType(DBDialect.POSTGRESQL, "OTHER"));
     }
 
+    /**
+     * 判断是否应当解析NullableVirtualBehavior
+     */
     @Test
     public void shouldResolveNullableAndVirtualBehavior() {
         Assert.assertTrue(DBColumnUtil.isNullable(DBDialect.H2, null));

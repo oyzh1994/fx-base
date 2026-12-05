@@ -23,6 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class TtyConnectorTerminalTest {
 
+    /**
+     * 执行readsConnectorCharsAsUtf8字节数组处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void readsConnectorCharsAsUtf8Bytes() throws Exception {
         var connector = new FakeConnector();
@@ -36,6 +41,11 @@ final class TtyConnectorTerminalTest {
         assertEquals(new TermSize(80, 24), connector.initialSize);
     }
 
+    /**
+     * 执行writesUtf8输入ThroughConnector字符串Api处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void writesUtf8InputThroughConnectorStringApi() throws Exception {
         var connector = new FakeConnector();
@@ -47,6 +57,9 @@ final class TtyConnectorTerminalTest {
         assertEquals(List.of("hello ", "世界"), connector.written);
     }
 
+    /**
+     * 执行forwardsResizeClose处理
+     */
     @Test
     void forwardsResizeAndClose() {
         var connector = new FakeConnector();
@@ -60,6 +73,11 @@ final class TtyConnectorTerminalTest {
         assertEquals(1, connector.closeCount);
     }
 
+    /**
+     * 执行preservesSurrogatePairsAcrossReads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void preservesSurrogatePairsAcrossReads() throws Exception {
         var connector = new FakeConnector();
@@ -69,6 +87,11 @@ final class TtyConnectorTerminalTest {
         assertArrayEquals("😀".getBytes(StandardCharsets.UTF_8), terminal.output().readAllBytes());
     }
 
+    /**
+     * 执行supportsConnectorsThatAreNotReadyButReadable处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void supportsConnectorsThatAreNotReadyButReadable() throws Exception {
         var connector = new FakeConnector();
@@ -78,6 +101,9 @@ final class TtyConnectorTerminalTest {
         assertEquals("ok", new String(terminal.output().readAllBytes(), StandardCharsets.UTF_8));
     }
 
+    /**
+     * 执行parsesEngineIds处理
+     */
     @Test
     void parsesEngineIds() {
         assertEquals(TtyTerminalEngine.getDefaultEngine(), TtyTerminalEngine.of(null));

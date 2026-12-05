@@ -35,26 +35,52 @@ public class UiSettingsData implements Serializable {
     private boolean fullScreen;
 
 
+    /**
+     * 构造UiSettingsData实例
+     */
     public UiSettingsData() {
         scalePercent = 100;
         mouseCursorShape = LocalMouseCursorShape.DOT;
         fullScreen = false;
     }
 
+    /**
+     * 构造UiSettingsData实例
+     *
+     * @param scalePercent scalePercent
+     * @param mouseCursorShape 鼠标CursorShape
+     * @param fullScreen fullScreen
+     */
     public UiSettingsData(double scalePercent, LocalMouseCursorShape mouseCursorShape, boolean fullScreen) {
         this.scalePercent = scalePercent;
         this.mouseCursorShape = mouseCursorShape;
         this.fullScreen = fullScreen;
     }
 
+    /**
+     * 构造UiSettingsData实例
+     *
+     * @param other 参数
+     */
     public UiSettingsData(UiSettingsData other) {
         this(other.getScalePercent(), other.getMouseCursorShape(), other.isFullScreen());
     }
 
+    /**
+     * 获取ScalePercent
+     *
+     * @return 获取到的ScalePercent
+     */
     public double getScalePercent() {
         return scalePercent;
     }
 
+    /**
+     * 设置ScalePercent
+     *
+     * @param scalePercent scalePercent
+     * @return 是否满足条件
+     */
     public boolean setScalePercent(double scalePercent) {
         if (this.scalePercent != scalePercent) {
             this.scalePercent = scalePercent;
@@ -64,10 +90,21 @@ public class UiSettingsData implements Serializable {
     }
 
 
+    /**
+     * 获取鼠标CursorShape
+     *
+     * @return 获取到的鼠标CursorShape
+     */
     public LocalMouseCursorShape getMouseCursorShape() {
         return mouseCursorShape;
     }
 
+    /**
+     * 设置鼠标CursorShape
+     *
+     * @param mouseCursorShape 鼠标CursorShape
+     * @return 是否满足条件
+     */
     public boolean setMouseCursorShape(LocalMouseCursorShape mouseCursorShape) {
         if (this.mouseCursorShape != mouseCursorShape && mouseCursorShape != null) {
             this.mouseCursorShape = mouseCursorShape;
@@ -76,10 +113,21 @@ public class UiSettingsData implements Serializable {
         return false;
     }
 
+    /**
+     * 判断是否为FullScreen
+     *
+     * @return 是否满足条件
+     */
     public boolean isFullScreen() {
         return fullScreen;
     }
 
+    /**
+     * 设置FullScreen
+     *
+     * @param fullScreen fullScreen
+     * @return 是否满足条件
+     */
     public boolean setFullScreen(boolean fullScreen) {
         if (this.fullScreen != fullScreen) {
             this.fullScreen = fullScreen;

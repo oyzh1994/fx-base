@@ -26,16 +26,32 @@ public class RdesktopDisconnectException extends RdesktopException {
 	public static final int exDiscReasonServerLogonTimeout = 0x0004;
 	private int reason;
 
+	/**
+	 * 构造RdesktopDisconnectException实例
+	 *
+	 * @param reason 参数
+	 */
 	public RdesktopDisconnectException(int reason) {
 		super(textDisconnectReason(reason));
 		this.reason = reason;
 	}
 
+	/**
+	 * 构造RdesktopDisconnectException实例
+	 *
+	 * @param reason 参数
+	 * @param cause 异常
+	 */
 	public RdesktopDisconnectException(int reason, Throwable cause) {
 		super(textDisconnectReason(reason), cause);
 		this.reason = reason;
 	}
 
+	/**
+	 * 获取Reason
+	 *
+	 * @return 获取到的Reason
+	 */
 	public int getReason() {
 		return reason;
 	}

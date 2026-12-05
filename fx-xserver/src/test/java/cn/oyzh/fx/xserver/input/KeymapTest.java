@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class KeymapTest {
 
+    /**
+     * 执行lettersSitOnKeycodes客户端Expects处理
+     */
     @Test
     void lettersSitOnTheKeycodesAClientExpects() {
         int[][] expected = {
@@ -38,6 +41,9 @@ public class KeymapTest {
         }
     }
 
+    /**
+     * 执行everyLetterReadsBackAsItself处理
+     */
     @Test
     void everyLetterReadsBackAsItself() {
         // The property a client sees: the keycode a letter is typed as carries that letter, and
@@ -50,6 +56,9 @@ public class KeymapTest {
         }
     }
 
+    /**
+     * 执行lettersAreNotClaimedByPunctuationOrByEachOther处理
+     */
     @Test
     void lettersAreNotClaimedByPunctuationOrByEachOther() {
         for (char punctuation : new char[] {';', '\'', '`', '\\', ',', '.', '/', '-', '=', '[',

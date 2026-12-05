@@ -25,9 +25,18 @@ public class BerBitString implements Serializable, BerType {
     public byte[] value;
     public int numBits;
 
+    /**
+     * 构造BerBitString实例
+     */
     public BerBitString() {
     }
 
+    /**
+     * 构造BerBitString实例
+     *
+     * @param value 值
+     * @param numBits 数值Bits
+     */
     public BerBitString(byte[] value, int numBits) {
 
         if (value == null) {
@@ -45,6 +54,11 @@ public class BerBitString implements Serializable, BerType {
 
     }
 
+    /**
+     * 构造BerBitString实例
+     *
+     * @param code 代码
+     */
     public BerBitString(byte[] code) {
         this.code = code;
     }

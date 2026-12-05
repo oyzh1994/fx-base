@@ -146,6 +146,7 @@ public class TerminalManager {
      *
      * @param name                终端名称
      * @param commandHandlerClass 处理器类
+     * @param <T> 泛型类型
      * @return 处理器
      */
     public static <T extends TerminalCommandHandler<?, ?>> T findHandler(String name, Class<?> commandHandlerClass) {
@@ -169,6 +170,7 @@ public class TerminalManager {
      * 寻找帮助命令处理器
      *
      * @param name 终端名称
+     * @param <T> 泛型类型
      * @return 处理器
      */
     public static <T extends TerminalCommandHandler<?, ?>> T findHelpTerminalHandler(String name) {

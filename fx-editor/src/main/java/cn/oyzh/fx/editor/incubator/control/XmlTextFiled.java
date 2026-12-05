@@ -6,7 +6,7 @@ import cn.oyzh.fx.editor.incubator.EditorFormatType;
  * XML文本输入框。
  *
  * @author oyzh
- * @since 2026-11-27
+ * @since 2026-11-28
  */
 public class XmlTextFiled extends LongTextFiled {
 

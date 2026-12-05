@@ -40,6 +40,13 @@ public class ServerInitMessage {
     protected int framebufferHeight;
     protected PixelFormat pixelFormat;
 
+	/**
+	 * 读取From
+	 *
+	 * @param transport 参数
+	 * @return 处理结果
+	 * @throws TransportException 异常
+	 */
 	public ServerInitMessage readFrom(Transport transport) throws TransportException {
 		framebufferWidth = transport.readUInt16();
 		framebufferHeight = transport.readUInt16();
@@ -49,18 +56,38 @@ public class ServerInitMessage {
         return this;
 	}
 
+	/**
+	 * 获取Framebuffer宽度
+	 *
+	 * @return 获取到的Framebuffer宽度
+	 */
 	public int getFramebufferWidth() {
 		return framebufferWidth;
 	}
 
+	/**
+	 * 获取Framebuffer高度
+	 *
+	 * @return 获取到的Framebuffer高度
+	 */
 	public int getFramebufferHeight() {
 		return framebufferHeight;
 	}
 
+	/**
+	 * 获取Pixel格式
+	 *
+	 * @return 获取到的Pixel格式
+	 */
 	public PixelFormat getPixelFormat() {
 		return pixelFormat;
 	}
 
+	/**
+	 * 获取名称
+	 *
+	 * @return 获取到的名称
+	 */
 	public String getName() {
 		return name;
 	}

@@ -84,10 +84,18 @@ final class DrdynvcChannel extends VChannel {
     private long totalFramesDecoded;
     private boolean firstFrameDelivered;
 
+    /**
+     * 构造DrdynvcChannel实例
+     */
     DrdynvcChannel() {
         this(null);
     }
 
+    /**
+     * 构造DrdynvcChannel实例
+     *
+     * @param onFirstFrame onFirst帧
+     */
     DrdynvcChannel(Runnable onFirstFrame) {
         this.onFirstFrame = onFirstFrame;
     }
@@ -134,6 +142,13 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理Capability
+     *
+     * @param data 数据
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processCapability(Packet data) throws RdesktopException, IOException {
         if (remaining(data) < 3) {
             throw new RdesktopException("truncated drdynvc capability request");
@@ -150,6 +165,14 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("drdynvc: capability version=" + version);
     }
 
+    /**
+     * 处理创建
+     *
+     * @param data 数据
+     * @param cbChId cbCh标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processCreate(Packet data, int cbChId) throws RdesktopException, IOException {
         int channelId = readVariableUInt(data, cbChId);
         ByteArrayOutputStream nameBytes = new ByteArrayOutputStream();
@@ -192,6 +215,15 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理数据First
+     *
+     * @param data 数据
+     * @param sp 参数
+     * @param cbChId cbCh标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processDataFirst(Packet data, int sp, int cbChId) throws RdesktopException, IOException {
         int channelId = readVariableUInt(data, cbChId);
         int totalLength = readVariableUInt(data, sp);
@@ -207,6 +239,14 @@ final class DrdynvcChannel extends VChannel {
         finishFragmentIfComplete(channelId, fragment);
     }
 
+    /**
+     * 处理数据
+     *
+     * @param data 数据
+     * @param cbChId cbCh标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processData(Packet data, int cbChId) throws RdesktopException, IOException {
         int channelId = readVariableUInt(data, cbChId);
         DynamicFragment fragment = dynamicFragments.get(channelId);
@@ -219,6 +259,14 @@ final class DrdynvcChannel extends VChannel {
         dispatchDynamicData(channelId, payload);
     }
 
+    /**
+     * 处理Close
+     *
+     * @param data 数据
+     * @param cbChId cbCh标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processClose(Packet data, int cbChId) throws RdesktopException, IOException {
         int channelId = readVariableUInt(data, cbChId);
         Packet response = new Packet(1 + variableUIntBytes(cbChId));
@@ -240,6 +288,12 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 发送GfxCapabilities
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendGfxCapabilities() throws RdesktopException, IOException {
         // Version 10 with AVC disabled requests a non-H.264 graphics codec,
         // which can be decoded without a native multimedia dependency.
@@ -256,11 +310,22 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("rdpgfx: advertised version 10 (AVC disabled)");
     }
 
+    /**
+     * 发送鼠标CursorCapabilities
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendMouseCursorCapabilities() throws RdesktopException, IOException {
         sendDynamicData(mouseCursorChannelId, createMouseCursorCapabilities());
         JulLog.info("rdpemsc: advertised mouse cursor capability version 1");
     }
 
+    /**
+     * 创建鼠标CursorCapabilities
+     *
+     * @return 结果集合
+     */
     static byte[] createMouseCursorCapabilities() {
         byte[] payload = new byte[16];
         payload[0] = MOUSE_CURSOR_PDU_CAPS_ADVERTISE;
@@ -270,6 +335,14 @@ final class DrdynvcChannel extends VChannel {
         return payload;
     }
 
+    /**
+     * 发送Dynamic数据
+     *
+     * @param channelId 通道标识
+     * @param payload 负载
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendDynamicData(int channelId, byte[] payload) throws RdesktopException, IOException {
         int cbChId = variableUIntCode(channelId);
         Packet packet = new Packet(1 + variableUIntBytes(cbChId) + payload.length);
@@ -281,6 +354,14 @@ final class DrdynvcChannel extends VChannel {
         send_packet(packet);
     }
 
+    /**
+     * 执行dispatchDynamic数据处理
+     *
+     * @param channelId 通道标识
+     * @param payload 负载
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void dispatchDynamicData(int channelId, byte[] payload) throws RdesktopException, IOException {
         if (channelId == mouseCursorChannelId) {
             processMouseCursorData(payload);
@@ -311,6 +392,12 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理鼠标Cursor数据
+     *
+     * @param payload 负载
+     * @throws RdesktopException 异常
+     */
     void processMouseCursorData(byte[] payload) throws RdesktopException {
         require(payload, 0, 4, "MS-RDPEMSC header");
         int pduType = payload[0] & 0xFF;
@@ -328,6 +415,12 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理鼠标CursorCapabilitiesConfirm
+     *
+     * @param payload 负载
+     * @throws RdesktopException 异常
+     */
     private void processMouseCursorCapabilitiesConfirm(byte[] payload) throws RdesktopException {
         require(payload, 4, 12, "MS-RDPEMSC capability confirmation");
         long signature = u32(payload, 4);
@@ -343,6 +436,13 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("rdpemsc: server confirmed mouse cursor capability version 1");
     }
 
+    /**
+     * 处理鼠标Cursor更新
+     *
+     * @param updateType 更新类型
+     * @param payload 负载
+     * @throws RdesktopException 异常
+     */
     private void processMouseCursorUpdate(int updateType, byte[] payload) throws RdesktopException {
         requireCursorState();
         switch (updateType) {
@@ -383,6 +483,13 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理鼠标CursorPointer
+     *
+     * @param payload 负载
+     * @param large 大型
+     * @throws RdesktopException 异常
+     */
     private void processMouseCursorPointer(byte[] payload, boolean large) throws RdesktopException {
         int fixedLength = large ? 20 : 16;
         require(payload, 4, fixedLength, large
@@ -421,16 +528,36 @@ final class DrdynvcChannel extends VChannel {
                 + width + "x" + height + "@" + xorBpp + ", cache=" + cacheIndex);
     }
 
+    /**
+     * 校验Cursor状态
+     *
+     * @throws RdesktopException 异常
+     */
     private void requireCursorState() throws RdesktopException {
         if (state == null || state.getCanvas() == null) {
             throw new RdesktopException("MS-RDPEMSC pointer update arrived before canvas initialization");
         }
     }
 
+    /**
+     * 执行displayCursor处理
+     *
+     * @param cursor 参数
+     */
     private void displayCursor(RdpCursor cursor) {
         state.getCanvas().getDisplay().setCursor(cursor);
     }
 
+    /**
+     * 处理GfxPdu
+     *
+     * @param command 命令
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processGfxPdu(int command, byte[] pdu, int offset, int length)
             throws RdesktopException, IOException {
         logger.fine("rdpgfx: command=0x" + Integer.toHexString(command) + ", bytes=" + length);
@@ -490,6 +617,14 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理WireToSurface1
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processWireToSurface1(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 25, "WIRE_TO_SURFACE_1");
         int surfaceId = u16(pdu, offset + 8);
@@ -530,6 +665,14 @@ final class DrdynvcChannel extends VChannel {
         dirtySurfaces.add(surfaceId);
     }
 
+    /**
+     * 处理SolidFill
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processSolidFill(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 16, "SOLIDFILL");
         int surfaceId = u16(pdu, offset + 8);
@@ -549,6 +692,14 @@ final class DrdynvcChannel extends VChannel {
         if (changed) dirtySurfaces.add(surfaceId);
     }
 
+    /**
+     * 处理SurfaceToSurface
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processSurfaceToSurface(byte[] pdu, int offset, int length)
             throws RdesktopException {
         requirePdu(length, 22, "SURFACE_TO_SURFACE");
@@ -572,6 +723,14 @@ final class DrdynvcChannel extends VChannel {
         if (changed) dirtySurfaces.add(destinationId);
     }
 
+    /**
+     * 处理SurfaceTo缓存
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processSurfaceToCache(byte[] pdu, int offset, int length)
             throws RdesktopException {
         requirePdu(length, 28, "SURFACE_TO_CACHE");
@@ -585,6 +744,14 @@ final class DrdynvcChannel extends VChannel {
                 "SURFACE_TO_CACHE"));
     }
 
+    /**
+     * 处理缓存ToSurface
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processCacheToSurface(byte[] pdu, int offset, int length)
             throws RdesktopException {
         requirePdu(length, 14, "CACHE_TO_SURFACE");
@@ -605,12 +772,28 @@ final class DrdynvcChannel extends VChannel {
         if (changed) dirtySurfaces.add(surfaceId);
     }
 
+    /**
+     * 处理Evict缓存条目
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processEvictCacheEntry(byte[] pdu, int offset, int length)
             throws RdesktopException {
         requirePdu(length, 10, "EVICT_CACHE_ENTRY");
         bitmapCache.remove(u16(pdu, offset + 8));
     }
 
+    /**
+     * 处理ResetGraphics
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processResetGraphics(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 20, "RESET_GRAPHICS");
         int width = checkedDimension(u32(pdu, offset + 8), "宽度");
@@ -631,6 +814,14 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("rdpgfx: 重置桌面=" + width + "x" + height);
     }
 
+    /**
+     * 处理创建Surface
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processCreateSurface(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 15, "CREATE_SURFACE");
         int id = u16(pdu, offset + 8);
@@ -643,6 +834,14 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("rdpgfx: 创建图面 id=" + id + ", size=" + width + "x" + height);
     }
 
+    /**
+     * 处理删除Surface
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processDeleteSurface(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 10, "DELETE_SURFACE");
         int id = u16(pdu, offset + 8);
@@ -650,6 +849,14 @@ final class DrdynvcChannel extends VChannel {
         dirtySurfaces.remove(id);
     }
 
+    /**
+     * 处理映射SurfaceTo输出
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processMapSurfaceToOutput(byte[] pdu, int offset, int length) throws RdesktopException {
         requirePdu(length, 20, "MAP_SURFACE_TO_OUTPUT");
         int id = u16(pdu, offset + 8);
@@ -663,6 +870,14 @@ final class DrdynvcChannel extends VChannel {
         JulLog.info("rdpgfx: 映射图面 id=" + id + " -> " + surface.outputX + "," + surface.outputY);
     }
 
+    /**
+     * 处理WireToSurface2
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private void processWireToSurface2(byte[] pdu, int offset, int length) throws RdesktopException {
         long decodeStarted = System.nanoTime();
         requirePdu(length, 21, "WIRE_TO_SURFACE_2");
@@ -706,6 +921,15 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 处理End帧
+     *
+     * @param pdu 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processEndFrame(byte[] pdu, int offset, int length) throws RdesktopException, IOException {
         requirePdu(length, 12, "END_FRAME");
         int frameId = (int) u32(pdu, offset + 8);
@@ -715,6 +939,11 @@ final class DrdynvcChannel extends VChannel {
         deliverFirstFrame(rendered);
     }
 
+    /**
+     * 执行deliverFirst帧处理
+     *
+     * @param rendered 参数
+     */
     private void deliverFirstFrame(boolean rendered) {
         if (!rendered || firstFrameDelivered) return;
         firstFrameDelivered = true;
@@ -723,6 +952,12 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 判断是否renderDirtySurfaces
+     *
+     * @return 是否满足条件
+     * @throws RdesktopException 异常
+     */
     private boolean renderDirtySurfaces() throws RdesktopException {
         if (state == null || state.getCanvas() == null || dirtySurfaces.isEmpty()) {
             return false;
@@ -769,6 +1004,13 @@ final class DrdynvcChannel extends VChannel {
         return rendered;
     }
 
+    /**
+     * 发送帧Acknowledge
+     *
+     * @param frameId 帧标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendFrameAcknowledge(int frameId) throws RdesktopException, IOException {
         Packet ack = new Packet(20);
         ack.setLittleEndian16(RDPGFX_CMDID_FRAME_ACKNOWLEDGE);
@@ -781,6 +1023,13 @@ final class DrdynvcChannel extends VChannel {
         sendDynamicData(gfxChannelId, readRemainingFromStart(ack));
     }
 
+    /**
+     * 获取surface
+     *
+     * @param id 标识
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private GfxSurface surface(int id) throws RdesktopException {
         GfxSurface surface = surfaces.get(id);
         if (surface == null) {
@@ -789,6 +1038,14 @@ final class DrdynvcChannel extends VChannel {
         return surface;
     }
 
+    /**
+     * 获取checkedDimension
+     *
+     * @param value 值
+     * @param name 名称
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private static int checkedDimension(long value, String name) throws RdesktopException {
         if (value <= 0 || value > 32768) {
             throw new RdesktopException("RDPGFX" + name + "无效: " + value);
@@ -796,12 +1053,30 @@ final class DrdynvcChannel extends VChannel {
         return (int) value;
     }
 
+    /**
+     * 校验Pdu
+     *
+     * @param actual 参数
+     * @param minimum 参数
+     * @param name 名称
+     * @throws RdesktopException 异常
+     */
     private static void requirePdu(int actual, int minimum, String name) throws RdesktopException {
         if (actual < minimum) {
             throw new RdesktopException("RDPGFX " + name + "数据过短: " + actual);
         }
     }
 
+    /**
+     * 校验CountedPdu
+     *
+     * @param actual 参数
+     * @param fixed 参数
+     * @param count 数量
+     * @param elementSize 元素大小
+     * @param name 名称
+     * @throws RdesktopException 异常
+     */
     private static void requireCountedPdu(int actual, int fixed, int count, int elementSize,
             String name) throws RdesktopException {
         long required = fixed + (long) count * elementSize;
@@ -811,6 +1086,12 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 校验Pixel格式
+     *
+     * @param pixelFormat pixel格式
+     * @throws RdesktopException 异常
+     */
     private static void requirePixelFormat(int pixelFormat) throws RdesktopException {
         if (pixelFormat != RDPGFX_PIXELFORMAT_XRGB_8888
                 && pixelFormat != RDPGFX_PIXELFORMAT_ARGB_8888) {
@@ -819,16 +1100,39 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 校验
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param name 名称
+     * @throws RdesktopException 异常
+     */
     private static void require(byte[] data, int offset, int length, String name) throws RdesktopException {
         if (offset < 0 || length < 0 || offset > data.length - length) {
             throw new RdesktopException(name + "数据不完整");
         }
     }
 
+    /**
+     * 获取u16
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int u16(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取u32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long u32(byte[] data, int offset) {
         return (data[offset] & 0xFFL)
                 | ((data[offset + 1] & 0xFFL) << 8)
@@ -836,6 +1140,13 @@ final class DrdynvcChannel extends VChannel {
                 | ((data[offset + 3] & 0xFFL) << 24);
     }
 
+    /**
+     * 放入U32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void putU32(byte[] data, int offset, long value) {
         data[offset] = (byte) value;
         data[offset + 1] = (byte) (value >>> 8);
@@ -843,6 +1154,14 @@ final class DrdynvcChannel extends VChannel {
         data[offset + 3] = (byte) (value >>> 24);
     }
 
+    /**
+     * 执行finishFragmentIfComplete处理
+     *
+     * @param channelId 通道标识
+     * @param fragment 参数
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void finishFragmentIfComplete(int channelId, DynamicFragment fragment)
             throws RdesktopException, IOException {
         if (fragment.data.size() < fragment.length) {
@@ -859,6 +1178,11 @@ final class DrdynvcChannel extends VChannel {
         final int length;
         final ByteArrayOutputStream data;
 
+        /**
+         * 构造DynamicFragment实例
+         *
+         * @param length 长度
+         */
         DynamicFragment(int length) {
             this.length = length;
             this.data = new ByteArrayOutputStream(Math.min(length, 64 * 1024));
@@ -879,6 +1203,12 @@ final class DrdynvcChannel extends VChannel {
         int dirtyRight;
         int dirtyBottom;
 
+        /**
+         * 构造GfxSurface实例
+         *
+         * @param width 宽度
+         * @param height 高度
+         */
         GfxSurface(int width, int height) {
             this.width = width;
             this.height = height;
@@ -887,14 +1217,28 @@ final class DrdynvcChannel extends VChannel {
             clearDirtyRegion();
         }
 
+        /**
+         * 执行begin帧处理
+         */
         void beginFrame() {
             progressiveTiles.clear();
         }
 
+        /**
+         * 更新ProgressiveTile
+         *
+         * @param tile 参数
+         */
         void updateProgressiveTile(RfxProgressiveDecoder.Tile tile) {
             progressiveTiles.put(tileKey(tile.x / 64, tile.y / 64), tile.argb);
         }
 
+        /**
+         * 写入ProgressiveRectangle
+         *
+         * @param rectangle 参数
+         * @return 是否满足条件
+         */
         boolean writeProgressiveRectangle(RfxProgressiveDecoder.Rectangle rectangle) {
             int left = Math.max(0, Math.min(width, rectangle.x));
             int top = Math.max(0, Math.min(height, rectangle.y));
@@ -935,10 +1279,27 @@ final class DrdynvcChannel extends VChannel {
             return changed;
         }
 
+        /**
+         * 获取tile键
+         *
+         * @param tileX tileX
+         * @param tileY tileY
+         * @return 处理结果
+         */
         private static long tileKey(int tileX, int tileY) {
             return ((long) tileY << 32) | (tileX & 0xFFFFFFFFL);
         }
 
+        /**
+         * 校验Rectangle
+         *
+         * @param left 参数
+         * @param top 参数
+         * @param right 参数
+         * @param bottom 参数
+         * @param operation 参数
+         * @throws RdesktopException 异常
+         */
         void requireRectangle(int left, int top, int right, int bottom, String operation)
                 throws RdesktopException {
             if (right <= left || bottom <= top || left < 0 || top < 0
@@ -949,6 +1310,19 @@ final class DrdynvcChannel extends VChannel {
             }
         }
 
+        /**
+         * 写入Uncompressed
+         *
+         * @param source 来源
+         * @param offset 偏移量
+         * @param length 长度
+         * @param pixelFormat pixel格式
+         * @param destinationX destinationX
+         * @param destinationY destinationY
+         * @param bitmapWidth bitmap宽度
+         * @param bitmapHeight bitmap高度
+         * @throws RdesktopException 异常
+         */
         void writeUncompressed(byte[] source, int offset, int length, int pixelFormat,
                 int destinationX, int destinationY, int bitmapWidth, int bitmapHeight)
                 throws RdesktopException {
@@ -974,6 +1348,16 @@ final class DrdynvcChannel extends VChannel {
             }
         }
 
+        /**
+         * 判断是否fillRectangle
+         *
+         * @param left 参数
+         * @param top 参数
+         * @param right 参数
+         * @param bottom 参数
+         * @param color 颜色
+         * @return 是否满足条件
+         */
         boolean fillRectangle(int left, int top, int right, int bottom, int color) {
             int clippedLeft = Math.max(0, Math.min(width, left));
             int clippedTop = Math.max(0, Math.min(height, top));
@@ -988,6 +1372,17 @@ final class DrdynvcChannel extends VChannel {
             return true;
         }
 
+        /**
+         * 获取快照
+         *
+         * @param left 参数
+         * @param top 参数
+         * @param right 参数
+         * @param bottom 参数
+         * @param operation 参数
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         GfxBitmapCacheEntry snapshot(int left, int top, int right, int bottom, String operation)
                 throws RdesktopException {
             requireRectangle(left, top, right, bottom, operation);
@@ -1001,6 +1396,14 @@ final class DrdynvcChannel extends VChannel {
             return new GfxBitmapCacheEntry(bitmapWidth, bitmapHeight, result);
         }
 
+        /**
+         * 写入Bitmap
+         *
+         * @param bitmap 参数
+         * @param destinationX destinationX
+         * @param destinationY destinationY
+         * @return 是否满足条件
+         */
         boolean writeBitmap(GfxBitmapCacheEntry bitmap, int destinationX, int destinationY) {
             int sourceX = Math.max(0, -destinationX);
             int sourceY = Math.max(0, -destinationY);
@@ -1017,6 +1420,14 @@ final class DrdynvcChannel extends VChannel {
             return true;
         }
 
+        /**
+         * 执行markDirty处理
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param dirtyWidth dirty宽度
+         * @param dirtyHeight dirty高度
+         */
         void markDirty(int x, int y, int dirtyWidth, int dirtyHeight) {
             if (dirtyWidth <= 0 || dirtyHeight <= 0) return;
             int left = Math.max(0, Math.min(width, x));
@@ -1030,10 +1441,20 @@ final class DrdynvcChannel extends VChannel {
             dirtyBottom = Math.max(dirtyBottom, bottom);
         }
 
+        /**
+         * 判断是否包含DirtyRegion
+         *
+         * @return 是否满足条件
+         */
         boolean hasDirtyRegion() {
             return dirtyRight > dirtyLeft && dirtyBottom > dirtyTop;
         }
 
+        /**
+         * 获取consumeDirtyRegion
+         *
+         * @return 处理结果
+         */
         DirtyRectangle consumeDirtyRegion() {
             if (!hasDirtyRegion()) return null;
             DirtyRectangle dirty = new DirtyRectangle(dirtyLeft, dirtyTop, dirtyRight, dirtyBottom);
@@ -1041,6 +1462,9 @@ final class DrdynvcChannel extends VChannel {
             return dirty;
         }
 
+        /**
+         * 清空DirtyRegion
+         */
         private void clearDirtyRegion() {
             dirtyLeft = width;
             dirtyTop = height;
@@ -1055,6 +1479,14 @@ final class DrdynvcChannel extends VChannel {
         final int right;
         final int bottom;
 
+        /**
+         * 构造DirtyRectangle实例
+         *
+         * @param left 参数
+         * @param top 参数
+         * @param right 参数
+         * @param bottom 参数
+         */
         DirtyRectangle(int left, int top, int right, int bottom) {
             this.left = left;
             this.top = top;
@@ -1068,6 +1500,13 @@ final class DrdynvcChannel extends VChannel {
         final int height;
         final int[] pixels;
 
+        /**
+         * 构造GfxBitmapCacheEntry实例
+         *
+         * @param width 宽度
+         * @param height 高度
+         * @param pixels 参数
+         */
         GfxBitmapCacheEntry(int width, int height, int[] pixels) {
             this.width = width;
             this.height = height;
@@ -1075,18 +1514,44 @@ final class DrdynvcChannel extends VChannel {
         }
     }
 
+    /**
+     * 获取remaining
+     *
+     * @param packet 数据包
+     * @return 处理结果
+     */
     private static int remaining(Packet packet) {
         return packet.getEnd() - packet.getPosition();
     }
 
+    /**
+     * 获取variableUInt字节数组
+     *
+     * @param code 代码
+     * @return 处理结果
+     */
     private static int variableUIntBytes(int code) {
         return code == 0 ? 1 : code == 1 ? 2 : 4;
     }
 
+    /**
+     * 获取variableUInt代码
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int variableUIntCode(int value) {
         return value <= 0xFF ? 0 : value <= 0xFFFF ? 1 : 2;
     }
 
+    /**
+     * 读取VariableUInt
+     *
+     * @param packet 数据包
+     * @param code 代码
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private static int readVariableUInt(Packet packet, int code) throws RdesktopException {
         int bytes = variableUIntBytes(code);
         if (remaining(packet) < bytes) {
@@ -1097,6 +1562,13 @@ final class DrdynvcChannel extends VChannel {
         return packet.getLittleEndian32();
     }
 
+    /**
+     * 写入VariableUInt
+     *
+     * @param packet 数据包
+     * @param code 代码
+     * @param value 值
+     */
     private static void writeVariableUInt(Packet packet, int code, int value) {
         int bytes = variableUIntBytes(code);
         if (bytes == 1) packet.set8(value);
@@ -1104,11 +1576,23 @@ final class DrdynvcChannel extends VChannel {
         else packet.setLittleEndian32(value);
     }
 
+    /**
+     * 追加Remaining
+     *
+     * @param packet 数据包
+     * @param output 输出
+     */
     private static void appendRemaining(Packet packet, ByteArrayOutputStream output) {
         byte[] value = readRemaining(packet);
         output.write(value, 0, value.length);
     }
 
+    /**
+     * 读取Remaining
+     *
+     * @param packet 数据包
+     * @return 结果集合
+     */
     private static byte[] readRemaining(Packet packet) {
         int length = Math.max(remaining(packet), 0);
         byte[] value = new byte[length];
@@ -1117,6 +1601,12 @@ final class DrdynvcChannel extends VChannel {
         return value;
     }
 
+    /**
+     * 读取RemainingFromStart
+     *
+     * @param packet 数据包
+     * @return 结果集合
+     */
     private static byte[] readRemainingFromStart(Packet packet) {
         byte[] value = new byte[packet.getEnd()];
         packet.copyToByteArray(value, 0, 0, value.length);

@@ -16,6 +16,11 @@ import java.util.List;
  */
 public class DBDataDumpHandlerTest {
 
+    /**
+     * 测试Continue错误
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testContinueWithErrors() throws Exception {
         TestDBDataDumpHandler handler = new TestDBDataDumpHandler();
@@ -35,12 +40,22 @@ public class DBDataDumpHandlerTest {
         }
     }
 
+    /**
+     * 测试InterruptIsNotIgnored
+     *
+     * @throws Exception 异常
+     */
     @Test(expected = InterruptedException.class)
     public void testInterruptIsNotIgnored() throws Exception {
         TestDBDataDumpHandler handler = new TestDBDataDumpHandler();
         handler.handle(new InterruptedException());
     }
 
+    /**
+     * 测试DumpFailureIsCounted
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testDumpFailureIsCounted() throws Exception {
         TestDBDataDumpHandler handler = new TestDBDataDumpHandler();
@@ -53,11 +68,20 @@ public class DBDataDumpHandlerTest {
 
         private final List<Long> processedValues = new ArrayList<>();
 
+        /**
+         * 构造TestDBDataDumpHandler实例
+         */
         private TestDBDataDumpHandler() {
             super(DBDialect.MYSQL);
             super.setDbName("test");
         }
 
+        /**
+         * 处理
+         *
+         * @param ex 异常
+         * @throws Exception 异常
+         */
         private void handle(Exception ex) throws Exception {
             this.handleDumpError(ex);
         }

@@ -243,6 +243,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     private @Nullable TextStyle myCachedHyperlinkColor;
     private Point2D myLastMousePosition;
 
+    /**
+     * 构造FXTerminalPanel实例
+     *
+     * @param settingsProvider settingsProvider
+     * @param terminalTextBuffer 终端文本缓冲区
+     * @param styleState style状态
+     */
     public FXTerminalPanel(@NotNull SettingsProvider settingsProvider, @NotNull TerminalTextBuffer terminalTextBuffer, @NotNull StyleState styleState) {
         mySettingsProvider = settingsProvider;
         myTerminalTextBuffer = terminalTextBuffer;
@@ -269,15 +276,28 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 设置类型AheadManager
+     *
+     * @param typeAheadManager 类型AheadManager
+     */
     void setTypeAheadManager(@NotNull TerminalTypeAheadManager typeAheadManager) {
         myTypeAheadManager = typeAheadManager;
     }
 
+    /**
+     * 创建复制Paste处理器
+     *
+     * @return 处理结果
+     */
     @NotNull
     protected TerminalCopyPasteHandler createCopyPasteHandler() {
         return new TtyTerminalCopyPasteHandler();
     }
 
+    /**
+     * 执行repaint处理
+     */
     public void repaint() {
         needRepaint.set(true);
     }
@@ -291,10 +311,18 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.repaintGate = repaintGate;
     }
 
+    /**
+     * 判断是否为RepaintPaused
+     *
+     * @return 是否满足条件
+     */
     private boolean isRepaintPaused() {
         return this.repaintGate != null && this.repaintGate.isPaused();
     }
 
+    /**
+     * 执行Repaint
+     */
     private void doRepaint() {
         this.paintComponent(this.canvas.getGraphicsContext2D());
     }
@@ -305,12 +333,18 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.layoutFindResultScrollBar();
     }
 
+    /**
+     * 执行reinit字体Resize处理
+     */
     protected void reinitFontAndResize() {
         initFont();
 
         sizeTerminalFromComponent();
     }
 
+    /**
+     * 初始化字体
+     */
     protected void initFont() {
         myNormalFont = createFont();
         // myBoldFont = Font.font(myNormalFont.getFamily(), FontWeight.BOLD, myNormalFont.getSize());
@@ -333,6 +367,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
      */
     private final AtomicBoolean disableAutoScroll = new AtomicBoolean();
 
+    /**
+     * 初始化
+     *
+     * @param scrollBar scrollBar
+     */
     public void init(@NotNull ScrollBar scrollBar) {
         initFont();
 
@@ -530,6 +569,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.canvas.addEventFilter(KeyEvent.ANY, this::handleKeyEvent);
     }
 
+    /**
+     * 判断是否为FollowLink事件
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     private boolean isFollowLinkEvent(@NotNull MouseEvent e) {
         // TODO: 仅按下主修饰键才触发
         if (!MouseUtil.isMainModifierDown(e)) {
@@ -540,6 +585,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         //        return myCursorType == Cursor.HAND && e.getButton() == MouseButton.PRIMARY;
     }
 
+    /**
+     * 处理鼠标Wheel事件
+     *
+     * @param e 参数
+     * @param scrollBar scrollBar
+     */
     protected void handleMouseWheelEvent(@NotNull ScrollEvent e, @NotNull ScrollBar scrollBar) {
         double unitsToScroll = getUnitsToScroll(e);
         if (e.isShiftDown() || unitsToScroll == 0 || Math.abs(e.getDeltaY()) < 0.01) {
@@ -549,6 +600,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         e.consume();
     }
 
+    /**
+     * 处理Hyperlinks
+     *
+     * @param panelPoint panel点
+     */
     private void handleHyperlinks(@NotNull Point2D panelPoint) {
         Cell cell = panelPointToCell(panelPoint);
         HyperlinkStyle linkStyle = findHyperlink(cell);
@@ -572,6 +628,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 更新HoveredHyperlink
+     *
+     * @param hoveredHyperlink hoveredHyperlink
+     */
     private void updateHoveredHyperlink(@Nullable LinkInfo hoveredHyperlink) {
         if (myHoveredHyperlink != hoveredHyperlink) {
             updateCursor(hoveredHyperlink != null ? Cursor.HAND : Cursor.DEFAULT);
@@ -580,6 +641,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 查找间隔Style
+     *
+     * @param initialCell initial单元格
+     * @param style 参数
+     * @return 处理结果
+     */
     private @NotNull LineCellInterval findIntervalWithStyle(@NotNull Cell initialCell, @NotNull HyperlinkStyle style) {
 //        int startColumn = initialCell.getColumn();
 //        while (startColumn > 0 && style == myTerminalTextBuffer.getStyleAt(startColumn - 1, initialCell.getLine())) {
@@ -617,6 +685,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 处理Hyperlinks
+     *
+     * @param component 参数
+     */
     private void handleHyperlinks(Node component) {
         try {
             Point2D a = myLastMousePosition != null ? myLastMousePosition : component.localToScreen(0, 0);
@@ -629,10 +702,22 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 查找Hyperlink
+     *
+     * @param p 参数
+     * @return 处理结果
+     */
     private @Nullable HyperlinkStyle findHyperlink(@NotNull Point2D p) {
         return findHyperlink(panelPointToCell(p));
     }
 
+    /**
+     * 查找Hyperlink
+     *
+     * @param cell 单元格
+     * @return 处理结果
+     */
     private @Nullable HyperlinkStyle findHyperlink(@Nullable Cell cell) {
         TerminalTextBuffer buffer = myTerminalTextBuffer;
         if (cell == null || buffer == null || !buffer.tryLock()) {
@@ -668,6 +753,10 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
 
     /**
      * 校验终端单元格是否位于有效的历史行或屏幕行范围内。
+     *
+     * @param buffer 缓冲区
+     * @param line 行
+     * @param column 列
      */
     private static boolean isValidCell(@NotNull TerminalTextBuffer buffer, int line, int column) {
         return line >= -buffer.getHistoryLinesCount()
@@ -676,6 +765,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
                 && column < buffer.getWidth();
     }
 
+    /**
+     * 更新Cursor
+     *
+     * @param cursorType cursor类型
+     */
     private void updateCursor(Cursor cursorType) {
         if (cursorType != myCursorType) {
             myCursorType = cursorType;
@@ -683,6 +777,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 创建RepaintTimer
+     */
     private void createRepaintTimer() {
         if (myRepaintTimer != null) {
             myRepaintTimer.stop();
@@ -692,36 +789,80 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         myRepaintTimer.play();
     }
 
+    /**
+     * 判断是否为Local鼠标Action
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean isLocalMouseAction(MouseEvent e) {
         return mySettingsProvider.forceActionOnMouseReporting() || (isMouseReporting() == e.isShiftDown());
     }
 
+    /**
+     * 判断是否为Local鼠标Action
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean isLocalMouseAction(ScrollEvent e) {
         return mySettingsProvider.forceActionOnMouseReporting() || (isMouseReporting() == e.isShiftDown());
     }
 
+    /**
+     * 判断是否为Remote鼠标Action
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean isRemoteMouseAction(MouseEvent e) {
         return isMouseReporting() && !e.isShiftDown();
     }
 
+    /**
+     * 判断是否为Remote鼠标Action
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean isRemoteMouseAction(ScrollEvent e) {
         return isMouseReporting() && !e.isShiftDown();
     }
 
+    /**
+     * 设置BlinkingPeriod
+     *
+     * @param blinkingPeriod blinkingPeriod
+     */
     public void setBlinkingPeriod(int blinkingPeriod) {
         myBlinkingPeriod = blinkingPeriod;
     }
 
+    /**
+     * 设置CoordAccessor
+     *
+     * @param coordAccessor coordAccessor
+     */
     public void setCoordAccessor(TerminalCoordinates coordAccessor) {
         myCoordsAccessor = coordAccessor;
     }
 
+    /**
+     * 设置Find结果
+     *
+     * @param findResult find结果
+     */
     public void setFindResult(@Nullable SubstringFinder.FindResult findResult) {
         myFindResult = findResult;
         this.updateFindResultScrollBar();
         repaint();
     }
 
+    /**
+     * 获取Find结果
+     *
+     * @return 获取到的Find结果
+     */
     public SubstringFinder.FindResult getFindResult() {
         return myFindResult;
     }
@@ -771,6 +912,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.paintFindResultScrollBar();
     }
 
+    /**
+     * 更新Find结果ScrollBar
+     */
     private void updateFindResultScrollBar() {
         if (Platform.isFxApplicationThread()) {
             this.layoutFindResultScrollBar();
@@ -779,6 +923,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 清空Find结果ScrollBar
+     */
     private void clearFindResultScrollBar() {
         this.myFindResultScrollBar.getGraphicsContext2D().clearRect(0, 0,
                 this.myFindResultScrollBar.getWidth(), this.myFindResultScrollBar.getHeight());
@@ -814,14 +961,30 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 查询前一个Find结果Item
+     *
+     * @return 处理结果
+     */
     public @Nullable SubstringFinder.FindResult selectPrevFindResultItem() {
         return selectPrevOrNextFindResultItem(false);
     }
 
+    /**
+     * 查询下一个Find结果Item
+     *
+     * @return 处理结果
+     */
     public @Nullable SubstringFinder.FindResult selectNextFindResultItem() {
         return selectPrevOrNextFindResultItem(true);
     }
 
+    /**
+     * 查询前一个Or下一个Find结果Item
+     *
+     * @param next 下一个
+     * @return 处理结果
+     */
     protected @Nullable SubstringFinder.FindResult selectPrevOrNextFindResultItem(boolean next) {
         if (myFindResult != null && !myFindResult.getItems().isEmpty()) {
             SubstringFinder.FindResult.FindItem item = next ? myFindResult.nextFindItem() : myFindResult.prevFindItem();
@@ -832,6 +995,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return null;
     }
 
+    /**
+     * 查询Find结果Item
+     *
+     * @param item 参数
+     */
     protected void selectFindResultItem(SubstringFinder.FindResult.FindItem item) {
         int historyLineCount = getTerminalTextBuffer().getHistoryLinesCount();
         int screenLineCount = getTerminalTextBuffer().getScreenLinesCount();
@@ -856,6 +1024,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
 
         private final WeakReference<FXTerminalPanel> ref;
 
+        /**
+         * 构造WeakRedrawTimer实例
+         *
+         * @param terminalPanel 终端Panel
+         */
         public WeakRedrawTimer(FXTerminalPanel terminalPanel) {
             this.ref = new WeakReference<>(terminalPanel);
         }
@@ -893,6 +1066,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     @Override
     public void setMouseFormat(@NotNull MouseFormat mouseFormat) {}
 
+    /**
+     * 判断是否为鼠标Reporting
+     *
+     * @return 是否满足条件
+     */
     private boolean isMouseReporting() {
         return myMouseMode != MouseMode.MOUSE_REPORTING_NONE;
     }
@@ -911,18 +1089,30 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 执行pageUp处理
+     */
     private void pageUp() {
         moveScrollBar(-myTermSize.getRows());
     }
 
+    /**
+     * 执行pageDown处理
+     */
     private void pageDown() {
         moveScrollBar(myTermSize.getRows());
     }
 
+    /**
+     * 执行scrollUp处理
+     */
     private void scrollUp() {
         moveScrollBar(-1);
     }
 
+    /**
+     * 执行scrollDown处理
+     */
     private void scrollDown() {
         moveScrollBar(1);
     }
@@ -943,6 +1133,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 创建字体
+     *
+     * @return 处理结果
+     */
     protected Font createFont() {
         if (this.mySettingsProvider instanceof FXDefaultSettingsProvider settingsProvider) {
             return settingsProvider.getFXTerminalFont();
@@ -950,11 +1145,23 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return Font.getDefault();
     }
 
+    /**
+     * 将panel转换为字符Coords
+     *
+     * @param p 参数
+     * @return 处理结果
+     */
     private @NotNull com.jediterm.core.compatibility.Point panelToCharCoords(final Point2D p) {
         Cell cell = panelPointToCell(p);
         return new com.jediterm.core.compatibility.Point(cell.getColumn(), cell.getLine());
     }
 
+    /**
+     * 将panel点转换为单元格
+     *
+     * @param p 参数
+     * @return 处理结果
+     */
     private @NotNull Cell panelPointToCell(@NotNull Point2D p) {
         try {
             int xDiff = (int) p.getX() - getInsetX();
@@ -969,6 +1176,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return new Cell(0, 0);
     }
 
+    /**
+     * 复制Selection
+     *
+     * @param selectionStart selectionStart
+     * @param selectionEnd selectionEnd
+     * @param useSystemSelectionClipboardIfAvailable useSystemSelectionClipboardIfAvailable
+     */
     private void copySelection(@Nullable com.jediterm.core.compatibility.Point selectionStart,
                                @Nullable com.jediterm.core.compatibility.Point selectionEnd,
                                boolean useSystemSelectionClipboardIfAvailable) {
@@ -981,6 +1195,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 执行pasteFromClipboard处理
+     *
+     * @param useSystemSelectionClipboardIfAvailable useSystemSelectionClipboardIfAvailable
+     */
     private void pasteFromClipboard(boolean useSystemSelectionClipboardIfAvailable) {
         String text = myCopyPasteHandler.getContents(useSystemSelectionClipboardIfAvailable);
 
@@ -1009,17 +1228,30 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取Clipboard字符串
+     *
+     * @return 获取到的Clipboard字符串
+     */
     @Nullable
     private String getClipboardString() {
         return myCopyPasteHandler.getContents(false);
     }
 
+    /**
+     * 从Component获取终端大小
+     *
+     * @return 获取到的终端大小
+     */
     public @Nullable TermSize getTerminalSizeFromComponent() {
         int columns = ((int) this.canvas.getWidth() - getInsetX()) / (int) myCharSize.getWidth();
         int rows = (int) this.canvas.getHeight() / (int) myCharSize.getHeight();
         return rows > 0 && columns > 0 ? new TermSize(columns, rows) : null;
     }
 
+    /**
+     * 执行大小终端FromComponent处理
+     */
     private void sizeTerminalFromComponent() {
         if (myTerminalStarter != null) {
             TermSize newSize = getTerminalSizeFromComponent();
@@ -1035,23 +1267,48 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 设置终端Starter
+     *
+     * @param terminalStarter 终端Starter
+     */
     public void setTerminalStarter(final TerminalStarter terminalStarter) {
         myTerminalStarter = terminalStarter;
         sizeTerminalFromComponent();
     }
 
+    /**
+     * 添加Custom键监听器
+     *
+     * @param keyListener 键监听器
+     */
     public void addCustomKeyListener(@NotNull TtyKeyListener keyListener) {
         myCustomKeyListeners.add(keyListener);
     }
 
+    /**
+     * 删除Custom键监听器
+     *
+     * @param keyListener 键监听器
+     */
     public void removeCustomKeyListener(@NotNull TtyKeyListener keyListener) {
         myCustomKeyListeners.remove(keyListener);
     }
 
+    /**
+     * 添加Selection监听器
+     *
+     * @param selectionListener selection监听器
+     */
     public void addSelectionListener(@NotNull TerminalSelectionChangesListener selectionListener) {
         selectionChangesListeners.add(selectionListener);
     }
 
+    /**
+     * 删除Selection监听器
+     *
+     * @param selectionListener selection监听器
+     */
     public void removeSelectionListener(@NotNull TerminalSelectionChangesListener selectionListener) {
         selectionChangesListeners.remove(selectionListener);
     }
@@ -1115,11 +1372,18 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     /**
      * JavaFX 的字体度量（ascent/descent/leading/lineHeight/charWidth），直接取自平台字体，
      * 而不是用 Text 节点反推。
+     *
+     * @param font 字体
      */
     private static com.sun.javafx.tk.FontMetrics getFXFontMetrics(@NotNull Font font) {
         return com.sun.javafx.tk.Toolkit.getToolkit().getFontLoader().getFontMetrics(font);
     }
 
+    /**
+     * 获取行Spacing
+     *
+     * @return 获取到的行Spacing
+     */
     private float getLineSpacing() {
         if (myTerminalTextBuffer.isUsingAlternateBuffer() && mySettingsProvider.shouldDisableLineSpacingForAlternateScreenBuffer()) {
             return 1.0f;
@@ -1153,6 +1417,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
 //        return Character.isLetterOrDigit(character);
 //    }
 
+    /**
+     * 初始化Antialiasing
+     *
+     * @param gfx 参数
+     */
     protected void setupAntialiasing(GraphicsContext gfx) {
         if (this.mySettingsProvider.useAntialiasing()) {
             // Important! FontSmoothingType.LCD is very slow
@@ -1163,6 +1432,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取FXBackground
+     *
+     * @return 获取到的FXBackground
+     */
     public @NotNull javafx.scene.paint.Color getFXBackground() {
         return this.applyBackgroundOpacity(FXTransformers.toFxColor(getWindowBackground()));
     }
@@ -1190,6 +1464,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.repaint();
     }
 
+    /**
+     * 应用BackgroundOpacity
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     private @NotNull javafx.scene.paint.Color applyBackgroundOpacity(@NotNull javafx.scene.paint.Color color) {
         if (this.backgroundOpacity >= 1 || color.getOpacity() <= 0) {
             return color;
@@ -1199,6 +1479,8 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
 
     /**
      * 是否为终端默认背景。只有默认背景跟随窗口透出，ANSI/选中背景保持不透明。
+     *
+     * @param style 参数
      */
     private boolean isDefaultBackgroundStyle(@NotNull TextStyle style) {
         if (style.hasOption(TextStyle.Option.INVERSE)) {
@@ -1218,10 +1500,20 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return color.equals(window);
     }
 
+    /**
+     * 获取FXForeground
+     *
+     * @return 获取到的FXForeground
+     */
     public @NotNull javafx.scene.paint.Color getFXForeground() {
         return FXTransformers.toFxColor(getWindowForeground());
     }
 
+    /**
+     * 执行paintComponent处理
+     *
+     * @param gfx 参数
+     */
     public void paintComponent(GraphicsContext gfx) {
         resetColorCache();
 
@@ -1319,6 +1611,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         drawMargins(gfx, getTermWidth(), getTermHeight());
     }
 
+    /**
+     * 重置颜色缓存
+     */
     private void resetColorCache() {
         // TODO: 修复超链接颜色不符合预期
         myCachedHyperlinkColor = null;
@@ -1326,6 +1621,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         myCachedFoundPatternColor = null;
     }
 
+    /**
+     * 获取SelectionStyle
+     *
+     * @param style 参数
+     * @return 获取到的SelectionStyle
+     */
     @NotNull
     private TextStyle getSelectionStyle(@NotNull TextStyle style) {
         if (mySettingsProvider.useInverseSelectionColor()) {
@@ -1338,6 +1639,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return builder.build();
     }
 
+    /**
+     * 获取Selection颜色
+     *
+     * @return 获取到的Selection颜色
+     */
     private @NotNull TextStyle getSelectionColor() {
         TextStyle selectionColor = myCachedSelectionColor;
         if (selectionColor == null) {
@@ -1347,6 +1653,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return selectionColor;
     }
 
+    /**
+     * 获取Found模式颜色
+     *
+     * @return 获取到的Found模式颜色
+     */
     private @NotNull TextStyle getFoundPatternColor() {
         TextStyle foundPatternColor = myCachedFoundPatternColor;
         if (foundPatternColor == null) {
@@ -1366,6 +1677,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return hyperlinkColor;
     }
 
+    /**
+     * 获取Found模式
+     *
+     * @param style 参数
+     * @return 获取到的Found模式
+     */
     @NotNull
     private TextStyle getFoundPattern(@NotNull TextStyle style) {
         TextStyle.Builder builder = style.toBuilder();
@@ -1375,6 +1692,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return builder.build();
     }
 
+    /**
+     * 执行draw输入方法UncommitedChars处理
+     *
+     * @param gfx 参数
+     */
     private void drawInputMethodUncommitedChars(GraphicsContext gfx) {
         if (hasUncommittedChars()) {
             double xCoord = (myCursor.getCoordX() + 1) * myCharSize.getWidth() + getInsetX();
@@ -1405,10 +1727,22 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 判断是否包含UncommittedChars
+     *
+     * @return 是否满足条件
+     */
     private boolean hasUncommittedChars() {
         return myInputMethodUncommittedChars != null && !myInputMethodUncommittedChars.isEmpty();
     }
 
+    /**
+     * 判断是否inSelection
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 是否满足条件
+     */
     private boolean inSelection(int x, int y) {
         return mySelection.get() != null && mySelection.get().contains(new com.jediterm.core.compatibility.Point(x, y));
     }
@@ -1426,11 +1760,22 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 更新SelectionEnd
+     *
+     * @param selectionEnd selectionEnd
+     */
     private void updateSelectionEnd(com.jediterm.core.compatibility.Point selectionEnd) {
         mySelection.get().updateEnd(selectionEnd);
         updateSelection(mySelection.get());
     }
 
+    /**
+     * 更新Selection
+     *
+     * @param selection 参数
+     * @param updateSelectedText 更新Selected文本
+     */
     private void updateSelection(@Nullable TerminalSelection selection, boolean updateSelectedText) {
         try {
             this.mySelection.set(selection);
@@ -1443,22 +1788,47 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取Pixel宽度
+     *
+     * @return 获取到的Pixel宽度
+     */
     public double getPixelWidth() {
         return myCharSize.getWidth() * myTermSize.getColumns() + getInsetX();
     }
 
+    /**
+     * 获取Pixel高度
+     *
+     * @return 获取到的Pixel高度
+     */
     public double getPixelHeight() {
         return myCharSize.getHeight() * myTermSize.getRows();
     }
 
+    /**
+     * 获取列数量
+     *
+     * @return 获取到的列数量
+     */
     private int getColumnCount() {
         return myTermSize.getColumns();
     }
 
+    /**
+     * 获取行数量
+     *
+     * @return 获取到的行数量
+     */
     private int getRowCount() {
         return myTermSize.getRows();
     }
 
+    /**
+     * 获取窗口Title
+     *
+     * @return 获取到的窗口Title
+     */
     public String getWindowTitle() {
         return myWindowTitle;
     }
@@ -1473,14 +1843,32 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return toBackground(mySettingsProvider.getDefaultBackground());
     }
 
+    /**
+     * 获取EffectiveForeground
+     *
+     * @param style 参数
+     * @return 获取到的EffectiveForeground
+     */
     private @NotNull javafx.scene.paint.Color getEffectiveForeground(@NotNull TextStyle style) {
         return style.hasOption(TextStyle.Option.INVERSE) ? getBackground(style) : getForeground(style);
     }
 
+    /**
+     * 获取EffectiveBackground
+     *
+     * @param style 参数
+     * @return 获取到的EffectiveBackground
+     */
     private @NotNull javafx.scene.paint.Color getEffectiveBackground(@NotNull TextStyle style) {
         return style.hasOption(TextStyle.Option.INVERSE) ? getForeground(style) : getBackground(style);
     }
 
+    /**
+     * 获取Foreground
+     *
+     * @param style 参数
+     * @return 获取到的Foreground
+     */
     private @NotNull Color getForeground(@NotNull TextStyle style) {
         TerminalColor foreground;
         if (style instanceof HyperlinkStyle) {
@@ -1493,6 +1881,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return FXTransformers.toFxColor(color);
     }
 
+    /**
+     * 转换为Foreground
+     *
+     * @param terminalColor 终端颜色
+     * @return 处理结果
+     */
     private @NotNull com.jediterm.core.Color toForeground(@NotNull TerminalColor terminalColor) {
         if (terminalColor.isIndexed()) {
             return getPalette().getForeground(terminalColor);
@@ -1500,6 +1894,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return terminalColor.toColor();
     }
 
+    /**
+     * 获取Background
+     *
+     * @param style 参数
+     * @return 获取到的Background
+     */
     private @NotNull Color getBackground(@NotNull TextStyle style) {
         TerminalColor background;
         if (style instanceof HyperlinkStyle) {
@@ -1512,6 +1912,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return FXTransformers.toFxColor(color);
     }
 
+    /**
+     * 转换为Background
+     *
+     * @param terminalColor 终端颜色
+     * @return 处理结果
+     */
     private @NotNull com.jediterm.core.Color toBackground(@NotNull TerminalColor terminalColor) {
         if (terminalColor.isIndexed()) {
             return getPalette().getBackground(terminalColor);
@@ -1519,10 +1925,20 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return terminalColor.toColor();
     }
 
+    /**
+     * 获取InsetX
+     *
+     * @return 获取到的InsetX
+     */
     protected int getInsetX() {
         return TtyTerminalUtil.getTerminalContentInsetX();
     }
 
+    /**
+     * 添加终端鼠标监听器
+     *
+     * @param listener 监听器
+     */
     public void addTerminalMouseListener(final TerminalMouseListener listener) {
         this.canvas.addEventFilter(MouseEvent.MOUSE_PRESSED, e -> {
             com.jediterm.core.compatibility.Point p = panelToCharCoords(createPoint(e));
@@ -1551,6 +1967,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             listener.onMouseEvent(p.x, p.y, new FXMouseEvent(e), createMouseEventProcessingSettings(e));
         });
     }
+    /**
+     * 创建鼠标事件ProcessingSettings
+     *
+     * @param e 参数
+     * @return 结果集合
+     */
     private MouseEventProcessingSettings createMouseEventProcessingSettings(MouseEvent e) {
         return new MouseEventProcessingSettings(
                 mySettingsProvider.enableMouseReporting(),
@@ -1559,6 +1981,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         );
     }
 
+    /**
+     * 获取终端键监听器
+     *
+     * @return 获取到的终端键监听器
+     */
     @NotNull
     TerminalKeyHandler getTerminalKeyListener() {
         return myTerminalKeyHandler;
@@ -1582,16 +2009,31 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         private long myLastCursorChange;
         private boolean myCursorHasChanged;
 
+        /**
+         * 设置X
+         *
+         * @param x 参数
+         */
         public void setX(int x) {
             myCursorCoordinates.x = x;
             cursorChanged();
         }
 
+        /**
+         * 设置Y
+         *
+         * @param y 参数
+         */
         public void setY(int y) {
             myCursorCoordinates.y = y;
             cursorChanged();
         }
 
+        /**
+         * 获取CoordX
+         *
+         * @return 获取到的CoordX
+         */
         public int getCoordX() {
             if (myTypeAheadManager != null) {
                 return myTypeAheadManager.getCursorX() - 1;
@@ -1599,28 +2041,55 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             return myCursorCoordinates.x;
         }
 
+        /**
+         * 获取CoordY
+         *
+         * @return 获取到的CoordY
+         */
         public int getCoordY() {
             return myCursorCoordinates.y - 1 - myClientScrollOrigin;
         }
 
+        /**
+         * 设置ShouldDrawCursor
+         *
+         * @param shouldDrawCursor shouldDrawCursor
+         */
         public void setShouldDrawCursor(boolean shouldDrawCursor) {
             myShouldDrawCursor = shouldDrawCursor;
         }
 
+        /**
+         * 判断是否为Blinking
+         *
+         * @return 是否满足条件
+         */
         public boolean isBlinking() {
             return getEffectiveShape().isBlinking() && (getBlinkingPeriod() > 0);
         }
 
+        /**
+         * 执行cursorChanged处理
+         */
         public void cursorChanged() {
             myCursorHasChanged = true;
             myLastCursorChange = System.currentTimeMillis();
             repaint();
         }
 
+        /**
+         * 判断是否cursorShouldChangeBlink状态
+         *
+         * @param currentTime 当前时间
+         * @return 是否满足条件
+         */
         private boolean cursorShouldChangeBlinkState(long currentTime) {
             return currentTime - myLastCursorChange > getBlinkingPeriod();
         }
 
+        /**
+         * 执行change状态IfNeeded处理
+         */
         public void changeStateIfNeeded() {
             if (!canvas.isFocused()) {
                 return;
@@ -1634,6 +2103,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             }
         }
 
+        /**
+         * 计算Blinking状态
+         *
+         * @return 处理结果
+         */
         private TerminalCursorState computeBlinkingState() {
             if (!isBlinking() || myCursorHasChanged || myCursorIsShown) {
                 return TerminalCursorState.SHOWING;
@@ -1641,6 +2115,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             return TerminalCursorState.HIDDEN;
         }
 
+        /**
+         * 计算Cursor状态
+         *
+         * @return 处理结果
+         */
         private TerminalCursorState computeCursorState() {
             if (!myShouldDrawCursor) {
                 return TerminalCursorState.HIDDEN;
@@ -1651,6 +2130,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             return computeBlinkingState();
         }
 
+        /**
+         * 执行drawCursor处理
+         *
+         * @param c 参数
+         * @param gfx 参数
+         * @param style 参数
+         */
         void drawCursor(String c, GraphicsContext gfx, TextStyle style) {
             TerminalCursorState state = computeCursorState();
 
@@ -1706,19 +2192,39 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
             }
         }
 
+        /**
+         * 设置Shape
+         *
+         * @param shape 参数
+         */
         void setShape(@Nullable CursorShape shape) {
             myShape = shape;
         }
 
+        /**
+         * 获取EffectiveShape
+         *
+         * @return 获取到的EffectiveShape
+         */
         @NotNull CursorShape getEffectiveShape() {
             return Objects.requireNonNullElse(myShape, myDefaultCursorShape);
         }
 
+        /**
+         * 设置默认值Shape
+         *
+         * @param defaultShape 默认值Shape
+         */
         private void setDefaultShape(@NotNull CursorShape defaultShape) {
             myDefaultCursorShape = defaultShape;
         }
     }
 
+    /**
+     * 获取BlinkingPeriod
+     *
+     * @return 获取到的BlinkingPeriod
+     */
     private int getBlinkingPeriod() {
         if (myBlinkingPeriod != mySettingsProvider.caretBlinkingMs()) {
             setBlinkingPeriod(mySettingsProvider.caretBlinkingMs());
@@ -1726,6 +2232,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return myBlinkingPeriod;
     }
 
+    /**
+     * 获取InversedStyle
+     *
+     * @param style 参数
+     * @return 获取到的InversedStyle
+     */
     @NotNull
     private TextStyle getInversedStyle(@NotNull TextStyle style) {
         TextStyle.Builder builder = new TextStyle.Builder(style);
@@ -1739,10 +2251,29 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return builder.build();
     }
 
+    /**
+     * 执行drawCharacters处理
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param style 参数
+     * @param buf 参数
+     * @param gfx 参数
+     */
     private void drawCharacters(int x, int y, TextStyle style, CharBuffer buf, GraphicsContext gfx) {
         drawCharacters(x, y, style, buf, gfx, true);
     }
 
+    /**
+     * 执行drawCharacters处理
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param style 参数
+     * @param buf 参数
+     * @param gfx 参数
+     * @param includeSpaceBetweenLines includeSpaceBetweenLines
+     */
     private void drawCharacters(int x, int y, TextStyle style, CharBuffer buf, GraphicsContext gfx,
                                 boolean includeSpaceBetweenLines) {
         if (myTextBlinkingTracker.shouldBlinkNow(style)) {
@@ -1787,6 +2318,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 判断是否包含Underline
+     *
+     * @param style 参数
+     * @return 是否满足条件
+     */
     private boolean hasUnderline(@NotNull TextStyle style) {
         if (style.hasOption(TextStyle.Option.UNDERLINED)) {
             return true;
@@ -1800,6 +2337,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return false;
     }
 
+    /**
+     * 判断是否为HoveredHyperlink
+     *
+     * @param link 参数
+     * @return 是否满足条件
+     */
     private boolean isHoveredHyperlink(@NotNull HyperlinkStyle link) {
         return myHoveredHyperlink == link.getLinkInfo();
     }
@@ -1807,6 +2350,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     /**
      * Draw every char in separate terminal cell to guaranty equal width for different lines.
      * Nevertheless, to improve kerning we draw word characters as one block for monospaced fonts.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param buf 参数
+     * @param style 参数
+     * @param gfx 参数
      */
     private void drawChars(int x, int y, @NotNull CharBuffer buf, @NotNull TextStyle style, @NotNull GraphicsContext gfx) {
         // workaround to fix Swing bad rendering of bold special chars on Linux
@@ -1875,6 +2424,14 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 将shiftDwc转换为End
+     *
+     * @param text 文本
+     * @param startOffset start偏移量
+     * @param endOffset end偏移量
+     * @return 处理结果
+     */
     private static int shiftDwcToEnd(char[] text, int startOffset, int endOffset) {
         int ind = startOffset;
         for (int i = startOffset; i < endOffset; i++) {
@@ -1886,6 +2443,15 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return ind;
     }
 
+    /**
+     * 获取extendEnd偏移量
+     *
+     * @param text 文本
+     * @param iterator 参数
+     * @param startOffset start偏移量
+     * @param endOffset end偏移量
+     * @return 处理结果
+     */
     private static int extendEndOffset(char[] text, @NotNull BreakIterator iterator, int startOffset, int endOffset) {
         while (shouldExtend(text, startOffset, endOffset)) {
             int newEndOffset = iterator.next();
@@ -1902,6 +2468,14 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return endOffset;
     }
 
+    /**
+     * 判断是否应当Extend
+     *
+     * @param text 文本
+     * @param startOffset start偏移量
+     * @param endOffset end偏移量
+     * @return 是否满足条件
+     */
     private static boolean shouldExtend(char[] text, int startOffset, int endOffset) {
         if (endOffset - startOffset > 1) {
             return true;
@@ -1912,6 +2486,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return endOffset < text.length && text[endOffset] == CharUtils.DWC;
     }
 
+    /**
+     * 判断是否为UnicodePart
+     *
+     * @param text 文本
+     * @param ind 参数
+     * @return 是否满足条件
+     */
     private static boolean isUnicodePart(char[] text, int ind) {
         if (isFormatChar(text, ind, ind + 1)) {
             return true;
@@ -1922,6 +2503,14 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return Character.UnicodeBlock.of(text[ind]) == Character.UnicodeBlock.MISCELLANEOUS_SYMBOLS_AND_ARROWS;
     }
 
+    /**
+     * 判断是否为格式字符
+     *
+     * @param text 文本
+     * @param start 参数
+     * @param end 参数
+     * @return 是否满足条件
+     */
     private static boolean isFormatChar(char[] text, int start, int end) {
         if (end - start == 1) {
             int charCode = text[start];
@@ -1938,6 +2527,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return false;
     }
 
+    /**
+     * 获取StyleForeground
+     *
+     * @param style 参数
+     * @return 获取到的StyleForeground
+     */
     private @NotNull Color getStyleForeground(@NotNull TextStyle style) {
         javafx.scene.paint.Color foreground = getEffectiveForeground(style);
         if (style.hasOption(TextStyle.Option.DIM)) {
@@ -1950,6 +2545,15 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return foreground;
     }
 
+    /**
+     * 获取字体ToDisplay
+     *
+     * @param text 文本
+     * @param start 参数
+     * @param end 参数
+     * @param style 参数
+     * @return 获取到的字体ToDisplay
+     */
     protected @NotNull Font getFontToDisplay(char[] text, int start, int end, @NotNull TextStyle style) {
         boolean bold = style.hasOption(TextStyle.Option.BOLD);
         boolean italic = style.hasOption(TextStyle.Option.ITALIC);
@@ -1961,17 +2565,28 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
                 : (italic ? myItalicFont : myNormalFont);
     }
 
+    /**
+     * 获取Palette
+     *
+     * @return 获取到的Palette
+     */
     private ColorPalette getPalette() {
         return mySettingsProvider.getTerminalColorPalette();
     }
 
+    /**
+     * 执行drawMargins处理
+     *
+     * @param gfx 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private void drawMargins(GraphicsContext gfx, double width, double height) {
         gfx.setFill(getFXBackground());
         gfx.fillRect(0, height, getTermWidth(), getTermHeight() - height);
         gfx.fillRect(width, 0, getTermWidth() - width, getTermHeight());
     }
 
-    // Called in a background thread with myTerminalTextBuffer.lock() acquired
     @Override
     public void scrollArea(final int scrollRegionTop, final int scrollRegionSize, int dy) {
         scrollDy.addAndGet(dy);
@@ -2019,6 +2634,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 更新Scrolling
+     *
+     * @param forceUpdate force更新
+     */
     private void updateScrolling(boolean forceUpdate) {
         int dy = scrollDy.getAndSet(0);
         boolean historyBufferLineCountChanged = myHistoryBufferLineCountChanged.getAndSet(false);
@@ -2043,6 +2663,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 设置Cursor
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void setCursor(final int x, final int y) {
         myCursor.setX(x);
         myCursor.setY(y);
@@ -2053,16 +2679,30 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         myCursor.setShape(cursorShape);
     }
 
+    /**
+     * 设置默认值CursorShape
+     *
+     * @param defaultCursorShape 默认值CursorShape
+     */
     public void setDefaultCursorShape(@NotNull CursorShape defaultCursorShape) {
         myCursor.setDefaultShape(defaultCursorShape);
     }
 
+    /**
+     * 执行beep处理
+     */
     public void beep() {
         if (mySettingsProvider.audibleBell()) {
             Toolkit.getDefaultToolkit().beep();
         }
     }
 
+    /**
+     * 获取Bounds
+     *
+     * @param highlighting 参数
+     * @return 获取到的Bounds
+     */
     public @Nullable Rectangle2D getBounds(@NotNull TerminalLineIntervalHighlighting highlighting) {
         TerminalLine line = highlighting.getLine();
         int index = myTerminalTextBuffer.findScreenLineIndex(line);
@@ -2072,6 +2712,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return null;
     }
 
+    /**
+     * 获取Bounds
+     *
+     * @param cellInterval 单元格间隔
+     * @return 获取到的Bounds
+     */
     private @NotNull Rectangle2D getBounds(@NotNull LineCellInterval cellInterval) {
         double x = cellInterval.getStartColumn() * myCharSize.getWidth() + getInsetX();
         double y = cellInterval.getLine() * myCharSize.getHeight();
@@ -2089,6 +2735,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     //public @NotNull BoundedRangeModel getVerticalScrollModel() {
     //    return myBoundedRangeModel;
     //}
+    /**
+     * 获取终端文本缓冲区
+     *
+     * @return 获取到的终端文本缓冲区
+     */
     public TerminalTextBuffer getTerminalTextBuffer() {
         return myTerminalTextBuffer;
     }
@@ -2115,6 +2766,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return myTerminalTextBuffer.getHistoryBuffer();
     }
 
+    /**
+     * 获取ScrollLinesStorage
+     *
+     * @return 获取到的ScrollLinesStorage
+     */
     public LinesStorage getScrollLinesStorage() {
         return myTerminalTextBuffer.getHistoryLinesStorage();
     }
@@ -2124,24 +2780,47 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         myCursor.setShouldDrawCursor(isCursorVisible);
     }
 
+    /**
+     * 创建PopupMenu
+     *
+     * @param actionProvider actionProvider
+     * @return 处理结果
+     */
     protected @NotNull ContextMenu createPopupMenu(@NotNull TerminalActionProvider actionProvider) {
         ContextMenu menu = ContextMenuManager.createNewContextMenu(Collections.emptyList());
         FXTerminalAction.fillMenu(menu, actionProvider);
         return menu;
     }
 
+    /**
+     * 执行showPopupMenu处理
+     *
+     * @param actionProvider actionProvider
+     * @param node 节点
+     * @param event 事件
+     */
     private void showPopupMenu(@NotNull TerminalActionProvider actionProvider, @NotNull Node node, @NotNull MouseEvent event) {
         this.disposePopupMenu();
         this.popup = this.createPopupMenu(actionProvider);
         ContextMenuManager.showContextMenu(this.popup, node, event);
     }
 
+    /**
+     * 执行showPopupMenu处理
+     *
+     * @param actionProvider actionProvider
+     * @param node 节点
+     * @param event 事件
+     */
     private void showPopupMenu(@NotNull TerminalActionProvider actionProvider, @NotNull Node node, @NotNull ContextMenuEvent event) {
         this.disposePopupMenu();
         this.popup = this.createPopupMenu(actionProvider);
         ContextMenuManager.showContextMenu(this.popup, node, event);
     }
 
+    /**
+     * 执行disposePopupMenu处理
+     */
     private void disposePopupMenu() {
         ContextMenu menu = this.popup;
         this.popup = null;
@@ -2151,6 +2830,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取终端ActionProvider
+     *
+     * @param linkInfo link信息
+     * @param e 参数
+     * @return 获取到的终端ActionProvider
+     */
     private @NotNull TerminalActionProvider getTerminalActionProvider(@Nullable LinkInfo linkInfo, MouseEvent e) {
         FXLinkInfoEx.PopupMenuGroupProvider popupMenuGroupProvider = FXLinkInfoEx.getPopupMenuGroupProvider(linkInfo);
         if (popupMenuGroupProvider != null && e != null) {
@@ -2191,6 +2877,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         });
     }
 
+    /**
+     * 获取终端输出流
+     *
+     * @return 获取到的终端输出流
+     */
     public TerminalOutputStream getTerminalOutputStream() {
         return myTerminalStarter;
     }
@@ -2348,11 +3039,19 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return list;
     }
 
+    /**
+     * 查询All
+     */
     public void selectAll() {
         updateSelection(new TerminalSelection(new com.jediterm.core.compatibility.Point(0, -myTerminalTextBuffer.getHistoryLinesCount()),
                 new com.jediterm.core.compatibility.Point(myTermSize.getColumns(), myTerminalTextBuffer.getScreenLinesCount())));
     }
 
+    /**
+     * 判断是否selection文本IsURL
+     *
+     * @return 是否满足条件
+     */
     @NotNull
     private Boolean selectionTextIsUrl() {
         String selectionText = getSelectionText();
@@ -2369,6 +3068,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return false;
     }
 
+    /**
+     * 获取Selection文本
+     *
+     * @return 获取到的Selection文本
+     */
     @Nullable
     private String getSelectionText() {
         TerminalSelection selection = this.mySelection.get();
@@ -2387,6 +3091,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return null;
     }
 
+    /**
+     * 打开SelectionAsURL
+     *
+     * @return 是否满足条件
+     */
     protected boolean openSelectionAsURL() {
         if (FXConst.getHostServices() != null) {
             try {
@@ -2402,6 +3111,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return false;
     }
 
+    /**
+     * 清空缓冲区
+     */
     public void clearBuffer() {
         // TODO: 解决提示符后面有内容，清屏无法输入的问题
         // 将清屏委托给 shell 处理（发送 ^L），而非本地清屏。
@@ -2421,6 +3133,7 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     }
 
     /**
+     *
      * @param keepLastLine true to keep last line (e.g. to keep terminal prompt)
      *                     false to clear entire terminal panel (relevant for terminal console)
      */
@@ -2468,6 +3181,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
 
         private boolean myIgnoreNextKeyTypedEvent;
 
+        /**
+         * 构造TerminalKeyHandler实例
+         */
         public TerminalKeyHandler() {
         }
 
@@ -2499,6 +3215,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 处理终端键事件
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     private boolean processTerminalKeyEvent(KeyEvent e) {
         if (hasUncommittedChars()) {
             return false;
@@ -2527,6 +3249,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 处理键Processor结果
+     *
+     * @param result 结果
+     * @return 是否满足条件
+     */
     private boolean processKeyProcessorResult(KeyEventProcessingResult result) {
         boolean isConsumed = false;
         if (result instanceof KeyEventProcessingResult.Unhandled) return false;
@@ -2544,10 +3272,16 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return isConsumed;
     }
 
+    /**
+     * 处理Paste
+     */
     private void handlePaste() {
         pasteFromClipboard(false);
     }
 
+    /**
+     * 处理PasteSelection
+     */
     private void handlePasteSelection() {
         pasteFromClipboard(true);
     }
@@ -2569,6 +3303,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 处理复制
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     private boolean handleCopy(@Nullable KeyEvent e) {
         boolean ctrlC = e != null && e.getCode() == KeyCode.C && e.isControlDown() && !e.isAltDown() && !e.isMetaDown() && !e.isShiftDown();
         boolean sendCtrlC = ctrlC && mySelection.get() == null;
@@ -2576,6 +3316,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return !sendCtrlC;
     }
 
+    /**
+     * 处理复制
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     private boolean handleCopy(java.awt.event.KeyEvent e) {
         boolean ctrlC = e != null
                 && e.getID() == java.awt.event.KeyEvent.KEY_PRESSED          // AWT 需要区分事件类型
@@ -2590,6 +3336,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return !sendCtrlC;
     }
 
+    /**
+     * 处理复制On选择
+     */
     private void handleCopyOnSelect() {
         handleCopy(false, true);
     }
@@ -2597,6 +3346,8 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     /**
      * InputMethod implementation
      * For details read http://docs.oracle.com/javase/7/docs/technotes/guides/imf/api-tutorial.html
+     *
+     * @param e 参数
      */
     protected void processInputMethodEvent(InputMethodEvent e) {
         String committedText = e.getCommitted();
@@ -2632,6 +3383,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取uncommittedChars
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String uncommittedChars(@Nullable AttributedCharacterIterator text) {
         if (text == null) {
             return null;
@@ -2694,6 +3451,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 执行dispose处理
+     */
     public void dispose() {
         this.disposePopupMenu();
         myRepaintTimer.stop();
@@ -2708,6 +3468,9 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.myInputMethodUncommittedChars = null;
     }
 
+    /**
+     * 更新Selected文本
+     */
     private void updateSelectedText() {
         if (this.updateSelectedText || this.mySelection.get() == null) {
             this.selectedText.set(this.getSelectionText());
@@ -2715,14 +3478,32 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.updateSelectedText = true;
     }
 
+    /**
+     * 创建点
+     *
+     * @param e 参数
+     * @return 处理结果
+     */
     private Point2D createPoint(ContextMenuEvent e) {
         return new Point2D(e.getX(), e.getY());
     }
 
+    /**
+     * 创建点
+     *
+     * @param e 参数
+     * @return 处理结果
+     */
     private Point2D createPoint(MouseEvent e) {
         return new Point2D(e.getX(), e.getY());
     }
 
+    /**
+     * 创建点
+     *
+     * @param e 参数
+     * @return 处理结果
+     */
     private Point2D createPoint(ScrollEvent e) {
         return new Point2D(e.getX(), e.getY());
     }
@@ -2733,6 +3514,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.canvas.requestFocus();
     }
 
+    /**
+     * 获取UnitsToScroll
+     *
+     * @param event 事件
+     * @return 获取到的UnitsToScroll
+     */
     public static double getUnitsToScroll(ScrollEvent event) {
         // Assume that each scroll unit corresponds to 40.0 pixels, which is a typical value.
         double unitsToScroll = Math.round(event.getDeltaY() / 40.0);
@@ -2786,6 +3573,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return (int) Math.round(swingValue);
     }
 
+    /**
+     * 解析JavaFxScrollBar值
+     *
+     * @param swingValue swing值
+     * @return 处理结果
+     */
     private double resolveJavaFxScrollBarValue(double swingValue) {
         var normalizedValue = (swingValue - scrollBar.getMin())
                 / ((scrollBar.getMax() - scrollBar.getVisibleAmount()) - scrollBar.getMin());
@@ -2859,6 +3652,13 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     /** Advance width of a drawn string, cached per font because measuring allocates a text node. */
     private Map<Font, Map<String, Double>> stringWidthCache;
 
+    /**
+     * 获取字符串宽度
+     *
+     * @param font 字体
+     * @param str 字符串
+     * @return 获取到的字符串宽度
+     */
     private double getStringWidth(@NotNull Font font, @NotNull String str) {
         if (this.stringWidthCache == null) {
             synchronized (this) {
@@ -2873,6 +3673,12 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
     //    return fontMetricsCache.computeIfAbsent(font, f -> TtyFontMetrics.create(f, "W"));
     //}
 
+    /**
+     * 获取字体指标
+     *
+     * @param font 字体
+     * @return 获取到的字体指标
+     */
     private com.sun.javafx.tk.FontMetrics getFontMetrics(Font font) {
         if (this.fontMetricsCache == null) {
             synchronized (this) {
@@ -2882,6 +3688,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         return this.fontMetricsCache.computeIfAbsent(font, FXTerminalPanel::getFXFontMetrics);
     }
 
+    /**
+     * 更新Selection
+     *
+     * @param selection 参数
+     */
     private void updateSelection(@Nullable TerminalSelection selection) {
         this.updateSelection(selection, true);
     }
@@ -3215,6 +4026,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         this.setTermFontSize(this.termSize);
     }
 
+    /**
+     * 设置Term字体大小
+     *
+     * @param termSize term大小
+     */
     protected void setTermFontSize(Float termSize) {
         if (termSize != null && this.mySettingsProvider instanceof TtyTermSettingsProvider provider) {
             provider.setTerminalFontSize(termSize);
@@ -3222,6 +4038,11 @@ public class FXTerminalPanel extends FXHBox implements Destroyable, TerminalDisp
         }
     }
 
+    /**
+     * 获取SettingsProvider
+     *
+     * @return 获取到的SettingsProvider
+     */
     public SettingsProvider getSettingsProvider() {
         return mySettingsProvider;
     }

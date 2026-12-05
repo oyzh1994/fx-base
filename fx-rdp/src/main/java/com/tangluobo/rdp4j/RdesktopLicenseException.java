@@ -20,26 +20,55 @@ public class RdesktopLicenseException extends RdesktopException {
 	private int reason;
 	private int state;
 
+	/**
+	 * 构造RdesktopLicenseException实例
+	 *
+	 * @param reason 参数
+	 * @param state 状态
+	 */
 	public RdesktopLicenseException(int reason, int state) {
 		super(String.format("%s (%s)", licenseErrorReason(reason), getStateName(state)));
 		this.reason = reason;
 		this.state = state;
 	}
 
+	/**
+	 * 构造RdesktopLicenseException实例
+	 *
+	 * @param reason 参数
+	 * @param state 状态
+	 * @param cause 异常
+	 */
 	public RdesktopLicenseException(int reason, int state, Throwable cause) {
 		super(String.format("%s (%s)", licenseErrorReason(reason), getStateName(state)), cause);
 		this.reason = reason;
 		this.state = state;
 	}
 
+	/**
+	 * 获取状态
+	 *
+	 * @return 获取到的状态
+	 */
 	public int getState() {
 		return state;
 	}
 
+	/**
+	 * 获取Reason
+	 *
+	 * @return 获取到的Reason
+	 */
 	public int getReason() {
 		return reason;
 	}
 
+	/**
+	 * 获取状态名称
+	 *
+	 * @param state 状态
+	 * @return 获取到的状态名称
+	 */
 	public static String getStateName(int state) {
 		switch (state) {
 		case LICENSE_STATE_NO_TRANSITION:
@@ -54,6 +83,12 @@ public class RdesktopLicenseException extends RdesktopException {
 		return "Unknown state";
 	}
 
+	/**
+	 * 获取license错误Reason
+	 *
+	 * @param reason 参数
+	 * @return 结果字符串
+	 */
 	public static String licenseErrorReason(int reason) {
 		switch (reason) {
 		case LICENSE_ERROR_CLIENT_INVALID_SERVER_CERTIFICATE:

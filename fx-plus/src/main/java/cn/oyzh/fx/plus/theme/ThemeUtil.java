@@ -23,6 +23,11 @@ import java.util.Objects;
  * @since 2024-04-03
  */
 public class ThemeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ThemeUtil() {
+    }
 
     /**
      * 计算相关度

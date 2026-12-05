@@ -60,6 +60,11 @@ class EventTypeByteTest {
     private RawXClient client;
     private int xtest;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -69,6 +74,11 @@ class EventTypeByteTest {
         xtest = client.queryExtension("XTEST");
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws IOException 异常
+     */
     @AfterEach
     void stopServer() throws IOException {
         if (client != null) {
@@ -79,6 +89,11 @@ class EventTypeByteTest {
         }
     }
 
+    /**
+     * 执行键ReleaseDoesNotArriveAsSecondPress处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aKeyReleaseDoesNotArriveAsASecondPress() throws Exception {
         int window = keyWindow();
@@ -101,6 +116,11 @@ class EventTypeByteTest {
         assertEquals(38, release[1] & 0xFF, "the keycode that came up");
     }
 
+    /**
+     * 执行ButtonReleaseDoesNotArriveAsSecondPress处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aButtonReleaseDoesNotArriveAsASecondPress() throws IOException {
         int window = keyWindow();
@@ -116,6 +136,11 @@ class EventTypeByteTest {
         assertEquals(BUTTON_RELEASE, release[0] & 0x7F);
     }
 
+    /**
+     * 执行leaving窗口DoesNotArriveAsAnotherEnter处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void leavingAWindowDoesNotArriveAsAnotherEnter() throws IOException {
         int window = keyWindow();
@@ -131,6 +156,11 @@ class EventTypeByteTest {
         assertEquals(LEAVE_NOTIFY, leave[0] & 0x7F);
     }
 
+    /**
+     * 执行losingFocusDoesNotArriveAsAnotherFocusIn处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void losingTheFocusDoesNotArriveAsAnotherFocusIn() throws IOException {
         int first = client.allocateId();
@@ -172,7 +202,9 @@ class EventTypeByteTest {
                 "a circulate request is 27, not the 26 of the CirculateNotify it copies");
     }
 
-    /** A mapped window that reports what happens to it. */
+    /**
+     * A mapped window that reports what happens to it.
+     */
     private int keyWindow() throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 400, 300);
@@ -183,7 +215,12 @@ class EventTypeByteTest {
         return window;
     }
 
-    /** The type byte of the next event of that kind, as the client receives it. */
+    /**
+     * The type byte of the next event of that kind, as the client receives it.
+     *
+     * @param window 窗口
+     * @param wanted 参数
+     */
     private int readType(int window, int wanted) throws IOException {
         byte[] event = client.readEvent(wanted);
         assertNotNull(event, "the window " + window + " was told about the event");

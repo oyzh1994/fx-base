@@ -29,9 +29,17 @@ import com.glavsoft.transport.Transport;
 
 public class RawDecoder extends Decoder {
 	private static RawDecoder instance = new RawDecoder();
+	/**
+	 * 获取实例
+	 *
+	 * @return 获取到的实例
+	 */
 	public static RawDecoder getInstance() {
 		return instance;
 	}
+	/**
+	 * 构造RawDecoder实例
+	 */
 	private RawDecoder() { /*empty*/ }
 
 	@Override
@@ -40,6 +48,17 @@ public class RawDecoder extends Decoder {
 		decode(transport, renderer, rect.x, rect.y, rect.width, rect.height);
 	}
 
+	/**
+	 * 解码
+	 *
+	 * @param transport 参数
+	 * @param renderer 渲染器
+	 * @param x 参数
+	 * @param y 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 * @throws TransportException 异常
+	 */
 	public void decode(Transport transport, Renderer renderer, int x, int y,
 			int width, int height) throws TransportException {
 		int length = width * height * renderer.getBytesPerPixel();

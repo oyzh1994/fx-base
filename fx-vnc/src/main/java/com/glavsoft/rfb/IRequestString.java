@@ -24,5 +24,10 @@
 package com.glavsoft.rfb;
 
 public interface IRequestString {
+	/**
+	 * 获取结果
+	 *
+	 * @return 获取到的结果
+	 */
 	String getResult();
 }

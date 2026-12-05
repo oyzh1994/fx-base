@@ -57,9 +57,18 @@ public final class FontProbe {
     private static final int PEN_X = 4;
     private static final int BASELINE = 20;
 
+    /**
+     * 构造FontProbe实例
+     */
     private FontProbe() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: FontProbe <host> <port> [font-name] [text]");
@@ -90,7 +99,12 @@ public final class FontProbe {
         }
     }
 
-    /** {@code QueryFont}, field by field: the bounds, the metrics and the properties. */
+    /**
+     * {@code QueryFont}, field by field: the bounds, the metrics and the properties.
+     *
+     * @param client 客户端
+     * @param font 字体
+     */
     private static void printQueryFont(RawXClient client, int font) throws Exception {
         byte[] reply = client.queryFont(font);
         System.out.printf("  min-bounds: %s%n", metric(reply, 8));
@@ -125,6 +139,13 @@ public final class FontProbe {
         }
     }
 
+    /**
+     * 获取指标
+     *
+     * @param reply 参数
+     * @param at 位置
+     * @return 结果字符串
+     */
     private static String metric(byte[] reply, int at) {
         return String.format("lb=%d rb=%d width=%d asc=%d desc=%d attr=0x%x",
                 (short) RawXClient.readShort(reply, at), (short) RawXClient.readShort(reply, at + 2),
@@ -134,7 +155,12 @@ public final class FontProbe {
                 RawXClient.readShort(reply, at + 10) & 0xFFFF);
     }
 
-    /** {@code QueryTextExtents} of {@link #text}, as {@code (0, ch)} pairs the way Xlib sends them. */
+    /**
+     * {@code QueryTextExtents} of {@link #text}, as {@code (0, ch)} pairs the way Xlib sends them.
+     *
+     * @param client 客户端
+     * @param font 字体
+     */
     private static void printTextExtents(RawXClient client, int font) throws Exception {
         byte[] chars = text.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
         // The request's length *is* the string: everything after the eight byte header is read as
@@ -161,7 +187,11 @@ public final class FontProbe {
                 RawXClient.readInt(reply, 24));
     }
 
-    /** The drawn pixels, as text: one character a pixel, so two servers are diffed as text. */
+    /**
+     * The drawn pixels, as text: one character a pixel, so two servers are diffed as text.
+     *
+     * @param reply 参数
+     */
     private static void printPixels(byte[] reply) {
         int width = WINDOW_WIDTH;
         int height = WINDOW_HEIGHT;

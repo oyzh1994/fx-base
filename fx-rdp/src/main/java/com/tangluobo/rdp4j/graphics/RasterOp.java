@@ -12,6 +12,11 @@ import com.tangluobo.rdp4j.State;
 public class RasterOp {
 	private State state;
 
+	/**
+	 * 构造RasterOp实例
+	 *
+	 * @param state 状态
+	 */
 	public RasterOp(State state) {
 		this.state = state;
 	}
@@ -162,6 +167,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行rop处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropAnd(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                         int Bpp) {
 		// opcode 0x8
@@ -177,6 +197,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropInverted处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropAndInverted(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx,
                                 int srcy, int Bpp) {
 		// opcode 0x2
@@ -192,6 +227,17 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行rop清空处理
+	 *
+	 * @param biDst biDst
+	 * @param width 宽度
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropClear(com.tangluobo.rdp4j.graphics.Display biDst, int width, int x, int y, int cx, int cy, int Bpp) {
 		for (int i = x; i < x + cx; i++) {
 			for (int j = y; j < y + cy; j++)
@@ -199,6 +245,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行rop复制处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropCopy(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                          int Bpp) {
 		if (src == null) { // special case - copy to self
@@ -218,6 +279,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropEquiv处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropEquiv(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                           int Bpp) {
 		// opcode 0x9
@@ -233,6 +309,18 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropInvert处理
+	 *
+	 * @param biDst biDst
+	 * @param dest 参数
+	 * @param width 宽度
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropInvert(com.tangluobo.rdp4j.graphics.Display biDst, int[] dest, int width, int x, int y, int cx, int cy, int Bpp) {
 		int mask = state.getByteMask();
 		int pdest = (y * width + x);
@@ -249,6 +337,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropNand处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropNand(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                          int Bpp) {
 		// opcode 0x7
@@ -264,6 +367,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropNor处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropNor(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                         int Bpp) {
 		// opcode 0x1
@@ -277,6 +395,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropOr处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropOr(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                        int Bpp) {
 		// opcode 0xe
@@ -292,6 +425,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropOrInverted处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropOrInverted(com.tangluobo.rdp4j.graphics.Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx,
                                int srcy, int Bpp) {
 		// opcode 0xb
@@ -307,6 +455,17 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropSet处理
+	 *
+	 * @param biDst biDst
+	 * @param width 宽度
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropSet(com.tangluobo.rdp4j.graphics.Display biDst, int width, int x, int y, int cx, int cy, int Bpp) {
 		int mask = state.getByteMask();
 		for (int i = x; i < x + cx; i++) {
@@ -315,6 +474,21 @@ public class RasterOp {
 		}
 	}
 
+	/**
+	 * 执行ropXor处理
+	 *
+	 * @param biDst biDst
+	 * @param dstwidth 参数
+	 * @param x 参数
+	 * @param y 参数
+	 * @param cx 参数
+	 * @param cy 参数
+	 * @param src 参数
+	 * @param srcwidth 参数
+	 * @param srcx 参数
+	 * @param srcy 参数
+	 * @param Bpp bpp
+	 */
 	private void ropXor(Display biDst, int dstwidth, int x, int y, int cx, int cy, int[] src, int srcwidth, int srcx, int srcy,
                         int Bpp) {
 		// opcode 0x6

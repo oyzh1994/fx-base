@@ -458,6 +458,11 @@ public abstract class FXTreeItem<V extends FXTreeItemValue> extends TreeItem<V> 
         this.getTreeView().clearSelection();
     }
 
+    /**
+     * 获取窗口
+     *
+     * @return 获取到的窗口
+     */
     public Window getWindow() {
         return this.getTreeView().getWindow();
     }

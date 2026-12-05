@@ -55,6 +55,13 @@ public class BerTag implements Serializable {
     public int primitive;
     public int tagNumber;
 
+    /**
+     * 构造BerTag实例
+     *
+     * @param identifierClass identifier类
+     * @param primitive 参数
+     * @param tagNumber tag数值
+     */
     public BerTag(int identifierClass, int primitive, int tagNumber) {
         this.tagClass = identifierClass;
         this.primitive = primitive;
@@ -62,9 +69,15 @@ public class BerTag implements Serializable {
         code();
     }
 
+    /**
+     * 构造BerTag实例
+     */
     public BerTag() {
     }
 
+    /**
+     * 执行代码处理
+     */
     private void code() {
         if (tagNumber < 31) {
             tagBytes = new byte[1];
@@ -88,6 +101,13 @@ public class BerTag implements Serializable {
         }
     }
 
+    /**
+     * 编码
+     *
+     * @param os 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public int encode(BerByteArrayOutputStream os) throws IOException {
         if (tagBytes == null) {
             code();
@@ -98,6 +118,13 @@ public class BerTag implements Serializable {
         return tagBytes.length;
     }
 
+    /**
+     * 解码
+     *
+     * @param is 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public int decode(InputStream is) throws IOException {
         int nextByte = is.read();
         if (nextByte == -1) {
@@ -139,7 +166,7 @@ public class BerTag implements Serializable {
      * Decodes the Identifier from the ByteArrayInputStream and throws an Exception if it is not equal to itself.
      * Returns the number of bytes read from the InputStream.
      * 
-     * @param is
+     * @param is 参数
      *            the input stream to read the identifier from.
      * @return the length of the identifier read.
      * @throws IOException
@@ -160,6 +187,14 @@ public class BerTag implements Serializable {
         return tagBytes.length;
     }
 
+    /**
+     * 比较对象是否相等
+     *
+     * @param identifierClass identifier类
+     * @param primitive 参数
+     * @param tagNumber tag数值
+     * @return 是否满足条件
+     */
     public boolean equals(int identifierClass, int primitive, int tagNumber) {
         return (this.tagNumber == tagNumber && this.tagClass == identifierClass && this.primitive == primitive);
     }

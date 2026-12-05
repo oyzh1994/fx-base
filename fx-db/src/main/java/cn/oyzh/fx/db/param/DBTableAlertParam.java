@@ -9,7 +9,7 @@ import java.util.List;
  * 表修改参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBTableAlertParam<
         T extends DBTable>
@@ -30,6 +30,11 @@ public class DBTableAlertParam<
      */
     private List<String> primaryKeys;
 
+    /**
+     * 构造DBTableAlertParam实例
+     *
+     * @param table 表
+     */
     public DBTableAlertParam(T table) {
         super(table);
     }

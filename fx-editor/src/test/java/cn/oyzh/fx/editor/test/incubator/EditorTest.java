@@ -57,6 +57,11 @@ import java.util.Set;
  */
 public class EditorTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(EditorTest.class, args);
     }
@@ -78,6 +83,11 @@ public class EditorTest extends Application {
         stage.setTitle("编辑器测试");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         FXVBox vBox = new FXVBox();
         vBox.setFlexWidth("100%");
@@ -370,6 +380,11 @@ public class EditorTest extends Application {
 
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         VBox vBox = new VBox();
 
@@ -403,6 +418,11 @@ public class EditorTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @param stage 阶段
+     */
     private void test3(Stage stage) {
         FXVBox vBox = new FXVBox();
         vBox.setFlexWidth("100%");
@@ -435,6 +455,11 @@ public class EditorTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @param stage 阶段
+     */
     private void test4(Stage stage) {
         CodeArea editor = new CodeArea();
         FXVBox vBox = new FXVBox();
@@ -462,6 +487,11 @@ public class EditorTest extends Application {
 
     public static class EditorTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             EditorTest.main(args);
         }

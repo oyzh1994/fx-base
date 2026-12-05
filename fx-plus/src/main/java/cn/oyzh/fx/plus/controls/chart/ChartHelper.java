@@ -17,6 +17,11 @@ import java.util.Optional;
  */
 
 public class ChartHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ChartHelper() {
+    }
 
     /**
      * 添加数据

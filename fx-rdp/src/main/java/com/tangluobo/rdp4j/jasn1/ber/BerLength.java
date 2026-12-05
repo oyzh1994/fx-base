@@ -16,9 +16,19 @@ public class BerLength implements Serializable {
 
     public int val;
 
+    /**
+     * 构造BerLength实例
+     */
     public BerLength() {
     }
 
+    /**
+     * 解码
+     *
+     * @param is 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public int decode(InputStream is) throws IOException {
 
         val = is.read();
@@ -55,6 +65,13 @@ public class BerLength implements Serializable {
         return lengthLength + 1;
     }
 
+    /**
+     * 获取skip
+     *
+     * @param is 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public static int skip(InputStream is) throws IOException {
 
         int val = is.read();
@@ -88,6 +105,14 @@ public class BerLength implements Serializable {
         return lengthLength + 1;
     }
 
+    /**
+     * 编码长度
+     *
+     * @param os 参数
+     * @param length 长度
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public static int encodeLength(BerByteArrayOutputStream os, int length) throws IOException {
         // the indefinite form is ignored for now
 

@@ -14,9 +14,18 @@ import java.io.IOException;
  */
 public final class Main {
 
+    /**
+     * 构造Main实例
+     */
     private Main() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws IOException 异常
+     */
     public static void main(String[] args) throws IOException {
         ServerOptions options = ServerOptions.parse(args);
 

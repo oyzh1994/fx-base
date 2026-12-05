@@ -30,12 +30,21 @@ public class RdpView extends FXPane {
     //    private int bestServerRemoteEdgeBand = Integer.MAX_VALUE;
     //    private int bestRobotEdgeBand = Integer.MAX_VALUE;
 
+    /**
+     * 执行steup处理
+     *
+     * @param rdpClient rdp客户端
+     * @param frontend 前端
+     */
     public void steup(RdpClient rdpClient, FxRdpFrontend frontend) {
         this.frontend = frontend;
         rdpClient.setOnConnected(() -> JulLog.info("RDP显示通道已就绪，等待首帧"));
         rdpClient.setOnFirstFrame(() -> FXUtil.runLater(this::attachDesktopAfterFirstFrame));
     }
 
+    /**
+     * 执行attachDesktopAfterFirst帧处理
+     */
     private void attachDesktopAfterFirstFrame() {
         Node nextView = this.frontend.getView();
         if (nextView == null) {

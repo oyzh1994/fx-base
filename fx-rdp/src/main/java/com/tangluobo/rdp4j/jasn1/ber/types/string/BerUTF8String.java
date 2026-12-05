@@ -17,13 +17,27 @@ public class BerUTF8String extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.UTF8_STRING_TAG);
 
+    /**
+     * 构造BerUTF8String实例
+     */
     public BerUTF8String() {
     }
 
+    /**
+     * 构造BerUTF8String实例
+     *
+     * @param value 值
+     */
     public BerUTF8String(byte[] value) {
         this.value = value;
     }
 
+    /**
+     * 构造BerUTF8String实例
+     *
+     * @param valueAsString 值As字符串
+     * @throws UnsupportedEncodingException 异常
+     */
     public BerUTF8String(String valueAsString) throws UnsupportedEncodingException {
         value = valueAsString.getBytes("UTF-8");
     }

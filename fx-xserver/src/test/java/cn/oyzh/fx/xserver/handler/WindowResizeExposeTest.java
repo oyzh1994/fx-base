@@ -56,6 +56,11 @@ class WindowResizeExposeTest {
     private static final int HEIGHT = 14;
     private static final int COUNT = 16;
 
+    /**
+     * 执行ResizeExposesWhole窗口处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aResizeExposesTheWholeWindow() throws Exception {
         XServer server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -186,7 +191,11 @@ class WindowResizeExposeTest {
         }
     }
 
-    /** Reads a whole Expose series: the one whose count is zero is the last. */
+    /**
+     * Reads a whole Expose series: the one whose count is zero is the last.
+     *
+     * @param client 客户端
+     */
     private static List<byte[]> readExposeSeries(RawXClient client) throws Exception {
         List<byte[]> series = new ArrayList<>();
         byte[] expose;
@@ -198,7 +207,11 @@ class WindowResizeExposeTest {
         return series;
     }
 
-    /** Reads and throws away the Exposes an earlier step owes, so the next read starts clean. */
+    /**
+     * Reads and throws away the Exposes an earlier step owes, so the next read starts clean.
+     *
+     * @param client 客户端
+     */
     private static void drainExposes(RawXClient client) throws Exception {
         while (client.readEvent(EXPOSE) != null) {
             // Each of these is a series of its own, and the series this test cares about is the one
@@ -206,7 +219,13 @@ class WindowResizeExposeTest {
         }
     }
 
-    /** True when some rectangle in the series holds the point. */
+    /**
+     * True when some rectangle in the series holds the point.
+     *
+     * @param series 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private static boolean covers(List<byte[]> series, int x, int y) {
         for (byte[] expose : series) {
             int left = RawXClient.readShort(expose, X);
@@ -219,6 +238,16 @@ class WindowResizeExposeTest {
         return false;
     }
 
+    /**
+     * 断言Expose
+     *
+     * @param expose 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param count 数量
+     */
     private static void assertExpose(byte[] expose, int x, int y, int width, int height, int count) {
         assertEquals(x, RawXClient.readShort(expose, X), "expose x");
         assertEquals(y, RawXClient.readShort(expose, Y), "expose y");

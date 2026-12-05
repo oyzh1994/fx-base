@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class ColorNamesTest {
 
+    /**
+     * 执行NumberedVariantsXtermsPaletteUses解析处理
+     */
     @Test
     void theNumberedVariantsXtermsPaletteUsesResolve() {
         assertEquals(0x00CD00, ResourceHandlers.colorForName("green3"), "green3");
@@ -33,7 +36,9 @@ class ColorNamesTest {
         assertEquals(0xFFFFFF, ResourceHandlers.colorForName("white"), "white");
     }
 
-    /** X's lookup ignores case and spaces, and the database has both spellings of a name. */
+    /**
+     * X's lookup ignores case and spaces, and the database has both spellings of a name.
+     */
     @Test
     void namesAreMatchedIgnoringCaseAndSpaces() {
         assertEquals(0xF8F8FF, ResourceHandlers.colorForName("ghost white"), "with a space");
@@ -43,6 +48,9 @@ class ColorNamesTest {
         assertEquals(0x00CD00, ResourceHandlers.colorForName("#00cd00"), "the hex form still works");
     }
 
+    /**
+     * 执行名称Outside数据库IsUnknown处理
+     */
     @Test
     void aNameOutsideTheDatabaseIsUnknown() {
         assertNull(ResourceHandlers.colorForName("not-a-colour"));

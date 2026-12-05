@@ -148,7 +148,12 @@ public final class ResExtension implements Extension {
 
     // ------------------------------------------------------------------
 
-    /** The server's own resources, then every connected client - which is the order a reference lists. */
+    /**
+     * The server's own resources, then every connected client - which is the order a reference lists.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     */
     private void queryClients(XServer server, ClientConnection client) {
         List<Client> clients = new ArrayList<>();
         clients.add(Client.builder().resourceBase(0).resourceMask(ClientConnection.RESOURCE_MASK).build());
@@ -164,6 +169,13 @@ public final class ResExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 查询客户端Resources
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param xid 参数
+     */
     private void queryClientResources(XServer server, ClientConnection client, int xid) {
         ClientConnection owner = ownerOf(server, xid);
         Map<Integer, Integer> counts = new LinkedHashMap<>();
@@ -189,6 +201,10 @@ public final class ResExtension implements Extension {
      * across the reply's two fields, low word in {@code bytes} and high word in
      * {@code bytesOverflow}, so a client that reads only the first field still sees a total that is
      * right until it passes 4 GB.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param xid 参数
      */
     private void queryClientPixmapBytes(XServer server, ClientConnection client, int xid) {
         ClientConnection owner = ownerOf(server, xid);
@@ -222,6 +238,10 @@ public final class ResExtension implements Extension {
      * its reply exactly as every client here is missing from this one's. This server's transport is
      * TCP, so no client's pid is knowable and no row is emitted; that is a difference in what the
      * two servers *can* say, not in what they do with what they know.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param specs 参数
      */
     private void queryClientIds(XServer server, ClientConnection client,
                                 List<ClientIdSpec> specs) {
@@ -265,6 +285,11 @@ public final class ResExtension implements Extension {
      * <p>{@code refCount} and {@code useCount} are reported as one each: this server does not count
      * references to a resource, and one is the truth for every resource a client makes. A named
      * window pixmap is the one resource shared between two names, and it too reports one.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param clientId 客户端标识
+     * @param specs 参数
      */
     private void queryResourceBytes(XServer server, ClientConnection client, int clientId,
                                     List<ResourceIdSpec> specs) {
@@ -314,6 +339,9 @@ public final class ResExtension implements Extension {
      *
      * <p>The server's range is the one with base zero - the ids {@code nextServerResourceId} hands
      * out - which is how a reference's own client is numbered too.
+     *
+     * @param server 服务端
+     * @param xid 参数
      */
     private static ClientConnection ownerOf(XServer server, int xid) {
         if ((xid & ~ClientConnection.RESOURCE_MASK) == 0) {
@@ -327,7 +355,12 @@ public final class ResExtension implements Extension {
         throw ProtocolException.badValue(xid);
     }
 
-    /** The clients a {@code QueryClientIds} spec asks about; a base of zero means every client. */
+    /**
+     * The clients a {@code QueryClientIds} spec asks about; a base of zero means every client.
+     *
+     * @param server 服务端
+     * @param base 参数
+     */
     private static List<ClientConnection> clientsMatching(XServer server, int base) {
         List<ClientConnection> matching = new ArrayList<>();
         if (base == 0) {
@@ -343,12 +376,23 @@ public final class ResExtension implements Extension {
         return matching;                            // an unknown base is no clients, not an error
     }
 
+    /**
+     * 获取resources
+     *
+     * @param server 服务端
+     * @param owner 参数
+     * @return 结果集合
+     */
     private static List<XResource> resourcesOf(XServer server, ClientConnection owner) {
         return owner == null ? server.resources().serverResources()
                 : server.resources().resourcesOf(owner);
     }
 
-    /** The bytes a resource holds: a pixel store for the two drawable kinds this server keeps. */
+    /**
+     * The bytes a resource holds: a pixel store for the two drawable kinds this server keeps.
+     *
+     * @param resource 参数
+     */
     private static int bytesOf(XResource resource) {
         if (resource instanceof XPixmap pixmap) {
             return (int) ((long) pixmap.width() * pixmap.height() * BYTES_PER_PIXEL);
@@ -365,6 +409,9 @@ public final class ResExtension implements Extension {
      * <p>The six core names are the ones a reference uses, read off its reply; the rest are this
      * server's own type name upper-cased, because the extension resource types it has are not a
      * reference's set and there is nothing to agree with.
+     *
+     * @param server 服务端
+     * @param resource 参数
      */
     private int typeAtom(XServer server, XResource resource) {
         String name = switch (resource.resourceClass()) {

@@ -93,6 +93,14 @@ final class RdpdrChannel extends VChannel {
         data.setPosition(start);
     }
 
+    /**
+     * 处理服务端Announce
+     *
+     * @param data 数据
+     * @param bodyLength 内容长度
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void processServerAnnounce(Packet data, int bodyLength)
             throws RdesktopException, IOException {
         if (bodyLength < 8) {
@@ -119,6 +127,13 @@ final class RdpdrChannel extends VChannel {
                 + Integer.toHexString(clientId));
     }
 
+    /**
+     * 发送客户端Announce
+     *
+     * @param clientId 客户端标识
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendClientAnnounce(int clientId) throws RdesktopException, IOException {
         Packet p = new Packet(12);
         writeHeader(p, PAKID_CORE_CLIENTID_CONFIRM);
@@ -129,6 +144,12 @@ final class RdpdrChannel extends VChannel {
         send_packet(p);
     }
 
+    /**
+     * 发送客户端名称
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendClientName() throws RdesktopException, IOException {
         byte[] name = "TOMATO\0".getBytes(StandardCharsets.UTF_16LE);
         Packet p = new Packet(16 + name.length);
@@ -142,6 +163,12 @@ final class RdpdrChannel extends VChannel {
         send_packet(p);
     }
 
+    /**
+     * 发送客户端Capabilities
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendClientCapabilities() throws RdesktopException, IOException {
         // Capability sets are optional. This channel redirects no devices, so a
         // valid zero-set response is preferable to falsely advertising support.
@@ -154,12 +181,24 @@ final class RdpdrChannel extends VChannel {
         JulLog.info("rdpdr: Client Core Capability Response已发送（无设备能力）");
     }
 
+    /**
+     * 执行maybeSendEmptyDevice列表处理
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void maybeSendEmptyDeviceList() throws RdesktopException, IOException {
         if (serverCapabilitiesReceived && clientIdConfirmed) {
             sendEmptyDeviceList();
         }
     }
 
+    /**
+     * 发送EmptyDevice列表
+     *
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void sendEmptyDeviceList() throws RdesktopException, IOException {
         if (emptyDeviceListSent) {
             return;
@@ -173,6 +212,12 @@ final class RdpdrChannel extends VChannel {
         JulLog.info("rdpdr: 空设备列表已发送，核心初始化完成");
     }
 
+    /**
+     * 写入头信息
+     *
+     * @param p 参数
+     * @param packetId 数据包标识
+     */
     private static void writeHeader(Packet p, int packetId) {
         p.setLittleEndian16(RDPDR_CTYP_CORE);
         p.setLittleEndian16(packetId);

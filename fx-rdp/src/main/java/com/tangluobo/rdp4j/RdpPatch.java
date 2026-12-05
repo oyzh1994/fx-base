@@ -39,6 +39,13 @@ public class RdpPatch extends Rdp {
     private final Field streamField;
     private final Field nextPacketField;
 
+    /**
+     * 构造RdpPatch实例
+     *
+     * @param context 上下文
+     * @param state 状态
+     * @param channels 参数
+     */
     public RdpPatch(IContext context, State state, VChannels channels) {
         super(context, state, channels);
         this.stateRef = state;
@@ -144,6 +151,16 @@ public class RdpPatch extends Rdp {
         }
     }
 
+    /**
+     * 处理Fast路径Fragment
+     *
+     * @param type 类型
+     * @param fragmentation 参数
+     * @param source 来源
+     * @param next 下一个
+     * @throws RdesktopException 异常
+     * @throws OrderException 异常
+     */
     private void processFastPathFragment(int type, int fragmentation, com.tangluobo.rdp4j.Packet source, int next)
             throws RdesktopException, OrderException {
         if (fragmentation == 2) { // FIRST
@@ -176,6 +193,16 @@ public class RdpPatch extends Rdp {
         processFastPathUpdate(combinedType, packet, packet.getEnd(), combinedType);
     }
 
+    /**
+     * 处理Fast路径更新
+     *
+     * @param type 类型
+     * @param data 数据
+     * @param next 下一个
+     * @param updateHeader 更新头信息
+     * @throws RdesktopException 异常
+     * @throws OrderException 异常
+     */
     private void processFastPathUpdate(int type, Packet data, int next, int updateHeader)
             throws RdesktopException, OrderException {
         switch (type) {
@@ -549,24 +576,46 @@ public class RdpPatch extends Rdp {
         }
     }
 
+    /**
+     * 判断是否为DiagnosticsEnabled
+     *
+     * @return 是否满足条件
+     */
     static boolean isDiagnosticsEnabled() {
         return DIAGNOSTICS_ENABLED;
     }
 
+    /**
+     * 获取Bitmap更新数量
+     *
+     * @return 获取到的Bitmap更新数量
+     */
     public int getBitmapUpdateCount() {
         return bitmapUpdateCount.get();
     }
 
+    /**
+     * 获取Rdp5数据包数量
+     *
+     * @return 获取到的Rdp5数据包数量
+     */
     public int getRdp5PacketCount() {
         return rdp5PacketCount.get();
     }
 
+    /**
+     * 获取总数Pdu数量
+     *
+     * @return 获取到的总数Pdu数量
+     */
     public int getTotalPduCount() {
         return totalPduCount.get();
     }
 
     /**
      * Invoked after the first bitmap update has been decoded into the canvas.
+     *
+     * @param callback 回调
      */
     public void setOnFirstFrame(Consumer<Void> callback) {
         this.onFirstFrame = callback;

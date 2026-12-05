@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 表查询参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBTableSelectParam extends DBScopeBase {
 
@@ -20,6 +20,12 @@ public class DBTableSelectParam extends DBScopeBase {
      */
     private String tableName;
 
+    /**
+     * 构造DBTableSelectParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBTableSelectParam(String dbName, String schema) {
         super(dbName, schema);
     }

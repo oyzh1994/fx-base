@@ -25,7 +25,7 @@ import java.util.Set;
  * 达梦终端文本域
  *
  * @author oyzh
- * @since 2026-06-16
+ * @since 2026-11-30
  */
 public abstract class DBTerminalPane extends TerminalPane implements DBScope {
 

@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 事件查询参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBEventSelectParam extends DBScopeBase {
 
@@ -23,6 +23,9 @@ public class DBEventSelectParam extends DBScopeBase {
     /**
      * 构造事件查询参数
      *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @param eventName 事件名称
      */
     public DBEventSelectParam(String dbName, String schema, String eventName) {
         super(dbName, schema);

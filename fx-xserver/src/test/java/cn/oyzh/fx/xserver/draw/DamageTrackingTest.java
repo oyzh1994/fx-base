@@ -42,6 +42,9 @@ class DamageTrackingTest {
     private static final int SIZE = 64;
     private static final int BACKGROUND = 0xFF102030;
 
+    /**
+     * 执行everyPrimitiveMarksWhatItChanged处理
+     */
     @Test
     void everyPrimitiveMarksWhatItChanged() {
         check("a filled rectangle, which takes the block path", gc -> {
@@ -127,6 +130,9 @@ class DamageTrackingTest {
                 + damage);
     }
 
+    /**
+     * 执行请求WhoseDrawingIsClippedAwayMarksNothing处理
+     */
     @Test
     void aRequestWhoseDrawingIsClippedAwayMarksNothing() {
         Framebuffer target = new Framebuffer(SIZE, SIZE, BACKGROUND);
@@ -167,6 +173,10 @@ class DamageTrackingTest {
     /**
      * Draws one primitive into a fresh surface, then holds the damage to the same standard the
      * rasterizer is: coverage first, precision second.
+     *
+     * @param what 参数
+     * @param setup 参数
+     * @param primitive 参数
      */
     private static void check(String what, Consumer<XGC> setup, Consumer<Rasterizer> primitive) {
         // A Framebuffer, not a pixmap: damage tracking is the framebuffer's, and it is the surface
@@ -195,6 +205,13 @@ class DamageTrackingTest {
                 what + ": the damage should be the shape, not the surface: " + damage);
     }
 
+    /**
+     * 获取changedPixels
+     *
+     * @param before 参数
+     * @param after 参数
+     * @return 结果集合
+     */
     private static List<int[]> changedPixels(PixelStore before, PixelStore after) {
         List<int[]> changed = new ArrayList<>();
         for (int y = 0; y < before.height(); y++) {
@@ -207,12 +224,22 @@ class DamageTrackingTest {
         return changed;
     }
 
+    /**
+     * 获取pixmap
+     *
+     * @return 处理结果
+     */
     private static XPixmap pixmap() {
         XPixmap pixmap = new XPixmap(1, null, null, SIZE, SIZE, 24, VisualInfo.trueColor24(1));
         pixmap.fillRect(0, 0, SIZE, SIZE, BACKGROUND);
         return pixmap;
     }
 
+    /**
+     * 获取gc
+     *
+     * @return 处理结果
+     */
     private static XGC gc() {
         XGC gc = new XGC(1, null, null);
         gc.setForegroundArgb(0xFF00FF00);

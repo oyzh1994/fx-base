@@ -26,19 +26,38 @@ public final class ResourceTable {
     private final Map<Integer, XResource> byId = new HashMap<>();
     private final Map<ClientConnection, Map<Integer, XResource>> byOwner = new IdentityHashMap<>();
 
+    /**
+     * 获取
+     *
+     * @param id 标识
+     * @return 获取到的结果
+     */
     public XResource get(int id) {
         return byId.get(id);
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param id 标识
+     * @return 是否满足条件
+     */
     public boolean contains(int id) {
         return byId.containsKey(id);
     }
 
-    /** Total number of live resources, for diagnostics. */
+    /**
+     * Total number of live resources, for diagnostics.
+     */
     public int size() {
         return byId.size();
     }
 
+    /**
+     * 添加
+     *
+     * @param resource 参数
+     */
     public void add(XResource resource) {
         XResource previous = byId.put(resource.id(), resource);
         if (previous != null) {
@@ -52,6 +71,8 @@ public final class ResourceTable {
     /**
      * Frees a resource by id. Returns the resource that was removed, or {@code null} if the id was
      * not in use. Double frees are therefore harmless, matching the behaviour clients rely on.
+     *
+     * @param id 标识
      */
     public XResource free(int id) {
         XResource resource = byId.remove(id);
@@ -67,7 +88,11 @@ public final class ResourceTable {
         return resource;
     }
 
-    /** Frees every resource owned by a client, used when a connection goes away. */
+    /**
+     * Frees every resource owned by a client, used when a connection goes away.
+     *
+     * @param client 客户端
+     */
     public void freeAll(ClientConnection client) {
         Map<Integer, XResource> owned = byOwner.remove(client);
         if (owned == null) {
@@ -83,7 +108,11 @@ public final class ResourceTable {
         }
     }
 
-    /** Every live resource owned by a client, in id order so teardown is deterministic. */
+    /**
+     * Every live resource owned by a client, in id order so teardown is deterministic.
+     *
+     * @param client 客户端
+     */
     public List<XResource> resourcesOf(ClientConnection client) {
         Map<Integer, XResource> owned = byOwner.get(client);
         if (owned == null) {
@@ -107,7 +136,13 @@ public final class ResourceTable {
         return resourcesOf(null);
     }
 
-    /** Live resources of a given class owned by a client, used to reverse-map windows etc. */
+    /**
+     * Live resources of a given class owned by a client, used to reverse-map windows etc.
+     *
+     * @param <T> 泛型类型
+     * @param client 客户端
+     * @param resourceClass resource类
+     */
     public <T extends XResource> List<T> resourcesOfType(ClientConnection client, int resourceClass) {
         List<T> result = new ArrayList<>();
         for (XResource resource : resourcesOf(client)) {
@@ -120,6 +155,9 @@ public final class ResourceTable {
         return result;
     }
 
+    /**
+     * 清空
+     */
     public void clear() {
         byId.clear();
         byOwner.clear();
@@ -128,6 +166,11 @@ public final class ResourceTable {
     /**
      * Resolves an id to a resource, verifying that it belongs to {@code client} and is of the
      * expected class. {@code expectedClass} may be {@link XResource#CLASS_OTHER} to accept anything.
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @param expectedClass expected类
+     * @param allowNone allowNone
      */
     public XResource require(ClientConnection client, int id, int expectedClass, boolean allowNone) {
         if (id == 0 && allowNone) {
@@ -143,6 +186,13 @@ public final class ResourceTable {
         return resource;
     }
 
+    /**
+     * 获取unknown
+     *
+     * @param id 标识
+     * @param expectedClass expected类
+     * @return 处理结果
+     */
     private static ProtocolException unknown(int id, int expectedClass) {
         return switch (expectedClass) {
             case XResource.CLASS_WINDOW -> ProtocolException.badWindow(id);
@@ -158,6 +208,9 @@ public final class ResourceTable {
     /**
      * Drawables are windows or pixmaps. Both classes are accepted as X does, but the error is
      * {@code BadDrawable} rather than the more specific window/pixmap error.
+     *
+     * @param client 客户端
+     * @param id 标识
      */
     public XResource requireDrawable(ClientConnection client, int id) {
         XResource resource = byId.get(id);

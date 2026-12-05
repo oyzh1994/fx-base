@@ -27,7 +27,12 @@ public final class GlyphSet extends XResource {
     /** One glyph image, in non-premultiplied ARGB, with its metrics. */
     public record Glyph(int width, int height, int x, int y, int xOff, int yOff, int[] argb) {
 
-        /** Alpha coverage at an image pixel as 0..255, or 0 outside the image. */
+        /**
+         * Alpha coverage at an image pixel as 0..255, or 0 outside the image.
+         *
+         * @param px 参数
+         * @param py 参数
+         */
         public int alphaAt(int px, int py) {
             if (px < 0 || py < 0 || px >= width || py >= height) {
                 return 0;
@@ -35,7 +40,12 @@ public final class GlyphSet extends XResource {
             return (argb[py * width + px] >>> 24) & 0xFF;
         }
 
-        /** Non-premultiplied ARGB at an image pixel, or transparent outside it. */
+        /**
+         * Non-premultiplied ARGB at an image pixel, or transparent outside it.
+         *
+         * @param px 参数
+         * @param py 参数
+         */
         public int argbAt(int px, int py) {
             if (px < 0 || py < 0 || px >= width || py >= height) {
                 return 0;
@@ -57,11 +67,23 @@ public final class GlyphSet extends XResource {
     /** How many ids name this glyph set; the images go when the count reaches zero. */
     private int names = 1;
 
+    /**
+     * 构造GlyphSet实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param format 格式
+     */
     public GlyphSet(int id, ClientConnection owner, PictFormat format) {
         super(id, RESOURCE_CLASS, owner);
         this.format = format;
     }
 
+    /**
+     * 格式化
+     *
+     * @return 处理结果
+     */
     public PictFormat format() {
         return format;
     }
@@ -75,25 +97,49 @@ public final class GlyphSet extends XResource {
         return format.isDirect() && format.hasColor();
     }
 
-    /** The glyph with this id, or null when the set does not contain it. */
+    /**
+     * The glyph with this id, or null when the set does not contain it.
+     *
+     * @param glyphId glyph标识
+     */
     public Glyph glyph(int glyphId) {
         return glyphs.get(glyphId);
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param glyphId glyph标识
+     * @return 是否满足条件
+     */
     public boolean contains(int glyphId) {
         return glyphs.containsKey(glyphId);
     }
 
-    /** Stores a glyph image, replacing any glyph already under the same id. */
+    /**
+     * Stores a glyph image, replacing any glyph already under the same id.
+     *
+     * @param glyphId glyph标识
+     * @param glyph 参数
+     */
     public void put(int glyphId, Glyph glyph) {
         glyphs.put(glyphId, glyph);
     }
 
-    /** Removes a glyph, returning it, or null when it was not there. */
+    /**
+     * Removes a glyph, returning it, or null when it was not there.
+     *
+     * @param glyphId glyph标识
+     */
     public Glyph remove(int glyphId) {
         return glyphs.remove(glyphId);
     }
 
+    /**
+     * 获取元素数量
+     *
+     * @return 处理结果
+     */
     public int size() {
         return glyphs.size();
     }
@@ -101,17 +147,25 @@ public final class GlyphSet extends XResource {
     /**
      * Gives this set a second name. The returned resource is what goes in the resource table under
      * the new id; freeing either name decrements the shared count.
+     *
+     * @param id 标识
+     * @param owner 参数
      */
     public Alias newAlias(int id, ClientConnection owner) {
         names++;
         return new Alias(id, owner, this);
     }
 
-    /** How many ids currently name this set. */
+    /**
+     * How many ids currently name this set.
+     */
     public int names() {
         return names;
     }
 
+    /**
+     * 释放名称
+     */
     private void releaseName() {
         if (--names <= 0) {
             // The last name is gone, so the images are unreachable even though the object lingers
@@ -138,11 +192,23 @@ public final class GlyphSet extends XResource {
 
         private final GlyphSet target;
 
+        /**
+         * 构造Alias实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         * @param target 目标
+         */
         private Alias(int id, ClientConnection owner, GlyphSet target) {
             super(id, RESOURCE_CLASS, owner);
             this.target = target;
         }
 
+        /**
+         * 获取目标
+         *
+         * @return 结果集合
+         */
         public GlyphSet target() {
             return target;
         }

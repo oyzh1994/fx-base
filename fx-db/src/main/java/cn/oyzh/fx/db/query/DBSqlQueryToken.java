@@ -28,18 +28,38 @@ public class DBSqlQueryToken extends DBQueryToken {
      */
     private String qualifier;
 
+    /**
+     * 获取上下文
+     *
+     * @return 获取到的上下文
+     */
     public String getContext() {
         return context;
     }
 
+    /**
+     * 设置上下文
+     *
+     * @param context 上下文
+     */
     public void setContext(String context) {
         this.context = context;
     }
 
+    /**
+     * 获取Qualifier
+     *
+     * @return 获取到的Qualifier
+     */
     public String getQualifier() {
         return qualifier;
     }
 
+    /**
+     * 设置Qualifier
+     *
+     * @param qualifier 参数
+     */
     public void setQualifier(String qualifier) {
         this.qualifier = qualifier;
     }
@@ -98,6 +118,12 @@ public class DBSqlQueryToken extends DBQueryToken {
         return qualifier.isBlank() ? null : qualifier;
     }
 
+    /**
+     * 判断是否为Identifier字符
+     *
+     * @param c 参数
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierChar(char c) {
         return Character.isLetterOrDigit(c) || c == '_' || c == '$' || c == '#';
     }

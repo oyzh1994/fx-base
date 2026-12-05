@@ -38,6 +38,11 @@ public class FXVBox extends VBox implements FlexAdapter, NodeGroup, ThemeAdapter
         super(children);
     }
 
+    /**
+     * 构造FXVBox实例
+     *
+     * @param spacing 参数
+     */
     public FXVBox(double spacing) {
         super(spacing);
     }

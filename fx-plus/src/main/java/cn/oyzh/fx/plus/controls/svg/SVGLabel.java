@@ -52,6 +52,11 @@ public class SVGLabel extends FXLabel {
         return (SVGGlyph) this.getGraphic();
     }
 
+    /**
+     * 执行graphic处理
+     *
+     * @param graphic 参数
+     */
     public void graphic(SVGGlyph graphic) {
         FXUtil.runWait(() -> this.setGraphic(graphic));
     }
@@ -167,10 +172,20 @@ public class SVGLabel extends FXLabel {
 
     private SyncHeightType syncHeightType = SyncHeightType.AUTO;
 
+    /**
+     * 获取Sync高度类型
+     *
+     * @return 获取到的Sync高度类型
+     */
     public SyncHeightType getSyncHeightType() {
         return syncHeightType;
     }
 
+    /**
+     * 设置Sync高度类型
+     *
+     * @param syncHeightType sync高度类型
+     */
     public void setSyncHeightType(SyncHeightType syncHeightType) {
         this.syncHeightType = syncHeightType;
         this.syncHeight();

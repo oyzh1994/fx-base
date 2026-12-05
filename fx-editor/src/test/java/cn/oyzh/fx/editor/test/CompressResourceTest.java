@@ -17,6 +17,11 @@ public class CompressResourceTest {
 
     private final String dir = "C:\\Users\\Administrator\\IdeaProjects\\fx-base\\fx-editor\\src\\main\\resources";
 
+    /**
+     * 测试CompressResource
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testCompressResource() throws Exception {
         FileUtil.getAllFiles(new File(dir), file -> {

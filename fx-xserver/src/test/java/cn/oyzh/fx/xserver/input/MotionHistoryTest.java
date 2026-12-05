@@ -33,6 +33,11 @@ class MotionHistoryTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -40,6 +45,9 @@ class MotionHistoryTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -47,6 +55,11 @@ class MotionHistoryTest {
         }
     }
 
+    /**
+     * 执行HistoryHoldsMotionsThatHappenedInside窗口处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theHistoryHoldsTheMotionsThatHappenedInsideTheWindow() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -92,6 +105,11 @@ class MotionHistoryTest {
         }
     }
 
+    /**
+     * 执行HistoryStops位置窗口PointerWasIn处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theHistoryStopsAtTheWindowThePointerWasIn() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -119,11 +137,23 @@ class MotionHistoryTest {
         }
     }
 
+    /**
+     * 断言位置
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param event 事件
+     */
     private static void assertPosition(int x, int y, long[] event) {
         assertEquals(x, event[1], "x");
         assertEquals(y, event[2], "y");
     }
 
+    /**
+     * 获取clock
+     *
+     * @return 处理结果
+     */
     private static long clock() {
         return System.currentTimeMillis() & 0xFFFFFFFFL;
     }

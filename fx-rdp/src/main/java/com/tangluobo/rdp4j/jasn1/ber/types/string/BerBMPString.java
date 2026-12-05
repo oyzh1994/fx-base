@@ -16,9 +16,17 @@ public class BerBMPString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.BMP_STRING_TAG);
 
+    /**
+     * 构造BerBMPString实例
+     */
     public BerBMPString() {
     }
 
+    /**
+     * 构造BerBMPString实例
+     *
+     * @param value 值
+     */
     public BerBMPString(byte[] value) {
         this.value = value;
     }

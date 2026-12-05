@@ -9,6 +9,11 @@ import java.util.Arrays;
 public class NTLMResponse implements PacketPayload {
 	private com.tangluobo.rdp4j.layers.nla.NTLMState state;
 
+	/**
+	 * 构造NTLMResponse实例
+	 *
+	 * @param state 状态
+	 */
 	public NTLMResponse(NTLMState state) {
 		this.state = state;
 	}

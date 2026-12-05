@@ -21,13 +21,26 @@ public class BerVisibleString implements Serializable, BerType {
 
     public byte[] value;
 
+    /**
+     * 构造BerVisibleString实例
+     */
     public BerVisibleString() {
     }
 
+    /**
+     * 构造BerVisibleString实例
+     *
+     * @param value 值
+     */
     public BerVisibleString(byte[] value) {
         this.value = value;
     }
 
+    /**
+     * 构造BerVisibleString实例
+     *
+     * @param valueAsString 值As字符串
+     */
     public BerVisibleString(String valueAsString) {
         value = valueAsString.getBytes();
     }

@@ -62,6 +62,12 @@ public final class DbeProbe {
     /** How long to wait before calling a request that has no reply accepted. */
     private static final int QUIET_MILLIS = 500;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: DbeProbe <host> <port>");
@@ -352,10 +358,26 @@ public final class DbeProbe {
     // Requests, in the layouts the protocol header gives
     // ------------------------------------------------------------------
 
+    /**
+     * 获取版本
+     *
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 获取到的版本
+     */
     private static byte[] getVersion(int opcode, int major, int minor) {
         return new byte[]{(byte) opcode, GET_VERSION, 2, 0, (byte) major, (byte) minor, 0, 0};
     }
 
+    /**
+     * 获取Visual信息
+     *
+     * @param opcode 参数
+     * @param drawable 参数
+     * @param count 数量
+     * @return 获取到的Visual信息
+     */
     private static byte[] getVisualInfo(int opcode, int drawable, int count) {
         byte[] request = new byte[8 + count * 4];
         request[0] = (byte) opcode;
@@ -368,12 +390,31 @@ public final class DbeProbe {
         return request;
     }
 
+    /**
+     * 发送GetVisual信息
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param drawable 参数
+     * @param info 信息
+     * @return 是否满足条件
+     * @throws Exception 异常
+     */
     private static boolean sendGetVisualInfo(RawXClient client, int opcode, int drawable, int[] info)
             throws Exception {
         client.sendRequest(getVisualInfo(opcode, drawable, 1));
         return reply(client, info) != null;
     }
 
+    /**
+     * 分配
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param buffer 缓冲区
+     * @param action 参数
+     * @return 结果集合
+     */
     private static byte[] allocate(int opcode, int window, int buffer, int action) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -385,6 +426,13 @@ public final class DbeProbe {
         return request;
     }
 
+    /**
+     * 释放
+     *
+     * @param opcode 参数
+     * @param buffer 缓冲区
+     * @return 结果集合
+     */
     private static byte[] deallocate(int opcode, int buffer) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -394,7 +442,13 @@ public final class DbeProbe {
         return request;
     }
 
-    /** One (window, action) pair: a count, then the window and its action. */
+    /**
+     * One (window, action) pair: a count, then the window and its action.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param action 参数
+     */
     private static byte[] swap(int opcode, int window, int action) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -406,6 +460,16 @@ public final class DbeProbe {
         return request;
     }
 
+    /**
+     * 获取swapTwo
+     *
+     * @param opcode 参数
+     * @param first 参数
+     * @param firstAction firstAction
+     * @param second 参数
+     * @param secondAction secondAction
+     * @return 结果集合
+     */
     private static byte[] swapTwo(int opcode, int first, int firstAction, int second,
                                   int secondAction) {
         byte[] request = new byte[24];
@@ -420,10 +484,24 @@ public final class DbeProbe {
         return request;
     }
 
+    /**
+     * 获取idiom
+     *
+     * @param opcode 参数
+     * @param which 参数
+     * @return 结果集合
+     */
     private static byte[] idiom(int opcode, int which) {
         return new byte[]{(byte) opcode, (byte) which, 1, 0};
     }
 
+    /**
+     * 获取属性
+     *
+     * @param opcode 参数
+     * @param buffer 缓冲区
+     * @return 结果集合
+     */
     private static byte[] attributes(int opcode, int buffer) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -444,6 +522,9 @@ public final class DbeProbe {
      * an exception whose message carries the request's *sequence number*, which is the client's own
      * count and therefore a difference between two runs that is not a difference between two servers.
      * What is printed instead is the error's own identity, named the way a client reads it.
+     *
+     * @param client 客户端
+     * @param info 信息
      */
     private static byte[] reply(RawXClient client, int[] info) throws Exception {
         client.flush();
@@ -466,6 +547,9 @@ public final class DbeProbe {
     /**
      * What came back for a request that has no reply: {@code accepted} when the stream stays quiet,
      * because that is the only evidence a one-way request has.
+     *
+     * @param client 客户端
+     * @param info 信息
      */
     private static String outcome(RawXClient client, int[] info) throws Exception {
         client.flush();
@@ -484,6 +568,9 @@ public final class DbeProbe {
      * An error named the way a client reads it: a core error by its own code, an extension error by
      * its offset from the extension's base - because the base is what the server assigns, and
      * printing "138" against "2" for the same BadBuffer is a difference that is not one.
+     *
+     * @param code 代码
+     * @param firstError first错误
      */
     private static String errorName(int code, int firstError) {
         if (firstError != 0 && code >= firstError) {
@@ -497,17 +584,37 @@ public final class DbeProbe {
             "Atom", "Cursor", "Font", "Match", "Drawable", "Access", "Alloc", "Colormap", "GContext",
             "IDChoice", "Name", "Length", "Implementation"};
 
-    /** A colour the way {@link #pixel} prints one, so the probe can say what a side held. */
+    /**
+     * A colour the way {@link #pixel} prints one, so the probe can say what a side held.
+     *
+     * @param rgb 参数
+     */
     private static String colour(int rgb) {
         return String.format("#%06X", rgb & 0xFFFFFF);
     }
 
-    /** One pixel as {@code #RRGGBB}, the shape the rest of the kit prints colours in. */
+    /**
+     * One pixel as {@code #RRGGBB}, the shape the rest of the kit prints colours in.
+     *
+     * @param client 客户端
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private static String pixel(RawXClient client, int drawable, int x, int y) throws Exception {
         byte[] image = client.getImage(drawable, x, y, 1, 1, PLANES);
         return String.format("#%02X%02X%02X", image[34] & 0xFF, image[33] & 0xFF, image[32] & 0xFF);
     }
 
+    /**
+     * 获取pixelOrRefusal
+     *
+     * @param client 客户端
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     * @return 结果字符串
+     */
     private static String pixelOrRefusal(RawXClient client, int drawable, int x, int y) {
         try {
             return pixel(client, drawable, x, y);
@@ -516,6 +623,13 @@ public final class DbeProbe {
         }
     }
 
+    /**
+     * 获取hex
+     *
+     * @param bytes 字节数组
+     * @param count 数量
+     * @return 结果字符串
+     */
     private static String hex(byte[] bytes, int count) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < count && i < bytes.length; i++) {

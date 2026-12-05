@@ -16,6 +16,11 @@ import java.util.concurrent.atomic.AtomicReference;
  * @since 2024-08-28
  */
 public class FileChooserHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FileChooserHelper() {
+    }
 
     /**
      * 保存文件

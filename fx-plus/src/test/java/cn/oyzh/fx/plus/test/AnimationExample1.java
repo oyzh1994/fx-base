@@ -72,12 +72,23 @@ public class AnimationExample1 extends Application {
         primaryStage.show();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
     public static class AnimationExampleApp {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             AnimationExample1.main(args);
         }

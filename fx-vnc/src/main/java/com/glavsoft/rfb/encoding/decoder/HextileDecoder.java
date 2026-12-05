@@ -58,6 +58,18 @@ public class HextileDecoder extends Decoder {
 
 	}
 
+	/**
+	 * 解码Tile
+	 *
+	 * @param transport 参数
+	 * @param renderer 渲染器
+	 * @param colors 参数
+	 * @param tileX tileX
+	 * @param tileY tileY
+	 * @param tileWidth tile宽度
+	 * @param tileHeight tile高度
+	 * @throws TransportException 异常
+	 */
 	private void decodeTile(Transport transport,
                             Renderer renderer, int[] colors,
                             int tileX, int tileY, int tileWidth, int tileHeight)

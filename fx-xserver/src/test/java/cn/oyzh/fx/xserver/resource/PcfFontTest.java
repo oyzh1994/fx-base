@@ -19,6 +19,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class PcfFontTest {
 
+    /**
+     * 读取
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static BitmapFont.Font read() throws Exception {
         try (InputStream in = PcfFontTest.class.getResourceAsStream("/fonts/8x13-ISO8859-1.pcf.gz")) {
             assertNotNull(in, "the test font is missing from the resources");
@@ -26,7 +32,9 @@ class PcfFontTest {
         }
     }
 
-    /** The header, the bounds and the character range, as the reference reports them. */
+    /**
+     * The header, the bounds and the character range, as the reference reports them.
+     */
     @Test
     void theFontHeaderIsTheFiles() throws Exception {
         BitmapFont.Font font = read();
@@ -85,7 +93,9 @@ class PcfFontTest {
         assertTrue(font.glyph(' ') == null, "and a space has no ink at all");
     }
 
-    /** A file that is not a PCF file is refused rather than answered with an invented font. */
+    /**
+     * A file that is not a PCF file is refused rather than answered with an invented font.
+     */
     @Test
     void aFileThatIsNotAFontIsRefused() {
         byte[] notAFont = "this is not a font file".getBytes(java.nio.charset.StandardCharsets.UTF_8);

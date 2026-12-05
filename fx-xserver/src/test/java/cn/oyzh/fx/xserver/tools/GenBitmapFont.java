@@ -75,9 +75,18 @@ public final class GenBitmapFont {
     private static final int DEFAULT_CHAR_AT = 44;
     private static final int CHAR_COUNT_AT = 56;
 
+    /**
+     * 构造GenBitmapFont实例
+     */
     private GenBitmapFont() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: GenBitmapFont <host> <port> <out.java> [font-name ...]");
@@ -142,6 +151,15 @@ public final class GenBitmapFont {
                           int attributes) {
     }
 
+    /**
+     * 读取
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Font read(RawXClient client, int screen, String name) throws IOException {
         int font = client.allocateId();
         client.openFont(font, name);
@@ -200,6 +218,9 @@ public final class GenBitmapFont {
      * One {@code CHARINFO}, with the five signed fields sign extended: a descender's descent is
      * negative for a character with no ink below the baseline, and reading it as an unsigned short
      * turns "-10" into 65526 - which, as a box height, is a hundred kilobyte glyph literal.
+     *
+     * @param reply 参数
+     * @param at 位置
      */
     private static Metric metric(byte[] reply, int at) {
         return new Metric((short) RawXClient.readShort(reply, at),
@@ -249,6 +270,14 @@ public final class GenBitmapFont {
      * <p>A batch is as many characters as fit across the screen, because {@code GetImage} of a strip
      * wider than the window is a {@code BadMatch} and not a clipped answer - measured, after a strip
      * of 1852 pixels on a 1300 pixel screen was refused.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param font 字体
+     * @param metrics 指标
+     * @param ascent 参数
+     * @param descent 参数
+     * @param minChar 最小值字符
      */
     private static byte[][] drawGlyphs(RawXClient client, int screen, int font, Metric[] metrics,
                                        int ascent, int descent, int minChar) throws IOException {
@@ -361,6 +390,12 @@ public final class GenBitmapFont {
     // Emitting the table
     // ------------------------------------------------------------------
 
+    /**
+     * 获取constant名称
+     *
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String constantName(String name) {
         String cleaned = name.replace("-", "_").replace(".", "_").toUpperCase(java.util.Locale.ROOT);
         if (cleaned.isEmpty() || !Character.isJavaIdentifierStart(cleaned.charAt(0))) {
@@ -369,6 +404,13 @@ public final class GenBitmapFont {
         return cleaned;
     }
 
+    /**
+     * 获取emit
+     *
+     * @param font 字体
+     * @param constant 参数
+     * @return 结果字符串
+     */
     private static String emit(Font font, String constant) {
         StringBuilder out = new StringBuilder();
         // One method per font, and the field calls it: a single initializer holding six tables of
@@ -457,6 +499,10 @@ public final class GenBitmapFont {
      * shape {@code GetImage} answered in. A font is then a few kilobytes of table rather than tens:
      * the class expands each row back when a glyph is asked for, which happens once per glyph
      * because the rasterizer caches what it draws.
+     *
+     * @param bits 参数
+     * @param width 宽度
+     * @param height 高度
      */
     private static byte[] pack(byte[] bits, int width, int height) {
         int stride = (width + 7) / 8;
@@ -471,6 +517,12 @@ public final class GenBitmapFont {
         return packed;
     }
 
+    /**
+     * 获取describe
+     *
+     * @param ch 参数
+     * @return 结果字符串
+     */
     private static String describe(int ch) {
         if (ch >= 0x21 && ch < 0x7F) {
             return "'" + (char) ch + "'";
@@ -478,12 +530,23 @@ public final class GenBitmapFont {
         return String.format("0x%02x", ch);
     }
 
+    /**
+     * 获取指标Literal
+     *
+     * @param metric 指标
+     * @return 结果字符串
+     */
     private static String metricLiteral(Metric metric) {
         return "new Metric(" + metric.leftBearing() + ", " + metric.rightBearing() + ", "
                 + metric.width() + ", " + metric.ascent() + ", " + metric.descent() + ", "
                 + metric.attributes() + ")";
     }
 
+    /**
+     * 获取头信息
+     *
+     * @return 结果字符串
+     */
     private static String header() {
         return """
                 package cn.oyzh.fx.xserver.resource;
@@ -617,6 +680,11 @@ public final class GenBitmapFont {
                 """;
     }
 
+    /**
+     * 获取footer
+     *
+     * @return 结果字符串
+     */
     private static String footer() {
         return """
                     /** The font a client asked for by name, or null when it is not one of these. */
@@ -630,6 +698,12 @@ public final class GenBitmapFont {
                 """;
     }
 
+    /**
+     * 获取bits
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     private static byte[] bits(int... values) {
         byte[] out = new byte[values.length];
         for (int i = 0; i < values.length; i++) {

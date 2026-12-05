@@ -9,21 +9,48 @@ import java.util.Collection;
  * concise and handle both varargs values and existing arrays.</p>
  */
 public final class X11Arrays {
+    /**
+     * 构造X11Arrays实例
+     */
     private X11Arrays() {
     }
 
+    /**
+     * 获取字节数组
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static byte[] bytes(byte... values) {
         return values;
     }
 
+    /**
+     * 获取ints
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static int[] ints(int... values) {
         return values;
     }
 
+    /**
+     * 获取shorts
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static short[] shorts(short... values) {
         return values;
     }
 
+    /**
+     * 获取字节数组
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static byte[] bytesOf(Collection<Byte> values) {
         byte[] result = new byte[values.size()];
         int index = 0;
@@ -33,6 +60,12 @@ public final class X11Arrays {
         return result;
     }
 
+    /**
+     * 获取ints
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static int[] intsOf(Collection<Integer> values) {
         int[] result = new int[values.size()];
         int index = 0;
@@ -42,6 +75,12 @@ public final class X11Arrays {
         return result;
     }
 
+    /**
+     * 获取shorts
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     public static short[] shortsOf(Collection<Short> values) {
         short[] result = new short[values.size()];
         int index = 0;

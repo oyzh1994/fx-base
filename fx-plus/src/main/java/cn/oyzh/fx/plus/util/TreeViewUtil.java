@@ -17,6 +17,11 @@ import java.util.function.Function;
  * @since 2023-10-09
  */
 public class TreeViewUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TreeViewUtil() {
+    }
 
     /**
      * 展开指定节点及其全部父节点

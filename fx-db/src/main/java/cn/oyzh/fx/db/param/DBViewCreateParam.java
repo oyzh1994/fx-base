@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBView;
  * 视图创建参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBViewCreateParam<T extends DBView> extends DBScopeBase {
 
@@ -38,6 +38,7 @@ public class DBViewCreateParam<T extends DBView> extends DBScopeBase {
     /**
      * 获取视图
      *
+     * @param <V> 泛型类型
      * @return 视图
      */
     public <V extends DBView> V view() {

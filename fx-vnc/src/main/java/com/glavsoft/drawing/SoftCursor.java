@@ -37,6 +37,14 @@ public abstract class SoftCursor {
 	public int oldWidth, oldHeight;
     private final Object lock = new Object();
 
+    /**
+     * 构造SoftCursor实例
+     *
+     * @param hotX hotX
+     * @param hotY hotY
+     * @param width 宽度
+     * @param height 高度
+     */
     public SoftCursor(int hotX, int hotY, int width, int height) {
 		this.hotX = hotX;
 		this.hotY = hotY;
@@ -49,8 +57,8 @@ public abstract class SoftCursor {
 	/**
 	 * Update cursor position
 	 *
-	 * @param newX
-	 * @param newY
+	 * @param newX newX
+	 * @param newY newY
 	 */
 	public void updatePosition(int newX, int newY) {
 		oldRX = rX; oldRY = rY;
@@ -62,10 +70,10 @@ public abstract class SoftCursor {
 	/**
 	 * Set new cursor dimensions and hot point position
 	 *
-	 * @param hotX
-	 * @param hotY
-	 * @param width
-	 * @param height
+	 * @param hotX hotX
+	 * @param hotY hotY
+	 * @param width 宽度
+	 * @param height 高度
 	 */
 	public void setNewDimensions(int hotX, int hotY, int width,	int height) {
 		this.hotX = hotX;
@@ -78,13 +86,36 @@ public abstract class SoftCursor {
 		this.height = height;
 	}
 
+	/**
+	 * 创建Cursor
+	 *
+	 * @param cursorPixels cursorPixels
+	 * @param hotX hotX
+	 * @param hotY hotY
+	 * @param width 宽度
+	 * @param height 高度
+	 */
 	public void createCursor(int[] cursorPixels, int hotX, int hotY, int width, int height) {
 		createNewCursorImage(cursorPixels, hotX, hotY, width, height);
 		setNewDimensions(hotX, hotY, width, height);
 	}
 
+	/**
+	 * 创建NewCursor图片
+	 *
+	 * @param cursorPixels cursorPixels
+	 * @param hotX hotX
+	 * @param hotY hotY
+	 * @param width 宽度
+	 * @param height 高度
+	 */
 	protected abstract void createNewCursorImage(int[] cursorPixels, int hotX, int hotY, int width, int height);
 
+    /**
+     * 获取锁
+     *
+     * @return 获取到的锁
+     */
     public Object getLock() {
         return lock;
     }

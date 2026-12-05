@@ -19,6 +19,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class DataHandlerProcessedTest {
 
+    /**
+     * 初始化测试环境
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void setUp() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -30,6 +35,11 @@ public class DataHandlerProcessedTest {
         assertTrue(startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行processedCallbacksAreAsyncCoalesced状态OnlyZeroIsForwarded处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void processedCallbacksAreAsyncCoalescedAndStatusOnlyZeroIsForwarded() throws Exception {
         List<Long> values = new ArrayList<>();
@@ -76,6 +86,11 @@ public class DataHandlerProcessedTest {
         assertEquals(List.of(1_000, 0), snapshot.get());
     }
 
+    /**
+     * 执行状态TimerSendsZeroStopsAfterFinished处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void statusTimerSendsZeroAndStopsAfterFinished() throws Exception {
         TestDataHandler handler = new TestDataHandler();
@@ -110,6 +125,11 @@ public class DataHandlerProcessedTest {
         assertEquals(List.of(), afterFinish.get());
     }
 
+    /**
+     * 执行failuresAreCountedInContinueStopModes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void failuresAreCountedInContinueAndStopModes() throws Exception {
         TestDataHandler handler = new TestDataHandler();
@@ -134,6 +154,9 @@ public class DataHandlerProcessedTest {
 
         private long checkDelayMillis;
 
+        /**
+         * 构造TestDataHandler实例
+         */
         private TestDataHandler() {
             super(DBDialect.MYSQL);
         }
@@ -145,6 +168,13 @@ public class DataHandlerProcessedTest {
             }
         }
 
+        /**
+         * 执行fail处理
+         *
+         * @param ex 异常
+         * @param continueWithErrors continue错误
+         * @throws Exception 异常
+         */
         private void fail(Exception ex, boolean continueWithErrors) throws Exception {
             this.handleFailure(ex, continueWithErrors);
         }

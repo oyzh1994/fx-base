@@ -38,6 +38,14 @@ public enum TunnelType {
     public final String name;
     public final String hrName;
 
+    /**
+     * 构造TunnelType实例
+     *
+     * @param code 代码
+     * @param vendor 参数
+     * @param name 名称
+     * @param humanReadableName humanReadable名称
+     */
     TunnelType(int code, String vendor, String name, String humanReadableName) {
         this.code = code;
         this.vendor = vendor;
@@ -45,6 +53,12 @@ public enum TunnelType {
         hrName = humanReadableName;
     }
 
+    /**
+     * 获取by代码
+     *
+     * @param code 代码
+     * @return 处理结果
+     */
     public static TunnelType byCode(int code) {
         for (TunnelType type : values()) {
             if (type.code == code) return type;

@@ -8,7 +8,7 @@ import javafx.scene.paint.Color;
  * 特性：明亮冷白背景、清晰层级、与 Aurora Dark 共用交互语言
  *
  * @author oyzh
- * @since 2026-11-05
+ * @since 2023-12-25
  */
 public class AuroraLightTheme implements ThemeStyle {
 

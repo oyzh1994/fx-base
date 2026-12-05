@@ -45,9 +45,6 @@ public class FixedUnicodeHandler extends TypeHandler {
         return "text".equals(mimeType);
     }
 
-    /**
-     * 本地→远程：将本地剪贴板文本以UTF-16LE编码发送给远程。
-     */
     @Override
     public void send_data(String localText, ClipInterface clip) throws RdesktopException, java.io.IOException {
         String str = localText;
@@ -60,9 +57,6 @@ public class FixedUnicodeHandler extends TypeHandler {
         clip.send_data(data, data.length);
     }
 
-    /**
-     * 远程→本地：按UTF-16LE解码远程剪贴板数据并写入本地系统剪贴板。
-     */
     @Override
     public void handleData(Packet packet, int length, ClipInterface clip) {
         StringBuilder sb = new StringBuilder();

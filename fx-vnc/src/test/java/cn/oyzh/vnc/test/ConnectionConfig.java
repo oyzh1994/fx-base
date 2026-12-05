@@ -43,6 +43,9 @@ public class ConnectionConfig {
     private String proxyUsername;
     private String proxyPassword;
 
+    /**
+     * 构造ConnectionConfig实例
+     */
     public ConnectionConfig() {
         this.host = "";
         this.port = 5900;
@@ -55,74 +58,164 @@ public class ConnectionConfig {
         this.proxyPassword = "";
     }
 
+    /**
+     * 获取主机
+     *
+     * @return 获取到的主机
+     */
     public String getHost() {
         return host;
     }
 
+    /**
+     * 设置主机
+     *
+     * @param host 主机
+     */
     public void setHost(String host) {
         this.host = host;
     }
 
+    /**
+     * 获取端口
+     *
+     * @return 获取到的端口
+     */
     public int getPort() {
         return port;
     }
 
+    /**
+     * 设置端口
+     *
+     * @param port 端口
+     */
     public void setPort(int port) {
         this.port = port;
     }
 
+    /**
+     * 获取密码
+     *
+     * @return 获取到的密码
+     */
     public String getPassword() {
         return password;
     }
 
+    /**
+     * 设置密码
+     *
+     * @param password 密码
+     */
     public void setPassword(String password) {
         this.password = password;
     }
 
+    /**
+     * 获取编码
+     *
+     * @return 获取到的编码
+     */
     public String getEncoding() {
         return encoding;
     }
 
+    /**
+     * 设置编码
+     *
+     * @param encoding 编码
+     */
     public void setEncoding(String encoding) {
         this.encoding = encoding;
     }
 
+    /**
+     * 获取Proxy类型
+     *
+     * @return 获取到的Proxy类型
+     */
     public Proxy.Type getProxyType() {
         return proxyType;
     }
 
+    /**
+     * 设置Proxy类型
+     *
+     * @param proxyType proxy类型
+     */
     public void setProxyType(Proxy.Type proxyType) {
         this.proxyType = proxyType;
     }
 
+    /**
+     * 获取Proxy主机
+     *
+     * @return 获取到的Proxy主机
+     */
     public String getProxyHost() {
         return proxyHost;
     }
 
+    /**
+     * 设置Proxy主机
+     *
+     * @param proxyHost proxy主机
+     */
     public void setProxyHost(String proxyHost) {
         this.proxyHost = proxyHost;
     }
 
+    /**
+     * 获取Proxy端口
+     *
+     * @return 获取到的Proxy端口
+     */
     public int getProxyPort() {
         return proxyPort;
     }
 
+    /**
+     * 设置Proxy端口
+     *
+     * @param proxyPort proxy端口
+     */
     public void setProxyPort(int proxyPort) {
         this.proxyPort = proxyPort;
     }
 
+    /**
+     * 获取ProxyUsername
+     *
+     * @return 获取到的ProxyUsername
+     */
     public String getProxyUsername() {
         return proxyUsername;
     }
 
+    /**
+     * 设置ProxyUsername
+     *
+     * @param proxyUsername proxyUsername
+     */
     public void setProxyUsername(String proxyUsername) {
         this.proxyUsername = proxyUsername;
     }
 
+    /**
+     * 获取Proxy密码
+     *
+     * @return 获取到的Proxy密码
+     */
     public String getProxyPassword() {
         return proxyPassword;
     }
 
+    /**
+     * 设置Proxy密码
+     *
+     * @param proxyPassword proxy密码
+     */
     public void setProxyPassword(String proxyPassword) {
         this.proxyPassword = proxyPassword;
     }

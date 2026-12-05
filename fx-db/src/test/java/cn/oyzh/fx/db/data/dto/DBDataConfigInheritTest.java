@@ -10,10 +10,13 @@ import org.junit.Test;
  * base-store 的文件配置，且重复配置项已收敛到父类。</p>
  *
  * @author oyzh
- * @since 2026-10-19
+ * @since 2026-10-20
  */
 public class DBDataConfigInheritTest {
 
+    /**
+     * 测试Export配置Inherits文件写入配置
+     */
     @Test
     public void testExportConfigInheritsFileWriteConfig() {
         DBDataExportConfig config = new DBDataExportConfig();
@@ -33,6 +36,9 @@ public class DBDataConfigInheritTest {
         Assert.assertFalse(config.isContinueWithError());
     }
 
+    /**
+     * 测试Import配置Inherits文件读取配置
+     */
     @Test
     public void testImportConfigInheritsFileReadConfig() {
         DBDataImportConfig config = new DBDataImportConfig();
@@ -50,6 +56,9 @@ public class DBDataConfigInheritTest {
         Assert.assertFalse(config.isAttrToColumn());
     }
 
+    /**
+     * 测试InheritedSettersTakeEffect
+     */
     @Test
     public void testInheritedSettersTakeEffect() {
         DBDataExportConfig exportConfig = new DBDataExportConfig();
@@ -73,6 +82,9 @@ public class DBDataConfigInheritTest {
         Assert.assertEquals("|", importConfig.getFieldSeparator());
     }
 
+    /**
+     * 测试数据行StartsIsOneBased
+     */
     @Test
     public void testDataRowStartsIsOneBased() {
         DBDataImportConfig config = new DBDataImportConfig();

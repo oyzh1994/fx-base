@@ -39,6 +39,11 @@ public class HostDragSource {
     static int x = 1150;
     static int y = 700;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         if (args.length > 0) {
             path = args[0];

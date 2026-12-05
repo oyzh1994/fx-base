@@ -31,13 +31,29 @@ public class AuthenticationFailedException extends ProtocolException {
 
 	private String reason;
 
+	/**
+	 * 构造AuthenticationFailedException实例
+	 *
+	 * @param message 消息
+	 */
 	public AuthenticationFailedException(String message) {
 		super(message);
 	}
+	/**
+	 * 构造AuthenticationFailedException实例
+	 *
+	 * @param message 消息
+	 * @param reason 参数
+	 */
 	public AuthenticationFailedException(String message, String reason) {
 		super(message);
 		this.reason = reason;
 	}
+	/**
+	 * 获取Reason
+	 *
+	 * @return 获取到的Reason
+	 */
 	public String getReason() {
 		return reason;
 	}

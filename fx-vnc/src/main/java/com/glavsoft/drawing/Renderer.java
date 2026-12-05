@@ -39,6 +39,14 @@ import java.util.concurrent.locks.ReentrantLock;
 public abstract class Renderer {
     protected final ReentrantLock lock = new ReentrantLock();
 
+    /**
+     * 执行drawJpeg图片处理
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param jpegBufferLength jpeg缓冲区长度
+     * @param rect 参数
+     */
     public abstract void drawJpegImage(byte[] bytes, int offset,
                                        int jpegBufferLength, FramebufferUpdateRectangle rect);
 
@@ -48,6 +56,13 @@ public abstract class Renderer {
     protected SoftCursor cursor;
     protected ColorDecoder colorDecoder;
 
+    /**
+     * 初始化
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param pixelFormat pixel格式
+     */
     protected void init(int width, int height, PixelFormat pixelFormat) {
         this.width = width;
         this.height = height;
@@ -56,6 +71,11 @@ public abstract class Renderer {
         Arrays.fill(pixels, 0);
     }
 
+    /**
+     * 初始化颜色Decoder
+     *
+     * @param pixelFormat pixel格式
+     */
     public void initColorDecoder(PixelFormat pixelFormat) {
         lock.lock();
         colorDecoder = new ColorDecoder(pixelFormat);
@@ -86,6 +106,13 @@ public abstract class Renderer {
 
     /**
      * Draw byte array bitmap data (for ZRLE)
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     public int drawCompactBytes(byte[] bytes, int offset, int x, int y, int width, int height) {
         int i = offset;
@@ -103,6 +130,12 @@ public abstract class Renderer {
 
     /**
      * Draw int (colors) array bitmap data (for ZRLE)
+     *
+     * @param colors 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     public void drawColoredBitmap(int[] colors, int x, int y, int width, int height) {
         int i = 0;
@@ -118,6 +151,13 @@ public abstract class Renderer {
 
     /**
      * Draw byte array bitmap data (for Tight)
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     public int drawTightBytes(byte[] bytes, int offset, int x, int y, int width, int height) {
         int i = offset;
@@ -135,6 +175,11 @@ public abstract class Renderer {
 
     /**
      * Draw byte array bitmap data (from array with plain RGB color components. Assumed: rrrrrrrr gggggggg bbbbbbbb)
+     *
+     * @param bytes 字节数组
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
      */
     public void drawUncaliberedRGBLine(byte[] bytes, int x, int y, int width) {
         int end = y * this.width + x + width;
@@ -253,39 +298,90 @@ public abstract class Renderer {
      * value consisting of the red component in bits 16-23, the green component
      * in bits 8-15, and the blue component in bits 0-7. May be used directly for
      * creation awt.Color object
+     *
+     * @param transport 参数
      */
     public int readPixelColor(Transport transport) throws TransportException {
         return colorDecoder.readColor(transport);
     }
 
+    /**
+     * 读取TightPixel颜色
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public int readTightPixelColor(Transport transport) throws TransportException {
         return colorDecoder.readTightColor(transport);
     }
 
+    /**
+     * 获取颜色Decoder
+     *
+     * @return 获取到的颜色Decoder
+     */
     public ColorDecoder getColorDecoder() {
         return colorDecoder;
     }
 
+    /**
+     * 获取CompactPixel颜色
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 获取到的CompactPixel颜色
+     */
     public int getCompactPixelColor(byte[] bytes, int offset) {
         return colorDecoder.getCompactColor(bytes, offset);
     }
 
+    /**
+     * 获取Pixel颜色
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 获取到的Pixel颜色
+     */
     public int getPixelColor(byte[] bytes, int offset) {
         return colorDecoder.getColor(bytes, offset);
     }
 
+    /**
+     * 获取字节数组PerPixel
+     *
+     * @return 获取到的字节数组PerPixel
+     */
     public int getBytesPerPixel() {
         return colorDecoder.bytesPerPixel;
     }
 
+    /**
+     * 获取字节数组PerCPixel
+     *
+     * @return 获取到的字节数组PerCPixel
+     */
     public int getBytesPerCPixel() {
         return colorDecoder.bytesPerCPixel;
     }
 
+    /**
+     * 获取字节数组PerPixelTight
+     *
+     * @return 获取到的字节数组PerPixelTight
+     */
     public int getBytesPerPixelTight() {
         return colorDecoder.bytesPerPixelTight;
     }
 
+    /**
+     * 执行fill颜色Bitmap颜色处理
+     *
+     * @param bitmapData bitmap数据
+     * @param decodedOffset decoded偏移量
+     * @param rlength 参数
+     * @param color 颜色
+     */
     public void fillColorBitmapWithColor(int[] bitmapData, int decodedOffset, int rlength, int color) {
         while (rlength-- > 0) {
             bitmapData[decodedOffset++] = color;
@@ -314,6 +410,7 @@ public abstract class Renderer {
      * Read and decode cursor image
      *
      * @param rect new cursor hot point position and cursor dimensions
+     * @param cursorPixels cursorPixels
      * @throws TransportException
      */
     public void createCursor(int[] cursorPixels, FramebufferUpdateRectangle rect)

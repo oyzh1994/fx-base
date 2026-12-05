@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class CursorSpriteTest {
 
+    /**
+     * 执行spriteIsTransparent叶子节点FramebufferAlone处理
+     */
     @Test
     void spriteIsTransparentAndLeavesTheFramebufferAlone() {
         // No backend is started, so this runs headless wherever the tests do.
@@ -124,7 +127,9 @@ public class CursorSpriteTest {
         }
     }
 
-    /** {@code ShowCursor} on a window that never hid anything is not a credit to spend. */
+    /**
+     * {@code ShowCursor} on a window that never hid anything is not a credit to spend.
+     */
     @Test
     void showingMoreThanWasHiddenIsNotRemembered() throws Exception {
         XServer server = new XServer(ServerOptions.parse(new String[]{"--display", "73",

@@ -9,6 +9,9 @@ import cn.oyzh.fx.tty.ghostty.bindings.ghostty_vt_h;
 import javafx.scene.input.KeyCode;
 
 final class InputModelTest {
+    /**
+     * 执行classifiesEvery键代码处理
+     */
     @Test
     void classifiesEveryKeyCode() {
         for (var keyCode : KeyCode.values()) {
@@ -17,6 +20,9 @@ final class InputModelTest {
         }
     }
 
+    /**
+     * 执行encodesPrintable输入处理
+     */
     @Test
     void encodesPrintableInput() {
         var state = KeyInput.initialState();
@@ -39,6 +45,9 @@ final class InputModelTest {
                 typed.outputs().getFirst());
     }
 
+    /**
+     * 执行encodesShiftedPrintable输入ConsumedShift处理
+     */
     @Test
     void encodesShiftedPrintableInputWithConsumedShift() {
         var state = KeyInput.initialState();
@@ -62,6 +71,9 @@ final class InputModelTest {
                 typed.outputs().getFirst());
     }
 
+    /**
+     * 执行encodesCtrlComboImmediately处理
+     */
     @Test
     void encodesCtrlComboImmediately() {
         var transition = KeyInput.onKeyPressed(
@@ -83,6 +95,9 @@ final class InputModelTest {
                 transition.outputs().getFirst());
     }
 
+    /**
+     * 执行defersAltGr文本处理
+     */
     @Test
     void defersAltGrText() {
         var state = KeyInput.onKeyPressed(
@@ -113,6 +128,9 @@ final class InputModelTest {
                 typed.outputs().getFirst());
     }
 
+    /**
+     * 执行defersMac选项文本When选项IsNotAlt处理
+     */
     @Test
     void defersMacOptionTextWhenOptionIsNotAlt() {
         var pressed = KeyInput.onKeyPressed(
@@ -136,6 +154,9 @@ final class InputModelTest {
                 typed.outputs().getFirst());
     }
 
+    /**
+     * 执行treatsMac选项AsAltWhenEnabled处理
+     */
     @Test
     void treatsMacOptionAsAltWhenEnabled() {
         var transition = KeyInput.onKeyPressed(
@@ -157,6 +178,9 @@ final class InputModelTest {
                 transition.outputs().getFirst());
     }
 
+    /**
+     * 将fallsBack转换为Raw文本ForWindowsAltNumpadCommit
+     */
     @Test
     void fallsBackToRawTextForWindowsAltNumpadCommit() {
         var state = KeyInput.initialState();
@@ -179,6 +203,9 @@ final class InputModelTest {
         assertTrue(typed.state().deferredPresses().isEmpty());
     }
 
+    /**
+     * 将fallsBack转换为Raw文本ForDead键Composition
+     */
     @Test
     void fallsBackToRawTextForDeadKeyComposition() {
         var state = KeyInput.initialState();
@@ -200,6 +227,9 @@ final class InputModelTest {
         assertTrue(typed.state().deferredPresses().isEmpty());
     }
 
+    /**
+     * 执行handlesImePreeditCommit处理
+     */
     @Test
     void handlesImePreeditAndCommit() {
         var pressed = KeyInput.onKeyPressed(
@@ -228,6 +258,9 @@ final class InputModelTest {
         assertTrue(committed.state().deferredPresses().isEmpty());
     }
 
+    /**
+     * 执行clearsPreeditWhen输入方法事件CommitsStillReportsComposition处理
+     */
     @Test
     void clearsPreeditWhenInputMethodEventCommitsAndStillReportsComposition() {
         var state = KeyInput.initialState();
@@ -251,6 +284,9 @@ final class InputModelTest {
         assertTrue(transition.state().deferredPresses().isEmpty());
     }
 
+    /**
+     * 执行showsImeOnlyPreeditWithoutDeferredPresses处理
+     */
     @Test
     void showsImeOnlyPreeditWithoutDeferredPresses() {
         var transition = KeyInput.onInputMethodTextChanged(KeyInput.initialState(), "´", 1, "");
@@ -258,6 +294,9 @@ final class InputModelTest {
         assertEquals(new KeyInput.Preedit("´", 1), transition.state().preedit());
     }
 
+    /**
+     * 执行supportsLateTypedAfterRelease处理
+     */
     @Test
     void supportsLateTypedAfterRelease() {
         var pressed = KeyInput.onKeyPressed(
@@ -294,6 +333,9 @@ final class InputModelTest {
                 typed.outputs().get(1));
     }
 
+    /**
+     * 执行ignoresMac命令Typed文本处理
+     */
     @Test
     void ignoresMacCommandTypedText() {
         var typed = KeyInput.onKeyTyped(
@@ -306,6 +348,9 @@ final class InputModelTest {
         assertEquals(KeyInput.initialState(), typed.state());
     }
 
+    /**
+     * 执行tracksScrollGestureInside输入状态处理
+     */
     @Test
     void tracksScrollGestureInsideInputState() {
         var state = MouseInput.startScrollGesture(MouseInput.initialState());
@@ -315,10 +360,26 @@ final class InputModelTest {
         assertFalse(state.scrollGestureActive());
     }
 
+    /**
+     * 获取快照
+     *
+     * @param code 代码
+     * @return 处理结果
+     */
     private static KeyInput.KeySnapshot snapshot(KeyCode code) {
         return snapshot(code, false, false, false, false);
     }
 
+    /**
+     * 获取快照
+     *
+     * @param code 代码
+     * @param shiftDown shiftDown
+     * @param controlDown 控件Down
+     * @param altDown altDown
+     * @param metaDown metaDown
+     * @return 处理结果
+     */
     private static KeyInput.KeySnapshot snapshot(
             KeyCode code,
             boolean shiftDown,
@@ -328,18 +389,39 @@ final class InputModelTest {
         return new KeyInput.KeySnapshot(code, shiftDown, controlDown, altDown, metaDown);
     }
 
+    /**
+     * 获取mods
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static short mods(int value) {
         return (short) value;
     }
 
+    /**
+     * 获取linux
+     *
+     * @return 处理结果
+     */
     private static HostPlatform linux() {
         return new HostPlatform(HostPlatform.OS.LINUX, HostPlatform.Arch.X86_64);
     }
 
+    /**
+     * 获取macos
+     *
+     * @return 处理结果
+     */
     private static HostPlatform macos() {
         return new HostPlatform(HostPlatform.OS.MACOS, HostPlatform.Arch.AARCH64);
     }
 
+    /**
+     * 获取windows
+     *
+     * @return 处理结果
+     */
     private static HostPlatform windows() {
         return new HostPlatform(HostPlatform.OS.WINDOWS, HostPlatform.Arch.X86_64);
     }

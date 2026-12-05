@@ -25,10 +25,20 @@ public class TreeViewTestController extends StageController {
     @FXML
     private FXTreeView tree;
 
+    /**
+     * 执行test1处理
+     *
+     * @param actionEvent action事件
+     */
     public void test1(ActionEvent actionEvent) {
         tree.setRoot(new TreeItem("根节点"));
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param actionEvent action事件
+     */
     public void test2(ActionEvent actionEvent) {
         for (int i = 0; i < 10; i++) {
             tree.getRoot().getChildren().add(new TreeItem<>("子节点" + i));

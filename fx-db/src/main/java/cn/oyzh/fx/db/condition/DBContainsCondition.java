@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 包含条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBContainsCondition extends DBCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBContainsCondition extends DBCondition {
         super(I18nHelper.contains(), "LIKE");
     }
 
+    /**
+     * 构造DBContainsCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public DBContainsCondition(String name, String value) {
         super(name, value);
     }
@@ -30,6 +36,12 @@ public abstract class DBContainsCondition extends DBCondition {
         return null;
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBContainsCondition of(DBDialect dialect) {
         return new DBContainsCondition() {
             @Override

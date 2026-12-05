@@ -43,15 +43,32 @@ public interface Display {
      */
     RdpCursor createCursor(String name, int hotspotX, int hotspotY, int[] pixels, int width, int height);
 
+    /**
+     * 获取Display高度
+     *
+     * @return 获取到的Display高度
+     */
     int getDisplayHeight();
 
+    /**
+     * 获取Display宽度
+     *
+     * @return 获取到的Display宽度
+     */
     int getDisplayWidth();
 
-    /** Apply a server-requested pointer position in remote desktop coordinates. */
+    /**
+     * Apply a server-requested pointer position in remote desktop coordinates.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     default void movePointer(int x, int y) {
     }
 
-    /** Audible bell, for the RDP BELL PDU. */
+    /**
+     * Audible bell, for the RDP BELL PDU.
+     */
     default void beep() {
     }
 
@@ -79,18 +96,45 @@ public interface Display {
      */
     int[] getRGB(int x, int y, int cx, int cy, int[] data, int offset, int width);
 
+    /**
+     * 初始化
+     *
+     * @param canvas 参数
+     */
     void init(RdesktopCanvas canvas);
 
+    /**
+     * 执行repaint处理
+     */
     void repaint();
 
+    /**
+     * 执行repaint处理
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param cx 参数
+     * @param cy 参数
+     */
     void repaint(int x, int y, int cx, int cy);
 
-    /** Repaint caused by newly decoded remote desktop pixels or drawing orders. */
+    /**
+     * Repaint caused by newly decoded remote desktop pixels or drawing orders.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param cx 参数
+     * @param cy 参数
+     */
     default void repaintRemote(int x, int y, int cx, int cy) {
         repaint(x, y, cx, cy);
     }
 
-    /** One-shot notification after the first decoded remote update. */
+    /**
+     * One-shot notification after the first decoded remote update.
+     *
+     * @param listener 监听器
+     */
     default void setFirstRemoteUpdateListener(Runnable listener) {
     }
 
@@ -104,6 +148,11 @@ public interface Display {
      */
     void resizeDisplay(int width, int height);
 
+    /**
+     * 设置Cursor
+     *
+     * @param cursor 参数
+     */
     void setCursor(RdpCursor cursor);
 
     /**

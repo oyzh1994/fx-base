@@ -19,6 +19,11 @@ import javafx.util.Duration;
  * @since 2024-09-19
  */
 public class TooltipUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TooltipUtil() {
+    }
 
     // /**
     //  * 缓存

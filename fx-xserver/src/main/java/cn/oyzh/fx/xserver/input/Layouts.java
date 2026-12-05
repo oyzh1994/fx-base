@@ -19,7 +19,11 @@ final class Layouts {
     /** Index 0 of a row is this keycode. */
     static final int FIRST_KEYCODE = 8;
 
-    /** A layout's keysyms by keycode, or null when this server has no such layout. */
+    /**
+     * A layout's keysyms by keycode, or null when this server has no such layout.
+     *
+     * @param name 名称
+     */
     static int[][] table(String name) {
         return TABLES.get(name);
     }
@@ -34,10 +38,15 @@ final class Layouts {
             Map.entry("cn", cn())
     );
 
+    /**
+     * 构造Layouts实例
+     */
     private Layouts() {
     }
 
-    /** The us layout, captured off a reference. */
+    /**
+     * The us layout, captured off a reference.
+     */
     private static int[][] us() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -291,7 +300,9 @@ final class Layouts {
         };
     }
 
-    /** The gb layout, captured off a reference. */
+    /**
+     * The gb layout, captured off a reference.
+     */
     private static int[][] gb() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -545,7 +556,9 @@ final class Layouts {
         };
     }
 
-    /** The de layout, captured off a reference. */
+    /**
+     * The de layout, captured off a reference.
+     */
     private static int[][] de() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -799,7 +812,9 @@ final class Layouts {
         };
     }
 
-    /** The fr layout, captured off a reference. */
+    /**
+     * The fr layout, captured off a reference.
+     */
     private static int[][] fr() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -1053,7 +1068,9 @@ final class Layouts {
         };
     }
 
-    /** The es layout, captured off a reference. */
+    /**
+     * The es layout, captured off a reference.
+     */
     private static int[][] es() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -1307,7 +1324,9 @@ final class Layouts {
         };
     }
 
-    /** The ru layout, captured off a reference. */
+    /**
+     * The ru layout, captured off a reference.
+     */
     private static int[][] ru() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},
@@ -1561,7 +1580,9 @@ final class Layouts {
         };
     }
 
-    /** The cn layout, captured off a reference. */
+    /**
+     * The cn layout, captured off a reference.
+     */
     private static int[][] cn() {
         return new int[][] {
                 {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0},

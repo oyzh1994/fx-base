@@ -37,6 +37,11 @@ class ReplyFlushTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -44,6 +49,9 @@ class ReplyFlushTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -51,6 +59,11 @@ class ReplyFlushTest {
         }
     }
 
+    /**
+     * 执行replyArrivesWhile下一个请求IsStillIncomplete处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void replyArrivesWhileTheNextRequestIsStillIncomplete() throws IOException {
         try (Socket socket = new Socket()) {
@@ -73,7 +86,9 @@ class ReplyFlushTest {
         }
     }
 
-    /** The first sixteen bytes of a PutImage: header, and no image data at all. */
+    /**
+     * The first sixteen bytes of a PutImage: header, and no image data at all.
+     */
     private static byte[] putImageHead() {
         byte[] head = new byte[16];
         head[0] = 72;                                   // opcode: PutImage
@@ -95,6 +110,8 @@ class ReplyFlushTest {
      * {@link DataInputStream} would be the obvious tool and is the wrong one: it reads multi byte
      * fields most significant byte first, which for this little endian connection turns a reply
      * length of 82 into 20992.
+     *
+     * @param in 参数
      */
     private static int readReplyType(InputStream in) throws IOException {
         byte[] header = readFully(in, 8);
@@ -106,6 +123,9 @@ class ReplyFlushTest {
     /**
      * Sends a minimal setup request and consumes the setup reply. Only its status matters here, but
      * the whole of it has to come off the socket before the connection is usable.
+     *
+     * @param in 参数
+     * @param out 参数
      */
     private static void handshake(InputStream in, OutputStream out) throws IOException {
         byte[] setup = new byte[12];
@@ -120,6 +140,14 @@ class ReplyFlushTest {
         assertTrue(true);
     }
 
+    /**
+     * 读取Fully
+     *
+     * @param in 参数
+     * @param count 数量
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readFully(InputStream in, long count) throws IOException {
         byte[] bytes = new byte[(int) count];
         int read = 0;
@@ -133,10 +161,24 @@ class ReplyFlushTest {
         return bytes;
     }
 
+    /**
+     * 获取card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int card16(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int card32(byte[] bytes, int offset) {
         return card16(bytes, offset) | (card16(bytes, offset + 2) << 16);
     }

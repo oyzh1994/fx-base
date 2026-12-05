@@ -27,6 +27,11 @@ class MaxClientsTest {
 
     private static final int DISPLAY = 87;
 
+    /**
+     * 执行连接Past限制IsRefused处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aConnectionPastTheLimitIsRefused() throws Exception {
         XServer server = new XServer(ServerOptions.parse(new String[] {
@@ -70,13 +75,23 @@ class MaxClientsTest {
         }
     }
 
+    /**
+     * 连接
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Socket connect() throws IOException {
         Socket socket = new Socket();
         socket.connect(new InetSocketAddress("127.0.0.1", 6000 + DISPLAY), 3000);
         return socket;
     }
 
-    /** True when the server has left the connection open: a refusal closes it, which reads as EOF. */
+    /**
+     * True when the server has left the connection open: a refusal closes it, which reads as EOF.
+     *
+     * @param socket 参数
+     */
     private static boolean stillOpen(Socket socket) throws IOException {
         socket.setSoTimeout(400);
         InputStream in = socket.getInputStream();
@@ -87,6 +102,11 @@ class MaxClientsTest {
         }
     }
 
+    /**
+     * 关闭
+     *
+     * @param socket 参数
+     */
     private static void close(Socket socket) {
         if (socket != null) {
             try {

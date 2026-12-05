@@ -194,7 +194,11 @@ public final class XkbExtension implements Extension {
         }
     }
 
-    /** The version handshake: "supported", and the version this server has. */
+    /**
+     * The version handshake: "supported", and the version this server has.
+     *
+     * @param client 客户端
+     */
     private void useExtension(ClientConnection client) {
         byte[] bytes = new byte[32];
         bytes[0] = 1;
@@ -212,6 +216,9 @@ public final class XkbExtension implements Extension {
      * *locked*. This server has one mask (same as the core events carry) and no separate notion of a
      * latch, so the mask goes in both the current and the base field and the locked field stays
      * empty. The group is always zero because there is one layout.
+     *
+     * @param server 服务端
+     * @param client 客户端
      */
     private void getState(XServer server, ClientConnection client) {
         int mods = server.inputFor(client).modifierState() & 0xFF;
@@ -250,6 +257,9 @@ public final class XkbExtension implements Extension {
      * delays that belong to them are zero. Publishing a slow-keys delay of 300 ms while nothing on
      * that path is implemented would describe behaviour this server does not have (the same rule
      * DPMS's {@code Capable} and Xinerama's {@code IsActive} follow).
+     *
+     * @param server 服务端
+     * @param client 客户端
      */
     private void getControls(XServer server, ClientConnection client) {
         InputState input = server.inputFor(client);
@@ -296,6 +306,10 @@ public final class XkbExtension implements Extension {
      * implemented here. There is no reply: a client reads the result back through GetControls, which
      * is also how a change with no effect (a control this server does not have) is told apart from
      * one that took.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void setControls(XServer server, ClientConnection client, SetControls request) {
         InputState input = server.inputFor(client);
@@ -320,6 +334,9 @@ public final class XkbExtension implements Extension {
      * The keymap. The request's slicing fields are honoured for the three parts this server has -
      * a client that asks for a range gets that range - and the parts it does not have are simply not
      * claimed in the reply's {@code present}.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void getMap(ClientConnection client, GetMap request) {
         byte[] bytes = XkbMap.getMapReply(
@@ -339,6 +356,9 @@ public final class XkbExtension implements Extension {
      * every other client and for the user as well. So the request is not refused - xdotool sends one
      * as part of typing a key sequence and a refusal is an X error that ends the process - and it is
      * not applied either. Group locking has nothing to lock: there is one layout.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void latchLockState(ClientConnection client, LatchLockState request) {
         JulLog.debug("{} asked to latch modifiers (locks 0x{} latches 0x{} group {}): there is one"
@@ -365,6 +385,9 @@ public final class XkbExtension implements Extension {
      * implemented: it changes the *shape* of the events the server sends (a release-then-press pair
      * per repeat instead of a run of presses) and A11's repeat timer would have to consult the flag
      * per client.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void perClientFlags(ClientConnection client, PerClientFlags request) {
         JulLog.debug("{} asked for per-client XKB flags 0x{}: none are supported", client,
@@ -397,6 +420,10 @@ public final class XkbExtension implements Extension {
      * compiler in it. {@code setxkbmap} does not - it asks {@code GetKbdByName}, which wants the
      * server to run the compiler - so this item's "setxkbmap is still a no-op" was the wrong tool to
      * measure by; see the backlog entry.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void setMap(XServer server, ClientConnection client, SetMapRequest request) {
         int first = request.firstKeySym();
@@ -421,7 +448,12 @@ public final class XkbExtension implements Extension {
                 + " actions, behaviours and modifier map dropped", client, changed);
     }
 
-    /** A request accepted with nothing done about it, which for these is the honest answer. */
+    /**
+     * A request accepted with nothing done about it, which for these is the honest answer.
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void ignored(ClientConnection client, Ignored request) {
         JulLog.debug("{} sent XKEYBOARD request {}: accepted, nothing here to set", client,
                 request.minor());
@@ -453,6 +485,10 @@ public final class XkbExtension implements Extension {
      * three parts that map carries - {@code Types}, {@code ClientSymbols}, {@code ServerSymbols}
      * (0x0d) - so Xlib reads the map and nothing else, and the length is the map's own: forty bytes
      * of {@code xkbGetMapReply} the client reads into the struct, plus the arrays it consumes.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void getKbdByName(XServer server, ClientConnection client, GetKbdByName request) {
         String name = layoutOf(request.symbols());
@@ -511,6 +547,10 @@ public final class XkbExtension implements Extension {
      * {@code which}, and a client that asks for them is told there is nothing, not given a name that
      * would send it looking for a component this server does not have. Before any layout is asked
      * for by name there is nothing to report at all, which is also what {@code which = 0} says.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void getNames(XServer server, ClientConnection client, GetNamesRequest request) {
         int which = request.which() & REPORTABLE_NAMES;
@@ -550,6 +590,13 @@ public final class XkbExtension implements Extension {
      */
     private record GetNamesRequest(int which) implements XRequest {
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static GetNamesRequest read(com.github.moaxcp.x11.protocol.X11Input in) throws IOException {
             in.readPad(1);                          // the minor opcode, already known
             in.readCard16();                        // length
@@ -587,6 +634,8 @@ public final class XkbExtension implements Extension {
      * layout. `pc` and `inet(evdev)` are components of every request and no layout here, and a
      * variant's parentheses are dropped because a variant is a keymap this server has no tables for -
      * the request is answered, and answered as the base layout rather than as something invented.
+     *
+     * @param components 参数
      */
     private static String layoutOf(String components) {
         if (components == null || components.isEmpty()) {
@@ -605,6 +654,12 @@ public final class XkbExtension implements Extension {
         return null;
     }
 
+    /**
+     * 发送
+     *
+     * @param client 客户端
+     * @param bytes 字节数组
+     */
     private void send(ClientConnection client, byte[] bytes) {
         try {
             client.output().writeRaw(bytes);
@@ -613,6 +668,14 @@ public final class XkbExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -627,6 +690,14 @@ public final class XkbExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -654,6 +725,13 @@ public final class XkbExtension implements Extension {
         private static final int KEY_TYPES = 1;
         private static final int KEY_SYMS = 2;
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 结果集合
+         * @throws IOException 异常
+         */
         static SetMapRequest read(com.github.moaxcp.x11.protocol.X11Input in) throws IOException {
             in.readCard8();                             // the major opcode, again
             in.readCard16();                            // length
@@ -694,7 +772,12 @@ public final class XkbExtension implements Extension {
             return new SetMapRequest(firstKeySym, syms);
         }
 
-        /** The type descriptors, so that the key symbols behind them can be reached. */
+        /**
+         * The type descriptors, so that the key symbols behind them can be reached.
+         *
+         * @param in 参数
+         * @param count 数量
+         */
         private static void skipTypes(com.github.moaxcp.x11.protocol.X11Input in, int count)
                 throws IOException {
             for (int i = 0; i < count; i++) {
@@ -756,6 +839,13 @@ public final class XkbExtension implements Extension {
         /** {@code xkbGetKbdByNameReq}: the fixed part, before the counted strings. */
         private static final int FIXED = 12;
 
+        /**
+         * 读取GetKbdBy名称
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static GetKbdByName readGetKbdByName(com.github.moaxcp.x11.protocol.X11Input in)
                 throws IOException {
             in.readPad(1);                          // the minor opcode, already known

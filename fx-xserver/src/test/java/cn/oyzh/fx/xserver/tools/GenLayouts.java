@@ -29,6 +29,12 @@ public final class GenLayouts {
     private static final int MIN_KEYCODE = 8;
     private static final int MAX_KEYCODE = 255;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: GenLayouts <host> <port> <name> [name...]");
@@ -82,11 +88,16 @@ public final class GenLayouts {
         }
     }
 
-    /** The keycode a table starts at, so the caller can write it down once. */
+    /**
+     * The keycode a table starts at, so the caller can write it down once.
+     */
     static int firstKeycode() {
         return MIN_KEYCODE;
     }
 
+    /**
+     * 构造GenLayouts实例
+     */
     private GenLayouts() {
     }
 }

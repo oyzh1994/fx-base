@@ -61,7 +61,11 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
     /** No title and no icon: the host window keeps the name the server was started with. */
     public static final WindowIdentity NONE = new WindowIdentity(null, null, 0, 0, false, false);
 
-    /** True when a property is one the host window is built from. */
+    /**
+     * True when a property is one the host window is built from.
+     *
+     * @param name 名称
+     */
     public static boolean isIdentityProperty(String name) {
         return NET_WM_NAME.equals(name) || WM_NAME.equals(name) || NET_WM_ICON.equals(name)
                 || NET_WM_STATE.equals(name) || WM_HINTS.equals(name);
@@ -70,6 +74,9 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
     /**
      * Reads what a window publishes about itself, or {@link #NONE} when it publishes neither a title
      * nor an icon.
+     *
+     * @param atoms 参数
+     * @param window 窗口
      */
     public static WindowIdentity of(AtomTable atoms, XWindow window) {
         String title = title(atoms, window);
@@ -99,6 +106,9 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
      * <p>{@code _NET_WM_STATE} is a list a client adds to and removes from rather than a flag, which
      * is why this is a search: a client that also wants to be maximised and shaded has all three in
      * there, and the one being looked for can be anywhere.
+     *
+     * @param atoms 参数
+     * @param window 窗口
      */
     private static boolean wantsFullScreen(AtomTable atoms, XWindow window) {
         XProperty state = propertyOf(atoms, window, NET_WM_STATE);
@@ -123,6 +133,9 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
      * <p>{@code WM_HINTS} is the older of the two vocabularies and the only place this bit lives: a
      * client that wants the user's attention sets it, and none of EWMH's replacements is as widely
      * implemented for the job.
+     *
+     * @param atoms 参数
+     * @param window 窗口
      */
     private static boolean isUrgent(AtomTable atoms, XWindow window) {
         XProperty hints = propertyOf(atoms, window, WM_HINTS);
@@ -133,7 +146,11 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
         return words.length > 0 && (words[0] & URGENCY_HINT) != 0;
     }
 
-    /** A {@code FORMAT_32} property's items, which are stored big-endian whatever wrote them. */
+    /**
+     * A {@code FORMAT_32} property's items, which are stored big-endian whatever wrote them.
+     *
+     * @param data 数据
+     */
     public static int[] readWords(byte[] data) {
         int[] words = new int[data.length / 4];
         for (int i = 0; i < words.length; i++) {
@@ -151,6 +168,9 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
      * UTF-8 property and it carries the same bytes: decoding it as UTF-8 is right far more often
      * than decoding it as Latin-1, and falls back to Latin-1 when the bytes are not valid UTF-8,
      * which is what a client that really did mean Latin-1 sends.
+     *
+     * @param atoms 参数
+     * @param window 窗口
      */
     private static String title(AtomTable atoms, XWindow window) {
         XProperty netName = propertyOf(atoms, window, NET_WM_NAME);
@@ -172,6 +192,8 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
      * Decodes property bytes as UTF-8, falling back to Latin-1 when they are not UTF-8 at all.
      *
      * <p>A string property is padded with NULs by some clients, which are not part of the title.
+     *
+     * @param data 数据
      */
     private static String decodeUtf8(byte[] data) {
         int end = data.length;
@@ -197,6 +219,7 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
      * version is not shown the blurry one; if every image is oversized the smallest is used, since
      * showing something is better than showing nothing.
      *
+     * @param data 数据
      * @return {@code width, height, pixels...} or null when the property holds no usable image
      */
     private static int[] bestIcon(byte[] data) {
@@ -227,7 +250,14 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
         return best;
     }
 
-    /** Whether an icon of {@code width x height} is the better choice out of two. */
+    /**
+     * Whether an icon of {@code width x height} is the better choice out of two.
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param bestWidth best宽度
+     * @param bestHeight best高度
+     */
     private static boolean better(int width, int height, int bestWidth, int bestHeight) {
         boolean fits = Math.max(width, height) <= LARGEST_SENSIBLE_ICON;
         boolean bestFits = Math.max(bestWidth, bestHeight) <= LARGEST_SENSIBLE_ICON;
@@ -239,7 +269,13 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
         return (long) width * height > (long) bestWidth * bestHeight;
     }
 
-    /** A property of the window, or null when it has never been set. */
+    /**
+     * A property of the window, or null when it has never been set.
+     *
+     * @param atoms 参数
+     * @param window 窗口
+     * @param name 名称
+     */
     private static XProperty propertyOf(AtomTable atoms, XWindow window, String name) {
         int atom = atoms.intern(name, true);
         return atom == AtomTable.NONE ? null : window.properties().get(atom);

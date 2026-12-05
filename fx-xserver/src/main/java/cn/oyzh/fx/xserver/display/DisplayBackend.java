@@ -15,16 +15,33 @@ public interface DisplayBackend {
 
     /** Receives input translated into X terms. */
     interface InputSink {
-        /** Pointer moved to screen coordinates. */
+        /**
+         * Pointer moved to screen coordinates.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         void pointerMoved(int x, int y);
 
         /**
          * Button state changed at the given position. {@code button} is the X button number
          * (1 = left, 2 = middle, 3 = right, 4/5 = wheel).
+         *
+         * @param button 参数
+         * @param pressed 参数
+         * @param x 参数
+         * @param y 参数
          */
         void buttonChanged(int button, boolean pressed, int x, int y);
 
-        /** A key changed state. {@code keycode} is an X keycode, not a keysym. */
+        /**
+         * A key changed state. {@code keycode} is an X keycode, not a keysym.
+         *
+         * @param keycode 参数
+         * @param pressed 参数
+         * @param x 参数
+         * @param y 参数
+         */
         void keyChanged(int keycode, boolean pressed, int x, int y);
 
         /**
@@ -36,6 +53,8 @@ public interface DisplayBackend {
          * had its turn, so what arrives here is the text the user meant rather than the keys that
          * were pressed. The server types it with a keycode of its own - see
          * {@code InputState.keyTyped} - because that is the only thing an X client can be sent.
+         *
+         * @param character 参数
          */
         default void keyTyped(char character) {
         }
@@ -47,6 +66,8 @@ public interface DisplayBackend {
          * <p>Unlike {@link #keyTyped}, this is typed even when a key carries the character: the
          * keystroke that would have carried it went to the input method, so the application never saw
          * it. {@code InputState.inputMethodTyped} is the implementation that knows that.
+         *
+         * @param character 参数
          */
         default void inputMethodTyped(char character) {
         }
@@ -59,11 +80,19 @@ public interface DisplayBackend {
          * drop is client to client and the forwarded application is a target that works already:
          * see {@code DropBridge}. This is only the platform's report that a drag ended on the
          * window, which is the part no X client can know.
+         *
+         * @param paths 参数
+         * @param x 参数
+         * @param y 参数
          */
         default void hostDrop(java.util.List<String> paths, int x, int y) {
         }
 
-        /** The window gained or lost focus; the server tracks this for the input focus. */
+        /**
+         * The window gained or lost focus; the server tracks this for the input focus.
+         *
+         * @param focused 参数
+         */
         void focusChanged(boolean focused);
 
         /**
@@ -73,6 +102,9 @@ public interface DisplayBackend {
          * where taking the server lock and resizing a client's window would deadlock against the
          * display tick waiting on the toolkit; the server applies it from the tick instead, which is
          * also what keeps the framebuffer and the window from ever disagreeing about their size.
+         *
+         * @param width 宽度
+         * @param height 高度
          */
         default void windowResized(int width, int height) {
         }
@@ -87,6 +119,10 @@ public interface DisplayBackend {
          * geometry (macOS's "standard frame", which for a forwarded window is the size the client's
          * window already had) arrives behind this one and would overwrite it. The server applies
          * this size in preference, once.
+         *
+         * @param maximized 参数
+         * @param width 宽度
+         * @param height 高度
          */
         default void windowMaximized(boolean maximized, int width, int height) {
         }
@@ -98,17 +134,26 @@ public interface DisplayBackend {
          * {@code HostWindowStore}) - the position belongs to the host window, so nothing else knows
          * it. Like {@link #windowResized} this comes from the toolkit's thread and is only a
          * notification: the server records it and writes it out from the display tick.
+         *
+         * @param x 参数
+         * @param y 参数
          */
         default void windowMoved(int x, int y) {
         }
     }
 
-    /** Human readable name, used in logs. */
+    /**
+     * Human readable name, used in logs.
+     */
     String name();
 
     /**
      * Opens the window and starts delivering input. Called once from the server's start method,
      * which must return before any input arrives.
+     *
+     * @param screen 参数
+     * @param displayNumber display数值
+     * @param input 输入
      */
     void start(Screen screen, int displayNumber, InputSink input);
 
@@ -119,6 +164,10 @@ public interface DisplayBackend {
      * <p>{@code cursor} is null when there is nothing to draw. It is passed with the frame rather
      * than painted into the framebuffer so that a frame always shows the pointer at the position it
      * had when the frame was taken, and so that what the clients drew is never covered by it.
+     *
+     * @param screen 参数
+     * @param damage 参数
+     * @param cursor 参数
      */
     void present(Screen screen, Rectangle damage, CursorSprite cursor);
 
@@ -131,6 +180,8 @@ public interface DisplayBackend {
      * window opens at that size.
      *
      * <p>Called from the display tick only, never from a request thread.
+     *
+     * @param viewport 参数
      */
     default void setViewport(Rectangle viewport) {
     }
@@ -150,6 +201,8 @@ public interface DisplayBackend {
      * <p>With no client the server stops sending frames and the window holds the last one, and the
      * host pointer is handed back: it was hidden in favour of the pointer the server draws from the
      * client's cursor, and with no client there is nothing to draw in its place.
+     *
+     * @param idle 参数
      */
     default void setIdle(boolean idle) {
     }
@@ -159,6 +212,8 @@ public interface DisplayBackend {
      * configured title is the fallback for a client that publishes none.
      *
      * <p>Called from the display tick only, never from a request thread.
+     *
+     * @param title 参数
      */
     default void setWindowTitle(String title) {
     }
@@ -168,6 +223,10 @@ public interface DisplayBackend {
      * {@code argb} is null.
      *
      * <p>Called from the display tick only, never from a request thread.
+     *
+     * @param argb 参数
+     * @param width 宽度
+     * @param height 高度
      */
     default void setWindowIcon(int[] argb, int width, int height) {
     }
@@ -184,6 +243,9 @@ public interface DisplayBackend {
      * toolkit is what owns the window.
      *
      * <p>Called from the display tick only, never from a request thread.
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     default void setMaxClientArea(int width, int height) {
     }
@@ -196,6 +258,9 @@ public interface DisplayBackend {
      * move (a headless one) simply ignores this.
      *
      * <p>Called from the tick when the window opens, and never while the server lock is held.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     default void setWindowPosition(int x, int y) {
     }
@@ -210,6 +275,8 @@ public interface DisplayBackend {
      * that is there now.
      *
      * <p>Called from the display tick after the resize, never while the server lock is held.
+     *
+     * @param screen 参数
      */
     default void screenResized(Screen screen) {
     }
@@ -220,6 +287,8 @@ public interface DisplayBackend {
      * <p>A client that goes full screen - a terminal, a video player - has asked for the whole
      * display, and the host window is the frame around it: showing anything less would be showing it
      * a window smaller than it asked for. Called from the display tick only.
+     *
+     * @param fullScreen fullScreen
      */
     default void setFullScreen(boolean fullScreen) {
     }
@@ -242,6 +311,14 @@ public interface DisplayBackend {
      */
     @FunctionalInterface
     interface TrayClick {
+        /**
+         * 执行clicked处理
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param button 参数
+         * @param clickCount click数量
+         */
         void clicked(int x, int y, int button, int clickCount);
     }
 
@@ -259,14 +336,24 @@ public interface DisplayBackend {
      *
      * <p>Called from the server's tray poll thread, so an implementation must not block on the
      * toolkit's thread: the AWT one hands the work to the event dispatch thread.
+     *
+     * @param image 图片
+     * @param tooltip 参数
      */
     default void setTrayIcon(java.awt.image.BufferedImage image, String tooltip) {
     }
 
-    /** Where tray icon clicks go. Null means nobody wants them. */
+    /**
+     * Where tray icon clicks go. Null means nobody wants them.
+     *
+     * @param listener 监听器
+     */
     default void setTrayClickListener(TrayClick listener) {
     }
 
+    /**
+     * 执行raise处理
+     */
     default void raise() {
     }
 
@@ -291,14 +378,20 @@ public interface DisplayBackend {
      * {@link #present}. A backend whose viewers are somewhere else does: a viewer that has just
      * connected needs to know what the pointer looks like, and on a screen where nothing is being
      * drawn there is no frame to carry it.
+     *
+     * @param cursor 参数
      */
     default void presentCursor(CursorSprite cursor) {
     }
 
-    /** Tears the window down. */
+    /**
+     * Tears the window down.
+     */
     void stop();
 
-    /** True when the backend reports the window has been closed by the user. */
+    /**
+     * True when the backend reports the window has been closed by the user.
+     */
     boolean isClosed();
 
     /**

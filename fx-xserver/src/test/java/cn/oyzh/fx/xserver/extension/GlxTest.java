@@ -43,6 +43,11 @@ class GlxTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         // **No flag: GLX is advertised by default**, and that is what this class exercises. It was
@@ -68,6 +73,9 @@ class GlxTest {
                 "the last one wins, as every option here does");
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -75,6 +83,11 @@ class GlxTest {
         }
     }
 
+    /**
+     * 执行itIsAdvertisedUnless标志TurnsItOff处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itIsAdvertisedUnlessTheFlagTurnsItOff() throws IOException {
         // The other way round from how this started, and the test is here because that is the
@@ -93,6 +106,11 @@ class GlxTest {
         }
     }
 
+    /**
+     * 执行itAnswers版本VendorStrings处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itAnswersTheVersionAndTheVendorStrings() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -114,6 +132,11 @@ class GlxTest {
         }
     }
 
+    /**
+     * 执行VisualConfigsAreFortyIntLayout处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theVisualConfigsAreTheFortyIntLayout() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -139,6 +162,11 @@ class GlxTest {
         }
     }
 
+    /**
+     * 执行Direct上下文IsGrantedIndirectOneIsRefused处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aDirectContextIsGrantedAndAnIndirectOneIsRefused() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -172,6 +200,16 @@ class GlxTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 创建上下文
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param context 上下文
+     * @param visual 参数
+     * @param direct 参数
+     * @throws IOException 异常
+     */
     private static void createContext(RawXClient client, int opcode, int context, int visual,
                                       int direct) throws IOException {
         byte[] request = new byte[24];
@@ -186,7 +224,14 @@ class GlxTest {
         client.sendRequest(request);
     }
 
-    /** Sends a GLX request whose body is whole words, and reads the reply. */
+    /**
+     * Sends a GLX request whose body is whole words, and reads the reply.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minor 参数
+     * @param body 内容
+     */
     private static byte[] request(RawXClient client, int opcode, int minor, int... body)
             throws IOException {
         byte[] request = new byte[4 + body.length * 4];

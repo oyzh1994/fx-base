@@ -37,6 +37,11 @@ class WindowManagerHintsTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -44,6 +49,9 @@ class WindowManagerHintsTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -51,7 +59,9 @@ class WindowManagerHintsTest {
         }
     }
 
-    /** The state a full screen request names has to be one the display says it honours. */
+    /**
+     * The state a full screen request names has to be one the display says it honours.
+     */
     @Test
     void aClientSeesFullScreenAdvertisedOnItsOwnRoot() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -69,7 +79,9 @@ class WindowManagerHintsTest {
         }
     }
 
-    /** The check window is the root's answer that points at a window that points back at itself. */
+    /**
+     * The check window is the root's answer that points at a window that points back at itself.
+     */
     @Test
     void theCheckWindowPointsAtItself() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -82,7 +94,9 @@ class WindowManagerHintsTest {
         }
     }
 
-    /** And on every screen, not only the first: a second client gets one of its own. */
+    /**
+     * And on every screen, not only the first: a second client gets one of its own.
+     */
     @Test
     void everyScreensRootHasThem() throws Exception {
         try (RawXClient first = RawXClient.connect(DISPLAY);

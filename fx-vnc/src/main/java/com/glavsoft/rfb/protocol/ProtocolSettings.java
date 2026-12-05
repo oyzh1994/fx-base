@@ -88,10 +88,18 @@ public class ProtocolSettings implements Serializable {
     private transient String remoteCharsetName;
     private TunnelType tunnelType;
 
+    /**
+     * 获取默认值Settings
+     *
+     * @return 获取到的默认值Settings
+     */
     public static ProtocolSettings getDefaultSettings() {
         return new ProtocolSettings();
     }
 
+    /**
+     * 构造ProtocolSettings实例
+     */
     private ProtocolSettings() {
         sharedFlag = true;
         viewOnly = false;
@@ -109,16 +117,32 @@ public class ProtocolSettings implements Serializable {
         changedSettingsMask = 0;
     }
 
+    /**
+     * 构造ProtocolSettings实例
+     *
+     * @param s 参数
+     */
     public ProtocolSettings(ProtocolSettings s) {
         this();
         copyDataFrom(s);
         changedSettingsMask = s.changedSettingsMask;
     }
 
+    /**
+     * 复制数据From
+     *
+     * @param s 参数
+     */
     public void copyDataFrom(ProtocolSettings s) {
         copyDataFrom(s, 0);
     }
 
+    /**
+     * 复制数据From
+     *
+     * @param s 参数
+     * @param mask 参数
+     */
     public void copyDataFrom(ProtocolSettings s, int mask) {
         if (null == s) return;
         if ((mask & CHANGED_SHARED) == 0) setSharedFlag(s.sharedFlag);
@@ -135,22 +159,45 @@ public class ProtocolSettings implements Serializable {
         if ((mask & CHANGED_ENCODINGS) == 0) setPreferredEncoding(s.preferredEncoding);
     }
 
+    /**
+     * 添加监听器
+     *
+     * @param listener 监听器
+     */
     public void addListener(IChangeSettingsListener listener) {
         listeners.add(listener);
     }
 
+    /**
+     * 清空监听器
+     */
     public void clearListener() {
         listeners.clear();
     }
 
+    /**
+     * 获取Shared标志
+     *
+     * @return 获取到的Shared标志
+     */
     public byte getSharedFlag() {
         return (byte) (sharedFlag ? 1 : 0);
     }
 
+    /**
+     * 判断是否为Shared
+     *
+     * @return 是否满足条件
+     */
     public boolean isShared() {
         return sharedFlag;
     }
 
+    /**
+     * 设置Shared标志
+     *
+     * @param sharedFlag shared标志
+     */
     public void setSharedFlag(boolean sharedFlag) {
         if (this.sharedFlag != sharedFlag) {
             this.sharedFlag = sharedFlag;
@@ -158,10 +205,20 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为视图Only
+     *
+     * @return 是否满足条件
+     */
     public boolean isViewOnly() {
         return viewOnly;
     }
 
+    /**
+     * 设置视图Only
+     *
+     * @param viewOnly 视图Only
+     */
     public void setViewOnly(boolean viewOnly) {
         if (this.viewOnly != viewOnly) {
             this.viewOnly = viewOnly;
@@ -169,12 +226,19 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 获取颜色Depth
+     *
+     * @return 获取到的颜色Depth
+     */
     public int getColorDepth() {
         return colorDepth;
     }
 
     /**
      * Set depth only in 3, 6, 8, 16, 32. When depth is wrong, it resets to {@link #DEFAULT_COLOR_DEPTH}
+     *
+     * @param depth 参数
      */
     public void setColorDepth(int depth) {
         if (colorDepth != depth) {
@@ -197,6 +261,9 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 执行fireListeners处理
+     */
     public void fireListeners() {
         if (null == listeners){
             return;
@@ -208,10 +275,21 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为RfbSettingsChangedFired
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     public static boolean isRfbSettingsChangedFired(SettingsChangedEvent event) {
         return event.getSource() instanceof ProtocolSettings;
     }
 
+    /**
+     * 设置Preferred编码
+     *
+     * @param preferredEncoding preferred编码
+     */
     public void setPreferredEncoding(EncodingType preferredEncoding) {
         if (this.preferredEncoding != preferredEncoding) {
             this.preferredEncoding = preferredEncoding;
@@ -219,10 +297,20 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 获取Preferred编码
+     *
+     * @return 获取到的Preferred编码
+     */
     public EncodingType getPreferredEncoding() {
         return preferredEncoding;
     }
 
+    /**
+     * 设置Allow复制Rect
+     *
+     * @param allowCopyRect allow复制Rect
+     */
     public void setAllowCopyRect(boolean allowCopyRect) {
         if (this.allowCopyRect != allowCopyRect) {
             this.allowCopyRect = allowCopyRect;
@@ -230,10 +318,20 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为Allow复制Rect
+     *
+     * @return 是否满足条件
+     */
     public boolean isAllowCopyRect() {
         return allowCopyRect;
     }
 
+    /**
+     * 设置ShowRemoteCursor
+     *
+     * @param showRemoteCursor showRemoteCursor
+     */
     private void setShowRemoteCursor(boolean showRemoteCursor) {
         if (this.showRemoteCursor != showRemoteCursor) {
             this.showRemoteCursor = showRemoteCursor;
@@ -241,10 +339,20 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为ShowRemoteCursor
+     *
+     * @return 是否满足条件
+     */
     public boolean isShowRemoteCursor() {
         return showRemoteCursor;
     }
 
+    /**
+     * 设置鼠标CursorTrack
+     *
+     * @param mouseCursorTrack 鼠标CursorTrack
+     */
     public void setMouseCursorTrack(LocalPointer mouseCursorTrack) {
         if (this.mouseCursorTrack != mouseCursorTrack) {
             this.mouseCursorTrack = mouseCursorTrack;
@@ -253,10 +361,21 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 获取鼠标CursorTrack
+     *
+     * @return 获取到的鼠标CursorTrack
+     */
     public LocalPointer getMouseCursorTrack() {
         return mouseCursorTrack;
     }
 
+    /**
+     * 设置Compression级别
+     *
+     * @param compressionLevel compression级别
+     * @return 处理结果
+     */
     public int setCompressionLevel(int compressionLevel) {
         if (compressionLevel >= MIN_COMPRESSION_LEVEL && compressionLevel <= MAX_COMPRESSION_LEVEL &&
                 this.compressionLevel != compressionLevel) {
@@ -266,10 +385,21 @@ public class ProtocolSettings implements Serializable {
         return this.compressionLevel;
     }
 
+    /**
+     * 获取Compression级别
+     *
+     * @return 获取到的Compression级别
+     */
     public int getCompressionLevel() {
         return compressionLevel;
     }
 
+    /**
+     * 设置JpegQuality
+     *
+     * @param jpegQuality jpegQuality
+     * @return 处理结果
+     */
     public int setJpegQuality(int jpegQuality) {
         if (jpegQuality >= MIN_JPEG_QUALITY && jpegQuality <= MAX_JPEG_QUALITY &&
                 this.jpegQuality != jpegQuality) {
@@ -279,10 +409,20 @@ public class ProtocolSettings implements Serializable {
         return this.jpegQuality;
     }
 
+    /**
+     * 获取JpegQuality
+     *
+     * @return 获取到的JpegQuality
+     */
     public int getJpegQuality() {
         return jpegQuality;
     }
 
+    /**
+     * 设置AllowClipboardTransfer
+     *
+     * @param enable 参数
+     */
     public void setAllowClipboardTransfer(boolean enable) {
         if (this.allowClipboardTransfer != enable) {
             this.allowClipboardTransfer = enable;
@@ -290,14 +430,29 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为AllowClipboardTransfer
+     *
+     * @return 是否满足条件
+     */
     public boolean isAllowClipboardTransfer() {
         return allowClipboardTransfer;
     }
 
+    /**
+     * 判断是否为ConvertToAscii
+     *
+     * @return 是否满足条件
+     */
     public boolean isConvertToAscii() {
         return convertToAscii;
     }
 
+    /**
+     * 设置ConvertToAscii
+     *
+     * @param convertToAscii convertToAscii
+     */
     public void setConvertToAscii(boolean convertToAscii) {
         if (this.convertToAscii != convertToAscii) {
             this.convertToAscii = convertToAscii;
@@ -305,18 +460,38 @@ public class ProtocolSettings implements Serializable {
         }
     }
 
+    /**
+     * 判断是否为ChangedEncodings
+     *
+     * @return 是否满足条件
+     */
     public boolean isChangedEncodings() {
         return (changedSettingsMask & CHANGED_ENCODINGS) == CHANGED_ENCODINGS;
     }
 
+    /**
+     * 判断是否为Changed颜色Depth
+     *
+     * @return 是否满足条件
+     */
     public boolean isChangedColorDepth() {
         return (changedSettingsMask & CHANGED_COLOR_DEPTH) == CHANGED_COLOR_DEPTH;
     }
 
+    /**
+     * 设置Remote字符集名称
+     *
+     * @param remoteCharsetName remote字符集名称
+     */
     public void setRemoteCharsetName(String remoteCharsetName) {
         this.remoteCharsetName = remoteCharsetName;
     }
 
+    /**
+     * 获取Remote字符集名称
+     *
+     * @return 获取到的Remote字符集名称
+     */
     public String getRemoteCharsetName() {
         return remoteCharsetName;
     }
@@ -338,10 +513,20 @@ public class ProtocolSettings implements Serializable {
                 '}';
     }
 
+    /**
+     * 获取Tunnel类型
+     *
+     * @return 获取到的Tunnel类型
+     */
     public TunnelType getTunnelType() {
         return tunnelType;
     }
 
+    /**
+     * 设置Tunnel类型
+     *
+     * @param tunnelType tunnel类型
+     */
     public void setTunnelType(TunnelType tunnelType) {
         this.tunnelType = tunnelType;
     }

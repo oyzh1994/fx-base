@@ -26,12 +26,28 @@ package com.glavsoft.exceptions;
 
 @SuppressWarnings("serial")
 public class TransportException extends CommonException {
+	/**
+	 * 构造TransportException实例
+	 *
+	 * @param message 消息
+	 * @param exception 异常
+	 */
 	public TransportException(String message, Throwable exception) {
 		super(message, exception);
 	}
+	/**
+	 * 构造TransportException实例
+	 *
+	 * @param exception 异常
+	 */
 	public TransportException(Throwable exception) {
 		super(exception);
 	}
+    /**
+     * 构造TransportException实例
+     *
+     * @param message 消息
+     */
     public TransportException(String message) {
         super(message);
     }

@@ -36,10 +36,20 @@ public final class ClientListener {
     private Thread acceptThread;
     private Path unixSocketPath;
 
+    /**
+     * 构造ClientListener实例
+     *
+     * @param server 服务端
+     */
     public ClientListener(XServer server) {
         this.server = server;
     }
 
+    /**
+     * 启动
+     *
+     * @throws IOException 异常
+     */
     public void start() throws IOException {
         int display = server.options().displayNumber();
         if (server.options().tcp()) {
@@ -74,6 +84,12 @@ public final class ClientListener {
         }
     }
 
+    /**
+     * 启动UnixSocket
+     *
+     * @param display 参数
+     * @throws IOException 异常
+     */
     private void startUnixSocket(int display) throws IOException {
         // **The family is asked for before the directory is made.** `/tmp/.X11-unix` is a POSIX path:
         // on Windows it resolves against the current drive, so `createDirectories` would leave a
@@ -95,6 +111,11 @@ public final class ClientListener {
         JulLog.info("listening on unix socket {}", path);
     }
 
+    /**
+     * 接受Loop
+     *
+     * @param channel 通道
+     */
     private void acceptLoop(ServerSocketChannel channel) {
         while (running.get()) {
             try {
@@ -115,6 +136,11 @@ public final class ClientListener {
         }
     }
 
+    /**
+     * 处理
+     *
+     * @param channel 通道
+     */
     private void handle(SocketChannel channel) {
         int index = server.allocateClientIndex();
         if (index < 0) {
@@ -150,6 +176,9 @@ public final class ClientListener {
         }
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running.set(false);
         for (ServerSocketChannel channel : channels) {
@@ -171,7 +200,9 @@ public final class ClientListener {
         unixSocketPath = null;
     }
 
-    /** The unix socket path in use, or null when only TCP is listening. */
+    /**
+     * The unix socket path in use, or null when only TCP is listening.
+     */
     public Path unixSocketPath() {
         return unixSocketPath;
     }

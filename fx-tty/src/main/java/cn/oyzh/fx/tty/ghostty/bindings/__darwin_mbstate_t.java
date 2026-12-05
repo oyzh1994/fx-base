@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class __darwin_mbstate_t extends __mbstate_t {
 
+    /**
+     * 构造__darwin_mbstate_t实例
+     */
     __darwin_mbstate_t() {
         // Should not be called directly
     }

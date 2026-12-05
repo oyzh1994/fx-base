@@ -27,6 +27,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class ZModemReceiveTest {
 
+    /**
+     * 执行cancellationStopsProcessingRemainingProtocol数据处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void cancellationStopsProcessingRemainingProtocolData() throws Exception {
         Path dir = Files.createTempDirectory("zmodem-receive-cancel-");
@@ -74,6 +79,11 @@ public class ZModemReceiveTest {
         Files.deleteIfExists(dir);
     }
 
+    /**
+     * 执行same大小文件IsOverwrittenInsteadSkipped处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void sameSizeFileIsOverwrittenInsteadOfSkipped() throws Exception {
         Path dir = Files.createTempDirectory("zmodem-receive-overwrite-");
@@ -110,12 +120,25 @@ public class ZModemReceiveTest {
         Files.deleteIfExists(dir);
     }
 
+    /**
+     * 获取数据包字节数组
+     *
+     * @param packet 数据包
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] packetBytes(zmodem.xfer.zm.util.ZMPacket packet) throws IOException {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         new ZMPacketOutputStream(output).write(packet);
         return output.toByteArray();
     }
 
+    /**
+     * 获取concat
+     *
+     * @param parts 参数
+     * @return 结果集合
+     */
     private static byte[] concat(byte[]... parts) {
         int length = 0;
         for (byte[] part : parts) {

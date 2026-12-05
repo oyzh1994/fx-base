@@ -15,6 +15,9 @@ import java.util.List;
  */
 public class DBColumnDataTest {
 
+    /**
+     * 判断是否应当Keep当前原始值值列表Separately
+     */
     @Test
     public void shouldKeepCurrentAndOriginalValuesSeparately() {
         TestColumn column = new TestColumn();
@@ -58,6 +61,9 @@ public class DBColumnDataTest {
         Assert.assertFalse(column.isChanged());
     }
 
+    /**
+     * 判断是否应当ExcludePrimary键From列StructureChanged
+     */
     @Test
     public void shouldExcludePrimaryKeyFromColumnStructureChanged() {
         TestColumn column = new TestColumn();
@@ -72,6 +78,9 @@ public class DBColumnDataTest {
         Assert.assertFalse(column.isColumnChanged());
     }
 
+    /**
+     * 判断是否应当InitializeMissing值列表ForLaterChangeDetection
+     */
     @Test
     public void shouldInitializeMissingValuesForLaterChangeDetection() {
         TestColumn column = new TestColumn();
@@ -86,6 +95,9 @@ public class DBColumnDataTest {
         Assert.assertTrue(column.isDefaultValueChanged());
     }
 
+    /**
+     * 判断是否应当复制当前值列表AsNew原始值快照
+     */
     @Test
     public void shouldCopyCurrentValuesAsNewOriginalSnapshot() {
         TestColumn source = new TestColumn();
@@ -110,6 +122,9 @@ public class DBColumnDataTest {
         Assert.assertFalse(target.isChanged());
     }
 
+    /**
+     * 判断是否应当ProvideCommon值列表Primary键Parsing
+     */
     @Test
     public void shouldProvideCommonValueListAndPrimaryKeyParsing() {
         TestColumn column = new TestColumn();
@@ -123,6 +138,9 @@ public class DBColumnDataTest {
         Assert.assertFalse(column.isPrimaryKey());
     }
 
+    /**
+     * 判断是否应当缓存LiftedPropertiesSynchronize列数据
+     */
     @Test
     public void shouldCacheLiftedPropertiesAndSynchronizeColumnData() {
         TestColumn column = new TestColumn();

@@ -30,6 +30,9 @@ class ClientMessageTest {
 
     private XServer server;
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -37,6 +40,11 @@ class ClientMessageTest {
         }
     }
 
+    /**
+     * 执行消息NoMaskReaches窗口Itself处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aMessageWithNoMaskReachesTheWindowItself() throws IOException {
         startServer();
@@ -60,6 +68,11 @@ class ClientMessageTest {
         }
     }
 
+    /**
+     * 执行Masked消息StillNeedsMask处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aMaskedMessageStillNeedsTheMask() throws IOException {
         startServer();
@@ -82,7 +95,11 @@ class ClientMessageTest {
         }
     }
 
-    /** The next event, or null when nothing arrives: a client that is sent nothing stays quiet. */
+    /**
+     * The next event, or null when nothing arrives: a client that is sent nothing stays quiet.
+     *
+     * @param client 客户端
+     */
     private static byte[] readQuiet(RawXClient client) throws IOException {
         client.readTimeoutMillis(500);
         try {
@@ -92,6 +109,11 @@ class ClientMessageTest {
         }
     }
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     private void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
                 "--geometry", "400x300", "--backend", "headless", "--single-window", "--no-unix"}));

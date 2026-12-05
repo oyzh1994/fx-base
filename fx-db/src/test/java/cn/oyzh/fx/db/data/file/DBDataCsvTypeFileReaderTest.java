@@ -17,16 +17,34 @@ import static org.junit.Assert.assertEquals;
  */
 public class DBDataCsvTypeFileReaderTest {
 
+    /**
+     * 执行detectsCommaWhenConfigured分隔符IsSemicolon处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void detectsCommaWhenConfiguredSeparatorIsSemicolon() throws Exception {
         this.assertReads("\"id\",\"name\"\n\"1\",\"a,b\"\n", ",", "a,b");
     }
 
+    /**
+     * 执行detectsSemicolonWhenConfigured分隔符IsComma处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void detectsSemicolonWhenConfiguredSeparatorIsComma() throws Exception {
         this.assertReads("\"id\";\"name\"\n\"1\";\"a;b\"\n", ";", "a;b");
     }
 
+    /**
+     * 断言Reads
+     *
+     * @param content 参数
+     * @param expectedSeparator expected分隔符
+     * @param expectedName expected名称
+     * @throws Exception 异常
+     */
     private void assertReads(String content, String expectedSeparator, String expectedName)
             throws Exception {
         Path file = Files.createTempFile("easyshell-csv-separator-", ".csv");

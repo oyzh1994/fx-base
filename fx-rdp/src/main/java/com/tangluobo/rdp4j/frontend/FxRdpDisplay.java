@@ -110,10 +110,23 @@ public final class FxRdpDisplay implements Display {
     private int dirtyRight = -1;
     private int dirtyBottom = -1;
 
+    /**
+     * 构造FxRdpDisplay实例
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     public FxRdpDisplay(int width, int height) {
         this(width, height, null);
     }
 
+    /**
+     * 构造FxRdpDisplay实例
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param serverPointerMovedListener 服务端PointerMoved监听器
+     */
     public FxRdpDisplay(int width, int height,
                         BiConsumer<Integer, Integer> serverPointerMovedListener) {
         this.serverPointerMovedListener = serverPointerMovedListener == null
@@ -131,14 +144,29 @@ public final class FxRdpDisplay implements Display {
         installBuffer(initial);
     }
 
+    /**
+     * 获取视图
+     *
+     * @return 获取到的视图
+     */
     public StackPane getView() {
         return view;
     }
 
+    /**
+     * 获取图片视图
+     *
+     * @return 获取到的图片视图
+     */
     public ImageView getImageView() {
         return imageView;
     }
 
+    /**
+     * 设置ScaleToFit
+     *
+     * @param scaleToFit scaleToFit
+     */
     public void setScaleToFit(boolean scaleToFit) {
         if (scaleToFit) {
             view.setMinSize(0, 0);
@@ -176,16 +204,13 @@ public final class FxRdpDisplay implements Display {
     private interface User32Beep extends com.sun.jna.Library {
         User32Beep INSTANCE = com.sun.jna.Native.load("user32", User32Beep.class);
 
-        /** @param type ignored; 0 selects the default system sound */
+        /**
+         *
+         * @param type ignored; 0 selects the default system sound
+         */
         int MessageBeep(int type);
     }
 
-    /**
-     * Sounds the RDP BELL PDU. JavaFX has no bell primitive, so this uses the
-     * Windows {@code MessageBeep} API through JNA (already a direct dependency of
-     * this module). Other platforms have no equivalent without bundling an audio
-     * asset, so the bell is a no-op there.
-     */
     @Override
     public void beep() {
         runOnFxThread(() -> {
@@ -390,7 +415,9 @@ public final class FxRdpDisplay implements Display {
         });
     }
 
-    /** Re-applies the last server cursor after this window regains mouse/focus. */
+    /**
+     * Re-applies the last server cursor after this window regains mouse/focus.
+     */
     public void restoreCursorPresentation() {
         runOnFxThread(() -> {
             if ("hidden".equals(serverCursorMode)
@@ -464,6 +491,12 @@ public final class FxRdpDisplay implements Display {
         });
     }
 
+    /**
+     * 执行记录LocalPointer位置处理
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     void recordLocalPointerPosition(int x, int y) {
         int previousX = lastLocalPointerX;
         int previousY = lastLocalPointerY;
@@ -494,6 +527,12 @@ public final class FxRdpDisplay implements Display {
         movementProbeTimer.start();
     }
 
+    /**
+     * 执行记录LocalPointerButton位置处理
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     void recordLocalPointerButtonPosition(int x, int y) {
         lastLocalPointerX = clamp(x, 0, getDisplayWidth() - 1);
         lastLocalPointerY = clamp(y, 0, getDisplayHeight() - 1);
@@ -511,12 +550,28 @@ public final class FxRdpDisplay implements Display {
         resetMovementCorrelation();
     }
 
+    /**
+     * 判断是否为LegacyVmSoftwareCursorCandidate
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @return 是否满足条件
+     */
     public static boolean isLegacyVmSoftwareCursorCandidate(int width, int height) {
         return width > 0 && height > 0
                 && width <= LEGACY_VM_CURSOR_MAX_SIZE
                 && height <= LEGACY_VM_CURSOR_MAX_SIZE;
     }
 
+    /**
+     * 判断是否为LocalPointerEcho
+     *
+     * @param serverX 服务端X
+     * @param serverY 服务端Y
+     * @param lastLocalX lastLocalX
+     * @param lastLocalY lastLocalY
+     * @return 是否满足条件
+     */
     public static boolean isLocalPointerEcho(int serverX, int serverY,
                                              int lastLocalX, int lastLocalY) {
         return lastLocalX != Integer.MIN_VALUE && lastLocalY != Integer.MIN_VALUE
@@ -524,6 +579,15 @@ public final class FxRdpDisplay implements Display {
                 && Math.abs((long) serverY - lastLocalY) <= REMOTE_ECHO_TOLERANCE;
     }
 
+    /**
+     * 判断是否为MeaningfulScreenWarp
+     *
+     * @param currentX 当前X
+     * @param currentY 当前Y
+     * @param targetX 目标X
+     * @param targetY 目标Y
+     * @return 是否满足条件
+     */
     public static boolean isMeaningfulScreenWarp(double currentX, double currentY,
                                                   double targetX, double targetY) {
         double deltaX = targetX - currentX;
@@ -532,12 +596,22 @@ public final class FxRdpDisplay implements Display {
                 > MIN_SCREEN_WARP_DISTANCE * MIN_SCREEN_WARP_DISTANCE;
     }
 
+    /**
+     * 判断是否应当HideFor服务端Pointer位置
+     *
+     * @param hasSeenHiddenCursor hasSeenHiddenCursor
+     * @param currentMode 当前模式
+     * @return 是否满足条件
+     */
     public static boolean shouldHideForServerPointerPosition(boolean hasSeenHiddenCursor,
                                                               String currentMode) {
         return hasSeenHiddenCursor
                 && (currentMode == null || !currentMode.startsWith("hidden-"));
     }
 
+    /**
+     * 执行请求MovementCorrelationCheck处理
+     */
     private void requestMovementCorrelationCheck() {
         if (!cursorProbePending.compareAndSet(false, true)) {
             return;
@@ -548,6 +622,9 @@ public final class FxRdpDisplay implements Display {
         });
     }
 
+    /**
+     * 执行evaluateMovementCorrelation处理
+     */
     private void evaluateMovementCorrelation() {
         if (!softwareCursorProbeEligible || !"custom".equals(serverCursorMode)
                 || pointerPositionSuppressed
@@ -583,6 +660,11 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 执行expireMovementProbes处理
+     *
+     * @param now 参数
+     */
     private void expireMovementProbes(long now) {
         while (!movementProbes.isEmpty()
                 && now - movementProbes.peekFirst().createdNanos() >= MOVEMENT_PROBE_TIMEOUT_NANOS) {
@@ -596,6 +678,8 @@ public final class FxRdpDisplay implements Display {
      * consumes every queued probe, which used to stop the animation timer with
      * the evidence still above the threshold, leaving the pointer hidden until
      * the next move happened to produce non-matching probes.
+     *
+     * @param now 参数
      */
     private void decayMovementEvidence(long now) {
         if (movementEvidence <= 0) {
@@ -615,6 +699,9 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 重置MovementCorrelation
+     */
     private void resetMovementCorrelation() {
         movementProbes.clear();
         movementProbeTimer.stop();
@@ -635,6 +722,8 @@ public final class FxRdpDisplay implements Display {
      * so without this the pointer could stay invisible for the rest of the
      * session. A real recapture keeps arriving and re-arms it, so the expiry is
      * only reached once the recapture is over.
+     *
+     * @param now 参数
      */
     private void expirePointerPositionSuppression(long now) {
         if (!pointerPositionSuppressed
@@ -648,13 +737,17 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
-    /** Forget the frame evidence but keep the server-driven cursor state. */
+    /**
+     * Forget the frame evidence but keep the server-driven cursor state.
+     */
     private void forgetCursorEvidence() {
         frameCursorSuppressed = false;
         resetMovementCorrelation();
     }
 
-    /** Drop every client-side guess about a guest-painted pointer. */
+    /**
+     * Drop every client-side guess about a guest-painted pointer.
+     */
     private void clearCursorSuppression() {
         softwareCursorProbeEligible = false;
         frameCursorSuppressed = false;
@@ -665,13 +758,26 @@ public final class FxRdpDisplay implements Display {
         resetMovementCorrelation();
     }
 
-    /** Raster identity of a decoded pointer, used to detect a redefined shape. */
+    /**
+     * Raster identity of a decoded pointer, used to detect a redefined shape.
+     *
+     * @param cursor 参数
+     */
     private static long cursorSignature(RdpCursor cursor) {
         return ((long) cursor.getWidth() << 48)
                 ^ ((long) cursor.getHeight() << 32)
                 ^ (Integer.toUnsignedLong(Arrays.hashCode(cursor.getPixels())));
     }
 
+    /**
+     * 获取squaredDistance
+     *
+     * @param firstX firstX
+     * @param firstY firstY
+     * @param secondX secondX
+     * @param secondY secondY
+     * @return 处理结果
+     */
     private static long squaredDistance(int firstX, int firstY, int secondX, int secondY) {
         if (firstX == Integer.MIN_VALUE || firstY == Integer.MIN_VALUE) {
             return Long.MAX_VALUE;
@@ -715,6 +821,14 @@ public final class FxRdpDisplay implements Display {
     }
 
     private record MovementProbe(long createdNanos, FramePatch oldPosition, FramePatch newPosition) {
+        /**
+         * 判断是否matches
+         *
+         * @param frame 帧
+         * @param cursorWidth cursor宽度
+         * @param cursorHeight cursor高度
+         * @return 是否满足条件
+         */
         boolean matches(Frame frame, int cursorWidth, int cursorHeight) {
             return oldPosition.looksLikeCursorShape(frame, cursorWidth, cursorHeight)
                     && newPosition.looksLikeCursorShape(frame, cursorWidth, cursorHeight);
@@ -722,6 +836,15 @@ public final class FxRdpDisplay implements Display {
     }
 
     private record FramePatch(int x, int y, int width, int height, int[] pixels) {
+        /**
+         * 获取capture
+         *
+         * @param frame 帧
+         * @param centerX centerX
+         * @param centerY centerY
+         * @param radius 参数
+         * @return 处理结果
+         */
         static FramePatch capture(Frame frame, int centerX, int centerY, int radius) {
             int x = clamp(centerX - radius, 0, frame.width() - 1);
             int y = clamp(centerY - radius, 0, frame.height() - 1);
@@ -738,7 +861,13 @@ public final class FxRdpDisplay implements Display {
             return new FramePatch(x, y, width, height, patch);
         }
 
-        /** True when this region now looks like a pointer sprite was erased or drawn. */
+        /**
+         * True when this region now looks like a pointer sprite was erased or drawn.
+         *
+         * @param frame 帧
+         * @param cursorWidth cursor宽度
+         * @param cursorHeight cursor高度
+         */
         boolean looksLikeCursorShape(Frame frame, int cursorWidth, int cursorHeight) {
             int stride = frame.width();
             int[] source = frame.pixels();
@@ -775,6 +904,11 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 记录Cursor模式
+     *
+     * @param mode 模式
+     */
     private void logCursorMode(String mode) {
         if (!mode.equals(lastCursorMode)) {
             lastCursorMode = mode;
@@ -822,11 +956,22 @@ public final class FxRdpDisplay implements Display {
                 data, offset, scanWidth, width, height);
     }
 
+    /**
+     * 执行请求Refresh处理
+     */
     private void requestRefresh() {
         Frame current = frame;
         requestRefresh(0, 0, current.width(), current.height());
     }
 
+    /**
+     * 执行请求Refresh处理
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private void requestRefresh(int x, int y, int width, int height) {
         if (width <= 0 || height <= 0) {
             return;
@@ -859,6 +1004,9 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 执行flushRefresh处理
+     */
     private void flushRefresh() {
         Frame current;
         Rectangle2D dirtyRegion;
@@ -888,6 +1036,9 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 清空DirtyRegion
+     */
     private void clearDirtyRegion() {
         dirtyLeft = Integer.MAX_VALUE;
         dirtyTop = Integer.MAX_VALUE;
@@ -901,6 +1052,8 @@ public final class FxRdpDisplay implements Display {
      * this must run on the JavaFX thread (it is reached only from the
      * constructor and from {@code flushRefresh}, which is a
      * {@code Platform.runLater} body).
+     *
+     * @param current 当前
      */
     private void installBuffer(Frame current) {
         PixelBuffer<IntBuffer> replacement = new PixelBuffer<>(current.width(), current.height(),
@@ -914,10 +1067,29 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 获取opaque
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     private static int opaque(int color) {
         return color | 0xff000000;
     }
 
+    /**
+     * 复制OpaquePixels
+     *
+     * @param target 目标
+     * @param targetStride 目标Stride
+     * @param targetX 目标X
+     * @param targetY 目标Y
+     * @param source 来源
+     * @param sourceOffset 来源偏移量
+     * @param sourceStride 来源Stride
+     * @param width 宽度
+     * @param height 高度
+     */
     static void copyOpaquePixels(int[] target, int targetStride, int targetX, int targetY,
                                  int[] source, int sourceOffset, int sourceStride,
                                  int width, int height) {
@@ -930,6 +1102,14 @@ public final class FxRdpDisplay implements Display {
         }
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @param minimum 参数
+     * @param maximum 参数
+     * @return 处理结果
+     */
     private static int clamp(int value, int minimum, int maximum) {
         return Math.max(minimum, Math.min(maximum, value));
     }
@@ -974,6 +1154,11 @@ public final class FxRdpDisplay implements Display {
         return new WritableImage(cursorBuffer);
     }
 
+    /**
+     * 运行OnFx线程
+     *
+     * @param action 参数
+     */
     private static void runOnFxThread(Runnable action) {
         if (Platform.isFxApplicationThread()) {
             action.run();

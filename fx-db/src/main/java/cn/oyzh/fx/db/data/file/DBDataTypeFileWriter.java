@@ -15,7 +15,7 @@ import java.util.Objects;
  * {@code FileRecord}（按下标映射）不同，因此以泛型参数区分。</p>
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-10-14
  */
 public abstract class DBDataTypeFileWriter extends TypeFileWriter<Map<String, Object>> {
 

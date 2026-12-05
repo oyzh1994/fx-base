@@ -126,10 +126,6 @@ public final class XVideoExtension implements Extension {
     // Decoding
     // ------------------------------------------------------------------
 
-    /**
-     * Every Xv request, decoded here, in the layouts {@code Xvproto.h} gives: the library generates no
-     * module for this extension.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, X11Input in) throws IOException {
         int minor = minorOpcode & 0xFF;
@@ -276,6 +272,8 @@ public final class XVideoExtension implements Extension {
      * {@code BadPort}, this extension's own error: no adaptor means no port id can be valid, and a
      * client that names one is told which error is which - a core {@code BadValue} would send it
      * looking for a decoding mistake instead of a missing adaptor.
+     *
+     * @param port 端口
      */
     private ProtocolException badPort(int port) {
         return new ProtocolException((byte) (firstError() + BAD_PORT), port,

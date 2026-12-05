@@ -39,6 +39,11 @@ public enum ClientMessageType {
 
     final public int id;
 
+    /**
+     * 构造ClientMessageType实例
+     *
+     * @param id 标识
+     */
     ClientMessageType(int id) {
         this.id = id;
     }
@@ -46,6 +51,12 @@ public enum ClientMessageType {
     private static final ClientMessageType [] standardTypes =
             {SET_PIXEL_FORMAT, SET_ENCODINGS, FRAMEBUFFER_UPDATE_REQUEST, KEY_EVENT, POINTER_EVENT, CLIENT_CUT_TEXT};
 
+    /**
+     * 判断是否为Standard类型
+     *
+     * @param type 类型
+     * @return 是否满足条件
+     */
     public static boolean isStandardType(ClientMessageType type) {
         for (final ClientMessageType it : standardTypes) {
             if (it == type) {
@@ -55,6 +66,12 @@ public enum ClientMessageType {
         return false;
     }
 
+    /**
+     * 获取by标识
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static ClientMessageType byId(int id) {
 		for (ClientMessageType type : values()) {
 			if (type.id == id)

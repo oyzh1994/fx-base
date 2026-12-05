@@ -7,7 +7,7 @@ package cn.oyzh.fx.db;
  * 统一为「库 + 模式」双入参后，仅模式的重载需要据此把单个参数落到正确的层级。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-12-04
  */
 public enum DBScopeLevel {
 

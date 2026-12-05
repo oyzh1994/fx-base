@@ -48,6 +48,11 @@ class ResTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -55,6 +60,9 @@ class ResTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -62,7 +70,9 @@ class ResTest {
         }
     }
 
-    /** The version is the server's, and it is 1.2 - so the 1.2 requests below are available. */
+    /**
+     * The version is the server's, and it is 1.2 - so the 1.2 requests below are available.
+     */
     @Test
     void theVersionIsTheServers() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -92,7 +102,9 @@ class ResTest {
         }
     }
 
-    /** The counts are by resource type, and the types are named by atoms a client can resolve. */
+    /**
+     * The counts are by resource type, and the types are named by atoms a client can resolve.
+     */
     @Test
     void resourcesAreCountedByType() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -127,7 +139,9 @@ class ResTest {
         }
     }
 
-    /** The bytes a client's pixmaps hold, which is the store's own size and nothing else. */
+    /**
+     * The bytes a client's pixmaps hold, which is the store's own size and nothing else.
+     */
     @Test
     void pixmapBytesAreTheStoresSize() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -186,7 +200,9 @@ class ResTest {
         }
     }
 
-    /** A named resource's size: the store it holds, with the type it was reported under. */
+    /**
+     * A named resource's size: the store it holds, with the type it was reported under.
+     */
     @Test
     void aNamedResourcesSizeIsItsStore() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -215,6 +231,16 @@ class ResTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] queryVersion(RawXClient client, int opcode, int major, int minor)
             throws IOException {
         byte[] request = new byte[8];
@@ -228,6 +254,14 @@ class ResTest {
         return new int[]{RawXClient.readShort(reply, 8), RawXClient.readShort(reply, 10)};
     }
 
+    /**
+     * 查询Clients
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static List<int[]> queryClients(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[4];
         request[0] = (byte) opcode;
@@ -244,7 +278,13 @@ class ResTest {
         return clients;
     }
 
-    /** The resource counts, with each type's atom resolved to its name for the assertion. */
+    /**
+     * The resource counts, with each type's atom resolved to its name for the assertion.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param xid 参数
+     */
     private static List<Object[]> queryClientResources(RawXClient client, int opcode, int xid)
             throws IOException {
         byte[] request = new byte[8];
@@ -264,6 +304,15 @@ class ResTest {
         return types;
     }
 
+    /**
+     * 获取pixmap字节数组
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param xid 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] pixmapBytes(RawXClient client, int opcode, int xid) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -275,7 +324,14 @@ class ResTest {
         return new int[]{RawXClient.readInt(reply, 8), RawXClient.readInt(reply, 12)};
     }
 
-    /** Each row as {client, mask, values}. */
+    /**
+     * Each row as {client, mask, values}.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param named 参数
+     * @param mask 参数
+     */
     private static List<Object[]> queryClientIds(RawXClient client, int opcode, int named, int mask)
             throws IOException {
         byte[] request = new byte[16];
@@ -304,7 +360,15 @@ class ResTest {
         return rows;
     }
 
-    /** Each row as {resource, type, bytes, typeName, refCount, useCount}. */
+    /**
+     * Each row as {resource, type, bytes, typeName, refCount, useCount}.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param named 参数
+     * @param resource 参数
+     * @param type 类型
+     */
     private static Object[][] queryResourceBytes(RawXClient client, int opcode, int named,
                                                  int resource, int type) throws IOException {
         byte[] request = new byte[20];
@@ -330,11 +394,23 @@ class ResTest {
         return sizes;
     }
 
-    /** The atom a type name is interned under - the same atom the count reply reported. */
+    /**
+     * The atom a type name is interned under - the same atom the count reply reported.
+     *
+     * @param client 客户端
+     * @param name 名称
+     */
     private static int atomOf(RawXClient client, String name) throws IOException {
         return client.internAtom(name);
     }
 
+    /**
+     * 获取opcode
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int opcode(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("X-Resource");
         assertTrue(info[0] != 0, "the extension has to be advertised");

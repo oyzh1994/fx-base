@@ -31,6 +31,13 @@ public class PointerEventMessage implements ClientToServerMessage {
 	private final short x;
 	private final short y;
 
+	/**
+	 * 构造PointerEventMessage实例
+	 *
+	 * @param buttonMask buttonMask
+	 * @param x 参数
+	 * @param y 参数
+	 */
 	public PointerEventMessage(byte buttonMask, short x, short y) {
 		this.buttonMask = buttonMask;
 		this.x = x;

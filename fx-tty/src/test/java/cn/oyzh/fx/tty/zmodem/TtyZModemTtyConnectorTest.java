@@ -28,6 +28,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class TtyZModemTtyConnectorTest {
 
+    /**
+     * 执行detects前缀SplitAcrossReads处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 5000)
     public void detectsPrefixSplitAcrossReads() throws Exception {
         byte[] frame = {'*', '*', (byte) ZModemCharacter.ZDLE.value(), 'B', '0', '1'};
@@ -85,6 +90,11 @@ public class TtyZModemTtyConnectorTest {
         assertArrayEquals(frame, detectedFrame.get());
     }
 
+    /**
+     * 执行detects帧头信息DelayedAfter前缀处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 5000)
     public void detectsFrameHeaderDelayedAfterPrefix() throws Exception {
         byte[] frame = {'*', '*', (byte) ZModemCharacter.ZDLE.value(), 'B', '0', '0'};
@@ -121,6 +131,11 @@ public class TtyZModemTtyConnectorTest {
         assertArrayEquals(frame, detectedFrame.get());
     }
 
+    /**
+     * 执行ignores终端输入DuringTransfer处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 5000)
     public void ignoresTerminalInputDuringTransfer() throws Exception {
         byte[] frame = {'*', '*', (byte) ZModemCharacter.ZDLE.value(), 'B', '0', '1'};
@@ -199,6 +214,9 @@ public class TtyZModemTtyConnectorTest {
         assertEquals(null, readError.get());
     }
 
+    /**
+     * 关闭DelegatesToUnderlyingConnector
+     */
     @Test
     public void closeDelegatesToUnderlyingConnector() {
         AtomicBoolean closed = new AtomicBoolean(false);
@@ -233,6 +251,11 @@ public class TtyZModemTtyConnectorTest {
         assertTrue(closed.get());
     }
 
+    /**
+     * 执行rejectsNonInitZModemCandidateWithoutConsuming输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 5000)
     public void rejectsNonInitZModemCandidateWithoutConsumingOutput() throws Exception {
         byte[] candidate = {'*', '*', (byte) ZModemCharacter.ZDLE.value(), 'B', '0', '4'};
@@ -255,6 +278,11 @@ public class TtyZModemTtyConnectorTest {
         assertEquals(false, detected.get());
     }
 
+    /**
+     * 执行detectsOverlapping前缀AfterRejectedCandidate处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 5000)
     public void detectsOverlappingPrefixAfterRejectedCandidate() throws Exception {
         byte[] data = {'*', '*', (byte) ZModemCharacter.ZDLE.value(), 'X',
@@ -277,6 +305,11 @@ public class TtyZModemTtyConnectorTest {
         assertEquals("**" + (char) ZModemCharacter.ZDLE.value() + "X", received.toString());
     }
 
+    /**
+     * 执行emitsSingleAsteriskWithoutWaitingForAnother键处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 2000)
     public void emitsSingleAsteriskWithoutWaitingForAnotherKey() throws Exception {
         PipedInputStream input = new PipedInputStream(64);
@@ -309,6 +342,11 @@ public class TtyZModemTtyConnectorTest {
         }
     }
 
+    /**
+     * 执行emitsAsteriskRunWithoutWaitingForZModem头信息处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 2000)
     public void emitsAsteriskRunWithoutWaitingForZModemHeader() throws Exception {
         PipedInputStream input = new PipedInputStream(64);
@@ -341,10 +379,25 @@ public class TtyZModemTtyConnectorTest {
         }
     }
 
+    /**
+     * 获取connector
+     *
+     * @param data 数据
+     * @param detected 参数
+     * @return 处理结果
+     */
     private static TtyZModemTtyConnector connector(byte[] data, AtomicBoolean detected) {
         return connector(data, new AtomicReference<>(), detected);
     }
 
+    /**
+     * 获取connector
+     *
+     * @param data 数据
+     * @param detectedFrame detected帧
+     * @param detected 参数
+     * @return 处理结果
+     */
     private static TtyZModemTtyConnector connector(byte[] data, AtomicReference<byte[]> detectedFrame,
                                                    AtomicBoolean detected) {
         TtyStreamConnector source = new TtyStreamConnector(StandardCharsets.UTF_8) {
@@ -383,6 +436,12 @@ public class TtyZModemTtyConnectorTest {
         };
     }
 
+    /**
+     * 获取connector
+     *
+     * @param input 输入
+     * @return 处理结果
+     */
     private static TtyZModemTtyConnector connector(InputStream input) {
         TtyStreamConnector source = new TtyStreamConnector(StandardCharsets.UTF_8) {
             @Override
@@ -414,6 +473,11 @@ public class TtyZModemTtyConnectorTest {
         };
     }
 
+    /**
+     * 获取终端Stub
+     *
+     * @return 处理结果
+     */
     private static Terminal terminalStub() {
         return (Terminal) Proxy.newProxyInstance(Terminal.class.getClassLoader(), new Class[]{Terminal.class},
                 (proxy, method, args) -> {

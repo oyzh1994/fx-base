@@ -19,6 +19,12 @@ public class DBScopeBase implements DBScope{
      */
     private String schema;
 
+    /**
+     * 构造DBScopeBase实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBScopeBase(String dbName, String schema) {
         this.dbName = dbName;
         this.schema = schema;

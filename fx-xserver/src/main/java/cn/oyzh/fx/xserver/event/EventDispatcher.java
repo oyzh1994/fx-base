@@ -65,6 +65,11 @@ public final class EventDispatcher {
 
     private final XServer server;
 
+    /**
+     * 构造EventDispatcher实例
+     *
+     * @param server 服务端
+     */
     public EventDispatcher(XServer server) {
         this.server = server;
     }
@@ -79,10 +84,22 @@ public final class EventDispatcher {
      * @param y           y relative to {@code eventWindow}
      */
     public interface EventFactory {
+        /**
+         * 创建
+         *
+         * @param recipient 参数
+         * @param eventWindow 事件窗口
+         * @param child 子级
+         * @param x 参数
+         * @param y 参数
+         * @return 处理结果
+         */
         XEvent create(ClientConnection recipient, XWindow eventWindow, XWindow child, int x, int y);
     }
 
-    /** Milliseconds truncated to the 32 bit X timestamp. */
+    /**
+     * Milliseconds truncated to the 32 bit X timestamp.
+     */
     public int time() {
         return (int) (System.currentTimeMillis() & 0xFFFFFFFFL);
     }
@@ -97,6 +114,9 @@ public final class EventDispatcher {
      * a client with {@code XI_ButtonPress} selected gets one event per click even though it also
      * asked for {@code ButtonPressMask}, and a toolkit that handles both rails would otherwise
      * handle every click twice.
+     *
+     * @param client 客户端
+     * @param event 事件
      */
     public void send(ClientConnection client, XEvent event) {
         if (client == null || client.isClosed() || client.isShuttingDown()) {
@@ -131,6 +151,9 @@ public final class EventDispatcher {
      * Delivers to every client that selected {@code maskBit} on {@code window}: the owner plus
      * any client that registered interest through {@code ChangeWindowAttributes}.
      *
+     * @param window 窗口
+     * @param maskBit maskBit
+     * @param factory 工厂
      * @return the number of clients the event reached
      */
     public int deliverToWindow(XWindow window, int maskBit, EventFactory factory) {
@@ -168,7 +191,12 @@ public final class EventDispatcher {
         return delivered;
     }
 
-    /** Whether a client is in the window's core-selection list, so it is not told twice. */
+    /**
+     * Whether a client is in the window's core-selection list, so it is not told twice.
+     *
+     * @param window 窗口
+     * @param client 客户端
+     */
     private static boolean inOtherClients(XWindow window, ClientConnection client) {
         for (OtherClient other : window.otherClients()) {
             if (other.client == client) {
@@ -185,6 +213,10 @@ public final class EventDispatcher {
      * selected the core mask - that is the whole point of the extension - and the event it is handed
      * is the XI2 one, which {@link #send} substitutes on the way out. A toolkit that subscribes
      * through XI2 and nothing else is the ordinary case, not the exception.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param maskBit maskBit
      */
     private boolean interested(ClientConnection client, XWindow window, int maskBit) {
         if ((window.eventMaskFor(client) & maskBit) != 0) {
@@ -203,6 +235,7 @@ public final class EventDispatcher {
      * @param maskBit the event mask that makes a client interested
      * @param screenX pointer x in screen coordinates
      * @param screenY pointer y in screen coordinates
+     * @param factory 工厂
      */
     public int deliverPropagating(XWindow start, int maskBit, int screenX, int screenY,
                               EventFactory factory) {
@@ -245,6 +278,9 @@ public final class EventDispatcher {
      * inert, with every keystroke going somewhere else and no way to tell. Either end may be null -
      * the focus is nowhere - or a focus that follows the pointer, which is a state of its own and not
      * a window, and is reported against the windows the pointer is inside with a detail that says so.
+     *
+     * @param previous 前一个
+     * @param current 当前
      */
     public void deliverFocusChange(XWindow previous, XWindow current) {
         deliverFocusChange(previous, previous != null && previous.isRoot(), current,
@@ -261,6 +297,8 @@ public final class EventDispatcher {
      *     sends the pair there, and a client that grabbed to be told it has the keyboard is waiting
      *     for it: measured with {@code tools/FocusProbe}, {@code grabkey A} with the focus already on
      *     A reports {@code FocusOut A / FocusIn A}, both Nonlinear
+     * @param previous 前一个
+     * @param current 当前
      */
     public void deliverFocusChange(XWindow previous, XWindow current, byte mode, boolean force) {
         deliverFocusChange(previous, previous != null && previous.isRoot(), current,
@@ -281,6 +319,13 @@ public final class EventDispatcher {
      *
      * <p>Every event this sends was measured against Xvfb with {@code FocusProbe}, one sequence at a
      * time. The sequences are in {@code XkbTest}'s sibling {@code FocusProbeTest}, which pins them.
+     *
+     * @param previous 前一个
+     * @param previousFollowsPointer 前一个FollowsPointer
+     * @param current 当前
+     * @param currentFollowsPointer 当前FollowsPointer
+     * @param mode 模式
+     * @param force 参数
      */
     public void deliverFocusChange(XWindow previous, boolean previousFollowsPointer,
                                    XWindow current, boolean currentFollowsPointer,
@@ -385,7 +430,11 @@ public final class EventDispatcher {
         }
     }
 
-    /** The windows the pointer is inside, innermost first, or an empty list when it is on the root. */
+    /**
+     * The windows the pointer is inside, innermost first, or an empty list when it is on the root.
+     *
+     * @param underPointer underPointer
+     */
     private java.util.List<XWindow> pointerChain(XWindow underPointer) {
         java.util.List<XWindow> chain = new java.util.ArrayList<>();
         for (XWindow w = underPointer; w != null; w = w.parent()) {
@@ -401,6 +450,10 @@ public final class EventDispatcher {
      * inside it - which is why a change away from either reports the whole chain. For an ordinary
      * window it is the windows really inside it, and not the window itself: the focus moving from a
      * window to its child does not tell the parent's subtree that the focus left.
+     *
+     * @param focus 参数
+     * @param followsPointer followsPointer
+     * @param window 窗口
      */
     private boolean pointerLeft(XWindow focus, boolean followsPointer, XWindow window) {
         if (focus == null) {
@@ -424,6 +477,11 @@ public final class EventDispatcher {
      * does not. The window itself counts as inside the incoming focus unless it is the pointer's own
      * window, which is what the second half of that comparison is: measured with
      * {@code "focus root" "focus A"} and with {@code "focus A" "warp 150 150" "focus C"}.
+     *
+     * @param focus 参数
+     * @param followsPointer followsPointer
+     * @param underPointer underPointer
+     * @param window 窗口
      */
     private boolean pointerStillIn(XWindow focus, boolean followsPointer, XWindow underPointer,
                                    XWindow window) {
@@ -438,7 +496,13 @@ public final class EventDispatcher {
         return focus.isAncestorOf(window) && !(window == focus && focus == underPointer);
     }
 
-    /** Whether the incoming focus reports a window of the pointer's chain as having it. */
+    /**
+     * Whether the incoming focus reports a window of the pointer's chain as having it.
+     *
+     * @param focus 参数
+     * @param followsPointer followsPointer
+     * @param window 窗口
+     */
     private boolean pointerArrived(XWindow focus, boolean followsPointer, XWindow window) {
         if (focus == null) {
             return false;
@@ -453,6 +517,9 @@ public final class EventDispatcher {
      * The detail for a window on the chain between the two focus windows: a plain virtual ancestor
      * when the window on the other end is one of its descendants, and a nonlinear one otherwise -
      * measured against a reference server, which relates the two ends rather than only the window.
+     *
+     * @param window 窗口
+     * @param other 参数
      */
     private byte virtualDetail(XWindow window, XWindow other) {
         return other != null && other.isAncestorOf(window)
@@ -466,6 +533,9 @@ public final class EventDispatcher {
      *
      * <p>A change to or from None has nothing to relate to, and reports Nonlinear - measured rather
      * than assumed: a reference server sends exactly that.
+     *
+     * @param window 窗口
+     * @param other 参数
      */
     private byte focusDetail(XWindow window, XWindow other) {
         if (window == other) {
@@ -484,6 +554,9 @@ public final class EventDispatcher {
      * and neither propagates here, because {@code FOCUS_CHANGE} is not in {@link EventMasks#PROPAGATE}.
      *
      * @param mode what a grab did to the change, or {@code NotifyNormal} - see the mode constants
+     * @param window 窗口
+     * @param gained 参数
+     * @param detail 参数
      */
     private void deliverFocusWindow(XWindow window, boolean gained, byte detail, byte mode) {
         deliverToWindow(window, EventMasks.FOCUS_CHANGE, (client, w, child, x, y) -> {
@@ -512,6 +585,11 @@ public final class EventDispatcher {
      * Sends an event both to the window itself (for clients selecting {@code ownMaskBit}) and to
      * its parent (for clients selecting {@code parentMaskBit}), which is how structure changes are
      * reported.
+     *
+     * @param window 窗口
+     * @param ownMaskBit ownMaskBit
+     * @param parentMaskBit 父级MaskBit
+     * @param factory 工厂
      */
     public void sendStructureNotify(XWindow window, int ownMaskBit, int parentMaskBit,
                                     EventFactory factory) {
@@ -537,6 +615,13 @@ public final class EventDispatcher {
      * the *other* window to the event window, which is what toolkits rely on: moving from a window
      * into its child reports {@code NotifyInferior} on the parent and {@code NotifyAncestor} on the
      * child.
+     *
+     * @param previous 前一个
+     * @param current 当前
+     * @param screenX screenX
+     * @param screenY screenY
+     * @param rootX 根X
+     * @param rootY 根Y
      */
     public void deliverCrossing(XWindow previous, XWindow current, int screenX, int screenY,
                                 int rootX, int rootY) {
@@ -552,6 +637,12 @@ public final class EventDispatcher {
      *     and - the reason this matters - the window the pointer really left still has to hear about
      *     it, or a toolkit that tracks the pointer by crossing events never learns which of its own
      *     windows the pointer moved to.
+     * @param previous 前一个
+     * @param current 当前
+     * @param screenX screenX
+     * @param screenY screenY
+     * @param rootX 根X
+     * @param rootY 根Y
      */
     public void deliverCrossing(XWindow previous, XWindow current, int screenX, int screenY,
                                 int rootX, int rootY, XWindow inside) {
@@ -559,8 +650,16 @@ public final class EventDispatcher {
     }
 
     /**
+     *
      * @param detailGrab the window a grab is held on, whose crossings with the outside are reported
      *     as moves inside the grabbing client's own tree; null when no such grab is held
+     * @param previous 前一个
+     * @param current 当前
+     * @param screenX screenX
+     * @param screenY screenY
+     * @param rootX 根X
+     * @param rootY 根Y
+     * @param inside 参数
      */
     public void deliverCrossing(XWindow previous, XWindow current, int screenX, int screenY,
                                 int rootX, int rootY, XWindow inside, XWindow detailGrab) {
@@ -619,6 +718,10 @@ public final class EventDispatcher {
      * it is sent here and not there. The detail is the ordinary lattice: the window on the other side
      * of the change is what the event says, so a pointer leaving a child for the window holding it is
      * `Ancestor` in both directions.
+     *
+     * @param pointerWindow pointer窗口
+     * @param grabWindow grab窗口
+     * @param mode 模式
      */
     public void deliverGrabCrossing(XWindow pointerWindow, XWindow grabWindow, byte mode) {
         if (pointerWindow == null || grabWindow == null || pointerWindow == grabWindow) {
@@ -637,6 +740,21 @@ public final class EventDispatcher {
                 state, null, mode);
     }
 
+    /**
+     * 执行deliverCrossing窗口处理
+     *
+     * @param window 窗口
+     * @param enter 参数
+     * @param detail 参数
+     * @param time 时间
+     * @param screenX screenX
+     * @param screenY screenY
+     * @param rootX 根X
+     * @param rootY 根Y
+     * @param state 状态
+     * @param inside 参数
+     * @param mode 模式
+     */
     private void deliverCrossingWindow(XWindow window, boolean enter, byte detail, int time,
                                        int screenX, int screenY, int rootX, int rootY, int state,
                                        XWindow inside, byte mode) {
@@ -740,6 +858,10 @@ public final class EventDispatcher {
      * window and a window outside it is reported as a move inside the grabbing client's tree -
      * {@code NotifyAncestor} - rather than {@code NotifyNonlinear}, which is what the reference
      * server was measured sending for the same gesture.
+     *
+     * @param window 窗口
+     * @param other 参数
+     * @param inside 参数
      */
     private byte crossingDetail(XWindow window, XWindow other, XWindow inside) {
         if (inside != null && (other == inside || window == inside)) {
@@ -748,7 +870,12 @@ public final class EventDispatcher {
         return crossingDetail(window, other);
     }
 
-    /** How the pointer moved between two windows, for the {@code detail} of a crossing. */
+    /**
+     * How the pointer moved between two windows, for the {@code detail} of a crossing.
+     *
+     * @param window 窗口
+     * @param other 参数
+     */
     private byte crossingDetail(XWindow window, XWindow other) {
         if (other == null) {
             return NOTIFY_NONLINEAR;
@@ -762,7 +889,12 @@ public final class EventDispatcher {
         return NOTIFY_NONLINEAR;
     }
 
-    /** The deepest window that is an ancestor of both, or null when they are unrelated. */
+    /**
+     * The deepest window that is an ancestor of both, or null when they are unrelated.
+     *
+     * @param a 
+     * @param b 参数
+     */
     public static XWindow commonAncestor(XWindow a, XWindow b) {
         for (XWindow window = a; window != null; window = window.parent()) {
             if (b != null && window.isAncestorOf(b)) {

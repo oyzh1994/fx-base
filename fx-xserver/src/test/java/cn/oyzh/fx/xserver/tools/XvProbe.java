@@ -58,6 +58,12 @@ public final class XvProbe {
             "Atom", "Cursor", "Font", "Match", "Drawable", "Access", "Alloc", "Colormap", "GContext",
             "IDChoice", "Name", "Length", "Implementation"};
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: XvProbe <host> <port>");
@@ -152,6 +158,11 @@ public final class XvProbe {
      * Sends one request and answers what came back, which for a port request with no port is an
      * error: {@code BadPort} is the extension's own (at its error base), and a *core* error would
      * say something different about the same request.
+     *
+     * @param client 客户端
+     * @param info 信息
+     * @param name 名称
+     * @param request 请求
      */
     private static void attempt(RawXClient client, int[] info, String name, byte[] request)
             throws Exception {
@@ -182,6 +193,13 @@ public final class XvProbe {
                 + (type == 1 ? "a reply" : "a message of type " + type) + ")");
     }
 
+    /**
+     * 获取grab端口
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @return 结果集合
+     */
     private static byte[] grabPort(int opcode, int port) {
         byte[] request = header(opcode, GRAB_PORT, 3);
         RawXClient.writeIntAt(request, 4, port);
@@ -189,6 +207,14 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 停止Video
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param drawable 参数
+     * @return 结果集合
+     */
     private static byte[] stopVideo(int opcode, int port, int drawable) {
         byte[] request = header(opcode, STOP_VIDEO, 3);
         RawXClient.writeIntAt(request, 4, port);
@@ -196,7 +222,16 @@ public final class XvProbe {
         return request;
     }
 
-    /** PutVideo, PutStill, GetVideo and GetStill share one shape: a port, a drawable and a rect. */
+    /**
+     * PutVideo, PutStill, GetVideo and GetStill share one shape: a port, a drawable and a rect.
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param port 端口
+     * @param client 客户端
+     * @param drawable 参数
+     * @param gc 参数
+     */
     private static byte[] put(int opcode, int minor, int port, RawXClient client, int drawable,
                               int gc) {
         byte[] request = header(opcode, minor, 8);
@@ -214,6 +249,13 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 查询Best大小
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @return 结果集合
+     */
     private static byte[] queryBestSize(int opcode, int port) {
         byte[] request = header(opcode, QUERY_BEST_SIZE, 5);
         RawXClient.writeIntAt(request, 4, port);
@@ -225,6 +267,13 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 设置端口属性
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @return 结果集合
+     */
     private static byte[] setPortAttribute(int opcode, int port) {
         byte[] request = header(opcode, SET_PORT_ATTRIBUTE, 4);
         RawXClient.writeIntAt(request, 4, port);
@@ -233,6 +282,13 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 获取端口属性
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @return 获取到的端口属性
+     */
     private static byte[] getPortAttribute(int opcode, int port) {
         byte[] request = header(opcode, GET_PORT_ATTRIBUTE, 3);
         RawXClient.writeIntAt(request, 4, port);
@@ -240,6 +296,16 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 放入图片
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param client 客户端
+     * @param drawable 参数
+     * @param gc 参数
+     * @return 结果集合
+     */
     private static byte[] putImage(int opcode, int port, RawXClient client, int drawable, int gc) {
         byte[] request = header(opcode, PUT_IMAGE, 10);
         RawXClient.writeIntAt(request, 4, port);
@@ -251,6 +317,16 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 获取shmPut图片
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param client 客户端
+     * @param drawable 参数
+     * @param gc 参数
+     * @return 结果集合
+     */
     private static byte[] shmPutImage(int opcode, int port, RawXClient client, int drawable, int gc) {
         byte[] request = header(opcode, SHM_PUT_IMAGE, 13);
         RawXClient.writeIntAt(request, 4, port);
@@ -268,6 +344,14 @@ public final class XvProbe {
     // Requests
     // ------------------------------------------------------------------
 
+    /**
+     * 获取头信息
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @return 结果集合
+     */
     private static byte[] header(int opcode, int minor, int units) {
         byte[] request = new byte[units * 4];
         request[0] = (byte) opcode;
@@ -276,12 +360,31 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 获取请求
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] request(int opcode, int minor, int units, int value) {
         byte[] request = header(opcode, minor, units);
         RawXClient.writeIntAt(request, 4, value);
         return request;
     }
 
+    /**
+     * 查询图片属性
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param id 标识
+     * @param width 宽度
+     * @param height 高度
+     * @return 结果集合
+     */
     private static byte[] queryImageAttributes(int opcode, int port, int id, int width, int height) {
         byte[] request = header(opcode, QUERY_IMAGE_ATTRIBUTES, 4);
         RawXClient.writeIntAt(request, 4, port);
@@ -291,6 +394,14 @@ public final class XvProbe {
         return request;
     }
 
+    /**
+     * 获取atom名称
+     *
+     * @param client 客户端
+     * @param index 索引
+     * @param reply 参数
+     * @return 结果字符串
+     */
     private static String atomName(RawXClient client, int index, byte[] reply) {
         // The names are all in one block after the fixed part; the probe prints the block once.
         int bytes = RawXClient.readInt(reply, 12);

@@ -9,15 +9,31 @@ public final class RdpRedirectionException extends RdesktopException {
 
     private final RdpRedirectionInfo redirection;
 
+    /**
+     * 构造RdpRedirectionException实例
+     *
+     * @param redirection 参数
+     */
     public RdpRedirectionException(RdpRedirectionInfo redirection) {
         super(buildMessage(redirection));
         this.redirection = redirection;
     }
 
+    /**
+     * 获取Redirection
+     *
+     * @return 获取到的Redirection
+     */
     public RdpRedirectionInfo getRedirection() {
         return redirection;
     }
 
+    /**
+     * 构建消息
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String buildMessage(RdpRedirectionInfo value) {
         String target = value.getTargetFqdn();
         if (target == null || target.isBlank()) target = value.getTargetNetAddress();

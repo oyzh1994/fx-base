@@ -25,11 +25,23 @@ final class RdstlsClient {
     private final State state;
     private final com.tangluobo.rdp4j.layers.Transport transport;
 
+    /**
+     * 构造RdstlsClient实例
+     *
+     * @param state 状态
+     * @param transport 参数
+     */
     RdstlsClient(State state, Transport transport) {
         this.state = state;
         this.transport = transport;
     }
 
+    /**
+     * 启动
+     *
+     * @throws IOException 异常
+     * @throws RdesktopException 异常
+     */
     void start() throws IOException, RdesktopException {
         RdstlsCredentials credentials = state.getOptions().getRdstlsCredentials();
         if (credentials == null) {
@@ -80,6 +92,13 @@ final class RdstlsClient {
         JulLog.info("RDSTLS v1 redirected-session authentication completed");
     }
 
+    /**
+     * 构建密码请求
+     *
+     * @param credentials 参数
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     private byte[] buildPasswordRequest(RdstlsCredentials credentials)
             throws RdesktopException {
         ByteArrayOutputStream out = new ByteArrayOutputStream(512);
@@ -93,12 +112,28 @@ final class RdstlsClient {
         return out.toByteArray();
     }
 
+    /**
+     * 写入Unicode
+     *
+     * @param out 参数
+     * @param value 值
+     * @param field 字段
+     * @throws RdesktopException 异常
+     */
     private static void writeUnicode(ByteArrayOutputStream out, String value, String field)
             throws RdesktopException {
         byte[] text = (value + '\0').getBytes(StandardCharsets.UTF_16LE);
         writeData(out, text, field);
     }
 
+    /**
+     * 写入数据
+     *
+     * @param out 参数
+     * @param value 值
+     * @param field 字段
+     * @throws RdesktopException 异常
+     */
     private static void writeData(ByteArrayOutputStream out, byte[] value, String field)
             throws RdesktopException {
         byte[] data = value == null ? new byte[0] : value;
@@ -109,15 +144,35 @@ final class RdstlsClient {
         out.writeBytes(data);
     }
 
+    /**
+     * 写入U16
+     *
+     * @param out 参数
+     * @param value 值
+     */
     private static void writeU16(ByteArrayOutputStream out, int value) {
         out.write(value & 0xff);
         out.write((value >>> 8) & 0xff);
     }
 
+    /**
+     * 获取u16
+     *
+     * @param value 值
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int u16(byte[] value, int offset) {
         return (value[offset] & 0xff) | ((value[offset + 1] & 0xff) << 8);
     }
 
+    /**
+     * 获取u32
+     *
+     * @param value 值
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long u32(byte[] value, int offset) {
         return Integer.toUnsignedLong((value[offset] & 0xff)
                 | ((value[offset + 1] & 0xff) << 8)
@@ -125,6 +180,12 @@ final class RdstlsClient {
                 | ((value[offset + 3] & 0xff) << 24));
     }
 
+    /**
+     * 获取结果Description
+     *
+     * @param resultCode 结果代码
+     * @return 结果字符串
+     */
     private static String resultDescription(long resultCode) {
         return switch ((int) resultCode) {
             case 0x00000005 -> "访问被拒绝(0x00000005)";

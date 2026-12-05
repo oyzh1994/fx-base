@@ -34,6 +34,15 @@ public class FramebufferUpdateRequestMessage implements ClientToServerMessage {
 	private final int y;
 	private final int x;
 
+	/**
+	 * 构造FramebufferUpdateRequestMessage实例
+	 *
+	 * @param x 参数
+	 * @param y 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param incremental 参数
+	 */
 	public FramebufferUpdateRequestMessage(int x, int y, int width,
 			int height, boolean incremental) {
 		this.x = x;

@@ -98,6 +98,12 @@ public final class RecordProbe {
     private static int recorderBase;
     private static int actorBase;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: RecordProbe <host> <port> [--element-headers] [--free-enabled]"
@@ -164,6 +170,15 @@ public final class RecordProbe {
      * deliberate twice over: a recording of every client also carries whatever else is on the display
      * (x11vnc's own polling, on the reference), and a client this probe did not start is a client whose
      * traffic is not the same twice.
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param opcode 参数
+     * @param firstError first错误
+     * @param header 头信息
+     * @param freeWhileEnabled freeWhileEnabled
+     * @param range 范围
+     * @param input 输入
      */
     private static void streamOnItsOwn(String host, int port, int opcode, int firstError, int header,
                                        boolean freeWhileEnabled, byte[] range, boolean input)
@@ -182,7 +197,12 @@ public final class RecordProbe {
     // The request surface
     // ------------------------------------------------------------------
 
-    /** The version pairs a client asks for: the reply's rule is per-extension, so ask three. */
+    /**
+     * The version pairs a client asks for: the reply's rule is per-extension, so ask three.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     */
     private static void queryVersions(RawXClient client, int opcode) throws Exception {
         for (int[] asked : new int[][]{{1, 13}, {1, 0}, {2, 0}}) {
             byte[] request = header(opcode, QUERY_VERSION, 2);
@@ -200,6 +220,11 @@ public final class RecordProbe {
      * the code is printed as an offset from the extension's error base, because the base is the
      * opcode the server assigned and a raw code would differ between two servers for that reason
      * alone.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param context 上下文
+     * @param firstError first错误
      */
     private static void refusal(RawXClient client, int opcode, int context, int firstError)
             throws Exception {
@@ -216,6 +241,13 @@ public final class RecordProbe {
      * A context created, read back, added to and removed from - the request surface, on one
      * connection, with a keeper connection open so that the client a spec resolves to can be looked
      * for by name rather than counted.
+     *
+     * @param client 客户端
+     * @param host 主机
+     * @param port 端口
+     * @param opcode 参数
+     * @param context 上下文
+     * @param firstError first错误
      */
     private static void context(RawXClient client, String host, int port, int opcode, int context,
                                 int firstError) throws Exception {
@@ -246,7 +278,15 @@ public final class RecordProbe {
         }
     }
 
-    /** Reads a context back: what it holds is the client's own request echoed, so it is comparable. */
+    /**
+     * Reads a context back: what it holds is the client's own request echoed, so it is comparable.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param context 上下文
+     * @param firstError first错误
+     * @param keeperBase keeperBase
+     */
     private static String describe(RawXClient client, int opcode, int context, int firstError,
                                    int keeperBase) throws Exception {
         client.sendRequest(getContext(opcode, context));
@@ -257,7 +297,12 @@ public final class RecordProbe {
         }
     }
 
-    /** One 24 byte range, printed as the client sent it - this is the encoding being pinned. */
+    /**
+     * One 24 byte range, printed as the client sent it - this is the encoding being pinned.
+     *
+     * @param bytes 字节数组
+     * @param at 位置
+     */
     private static String describeRange(byte[] bytes, int at) {
         return "coreReq=" + u(bytes[at]) + ".." + u(bytes[at + 1])
                 + " coreRep=" + u(bytes[at + 2]) + ".." + u(bytes[at + 3])
@@ -288,6 +333,9 @@ public final class RecordProbe {
      * <p>A fourth variant was measured and is deliberately not compared: {@code [current,future]}
      * resolves to seven specs on a reference while {@code [all]} - the same set - resolves to eight,
      * and no rule makes those two agree. What is compared is the four cases a reader can reason about.
+     *
+     * @param host 主机
+     * @param port 端口
      */
     private static void clientSpecs(String host, int port) throws Exception {
         // A keeper connection, so that "the clients that are here now" is a set this probe controls:
@@ -310,6 +358,12 @@ public final class RecordProbe {
         }
     }
 
+    /**
+     * 获取名称
+     *
+     * @param spec 参数
+     * @return 结果字符串
+     */
     private static String name(int spec) {
         return switch (spec) {
             case CURRENT_CLIENTS -> "current";
@@ -319,6 +373,18 @@ public final class RecordProbe {
         };
     }
 
+    /**
+     * 执行try创建处理
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param what 参数
+     * @param clients 参数
+     * @param ranges 参数
+     * @param header 头信息
+     * @param keeperBase keeperBase
+     * @throws Exception 异常
+     */
     private static void tryCreate(String host, int port, String what, int[] clients,
                                   byte[][] ranges, int header, int keeperBase) throws Exception {
         try (RawXClient client = RawXClient.connect(host, port)) {
@@ -342,6 +408,9 @@ public final class RecordProbe {
      * now in it, is the literal 2 that stands for a client that has not arrived - because the ids
      * themselves and the number of specs are the display's, not the extension's. The ranges are the
      * client's own bytes echoed back, so those are printed in full for the specs that are looked for.
+     *
+     * @param reply 参数
+     * @param keeperBase keeperBase
      */
     private static String describe(byte[] reply, int keeperBase) {
         int enabled = reply[1] & 0xFF;
@@ -382,6 +451,11 @@ public final class RecordProbe {
      * role mapping turns into a run of unrelated differences (measured 2026-09-28: the same run
      * reported identical and then different, with the datums themselves byte for byte alike). What
      * the probe compares is which client a spec names, so that is what it prints.
+     *
+     * @param resource 参数
+     * @param reply 参数
+     * @param at 位置
+     * @param ranges 参数
      */
     private static String specs(int resource, byte[] reply, int at, int ranges) {
         String which = resource == FUTURE_CLIENTS ? "future" : "keeper";
@@ -399,6 +473,15 @@ public final class RecordProbe {
      * <p>The gesture is made from a second connection, because that is the whole point of the
      * extension: a client recording *another* client. It connects after the context is enabled, so
      * its arrival is a datum of its own, and it closes at the end so its departure is one too.
+     *
+     * @param rec 参数
+     * @param host 主机
+     * @param port 端口
+     * @param opcode 参数
+     * @param context 上下文
+     * @param firstError first错误
+     * @param freeWhileEnabled freeWhileEnabled
+     * @param input 输入
      */
     private static void stream(RawXClient rec, String host, int port, int opcode, int context,
                                int firstError, boolean freeWhileEnabled, boolean input)
@@ -477,6 +560,9 @@ public final class RecordProbe {
      * rather than the timeout - and a {@code DisableContext} has nothing else to read, which is why a
      * probe that waits for the clock instead ends up with a reply left over that poisons every read
      * after it.
+     *
+     * @param rec 参数
+     * @param index 索引
      */
     private static boolean readDatum(RawXClient rec, int index) throws Exception {
         byte[] header;
@@ -524,6 +610,8 @@ public final class RecordProbe {
      * <p>The base is the server's to choose and differs between two servers by construction; what a
      * comparison needs is *which* of the probe's connections it names. A client-started element is
      * what tells the probe the recorded client's base, so it is recorded here as it goes past.
+     *
+     * @param base 参数
      */
     private static String whichClient(int base) {
         if (base == 0) {
@@ -551,6 +639,9 @@ public final class RecordProbe {
      * recorder's own protocol layer does. So the only way to name the items is to parse them, and a
      * parse that consumes the batch exactly is also the proof that the stamps are the width they were
      * assumed to be.
+     *
+     * @param category 参数
+     * @param data 数据
      */
     private static String describeData(int category, byte[] data) {
         if (category == 2) {
@@ -614,6 +705,8 @@ public final class RecordProbe {
      * {@code FromServer} datum holds replies, errors and delivered events, never requests. Without
      * that, byte {@code 0x01} is both {@code CreateWindow}'s opcode and a reply's type and nothing in
      * the bytes themselves says which.
+     *
+     * @param category 参数
      */
     private static int[][] attemptsFor(int category) {
         if (category == 1) {
@@ -627,6 +720,10 @@ public final class RecordProbe {
     /**
      * Parses a datum's payload as a batch of stamped items, or {@code null} if {@code stamps} bytes of
      * stamp per item does not consume it exactly.
+     *
+     * @param data 数据
+     * @param stamps 参数
+     * @param kind 参数
      */
     private static String parseBatch(byte[] data, int stamps, int kind) {
         StringBuilder text = new StringBuilder();
@@ -661,6 +758,10 @@ public final class RecordProbe {
      * <p>A recorded item is one of: an error (32 bytes, no length field), a reply or a generic event
      * (32 bytes plus the length field's units), a core event (32 bytes) or a request (its length field's
      * units, which count the request's own four bytes).
+     *
+     * @param data 数据
+     * @param at 位置
+     * @param kind 参数
      */
     private static int itemLength(byte[] data, int at, int kind) {
         if (at + 8 > data.length) {
@@ -685,6 +786,14 @@ public final class RecordProbe {
         return 32;
     }
 
+    /**
+     * 获取名称Item
+     *
+     * @param data 数据
+     * @param at 位置
+     * @param kind 参数
+     * @return 结果字符串
+     */
     private static String nameItem(byte[] data, int at, int kind) {
         int first = data[at] & 0xFF;
         if (kind == REQUEST) {
@@ -706,7 +815,11 @@ public final class RecordProbe {
         return "event " + eventName(first, data, at);
     }
 
-    /** The core requests the actor sends, by name, so the diff compares decisions rather than numbers. */
+    /**
+     * The core requests the actor sends, by name, so the diff compares decisions rather than numbers.
+     *
+     * @param opcode 参数
+     */
     private static String coreRequestName(int opcode) {
         return switch (opcode) {
             case 1 -> "CreateWindow";
@@ -730,6 +843,10 @@ public final class RecordProbe {
      * <p>The window ids inside them are left out: they are the actor's own ids out of the range its
      * server handed it, and they differ between two servers by construction. What is compared is
      * *which* event arrived and in what order.
+     *
+     * @param type 类型
+     * @param data 数据
+     * @param at 位置
      */
     private static String eventName(int type, byte[] data, int at) {
         int detail = at + 1 < data.length ? data[at + 1] & 0xFF : -1;
@@ -770,6 +887,13 @@ public final class RecordProbe {
         private volatile String outcome = "did not run";
         private volatile String failure;
 
+        /**
+         * 构造Actor实例
+         *
+         * @param host 主机
+         * @param port 端口
+         * @param input 输入
+         */
         Actor(String host, int port, boolean input) {
             this.host = host;
             this.port = port;
@@ -810,6 +934,14 @@ public final class RecordProbe {
     // Requests
     // ------------------------------------------------------------------
 
+    /**
+     * 获取头信息
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @return 结果集合
+     */
     private static byte[] header(int opcode, int minor, int units) {
         byte[] request = new byte[units * 4];
         request[0] = (byte) opcode;
@@ -818,21 +950,57 @@ public final class RecordProbe {
         return request;
     }
 
+    /**
+     * 获取头信息
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @param context 上下文
+     * @return 结果集合
+     */
     private static byte[] header(int opcode, int minor, int units, int context) {
         byte[] request = header(opcode, minor, units);
         RawXClient.writeIntAt(request, 4, context);
         return request;
     }
 
+    /**
+     * 获取上下文
+     *
+     * @param opcode 参数
+     * @param context 上下文
+     * @return 获取到的上下文
+     */
     private static byte[] getContext(int opcode, int context) {
         return header(opcode, GET_CONTEXT, 2, context);
     }
 
+    /**
+     * 创建上下文
+     *
+     * @param opcode 参数
+     * @param context 上下文
+     * @param elementHeader 元素头信息
+     * @param clients 参数
+     * @param ranges 参数
+     * @return 结果集合
+     */
     private static byte[] createContext(int opcode, int context, int elementHeader, int[] clients,
                                         byte[][] ranges) {
         return withClients(opcode, CREATE_CONTEXT, context, elementHeader, clients, ranges);
     }
 
+    /**
+     * 注册Clients
+     *
+     * @param opcode 参数
+     * @param context 上下文
+     * @param elementHeader 元素头信息
+     * @param clients 参数
+     * @param ranges 参数
+     * @return 结果集合
+     */
     private static byte[] registerClients(int opcode, int context, int elementHeader, int[] clients,
                                           byte[][] ranges) {
         return withClients(opcode, REGISTER_CLIENTS, context, elementHeader, clients, ranges);
@@ -841,6 +1009,13 @@ public final class RecordProbe {
     /**
      * The two requests that name clients and ranges, which have one layout between them: the context
      * and the element header, the counts, then every client spec and then every 24 byte range.
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param context 上下文
+     * @param elementHeader 元素头信息
+     * @param clients 参数
+     * @param ranges 参数
      */
     private static byte[] withClients(int opcode, int minor, int context, int elementHeader,
                                       int[] clients, byte[][] ranges) {
@@ -861,6 +1036,14 @@ public final class RecordProbe {
         return request;
     }
 
+    /**
+     * 注销Clients
+     *
+     * @param opcode 参数
+     * @param context 上下文
+     * @param clients 参数
+     * @return 结果集合
+     */
     private static byte[] unregisterClients(int opcode, int context, int[] clients) {
         byte[] request = header(opcode, UNREGISTER_CLIENTS, 3 + clients.length, context);
         RawXClient.writeIntAt(request, 8, clients.length);
@@ -892,7 +1075,9 @@ public final class RecordProbe {
         return range;
     }
 
-    /** One core request - {@code MapWindow} - and the two client flags, and nothing else. */
+    /**
+     * One core request - {@code MapWindow} - and the two client flags, and nothing else.
+     */
     private static byte[] narrowRange() {
         byte[] range = new byte[24];
         core(range, 8, 8, 0, 0);
@@ -900,13 +1085,24 @@ public final class RecordProbe {
         return range;
     }
 
-    /** The same range with only delivered events in it, to be sure a spec is read and kept per spec. */
+    /**
+     * The same range with only delivered events in it, to be sure a spec is read and kept per spec.
+     */
     private static byte[] eventsOnly() {
         byte[] range = new byte[24];
         events(range, 2, 127, 0, 0);
         return range;
     }
 
+    /**
+     * 执行core处理
+     *
+     * @param range 范围
+     * @param reqFirst reqFirst
+     * @param reqLast reqLast
+     * @param repFirst repFirst
+     * @param repLast repLast
+     */
     private static void core(byte[] range, int reqFirst, int reqLast, int repFirst, int repLast) {
         range[0] = (byte) reqFirst;
         range[1] = (byte) reqLast;
@@ -914,7 +1110,16 @@ public final class RecordProbe {
         range[3] = (byte) repLast;
     }
 
-    /** One of the two extension bounds: at {@code at} is the major pair, then the minor pair. */
+    /**
+     * One of the two extension bounds: at {@code at} is the major pair, then the minor pair.
+     *
+     * @param range 范围
+     * @param at 位置
+     * @param majorFirst majorFirst
+     * @param majorLast majorLast
+     * @param minorFirst minorFirst
+     * @param minorLast minorLast
+     */
     private static void extension(byte[] range, int at, int majorFirst, int majorLast,
                                   int minorFirst, int minorLast) {
         range[at] = (byte) majorFirst;
@@ -923,6 +1128,15 @@ public final class RecordProbe {
         RawXClient.writeShortAt(range, at + 4, minorLast);
     }
 
+    /**
+     * 执行events处理
+     *
+     * @param range 范围
+     * @param first 参数
+     * @param last 参数
+     * @param deviceFirst deviceFirst
+     * @param deviceLast deviceLast
+     */
     private static void events(byte[] range, int first, int last, int deviceFirst, int deviceLast) {
         range[16] = (byte) first;
         range[17] = (byte) last;
@@ -930,12 +1144,25 @@ public final class RecordProbe {
         range[19] = (byte) deviceLast;
     }
 
+    /**
+     * 执行错误处理
+     *
+     * @param range 范围
+     * @param first 参数
+     * @param last 参数
+     */
     private static void errors(byte[] range, int first, int last) {
         range[20] = (byte) first;
         range[21] = (byte) last;
     }
 
-    /** The two one-byte flags for a client arriving and a client leaving. */
+    /**
+     * The two one-byte flags for a client arriving and a client leaving.
+     *
+     * @param range 范围
+     * @param started 参数
+     * @param died 参数
+     */
     private static void state(byte[] range, boolean started, boolean died) {
         range[22] = (byte) (started ? 1 : 0);
         range[23] = (byte) (died ? 1 : 0);
@@ -949,6 +1176,9 @@ public final class RecordProbe {
      * An extension's error named by its offset from the extension's own error base, since the base
      * is the opcode the server assigned: {@code BadContext} is error 0 everywhere, error 128 on one
      * server and 137 on the other.
+     *
+     * @param refused 参数
+     * @param firstError first错误
      */
     private static String readRefusalText(Exception refused, int firstError) {
         String message = refused.getMessage();
@@ -964,6 +1194,12 @@ public final class RecordProbe {
                         : "core error " + code);
     }
 
+    /**
+     * 获取hex
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String hex(byte[] bytes) {
         StringBuilder text = new StringBuilder();
         for (byte value : bytes) {
@@ -972,21 +1208,41 @@ public final class RecordProbe {
         return text.toString();
     }
 
-    /** The first {@code max} bytes, since one datum's payload is a whole client setup - 7 KB of hex. */
+    /**
+     * The first {@code max} bytes, since one datum's payload is a whole client setup - 7 KB of hex.
+     *
+     * @param bytes 字节数组
+     * @param max 最大值
+     */
     private static String hex(byte[] bytes, int max) {
         return bytes.length <= max ? hex(bytes)
                 : hex(java.util.Arrays.copyOf(bytes, max)) + "...(" + bytes.length + ")";
     }
 
-    /** Bytes {@code from}..{@code to} as hex, for a field that is a server's own value. */
+    /**
+     * Bytes {@code from}..{@code to} as hex, for a field that is a server's own value.
+     *
+     * @param bytes 字节数组
+     * @param from 参数
+     * @param to 参数
+     */
     private static String hex(byte[] bytes, int from, int to) {
         return "0x" + hex(java.util.Arrays.copyOfRange(bytes, from, to));
     }
 
+    /**
+     * 获取u
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int u(byte value) {
         return value & 0xFF;
     }
 
+    /**
+     * 构造RecordProbe实例
+     */
     private RecordProbe() {
     }
 }

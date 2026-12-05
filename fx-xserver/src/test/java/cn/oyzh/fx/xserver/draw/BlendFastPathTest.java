@@ -32,6 +32,9 @@ class BlendFastPathTest {
     private static final int SRC = 1;
     private static final int OVER = 3;
 
+    /**
+     * 执行MaskedOpaque来源BlendsSameWayInIntegers处理
+     */
     @Test
     void aMaskedOpaqueSourceBlendsTheSameWayInIntegers() {
         for (int op : new int[]{SRC, OVER}) {
@@ -51,6 +54,9 @@ class BlendFastPathTest {
         }
     }
 
+    /**
+     * 将MaskedOpaque来源OverTranslucentDestinationIsLeft转换为General路径
+     */
     @Test
     void aMaskedOpaqueSourceOverATranslucentDestinationIsLeftToTheGeneralPath() {
         // The fast path's Over case needs an opaque destination, and it says so rather than assuming
@@ -65,6 +71,9 @@ class BlendFastPathTest {
         }
     }
 
+    /**
+     * 将Translucent来源IsLeft转换为General路径
+     */
     @Test
     void aTranslucentSourceIsLeftToTheGeneralPath() {
         // An A8 mask and a *translucent* source is a different case, and the general path keeps it.
@@ -82,6 +91,9 @@ class BlendFastPathTest {
         }
     }
 
+    /**
+     * 执行randomPixelsAgree处理
+     */
     @Test
     void randomPixelsAgree() {
         Random random = new Random(20260925L);

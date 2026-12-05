@@ -51,22 +51,50 @@ public class Transport {
     OutputStream origOs;
     private BaudrateMeter baudrateMeter;
 
+    /**
+     * 构造Transport实例
+     *
+     * @param socket 参数
+     * @throws IOException 异常
+     */
     public Transport(Socket socket) throws IOException {
         this(new BufferedInputStream(socket.getInputStream()), new BufferedOutputStream(socket.getOutputStream()));
     }
 
+    /**
+     * 构造Transport实例
+     *
+     * @param is 参数
+     */
     public Transport(InputStream is) {
         this(is, null);
     }
 
+    /**
+     * 构造Transport实例
+     *
+     * @param os 参数
+     */
     public Transport(OutputStream os) {
         this(null, os);
     }
 
+    /**
+     * 构造Transport实例
+     *
+     * @param is 参数
+     * @param os 参数
+     */
     public Transport(InputStream is, OutputStream os) {
         init(is, os);
     }
 
+    /**
+     * 初始化
+     *
+     * @param is 参数
+     * @param os 参数
+     */
     void init(InputStream is, OutputStream os) {
         origIs = is;
         this.is = is != null ? new DataInputStream(is) : null;
@@ -74,15 +102,27 @@ public class Transport {
         this.os = os != null ? new DataOutputStream(os) : null;
     }
 
+    /**
+     * 构造Transport实例
+     */
     public Transport() {
         this(null, null);
     }
 
+    /**
+     * 释放
+     */
     void release() {
         origIs = is = null;
         origOs = os = null;
     }
 
+    /**
+     * 读取字节
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public byte readByte() throws TransportException {
         try {
             if (baudrateMeter != null) baudrateMeter.count(1);
@@ -95,18 +135,41 @@ public class Transport {
 
     }
 
+    /**
+     * 设置BaudrateMeter
+     *
+     * @param baudrateMeter baudrateMeter
+     */
     public void setBaudrateMeter(BaudrateMeter baudrateMeter) {
         this.baudrateMeter = baudrateMeter;
     }
 
+    /**
+     * 读取UInt8
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public int readUInt8() throws TransportException {
         return readByte() & 0x0ff;
     }
 
+    /**
+     * 读取UInt16
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public int readUInt16() throws TransportException {
         return readInt16() & 0x0ffff;
     }
 
+    /**
+     * 读取Int16
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public short readInt16() throws TransportException {
         try {
             if (baudrateMeter != null) baudrateMeter.count(2);
@@ -118,10 +181,22 @@ public class Transport {
         }
     }
 
+    /**
+     * 读取UInt32
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public long readUInt32() throws TransportException {
         return readInt32() & 0xffffffffL;
     }
 
+    /**
+     * 读取Int32
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public int readInt32() throws TransportException {
         try {
             if (baudrateMeter != null) baudrateMeter.count(4);
@@ -133,6 +208,12 @@ public class Transport {
         }
     }
 
+    /**
+     * 读取Int64
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public long readInt64() throws TransportException {
         try {
             if (baudrateMeter != null) baudrateMeter.count(8);
@@ -149,6 +230,7 @@ public class Transport {
      * Use this method only when sure no character accept ASCII will be read.
      * Use readBytes and character encoding conversion instead.
      *
+     * @param length 长度
      * @return String read
      */
     public String readString(int length) throws TransportException {
@@ -192,7 +274,7 @@ public class Transport {
      * Read @code{length} byte array
      * Create byte array with length of @code{length}, read @code{length} bytes and return the array
      *
-     * @param length
+     * @param length 长度
      * @return byte array which contains the data read
      * @throws TransportException
      */
@@ -204,6 +286,15 @@ public class Transport {
         }
     }
 
+    /**
+     * 读取字节数组
+     *
+     * @param b 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws TransportException 异常
+     */
     public byte[] readBytes(byte[] b, int offset, int length) throws TransportException {
         try {
             is.readFully(b, offset, length);
@@ -218,6 +309,12 @@ public class Transport {
         }
     }
 
+    /**
+     * 执行skip处理
+     *
+     * @param length 长度
+     * @throws TransportException 异常
+     */
     public void skip(int length) throws TransportException {
         try {
             int rest = length;
@@ -234,10 +331,21 @@ public class Transport {
         }
     }
 
+    /**
+     * 检查For输出Init
+     *
+     * @throws TransportException 异常
+     */
     private void checkForOutputInit() throws TransportException {
         if (null == os) throw new TransportException("Uninitialized writer");
     }
 
+    /**
+     * 获取flush
+     *
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport flush() throws TransportException {
         checkForOutputInit();
         try {
@@ -248,10 +356,24 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 写入字节
+     *
+     * @param b 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport writeByte(int b) throws TransportException {
         return write((byte) (b & 0xff));
     }
 
+    /**
+     * 写入
+     *
+     * @param b 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(byte b) throws TransportException {
         checkForOutputInit();
         try {
@@ -262,10 +384,24 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 写入Int16
+     *
+     * @param sh 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport writeInt16(int sh) throws TransportException {
         return write((short) (sh & 0xffff));
     }
 
+    /**
+     * 写入
+     *
+     * @param sh 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(short sh) throws TransportException {
         checkForOutputInit();
         try {
@@ -276,14 +412,35 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 写入Int32
+     *
+     * @param i 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport writeInt32(int i) throws TransportException {
         return write(i);
     }
 
+    /**
+     * 写入UInt32
+     *
+     * @param i 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport writeUInt32(long i) throws TransportException {
         return write((int) i & 0xffffffff);
     }
 
+    /**
+     * 写入Int64
+     *
+     * @param i 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport writeInt64(long i) throws TransportException {
         checkForOutputInit();
         try {
@@ -294,6 +451,13 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 写入
+     *
+     * @param i 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(int i) throws TransportException {
         checkForOutputInit();
         try {
@@ -304,14 +468,38 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 写入
+     *
+     * @param b 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(byte[] b) throws TransportException {
         return write(b, 0, b.length);
     }
 
+    /**
+     * 写入
+     *
+     * @param b 参数
+     * @param length 长度
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(byte[] b, int length) throws TransportException {
         return write(b, 0, length);
     }
 
+    /**
+     * 写入
+     *
+     * @param b 参数
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport write(byte[] b, int offset, int length) throws TransportException {
         checkForOutputInit();
         try {
@@ -322,10 +510,22 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 设置输出流To
+     *
+     * @param os 参数
+     */
     public void setOutputStreamTo(OutputStream os) {
         this.os = new DataOutputStream(os);
     }
 
+    /**
+     * 获取zero
+     *
+     * @param count 数量
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public Transport zero(int count) throws TransportException {
         while (count-- > 0) {
             writeByte(0);
@@ -333,6 +533,12 @@ public class Transport {
         return this;
     }
 
+    /**
+     * 获取字符串字节数组字符集
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private String stringWithBytesAndCharset(byte[] bytes) {
         String result;
         try {

@@ -17,10 +17,21 @@ public class ZMPacketOutputStream extends ObjectOutputStream<ZMPacket> {
 
     private final OutputStream os;
 
+    /**
+     * 构造ZMPacketOutputStream实例
+     *
+     * @param netOs netOs
+     */
     public ZMPacketOutputStream(OutputStream netOs) {
         os = netOs;
     }
 
+    /**
+     * 执行impl写入处理
+     *
+     * @param b 参数
+     * @throws IOException 异常
+     */
     public void implWrite(byte b) throws IOException {
         //System.out.printf("%02x",b);
         os.write(b);

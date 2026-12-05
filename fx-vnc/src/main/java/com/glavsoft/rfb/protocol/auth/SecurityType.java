@@ -38,10 +38,20 @@ public enum SecurityType {
 //	int VENCRYPT_AUTHENTICATION = 19;
 
 	private int id;
+	/**
+	 * 构造SecurityType实例
+	 *
+	 * @param id 标识
+	 */
 	private SecurityType(int id) {
 		this.id = id;
 	}
 
+	/**
+	 * 获取标识
+	 *
+	 * @return 获取到的标识
+	 */
 	public int getId() {
 		return id;
 	}

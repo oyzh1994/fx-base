@@ -98,34 +98,74 @@ public class DBConnConfig {
      */
     private int connectTimeout = 5;
 
+    /**
+     * 获取Driver标识
+     *
+     * @return 获取到的Driver标识
+     */
     public String getDriverId() {
         return driverId;
     }
 
+    /**
+     * 设置Driver标识
+     *
+     * @param driverId driver标识
+     */
     public void setDriverId(String driverId) {
         this.driverId = driverId;
     }
 
+    /**
+     * 获取Driver版本
+     *
+     * @return 获取到的Driver版本
+     */
     public String getDriverVersion() {
         return driverVersion;
     }
 
+    /**
+     * 设置Driver版本
+     *
+     * @param driverVersion driver版本
+     */
     public void setDriverVersion(String driverVersion) {
         this.driverVersion = driverVersion;
     }
 
+    /**
+     * 获取Driver来源
+     *
+     * @return 获取到的Driver来源
+     */
     public String getDriverSource() {
         return driverSource;
     }
 
+    /**
+     * 设置Driver来源
+     *
+     * @param driverSource driver来源
+     */
     public void setDriverSource(String driverSource) {
         this.driverSource = driverSource;
     }
 
+    /**
+     * 获取类型
+     *
+     * @return 获取到的类型
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 设置类型
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type;
     }

@@ -147,6 +147,11 @@ public class VChannels implements Iterable<VChannel> {
 		return MCS.MCS_GLOBAL_CHANNEL + 1 + c;
 	}
 
+	/**
+	 * 获取数值channels
+	 *
+	 * @return 处理结果
+	 */
 	public int num_channels() {
 		return num_channels;
 	}

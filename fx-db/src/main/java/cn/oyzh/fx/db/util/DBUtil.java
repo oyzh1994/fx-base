@@ -39,6 +39,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @since 2026-09-01
  */
 public class DBUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DBUtil() {
+    }
 
     /**
      * 是否开启打印元数据功能
@@ -415,6 +420,12 @@ public class DBUtil {
         return result.toString();
     }
 
+    /**
+     * 判断是否为SQLDialect
+     *
+     * @param dialect 参数
+     * @return 是否满足条件
+     */
     private static boolean isSqlDialect(DBDialect dialect) {
         return dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
@@ -639,6 +650,12 @@ public class DBUtil {
         return conditions.toString();
     }
 
+    /**
+     * 解析作用域
+     *
+     * @param scope 作用域
+     * @return 处理结果
+     */
     public static DBScope parseScope(String scope) {
         String[] arr = scope.split("\\.");
         if (arr.length == 0) {
@@ -676,6 +693,13 @@ public class DBUtil {
         };
     }
 
+    /**
+     * 获取作用域名称
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @return 结果字符串
+     */
     public static String scopeName(String dbName, String schema) {
         if (StringUtil.isBlank(dbName)) {
             return schema;

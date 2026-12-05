@@ -20,6 +20,14 @@ final class PtySession implements AutoCloseable {
     private final Consumer<PtySession> processOutputAvailable;
     private final Future<?> ioTask;
 
+    /**
+     * 构造PtySession实例
+     *
+     * @param terminalFactory 终端工厂
+     * @param initialColumns initialColumns
+     * @param initialRows initialRows
+     * @param processOutputAvailable process输出Available
+     */
     PtySession(TerminalFactory terminalFactory, int initialColumns, int initialRows, Consumer<PtySession> processOutputAvailable) {
         this.processOutputAvailable = processOutputAvailable;
         ioTask = IO.submit(() -> runProcess(terminalFactory, initialColumns, initialRows));
@@ -30,15 +38,29 @@ final class PtySession implements AutoCloseable {
         ioTask.cancel(true);
     }
 
+    /**
+     * 放入命令
+     *
+     * @param command 命令
+     * @throws InterruptedException 异常
+     */
     void putCommand(Command command) throws InterruptedException {
         commands.put(command);
     }
 
+    /**
+     * 停止输入
+     */
     void stopInput() {
         commands.clear();
         commands.add(new Stop());
     }
 
+    /**
+     * 轮询ProcessOutputs
+     *
+     * @return 结果集合
+     */
     List<ProcessOutput> pollProcessOutputs() {
         var firstOutput = processOutputs.poll();
         if (firstOutput == null) {
@@ -51,6 +73,14 @@ final class PtySession implements AutoCloseable {
         return outputs;
     }
 
+    /**
+     * 运行Process
+     *
+     * @param terminalFactory 终端工厂
+     * @param initialColumns initialColumns
+     * @param initialRows initialRows
+     * @throws Exception 异常
+     */
     private Void runProcess(TerminalFactory terminalFactory, int initialColumns, int initialRows) throws Exception {
         try {
             try (var terminal = terminalFactory.open(initialColumns, initialRows)) {
@@ -103,6 +133,12 @@ final class PtySession implements AutoCloseable {
         return null;
     }
 
+    /**
+     * 放入Process输出
+     *
+     * @param processOutput process输出
+     * @throws InterruptedException 异常
+     */
     private void putProcessOutput(ProcessOutput processOutput) throws InterruptedException {
         processOutputs.put(processOutput);
         processOutputAvailable.accept(this);

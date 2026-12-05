@@ -14,7 +14,7 @@ import java.util.List;
  * @param <C> 字段类型
  * @param <K> 主键类型
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKey<?>> extends DBScopeBase {
 
@@ -57,12 +57,20 @@ public class DBRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKe
      * 构造记录查询参数
      *
      * @param tableName 表或集合名称
+     * @param dbName 数据库名称
+     * @param schema 参数
      */
     public DBRecordSelectParam(String dbName, String schema, String tableName) {
         super(dbName, schema);
         this.tableName = tableName;
     }
 
+    /**
+     * 构造DBRecordSelectParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBRecordSelectParam(String dbName, String schema) {
         super(dbName, schema);
     }
@@ -178,6 +186,7 @@ public class DBRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKe
     /**
      * 获取字段列表
      *
+     * @param <T> 泛型类型
      * @return 字段列表
      */
     public <T extends DBColumn> List<T> columns() {
@@ -234,6 +243,7 @@ public class DBRecordSelectParam<C extends DBColumn, K extends DBRecordPrimaryKe
     /**
      * 获取记录主键
      *
+     * @param <T> 泛型类型
      * @return 记录主键
      */
     public <T extends DBRecordPrimaryKey<?>>T primaryKey() {

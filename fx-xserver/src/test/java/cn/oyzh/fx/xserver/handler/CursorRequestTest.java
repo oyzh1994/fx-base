@@ -37,6 +37,11 @@ class CursorRequestTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -45,6 +50,9 @@ class CursorRequestTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -52,6 +60,11 @@ class CursorRequestTest {
         }
     }
 
+    /**
+     * 执行CursorHotspotOutsideItsPixmapIsAccepted处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aCursorWithTheHotspotOutsideItsPixmapIsAccepted() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -108,6 +121,9 @@ class CursorRequestTest {
      *
      * <p>An error is a message like any other: reading until the stream goes quiet is what collects
      * it, and the caller's next request is what shows the stream is still in step.
+     *
+     * @param client 客户端
+     * @param opcode 参数
      */
     private static boolean refusedCursorError(RawXClient client, int opcode) throws IOException {
         boolean refused = false;

@@ -17,13 +17,27 @@ public class BerTime extends BerVisibleString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.TIME_TAG);
 
+    /**
+     * 构造BerTime实例
+     */
     public BerTime() {
     }
 
+    /**
+     * 构造BerTime实例
+     *
+     * @param value 值
+     */
     public BerTime(byte[] value) {
         super(value);
     }
 
+    /**
+     * 构造BerTime实例
+     *
+     * @param valueAsString 值As字符串
+     * @throws UnsupportedEncodingException 异常
+     */
     public BerTime(String valueAsString) throws UnsupportedEncodingException {
         super(valueAsString);
     }

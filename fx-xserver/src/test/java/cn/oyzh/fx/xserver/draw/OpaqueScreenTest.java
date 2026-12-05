@@ -22,6 +22,11 @@ class OpaqueScreenTest {
 
     private static final VisualInfo TRUE_COLOR = VisualInfo.trueColor24(0x200);
 
+    /**
+     * 获取gc
+     *
+     * @return 处理结果
+     */
     private static XGC gc() {
         XGC gc = new XGC(1, null, null);
         gc.setForegroundArgb(0xFF000000);
@@ -29,7 +34,9 @@ class OpaqueScreenTest {
         return gc;
     }
 
-    /** The default foreground is black, and black on a screen is opaque. */
+    /**
+     * The default foreground is black, and black on a screen is opaque.
+     */
     @Test
     void defaultForegroundIsOpaqueBlack() {
         XGC gc = new XGC(1, null, null);
@@ -38,6 +45,9 @@ class OpaqueScreenTest {
         assertEquals(0xFFFFFFFF, gc.background(), "X11's default background is white");
     }
 
+    /**
+     * 执行drawing默认值ForegroundIsOpaque处理
+     */
     @Test
     void drawingWithTheDefaultForegroundIsOpaque() {
         Framebuffer framebuffer = new Framebuffer(32, 32, 0xFFFFFFFF);
@@ -67,6 +77,9 @@ class OpaqueScreenTest {
         }
     }
 
+    /**
+     * 执行invertedClearedPixelsStayOpaque处理
+     */
     @Test
     void invertedAndClearedPixelsStayOpaque() {
         Framebuffer framebuffer = new Framebuffer(8, 8, 0xFFFFFFFF);
@@ -81,6 +94,9 @@ class OpaqueScreenTest {
         assertOpaque(framebuffer);
     }
 
+    /**
+     * 执行everyPixelWrittenByDrawingIsOpaque处理
+     */
     @Test
     void everyPixelWrittenByDrawingIsOpaque() {
         Framebuffer framebuffer = new Framebuffer(64, 64, 0xFF102030);
@@ -93,6 +109,11 @@ class OpaqueScreenTest {
         assertOpaque(framebuffer);
     }
 
+    /**
+     * 断言Opaque
+     *
+     * @param framebuffer 参数
+     */
     private static void assertOpaque(Framebuffer framebuffer) {
         int[] pixels = framebuffer.pixels();
         for (int i = 0; i < pixels.length; i++) {

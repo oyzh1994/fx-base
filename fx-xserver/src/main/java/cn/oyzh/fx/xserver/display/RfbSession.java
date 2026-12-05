@@ -66,15 +66,39 @@ final class RfbSession implements Runnable {
      */
     interface RfbTransport {
 
+        /**
+         * 获取peer
+         *
+         * @return 结果字符串
+         */
         String peer();
 
+        /**
+         * 获取in
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         InputStream in() throws IOException;
 
+        /**
+         * 获取out
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         OutputStream out() throws IOException;
 
-        /** A read timeout for the next byte, in milliseconds; 0 for none. */
+        /**
+         * A read timeout for the next byte, in milliseconds; 0 for none.
+         *
+         * @param millis 参数
+         */
         void readTimeout(int millis) throws IOException;
 
+        /**
+         * 关闭
+         */
         void close();
     }
 
@@ -156,7 +180,9 @@ final class RfbSession implements Runnable {
         int greenShift = 8;
         int blueShift;
 
-        /** The sixteen bytes of the handshake's ServerInit, in the order it wants them. */
+        /**
+         * The sixteen bytes of the handshake's ServerInit, in the order it wants them.
+         */
         byte[] toBytes() {
             return new byte[] {
                 (byte) bitsPerPixel, (byte) depth, (byte) bigEndian, (byte) trueColour,
@@ -292,6 +318,17 @@ final class RfbSession implements Runnable {
 
     private byte[] pixels = new byte[0];
 
+    /**
+     * 构造RfbSession实例
+     *
+     * @param backend 后端
+     * @param transport 参数
+     * @param screen 参数
+     * @param input 输入
+     * @param name 名称
+     * @param password 密码
+     * @throws IOException 异常
+     */
     RfbSession(VncBackend backend, RfbTransport transport, Screen screen,
                DisplayBackend.InputSink input, String name, String password) throws IOException {
         this.backend = backend;
@@ -304,6 +341,11 @@ final class RfbSession implements Runnable {
         this.out = new BufferedOutputStream(transport.out(), 64 * 1024);
     }
 
+    /**
+     * 获取peer
+     *
+     * @return 结果字符串
+     */
     String peer() {
         return transport.peer();
     }
@@ -329,7 +371,11 @@ final class RfbSession implements Runnable {
         }
     }
 
-    /** The damage this client has to be told about, from the display tick. */
+    /**
+     * The damage this client has to be told about, from the display tick.
+     *
+     * @param damage 参数
+     */
     void addDamage(Rectangle damage) {
         synchronized (lock) {
             pending = pending == null ? new Rectangle(damage) : pending.union(damage);
@@ -344,6 +390,8 @@ final class RfbSession implements Runnable {
      * server lock: a write to a socket that a viewer has stopped reading would block the clipboard
      * for every client. The session's thread picks it up on its next wake-up - which is also why a
      * session that is waiting for damage is woken by this.
+     *
+     * @param text 文本
      */
     void setClipboardText(String text) {
         synchronized (lock) {
@@ -359,6 +407,8 @@ final class RfbSession implements Runnable {
      * the pointer's position in it, so its identity changes whenever the mouse moves - and the image
      * is the same image. The input state caches the array per cursor, so two sprites built from one
      * cursor share it and a different cursor does not.
+     *
+     * @param sprite 参数
      */
     void setCursor(CursorSprite sprite) {
         if (sprite == null) {
@@ -376,7 +426,9 @@ final class RfbSession implements Runnable {
         }
     }
 
-    /** Queues the pointer's image if the client wants one and has not been sent this one. */
+    /**
+     * Queues the pointer's image if the client wants one and has not been sent this one.
+     */
     private void queueCursor() {
         if (!cursorWanted || currentCursor == null || currentCursor == sentCursor) {
             return;
@@ -386,7 +438,9 @@ final class RfbSession implements Runnable {
         lock.notifyAll();
     }
 
-    /** The screen changed size, which the client can only be told if it asked to hear it. */
+    /**
+     * The screen changed size, which the client can only be told if it asked to hear it.
+     */
     void screenResized() {
         synchronized (lock) {
             resized = true;
@@ -398,6 +452,9 @@ final class RfbSession implements Runnable {
         }
     }
 
+    /**
+     * 关闭
+     */
     void close() {
         running = false;
         deflater.end();
@@ -411,6 +468,11 @@ final class RfbSession implements Runnable {
     // The handshake
     // ------------------------------------------------------------------
 
+    /**
+     * 执行handshake处理
+     *
+     * @throws IOException 异常
+     */
     private void handshake() throws IOException {
         writeAscii("RFB 003.008\n");
         out.flush();
@@ -541,7 +603,12 @@ final class RfbSession implements Runnable {
         return ok;
     }
 
-    /** The challenge encrypted the way RFB defines it: password as a DES key, bits reversed. */
+    /**
+     * The challenge encrypted the way RFB defines it: password as a DES key, bits reversed.
+     *
+     * @param challenge 参数
+     * @param password 密码
+     */
     static byte[] encryptChallenge(byte[] challenge, String password) throws IOException {
         byte[] key = new byte[8];
         byte[] bytes = password.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
@@ -559,13 +626,23 @@ final class RfbSession implements Runnable {
         }
     }
 
+    /**
+     * 写入Reason
+     *
+     * @param reason 参数
+     * @throws IOException 异常
+     */
     private void writeReason(String reason) throws IOException {
         byte[] bytes = reason.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         writeInt(bytes.length);
         out.write(bytes);
     }
 
-    /** The minor version a client announces, or 3 when it says something unparseable. */
+    /**
+     * The minor version a client announces, or 3 when it says something unparseable.
+     *
+     * @param version 版本
+     */
     private static int parseMinor(String version) {
         try {
             String[] parts = version.substring(4).trim().split("\\.");
@@ -575,6 +652,12 @@ final class RfbSession implements Runnable {
         }
     }
 
+    /**
+     * 读取Reason
+     *
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private String readReason() throws IOException {
         int length = readInt();
         byte[] reason = new byte[Math.max(0, Math.min(length, 4096))];
@@ -586,6 +669,11 @@ final class RfbSession implements Runnable {
     // The messages a client sends
     // ------------------------------------------------------------------
 
+    /**
+     * 执行serve处理
+     *
+     * @throws IOException 异常
+     */
     private void serve() throws IOException {
         while (running) {
             transport.readTimeout(IDLE_POLL_MILLIS);
@@ -710,6 +798,11 @@ final class RfbSession implements Runnable {
                 blueMax, redShift, greenShift, blueShift);
     }
 
+    /**
+     * 设置Encodings
+     *
+     * @throws IOException 异常
+     */
     private void setEncodings() throws IOException {
         in.read();                                   // padding
         int count = readU16();
@@ -840,6 +933,11 @@ final class RfbSession implements Runnable {
         }
     }
 
+    /**
+     * 执行键事件处理
+     *
+     * @throws IOException 异常
+     */
     private void keyEvent() throws IOException {
         boolean pressed = in.read() != 0;
         in.readNBytes(2);                            // padding
@@ -853,6 +951,11 @@ final class RfbSession implements Runnable {
         input.keyChanged(keycode, pressed, pointerX, pointerY);
     }
 
+    /**
+     * 执行pointer事件处理
+     *
+     * @throws IOException 异常
+     */
     private void pointerEvent() throws IOException {
         int mask = in.read();
         int x = readU16();
@@ -931,6 +1034,8 @@ final class RfbSession implements Runnable {
      * because every other update's x and y are the corner of the region it describes. The client
      * reads them as the hotspot and draws the image so that point lands on the pointer (measured in
      * noVNC's own source, which is the client this has to satisfy).
+     *
+     * @param sprite 参数
      */
     private void sendCursor(CursorSprite sprite) throws IOException {
         int width = sprite.width();
@@ -973,7 +1078,11 @@ final class RfbSession implements Runnable {
                 sprite.hotX(), sprite.hotY());
     }
 
-    /** {@code ServerCutText}: what the clipboard holds now, so the viewer can paste it. */
+    /**
+     * {@code ServerCutText}: what the clipboard holds now, so the viewer can paste it.
+     *
+     * @param text 文本
+     */
     private void sendCutText(String text) throws IOException {
         byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
         out.write(3);                                // ServerCutText
@@ -987,7 +1096,9 @@ final class RfbSession implements Runnable {
     // What goes back
     // ------------------------------------------------------------------
 
-    /** A resize, told the way RFB tells it: a rectangle of no pixel data at all. */
+    /**
+     * A resize, told the way RFB tells it: a rectangle of no pixel data at all.
+     */
     private void sendDesktopSize() throws IOException {
         out.write(0);                                // FramebufferUpdate
         out.write(0);                                // padding
@@ -1014,6 +1125,9 @@ final class RfbSession implements Runnable {
      * means there was no difference at all - nothing went out, and the caller waits for the next
      * damage instead of answering the request. A full request passes false: a client that asks for
      * the pixels is given them, whatever it already holds, as one rectangle.
+     *
+     * @param region 参数
+     * @param compare 参数
      */
     private boolean sendUpdate(Rectangle region, boolean compare) throws IOException {
         List<Rectangle> rectangles = compare ? changedRuns(region) : List.of(region);
@@ -1119,6 +1233,8 @@ final class RfbSession implements Runnable {
      * a packed comparison would have skipped. Sending too much is a cost; skipping a real change is a
      * wrong screen. (Which is also why a row that differs has its extent found pixel by pixel while a
      * row that does not is one vectorised comparison.)
+     *
+     * @param region 参数
      */
     private List<Rectangle> changedRuns(Rectangle region) {
         int[] sent = sentPixels;
@@ -1172,7 +1288,18 @@ final class RfbSession implements Runnable {
         return runs;
     }
 
-    /** Whether any pixel of this tile is not the one this client was sent. */
+    /**
+     * Whether any pixel of this tile is not the one this client was sent.
+     *
+     * @param sent 参数
+     * @param source 来源
+     * @param stride 参数
+     * @param screenWidth screen宽度
+     * @param tileX tileX
+     * @param tileY tileY
+     * @param width 宽度
+     * @param height 高度
+     */
     private static boolean differs(int[] sent, int[] source, int stride, int screenWidth,
                                    int tileX, int tileY, int width, int height) {
         for (int y = 0; y < height; y++) {
@@ -1190,6 +1317,15 @@ final class RfbSession implements Runnable {
      *
      * <p>The tiles decide *what* to send; this decides how much of it, so a change that fits in one
      * tile is still the few pixels it really is (A25's rule) rather than the 64x64 tile around it.
+     *
+     * @param sent 参数
+     * @param source 来源
+     * @param stride 参数
+     * @param screenWidth screen宽度
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     private static Rectangle shrinkToDifference(int[] sent, int[] source, int stride, int screenWidth,
                                                 int x, int y, int width, int height) {
@@ -1225,7 +1361,14 @@ final class RfbSession implements Runnable {
         return new Rectangle(left, top, right - left + 1, bottom - top + 1);
     }
 
-    /** Remembers the pixels that went out, so the next update can be skipped if nothing changed. */
+    /**
+     * Remembers the pixels that went out, so the next update can be skipped if nothing changed.
+     *
+     * @param region 参数
+     * @param argb 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private void rememberSent(Rectangle region, int[] argb, int width, int height) {
         int screenWidth = screen.width();
         int[] sent = sentPixels;
@@ -1244,6 +1387,9 @@ final class RfbSession implements Runnable {
      *
      * <p>A rectangle that is not clearly photographic stays on ZRLE, which is lossless - so text, flat
      * panels and icons are never blurred by a lossy encoder they did not need.
+     *
+     * @param rectangle 参数
+     * @param argb 参数
      */
     private boolean jpegEligible(Rectangle rectangle, int[] argb) {
         return tightWanted && jpegQuality >= 0 && rectangle.width <= MAX_TIGHT_WIDTH
@@ -1251,7 +1397,11 @@ final class RfbSession implements Runnable {
                 && TightEncoder.looksPhotographic(argb, rectangle.width, rectangle.height);
     }
 
-    /** Splits rectangles wider than the Tight limit, so none of them breaks the encoding's rule. */
+    /**
+     * Splits rectangles wider than the Tight limit, so none of them breaks the encoding's rule.
+     *
+     * @param rectangles 参数
+     */
     private static List<Rectangle> splitForTight(List<Rectangle> rectangles) {
         boolean wide = false;
         for (Rectangle rectangle : rectangles) {
@@ -1294,6 +1444,12 @@ final class RfbSession implements Runnable {
         return highest <= 24 ? 3 : 4;
     }
 
+    /**
+     * 获取bitsFor
+     *
+     * @param max 最大值
+     * @return 处理结果
+     */
     private static int bitsFor(int max) {
         int bits = 0;
         while (max > 0) {
@@ -1303,7 +1459,11 @@ final class RfbSession implements Runnable {
         return bits;
     }
 
-    /** One pixel in the client's format, which both the raw and the ZRLE path send. */
+    /**
+     * One pixel in the client's format, which both the raw and the ZRLE path send.
+     *
+     * @param argb 参数
+     */
     private int packedPixel(int argb) {
         return (scale((argb >> 16) & 0xFF, format.redMax) << format.redShift)
                 | (scale((argb >> 8) & 0xFF, format.greenMax) << format.greenShift)
@@ -1316,6 +1476,10 @@ final class RfbSession implements Runnable {
      * <p>The buffer is the session's and reused - only its first {@code width * height} entries are
      * this update's - because a full-screen frame here was 4 MB of allocation per update before it.
      * Callers must not keep it past the next call.
+     *
+     * @param region 参数
+     * @param width 宽度
+     * @param height 高度
      */
     private int[] regionPixels(Rectangle region, int width, int height) {
         cn.oyzh.fx.xserver.draw.Framebuffer framebuffer = screen.framebuffer();
@@ -1346,6 +1510,11 @@ final class RfbSession implements Runnable {
      * caller with a local array of its own - the cursor image - then wrote into the session's raw
      * frame buffer instead, which is empty until the first frame. The first pixel of the first cursor
      * threw, which is how it was found.
+     *
+     * @param target 目标
+     * @param value 值
+     * @param at 位置
+     * @param bytesPerPixel 字节数组PerPixel
      */
     private int store(byte[] target, int value, int at, int bytesPerPixel) {
         if (format.bigEndian != 0) {                 // big endian
@@ -1360,7 +1529,12 @@ final class RfbSession implements Runnable {
         return at;
     }
 
-    /** A channel of ours as a channel of the client's, which may be narrower than eight bits. */
+    /**
+     * A channel of ours as a channel of the client's, which may be narrower than eight bits.
+     *
+     * @param channel 通道
+     * @param max 最大值
+     */
     private static int scale(int channel, int max) {
         return max >= 255 ? channel : (channel * max + 127) / 255;
     }
@@ -1369,6 +1543,12 @@ final class RfbSession implements Runnable {
     // The wire
     // ------------------------------------------------------------------
 
+    /**
+     * 读取U16
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private int readU16() throws IOException {
         int high = in.read();
         int low = in.read();
@@ -1378,6 +1558,12 @@ final class RfbSession implements Runnable {
         return (high << 8) | low;
     }
 
+    /**
+     * 读取Int
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private int readInt() throws IOException {
         int a = in.read();
         int b = in.read();
@@ -1389,11 +1575,23 @@ final class RfbSession implements Runnable {
         return (a << 24) | (b << 16) | (c << 8) | d;
     }
 
+    /**
+     * 写入U16
+     *
+     * @param value 值
+     * @throws IOException 异常
+     */
     private void writeU16(int value) throws IOException {
         out.write((value >> 8) & 0xFF);
         out.write(value & 0xFF);
     }
 
+    /**
+     * 写入Int
+     *
+     * @param value 值
+     * @throws IOException 异常
+     */
     private void writeInt(int value) throws IOException {
         out.write((value >> 24) & 0xFF);
         out.write((value >> 16) & 0xFF);
@@ -1401,10 +1599,23 @@ final class RfbSession implements Runnable {
         out.write(value & 0xFF);
     }
 
+    /**
+     * 写入Ascii
+     *
+     * @param text 文本
+     * @throws IOException 异常
+     */
     private void writeAscii(String text) throws IOException {
         out.write(text.getBytes(java.nio.charset.StandardCharsets.US_ASCII));
     }
 
+    /**
+     * 读取Ascii
+     *
+     * @param length 长度
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private String readAscii(int length) throws IOException {
         byte[] bytes = new byte[length];
         in.readNBytes(bytes, 0, length);

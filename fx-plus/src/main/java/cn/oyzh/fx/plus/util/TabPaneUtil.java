@@ -14,6 +14,11 @@ import java.util.function.Consumer;
  * @since 2025-11-18
  */
 public class TabPaneUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TabPaneUtil() {
+    }
 
     /**
      * 获取窗口

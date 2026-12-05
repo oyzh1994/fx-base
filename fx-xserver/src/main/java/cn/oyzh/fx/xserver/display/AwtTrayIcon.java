@@ -36,6 +36,11 @@ final class AwtTrayIcon {
     /** Where clicks go - the tray bridge, once it has one to forward them to. */
     private DisplayBackend.TrayClick listener;
 
+    /**
+     * 判断是否available
+     *
+     * @return 是否满足条件
+     */
     boolean available() {
         if (unavailable) {
             return false;
@@ -49,10 +54,21 @@ final class AwtTrayIcon {
         return supported;
     }
 
+    /**
+     * 设置监听器
+     *
+     * @param listener 监听器
+     */
     void setListener(DisplayBackend.TrayClick listener) {
         this.listener = listener;
     }
 
+    /**
+     * 设置
+     *
+     * @param image 图片
+     * @param tooltip 参数
+     */
     void set(BufferedImage image, String tooltip) {
         if (!available()) {
             return;
@@ -60,6 +76,12 @@ final class AwtTrayIcon {
         EventQueue.invokeLater(() -> apply(image, tooltip));
     }
 
+    /**
+     * 应用
+     *
+     * @param image 图片
+     * @param tooltip 参数
+     */
     private void apply(BufferedImage image, String tooltip) {
         JulLog.debug("the menu bar is being shown a {} icon", image == null ? "no"
                 : image.getWidth() + "x" + image.getHeight());

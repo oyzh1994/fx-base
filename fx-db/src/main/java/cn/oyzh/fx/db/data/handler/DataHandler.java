@@ -84,6 +84,11 @@ public abstract class DataHandler implements DataAction {
      */
     protected boolean continueWithErrors = true;
 
+    /**
+     * 构造DataHandler实例
+     *
+     * @param dialect 参数
+     */
     public DataHandler(DBDialect dialect) {
         this.dialect = dialect;
     }

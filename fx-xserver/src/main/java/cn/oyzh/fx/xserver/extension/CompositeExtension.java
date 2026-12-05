@@ -191,6 +191,8 @@ public final class CompositeExtension implements Extension {
      * {@code 0,0 200x150}, so the region is in the window's own space and not the screen's
      * ({@code tools/CompositeProbe}'s {@code region} mode reads it back through
      * {@code XFixesFetchRegion}).
+     *
+     * @param window 窗口
      */
     private static List<Rectangle> borderClip(XWindow window) {
         Rectangle clip = new Rectangle(0, 0, window.width(), window.height());
@@ -212,6 +214,13 @@ public final class CompositeExtension implements Extension {
         return List.of(clip);
     }
 
+    /**
+     * 执行名称窗口Pixmap处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void nameWindowPixmap(XServer server, ClientConnection client, NameWindowPixmap request) {
         XWindow window = window(server, client, request.getWindow());
         int id = request.getPixmap();
@@ -241,6 +250,9 @@ public final class CompositeExtension implements Extension {
      *
      * <p>Its geometry is measured against the reference, which answers {@code 1300x800+0+0} for a
      * 1300x800 screen, so it is the screen's size and not the root's drawable rectangle.
+     *
+     * @param server 服务端
+     * @param screen 参数
      */
     private XWindow overlay(XServer server, Screen screen) {
         if (overlay == null || overlay.isDestroyed()) {
@@ -267,6 +279,11 @@ public final class CompositeExtension implements Extension {
         return overlay;
     }
 
+    /**
+     * 释放Overlay
+     *
+     * @param server 服务端
+     */
     private void releaseOverlay(XServer server) {
         if (overlay == null) {
             return;
@@ -281,6 +298,9 @@ public final class CompositeExtension implements Extension {
      *
      * <p>Walked down the subtree because clearing a subwindows redirect has to undo it for every
      * descendant at once, and the walk is over the same tree the redirect covered.
+     *
+     * @param server 服务端
+     * @param window 窗口
      */
     private static void backOnScreen(XServer server, XWindow window) {
         if (!window.isInputOnly()) {
@@ -291,6 +311,14 @@ public final class CompositeExtension implements Extension {
         }
     }
 
+    /**
+     * 执行region处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @param rectangles 参数
+     */
     private void region(XServer server, ClientConnection client, int id, List<Rectangle> rectangles) {
         if (!client.ownsIdRange(id) || server.resources().contains(id)) {
             throw ProtocolException.badIdChoice(id);
@@ -298,14 +326,34 @@ public final class CompositeExtension implements Extension {
         server.resources().add(new RegionResource(id, client, new ArrayList<>(rectangles)));
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private static XWindow window(XServer server, ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
 
+    /**
+     * 执行track处理
+     *
+     * @param client 客户端
+     * @param window 窗口
+     */
     private void track(ClientConnection client, XWindow window) {
         redirected.computeIfAbsent(client, c -> ConcurrentHashMap.newKeySet()).add(window);
     }
 
+    /**
+     * 执行untrack处理
+     *
+     * @param client 客户端
+     * @param window 窗口
+     */
     private void untrack(ClientConnection client, XWindow window) {
         Set<XWindow> windows = redirected.get(client);
         if (windows != null) {

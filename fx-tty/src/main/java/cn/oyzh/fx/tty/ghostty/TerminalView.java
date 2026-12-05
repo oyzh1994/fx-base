@@ -780,14 +780,6 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return terminalSize.getReadOnlyProperty();
     }
 
-    /// Closes the terminal backend owned by this view.
-    ///
-    /// This stops the terminal process or backend opened through the
-    /// [TerminalFactory]. It does not remove this node from the scene graph and
-    /// does not immediately discard the rendered terminal state; the last
-    /// terminal contents remain available while the view is reachable.
-    ///
-    /// Repeated calls have the same effect as a single close.
     @Override
     public void close() {
         // Closing the view is a process-lifecycle operation only. Native terminal state stays available until the
@@ -795,6 +787,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         ptySession.close();
     }
 
+    /**
+     * 调度输出ScaleResize
+     */
     private void scheduleOutputScaleResize() {
         if (outputScaleResizeScheduled) {
             return;
@@ -806,6 +801,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         });
     }
 
+    /**
+     * 处理Resize
+     */
     private void handleResize() {
         var metrics = fontMetrics.get();
         var size = terminalSession.resize(
@@ -837,6 +835,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 处理FocusChange
+     *
+     * @param focused 参数
+     */
     private void handleFocusChange(boolean focused) {
         if (!focused) {
             var nextKeyInputState = KeyInput.onFocusLost(keyInputState);
@@ -859,6 +862,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         writeBytes(terminalSession.encodeFocus(focused));
     }
 
+    /**
+     * 处理键Pressed
+     *
+     * @param event 事件
+     */
     private void handleKeyPressed(KeyEvent event) {
         if (event.isConsumed() || event.getTarget() != this) {
             return;
@@ -872,6 +880,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理键Released
+     *
+     * @param event 事件
+     */
     private void handleKeyReleased(KeyEvent event) {
         if (event.getTarget() != this) {
             return;
@@ -881,6 +894,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理键Typed
+     *
+     * @param event 事件
+     */
     private void handleKeyTyped(KeyEvent event) {
         if (event.getTarget() != this) {
             return;
@@ -894,6 +912,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理输入方法文本Changed
+     *
+     * @param event 事件
+     */
     private void handleInputMethodTextChanged(InputMethodEvent event) {
         if (event.getTarget() != this) {
             return;
@@ -911,6 +934,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理鼠标Pressed
+     *
+     * @param event 事件
+     */
     private void handleMousePressed(MouseEvent event) {
         requestFocus();
         event.consume();
@@ -956,6 +984,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 处理鼠标Dragged
+     *
+     * @param event 事件
+     */
     private void handleMouseDragged(MouseEvent event) {
         event.consume();
         pointerPosition = new PointerPosition(event.getX(), event.getY());
@@ -996,6 +1029,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 处理鼠标Moved
+     *
+     * @param event 事件
+     */
     private void handleMouseMoved(MouseEvent event) {
         event.consume();
         refreshHover(event);
@@ -1006,6 +1044,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理鼠标Released
+     *
+     * @param event 事件
+     */
     private void handleMouseReleased(MouseEvent event) {
         event.consume();
         pointerPosition = new PointerPosition(event.getX(), event.getY());
@@ -1050,6 +1093,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         refreshHover(event);
     }
 
+    /**
+     * 处理鼠标Exited
+     *
+     * @param event 事件
+     */
     private void handleMouseExited(MouseEvent event) {
         event.consume();
         pointerPosition = null;
@@ -1060,20 +1108,40 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理鼠标Clicked
+     *
+     * @param event 事件
+     */
     private void handleMouseClicked(MouseEvent event) {
         event.consume();
     }
 
+    /**
+     * 处理ScrollStarted
+     *
+     * @param event 事件
+     */
     private void handleScrollStarted(ScrollEvent event) {
         mouseInputState = MouseInput.startScrollGesture(mouseInputState);
         event.consume();
     }
 
+    /**
+     * 处理ScrollFinished
+     *
+     * @param event 事件
+     */
     private void handleScrollFinished(ScrollEvent event) {
         mouseInputState = MouseInput.stopScrollGesture(mouseInputState);
         event.consume();
     }
 
+    /**
+     * 处理Scroll
+     *
+     * @param event 事件
+     */
     private void handleScroll(ScrollEvent event) {
         event.consume();
         pointerPosition = new PointerPosition(event.getX(), event.getY());
@@ -1156,12 +1224,25 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否alternateScrollEnabled
+     *
+     * @param overContent overContent
+     * @return 是否满足条件
+     */
     private boolean alternateScrollEnabled(boolean overContent) {
         return overContent
                 && terminalSession.alternateScreenActive()
                 && terminalSession.readMode(MOUSE_ALTERNATE_SCROLL_MODE);
     }
 
+    /**
+     * 写入AlternateScrollKeys
+     *
+     * @param deltaRows deltaRows
+     * @param mods 参数
+     * @return 是否满足条件
+     */
     private boolean writeAlternateScrollKeys(int deltaRows, short mods) {
         var code = deltaRows > 0 ? KeyCode.UP : KeyCode.DOWN;
         var classification = KeyInput.classify(code);
@@ -1187,6 +1268,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return wroteToPty;
     }
 
+    /**
+     * 处理ScrollbarPress
+     *
+     * @param y 参数
+     * @return 是否满足条件
+     */
     private boolean handleScrollbarPress(double y) {
         var scrollbar = scrollbarInfo();
         if (scrollbar == null || !scrollbar.scrollable()) {
@@ -1206,6 +1293,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 判断是否dragScrollbarTo
+     *
+     * @param y 参数
+     * @return 是否满足条件
+     */
     private boolean dragScrollbarTo(double y) {
         var scrollbar = scrollbarInfo();
         if (scrollbar == null || !scrollbar.scrollable()) {
@@ -1217,6 +1310,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 执行scrollViewportTo处理
+     *
+     * @param row 行
+     */
     private void scrollViewportTo(long row) {
         promptNavigationRow = -1;
         terminalSession.scrollViewportTo(row);
@@ -1224,6 +1322,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 执行scrollViewportBy处理
+     *
+     * @param deltaRows deltaRows
+     */
     private void scrollViewportBy(long deltaRows) {
         if (deltaRows == 0) {
             return;
@@ -1235,6 +1338,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 判断是否为DiscreteWheelScroll
+     *
+     * @param scrollGestureActive scrollGestureActive
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private static boolean isDiscreteWheelScroll(boolean scrollGestureActive, ScrollEvent event) {
         if (scrollGestureActive || event.getTouchCount() != 0 || event.isInertia()) {
             return false;
@@ -1251,6 +1361,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return Math.abs(event.getTotalDeltaY()) <= SCROLL_TOTAL_DELTA_EPSILON;
     }
 
+    /**
+     * 获取discreteScrollDeltaTicks
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private static double discreteScrollDeltaTicks(ScrollEvent event) {
         if (event.getDeltaY() == 0) {
             return 0;
@@ -1269,6 +1385,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 : Math.min(deltaTicks, -1.0);
     }
 
+    /**
+     * 获取smoothScrollDeltaRows
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private double smoothScrollDeltaRows(ScrollEvent event) {
         if (event.getTextDeltaYUnits() == VerticalTextScrollUnits.LINES && event.getTextDeltaY() != 0) {
             return event.getTextDeltaY();
@@ -1282,14 +1404,35 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return event.getDeltaY() / fontMetrics.get().cellHeightPx();
     }
 
+    /**
+     * 获取事件Modifiers
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private static short eventModifiers(MouseEvent event) {
         return eventModifiers(event.isShiftDown(), event.isControlDown(), event.isAltDown(), event.isMetaDown());
     }
 
+    /**
+     * 获取事件Modifiers
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private static short eventModifiers(ScrollEvent event) {
         return eventModifiers(event.isShiftDown(), event.isControlDown(), event.isAltDown(), event.isMetaDown());
     }
 
+    /**
+     * 获取事件Modifiers
+     *
+     * @param shiftDown shiftDown
+     * @param controlDown 控件Down
+     * @param altDown altDown
+     * @param metaDown metaDown
+     * @return 处理结果
+     */
     private static short eventModifiers(boolean shiftDown, boolean controlDown, boolean altDown, boolean metaDown) {
         var mods = 0;
         if (shiftDown) {
@@ -1307,26 +1450,60 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return (short) mods;
     }
 
+    /**
+     * 判断是否为InScrollbar
+     *
+     * @param x 参数
+     * @return 是否满足条件
+     */
     private boolean isInScrollbar(double x) {
         return x >= Math.max(0, getWidth() - scrollbarReservedWidthPx());
     }
 
+    /**
+     * 获取scrollbarReserved宽度Px
+     *
+     * @return 处理结果
+     */
     private static double scrollbarReservedWidthPx() {
         return SCROLLBAR_WIDTH_PX + 2 * SCROLLBAR_MARGIN_PX;
     }
 
+    /**
+     * 获取scrollbar信息
+     *
+     * @return 处理结果
+     */
     private TerminalSession.ScrollbarInfo scrollbarInfo() {
         return terminalSession.scrollbarInfo(getWidth(), getHeight(), scrollbarReservedWidthPx(), MIN_SCROLLBAR_HEIGHT_PX);
     }
 
+    /**
+     * 获取viewport行数量
+     *
+     * @return 处理结果
+     */
     private int viewportRowCount() {
         return terminalSession.viewportRowCount(0, fontMetrics.get().cellHeightPx(), getHeight());
     }
 
+    /**
+     * 获取contentHit
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private TerminalSession.CellHit contentHit(MouseEvent event) {
         return contentHit(event.getX(), event.getY());
     }
 
+    /**
+     * 获取contentHit
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private TerminalSession.CellHit contentHit(double x, double y) {
         return terminalSession.hitTest(
                 x,
@@ -1337,6 +1514,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 scrollbarReservedWidthPx());
     }
 
+    /**
+     * 获取selectionHit
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private TerminalSession.CellHit selectionHit(MouseEvent event) {
         return terminalSession.clampedHitTest(
                 event.getX(),
@@ -1347,6 +1530,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 scrollbarReservedWidthPx());
     }
 
+    /**
+     * 获取activeLink
+     *
+     * @param hit 参数
+     * @return 处理结果
+     */
     private ActiveLink activeLink(TerminalSession.CellHit hit) {
         if (!hyperlinksEnabled.get()) {
             return null;
@@ -1373,11 +1562,21 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 () -> match.link().action().accept(match.match()));
     }
 
+    /**
+     * 刷新Hover
+     *
+     * @param event 事件
+     */
     private void refreshHover(MouseEvent event) {
         pointerPosition = new PointerPosition(event.getX(), event.getY());
         refreshHover(true);
     }
 
+    /**
+     * 刷新Hover
+     *
+     * @param redraw 参数
+     */
     private void refreshHover(boolean redraw) {
         var pointer = pointerPosition;
         var scrollbar = scrollbarInfo();
@@ -1415,10 +1614,22 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否same目标
+     *
+     * @param link 参数
+     * @param other 参数
+     * @return 是否满足条件
+     */
     private static boolean sameTarget(ActiveLink link, ActiveLink other) {
         return link == null ? other == null : link.sameTarget(other);
     }
 
+    /**
+     * 设置ScrollbarHovered
+     *
+     * @param scrollbarHovered scrollbarHovered
+     */
     private void setScrollbarHovered(boolean scrollbarHovered) {
         var nextMouseInputState = MouseInput.setScrollbarHovered(mouseInputState, scrollbarHovered);
         if (!nextMouseInputState.equals(mouseInputState)) {
@@ -1427,6 +1638,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 停止ScrollbarDrag
+     */
     private void stopScrollbarDrag() {
         var nextMouseInputState = MouseInput.stopScrollbarDrag(mouseInputState);
         if (!nextMouseInputState.equals(mouseInputState)) {
@@ -1435,6 +1649,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 清空Hover
+     *
+     * @param redraw 参数
+     */
     private void clearHover(boolean redraw) {
         var applicationCursor = terminalSession.mouseCursor();
         var changed = hoveredActiveLink != null || renderedHoveredLink != null || getCursor() != applicationCursor;
@@ -1447,6 +1666,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 清空RenderedHover
+     *
+     * @param redraw 参数
+     */
     private void clearRenderedHover(boolean redraw) {
         var applicationCursor = terminalSession.mouseCursor();
         var changed = renderedHoveredLink != null || getCursor() != applicationCursor;
@@ -1457,6 +1681,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 更新SelectionAutoscroll
+     */
     private void updateSelectionAutoscroll() {
         if (selectionDrag == null || terminalSession.selectionGestureAutoscroll() == TerminalSession.SelectionAutoscroll.NONE) {
             selectionAutoscroll.stop();
@@ -1466,11 +1693,17 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         selectionAutoscroll.start();
     }
 
+    /**
+     * 停止SelectionAutoscroll
+     */
     private void stopSelectionAutoscroll() {
         selectionDrag = null;
         selectionAutoscroll.stop();
     }
 
+    /**
+     * 处理SelectionAutoscroll
+     */
     private void handleSelectionAutoscroll() {
         var drag = selectionDrag;
         if (drag == null) {
@@ -1497,6 +1730,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 写入Reported鼠标Press
+     *
+     * @param event 事件
+     */
     private void writeReportedMousePress(MouseEvent event) {
         writeBytes(terminalSession.encodeMousePress(
                 toTerminalMouseButton(event.getButton()),
@@ -1510,6 +1748,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 anyMouseButtonDown(event)));
     }
 
+    /**
+     * 写入Reported鼠标Release
+     *
+     * @param event 事件
+     */
     private void writeReportedMouseRelease(MouseEvent event) {
         writeBytes(terminalSession.encodeMouseRelease(
                 toTerminalMouseButton(event.getButton()),
@@ -1523,6 +1766,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 anyMouseButtonDown(event)));
     }
 
+    /**
+     * 写入Reported鼠标Motion
+     *
+     * @param event 事件
+     */
     private void writeReportedMouseMotion(MouseEvent event) {
         writeBytes(terminalSession.encodeMouseMotion(
                 currentPressedMouseButton(event),
@@ -1536,6 +1784,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 anyMouseButtonDown(event)));
     }
 
+    /**
+     * 转换为终端鼠标Button
+     *
+     * @param button 参数
+     * @return 处理结果
+     */
     private static TerminalSession.MouseButton toTerminalMouseButton(MouseButton button) {
         return switch (button) {
             case PRIMARY -> TerminalSession.MouseButton.LEFT;
@@ -1545,6 +1799,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         };
     }
 
+    /**
+     * 获取当前Pressed鼠标Button
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private static TerminalSession.MouseButton currentPressedMouseButton(MouseEvent event) {
         if (event.isPrimaryButtonDown()) {
             return TerminalSession.MouseButton.LEFT;
@@ -1558,10 +1818,22 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return TerminalSession.MouseButton.UNKNOWN;
     }
 
+    /**
+     * 判断是否any鼠标ButtonDown
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private static boolean anyMouseButtonDown(MouseEvent event) {
         return event.isPrimaryButtonDown() || event.isSecondaryButtonDown() || event.isMiddleButtonDown();
     }
 
+    /**
+     * 判断是否为LinkOpenModifierDown
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private static boolean isLinkOpenModifierDown(MouseEvent event) {
         // 与 JediTerm 一致：macOS 使用 Command，其他平台使用 Control。
         return HostPlatform.CURRENT.os() == HostPlatform.OS.MACOS
@@ -1569,12 +1841,23 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 : event.isControlDown();
     }
 
+    /**
+     * 判断是否为RectangleSelection
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private boolean isRectangleSelection(MouseEvent event) {
         return HostPlatform.CURRENT.os() == HostPlatform.OS.MACOS
                 ? event.isAltDown()
                 : event.isAltDown() && (event.isControlDown() || event.isMetaDown());
     }
 
+    /**
+     * 打开Hyperlink
+     *
+     * @param hyperlinkUri hyperlinkURI
+     */
     private static void openHyperlink(String hyperlinkUri) {
         try {
             openHyperlink(URI.create(hyperlinkUri));
@@ -1582,6 +1865,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 打开Hyperlink
+     *
+     * @param hyperlinkUri hyperlinkURI
+     */
     private static void openHyperlink(URI hyperlinkUri) {
         Thread.ofPlatform().daemon().name("ghosttyfx-open-hyperlink").start(() -> {
             try {
@@ -1593,6 +1881,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         });
     }
 
+    /**
+     * 打开BuiltInWebPageURL
+     *
+     * @param text 文本
+     */
     private static void openBuiltInWebPageUrl(String text) {
         try {
             var uri = URI.create(text);
@@ -1604,6 +1897,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 处理终端Shortcut
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private boolean handleTerminalShortcut(KeyEvent event) {
         for (var shortcut : getTerminalShortcuts()) {
             if (shortcut.combination().match(event) && shortcut.action().getAsBoolean()) {
@@ -1627,6 +1926,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return copySelection(true);
     }
 
+    /**
+     * 复制Selection
+     *
+     * @param clear 清空
+     * @return 是否满足条件
+     */
     private boolean copySelection(boolean clear) {
         if (!canCopySelection()) {
             return false;
@@ -1778,6 +2083,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 获取pasteableClipboard文本
+     *
+     * @return 结果字符串
+     */
     private static String pasteableClipboardText() {
         var text = Clipboard.getSystemClipboard().getString();
         return text == null || text.isEmpty() ? null : text;
@@ -2162,18 +2472,39 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return isSearchFieldFocused() && searchPrevious();
     }
 
+    /**
+     * 搜索文本
+     *
+     * @return 结果字符串
+     */
     String searchText() {
         return searchUi.text();
     }
 
+    /**
+     * 搜索Match数量
+     *
+     * @return 处理结果
+     */
     int searchMatchCount() {
         return searchUi.matchCount();
     }
 
+    /**
+     * 获取selectedSearchMatch索引
+     *
+     * @return 处理结果
+     */
     int selectedSearchMatchIndex() {
         return searchUi.selectedIndex();
     }
 
+    /**
+     * 判断是否scrollViewportByRows
+     *
+     * @param deltaRows deltaRows
+     * @return 是否满足条件
+     */
     private boolean scrollViewportByRows(long deltaRows) {
         var scrollbar = scrollbarInfo();
         if (!canScrollViewport(scrollbar) || deltaRows == 0) {
@@ -2185,6 +2516,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 将scrollViewport转换为Prompt
+     *
+     * @param direction 参数
+     * @return 是否满足条件
+     */
     private boolean scrollViewportToPrompt(int direction) {
         var scrollbar = scrollbarInfo();
         var target = promptNavigationTarget(direction, scrollbar);
@@ -2200,10 +2537,23 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 获取promptNavigation目标
+     *
+     * @param direction 参数
+     * @return 处理结果
+     */
     private int promptNavigationTarget(int direction) {
         return promptNavigationTarget(direction, scrollbarInfo());
     }
 
+    /**
+     * 获取promptNavigation目标
+     *
+     * @param direction 参数
+     * @param scrollbar 参数
+     * @return 处理结果
+     */
     private int promptNavigationTarget(int direction, TerminalSession.ScrollbarInfo scrollbar) {
         if (scrollbar == null || scrollbar.visible() <= 0) {
             return -1;
@@ -2223,6 +2573,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return terminalSession.isPromptRow(anchor) ? Math.toIntExact(anchor) : -1;
     }
 
+    /**
+     * 获取promptNavigationAnchor
+     *
+     * @param direction 参数
+     * @param scrollbar 参数
+     * @return 处理结果
+     */
     private long promptNavigationAnchor(int direction, TerminalSession.ScrollbarInfo scrollbar) {
         if (promptNavigationRow >= 0 && rowDisplayed(promptNavigationRow, scrollbar)) {
             return promptNavigationRow;
@@ -2238,6 +2595,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return cursorPromptRow;
     }
 
+    /**
+     * 获取cursorPrompt行
+     *
+     * @param scrollbar 参数
+     * @return 处理结果
+     */
     private long cursorPromptRow(TerminalSession.ScrollbarInfo scrollbar) {
         var cursorLocation = currentCursorLocation();
         if (cursorLocation == null) {
@@ -2248,22 +2611,44 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return terminalSession.isPromptRow(row) ? row : -1;
     }
 
+    /**
+     * 获取initialPromptNavigationAnchor
+     *
+     * @param direction 参数
+     * @param scrollbar 参数
+     * @return 处理结果
+     */
     private static long initialPromptNavigationAnchor(int direction, TerminalSession.ScrollbarInfo scrollbar) {
         return direction < 0
                 ? scrollbar.offset() + scrollbar.visible()
                 : scrollbar.offset() - 1;
     }
 
+    /**
+     * 判断是否行Displayed
+     *
+     * @param row 行
+     * @param scrollbar 参数
+     * @return 是否满足条件
+     */
     private static boolean rowDisplayed(long row, TerminalSession.ScrollbarInfo scrollbar) {
         return row >= scrollbar.offset() && row < scrollbar.offset() + scrollbar.visible();
     }
 
+    /**
+     * 执行showPromptNavigationHighlight处理
+     *
+     * @param row 行
+     */
     private void showPromptNavigationHighlight(int row) {
         promptNavigationHighlightRow = row;
         updatePromptNavigationHighlightTimeline();
         redraw();
     }
 
+    /**
+     * 清空PromptNavigationHighlight
+     */
     private void clearPromptNavigationHighlight() {
         if (promptNavigationHighlightRow < 0) {
             return;
@@ -2272,10 +2657,22 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 判断是否可以ScrollViewport
+     *
+     * @param scrollbar 参数
+     * @return 是否满足条件
+     */
     private static boolean canScrollViewport(TerminalSession.ScrollbarInfo scrollbar) {
         return scrollbar != null && scrollbar.scrollable();
     }
 
+    /**
+     * 判断是否adjustSelection
+     *
+     * @param adjustment 参数
+     * @return 是否满足条件
+     */
     private boolean adjustSelection(int adjustment) {
         if (!canExtendSelection()) {
             return false;
@@ -2288,6 +2685,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 执行scrollSelectionFocusInto视图处理
+     */
     private void scrollSelectionFocusIntoView() {
         var nextFocus = terminalSession.selectionFocus();
         if (nextFocus == null) {
@@ -2308,6 +2708,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 清空Selection
+     */
     private void clearSelection() {
         if (terminalSession.clearSelection()) {
             clearRenderedHover(false);
@@ -2317,10 +2720,19 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 应用SearchTheme
+     */
     private void applySearchTheme() {
         searchUi.applyTheme(getTheme());
     }
 
+    /**
+     * 应用Transition
+     *
+     * @param transition 参数
+     * @return 是否满足条件
+     */
     private boolean applyTransition(KeyInput.Transition transition) {
         var previousKeyInputState = keyInputState;
         var hadSelection = terminalSession.hasSelection();
@@ -2365,14 +2777,30 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return wroteToPty || redraw || !previousKeyInputState.equals(keyInputState) || hadSelection != terminalSession.hasSelection();
     }
 
+    /**
+     * 获取selected文本
+     *
+     * @return 结果字符串
+     */
     private String selectedText() {
         return terminalSession.selectedText();
     }
 
+    /**
+     * 获取快照
+     *
+     * @param event 事件
+     * @return 处理结果
+     */
     private KeyInput.KeySnapshot snapshot(KeyEvent event) {
         return new KeyInput.KeySnapshot(event.getCode(), event.isShiftDown(), event.isControlDown(), event.isAltDown(), event.isMetaDown());
     }
 
+    /**
+     * 处理RenderHold
+     *
+     * @param held 参数
+     */
     private void handleRenderHold(boolean held) {
         redraw();
         if (held) {
@@ -2382,11 +2810,17 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行redrawNow处理
+     */
     private void redrawNow() {
         searchUi.refreshResults();
         render();
     }
 
+    /**
+     * 执行redraw处理
+     */
     private void redraw() {
         searchUi.refreshResults();
         if (maxRefreshRate <= 0) {
@@ -2408,10 +2842,18 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取帧间隔Nanos
+     *
+     * @return 处理结果
+     */
     private long frameIntervalNanos() {
         return maxRefreshRate > 0 ? 1_000_000_000L / maxRefreshRate : 0L;
     }
 
+    /**
+     * 执行render处理
+     */
     private void render() {
         if (terminalSession.renderHeld()) {
             return;
@@ -2446,17 +2888,26 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 promptNavigationHighlightRow);
     }
 
+    /**
+     * 重置CursorBlink
+     */
     private void resetCursorBlink() {
         cursorBlinkVisible = true;
         updateCursorBlinkTimeline();
     }
 
+    /**
+     * 重置PromptNavigation
+     */
     private void resetPromptNavigation() {
         promptNavigationRow = -1;
         promptNavigationHighlightRow = -1;
         promptNavigationHighlightTimeline.stop();
     }
 
+    /**
+     * 更新CursorBlinkTimeline
+     */
     private void updateCursorBlinkTimeline() {
         if (getScene() != null && isCursorBlinking()) {
             cursorBlinkTimeline.playFromStart();
@@ -2465,6 +2916,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 更新BlinkTimelines
+     */
     private void updateBlinkTimelines() {
         if (getScene() == null) {
             cursorBlinkTimeline.stop();
@@ -2476,6 +2930,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         textBlinkTimeline.play();
     }
 
+    /**
+     * 更新PromptNavigationHighlightTimeline
+     */
     private void updatePromptNavigationHighlightTimeline() {
         if (getScene() != null && promptNavigationHighlightRow >= 0) {
             promptNavigationHighlightTimeline.playFromStart();
@@ -2484,6 +2941,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行tickCursorBlink处理
+     */
     private void tickCursorBlink() {
         if (!blinkState.cursor()) {
             if (!cursorBlinkVisible) {
@@ -2497,6 +2957,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 执行tick文本Blink处理
+     */
     private void tickTextBlink() {
         if (!blinkState.text()) {
             if (!textBlinkVisible) {
@@ -2510,6 +2973,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         redraw();
     }
 
+    /**
+     * 获取当前CursorLocation
+     *
+     * @return 处理结果
+     */
     private CursorLocation currentCursorLocation() {
         return terminalSession.currentCursorLocation(fontMetrics.get(), getHeight());
     }
@@ -2530,16 +2998,31 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         private boolean redrawPending;
         private boolean closed;
 
+        /**
+         * 构造ProcessOutputDrain实例
+         *
+         * @param terminal 终端
+         */
         private ProcessOutputDrain(TerminalView terminal) {
             terminalRef = new WeakReference<>(terminal);
         }
 
+        /**
+         * 执行请求Drain处理
+         *
+         * @param ptySession pty会话
+         */
         private void requestDrain(PtySession ptySession) {
             if (drainScheduled.compareAndSet(false, true)) {
                 Platform.runLater(() -> drain(ptySession));
             }
         }
 
+        /**
+         * 清空
+         *
+         * @param ptySession pty会话
+         */
         private void drain(PtySession ptySession) {
             // Output arriving during this drain schedules one follow-up; everything already queued is drained below.
             drainScheduled.set(false);
@@ -2606,6 +3089,11 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入命令
+     *
+     * @param command 命令
+     */
     private void writeCommand(PtySession.Command command) {
         try {
             ptySession.putCommand(command);
@@ -2663,13 +3151,27 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
         private static final Map<String, List<String>> LOOKUP_FAMILIES_BY_FACE_NAME = build();
 
+        /**
+         * 构造FontIndex实例
+         */
         private FontIndex() {
         }
 
+        /**
+         * 获取lookupFamilies
+         *
+         * @param faceName face名称
+         * @return 结果字符串
+         */
         private static List<String> lookupFamilies(String faceName) {
             return LOOKUP_FAMILIES_BY_FACE_NAME.getOrDefault(faceName, List.of());
         }
 
+        /**
+         * 构建
+         *
+         * @return 结果字符串
+         */
         private static Map<String, List<String>> build() {
             var index = new HashMap<String, List<String>>();
             for (var family : Font.getFamilies()) {
@@ -2690,6 +3192,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             int cellHeightPx,
             int baselineOffsetPx) {
 
+        /**
+         * 获取forStyle
+         *
+         * @param bold 参数
+         * @param italic 参数
+         * @return 处理结果
+         */
         Font forStyle(boolean bold, boolean italic) {
             if (bold && italic) {
                 return boldItalic;
@@ -2719,6 +3228,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         private final DoubleSupplier prefWidth;
         private final DoubleSupplier prefHeight;
 
+        /**
+         * 构造ResizableCanvas实例
+         *
+         * @param prefWidth pref宽度
+         * @param prefHeight pref高度
+         */
         private ResizableCanvas(DoubleSupplier prefWidth, DoubleSupplier prefHeight) {
             this.prefWidth = prefWidth;
             this.prefHeight = prefHeight;
@@ -2767,6 +3282,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
     }
 
+    /**
+     * 写入字节数组
+     *
+     * @param bytes 字节数组
+     * @return 是否满足条件
+     */
     private boolean writeBytes(byte[] bytes) {
         if (bytes.length == 0) {
             return false;
@@ -2775,6 +3296,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 获取视图
+     *
+     * @param viewRef 视图Ref
+     * @return 处理结果
+     */
     private static Consumer<Consumer<TerminalView>> withView(WeakReference<TerminalView> viewRef) {
         return action -> {
             try {

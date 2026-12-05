@@ -23,21 +23,47 @@ public class BerSequence implements Serializable, com.tangluobo.rdp4j.jasn1.ber.
 	public byte[] code = null;
 	public List<com.tangluobo.rdp4j.jasn1.ber.types.BerType> value = new ArrayList<>();
 
+	/**
+	 * 构造BerSequence实例
+	 */
 	public BerSequence() {
 	}
 
+	/**
+	 * 构造BerSequence实例
+	 *
+	 * @param code 代码
+	 */
 	public BerSequence(byte[] code) {
 		this.code = code;
 	}
 
+	/**
+	 * 构造BerSequence实例
+	 *
+	 * @param value 值
+	 */
 	public BerSequence(com.tangluobo.rdp4j.jasn1.ber.types.BerType... value) {
 		this(new ArrayList<com.tangluobo.rdp4j.jasn1.ber.types.BerType>(Arrays.asList(value)));
 	}
 
+	/**
+	 * 构造BerSequence实例
+	 *
+	 * @param value 值
+	 */
 	public BerSequence(List<com.tangluobo.rdp4j.jasn1.ber.types.BerType> value) {
 		this.value = value;
 	}
 
+	/**
+	 * 获取
+	 *
+	 * @param <T> 泛型类型
+	 * @param typeClass 类型类
+	 * @param tagNumber tag数值
+	 * @return 获取到的结果
+	 */
 	@SuppressWarnings("unchecked")
 	public <T extends com.tangluobo.rdp4j.jasn1.ber.types.BerType> T get(Class<T> typeClass, int tagNumber) {
 		int i = 0;
@@ -51,6 +77,12 @@ public class BerSequence implements Serializable, com.tangluobo.rdp4j.jasn1.ber.
 		return null;
 	}
 
+	/**
+	 * 添加
+	 *
+	 * @param type 类型
+	 * @return 处理结果
+	 */
 	public BerSequence add(com.tangluobo.rdp4j.jasn1.ber.types.BerType type) {
 		this.value.add(type);
 		return this;
@@ -82,6 +114,12 @@ public class BerSequence implements Serializable, com.tangluobo.rdp4j.jasn1.ber.
 		return codeLength;
 	}
 
+	/**
+	 * 获取数据
+	 *
+	 * @return 获取到的数据
+	 * @throws IOException 异常
+	 */
 	public byte[] getData() throws IOException {
 		BerByteArrayOutputStream bb = new BerByteArrayOutputStream(1, true);
 		for (int i = value.size() - 1; i >= 0; i--) {
@@ -124,6 +162,12 @@ public class BerSequence implements Serializable, com.tangluobo.rdp4j.jasn1.ber.
 		return codeLength;
 	}
 
+	/**
+	 * 编码保存
+	 *
+	 * @param encodingSizeGuess 编码大小Guess
+	 * @throws IOException 异常
+	 */
 	public void encodeAndSave(int encodingSizeGuess) throws IOException {
 		BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
 		encode(os, false);

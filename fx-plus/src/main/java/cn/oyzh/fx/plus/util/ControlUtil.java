@@ -26,6 +26,11 @@ import javafx.scene.text.Text;
  * @since 2023-10-09
  */
 public class ControlUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ControlUtil() {
+    }
 
     /**
      * 边框宽度-0.5
@@ -275,6 +280,7 @@ public class ControlUtil {
 
     /***
      * 生成指定宽度的边框
+     *
      * @param stroke 颜色
      * @param width 宽度
      * @return 指定宽度边框
@@ -285,6 +291,7 @@ public class ControlUtil {
 
     /***
      * 生成指定宽度的边框，仅底部
+     *
      * @param stroke 颜色
      * @param size 宽度
      * @return 指定宽度边框
@@ -295,6 +302,7 @@ public class ControlUtil {
 
     /***
      * 生成较大宽度的边框
+     *
      * @param stroke 颜色
      * @return 较大宽度边框
      */
@@ -304,6 +312,7 @@ public class ControlUtil {
 
     /***
      * 生成中等宽度的边框
+     *
      * @param stroke 颜色
      * @return 中等宽度边框
      */
@@ -313,6 +322,7 @@ public class ControlUtil {
 
     /***
      * 生成默认宽度的边框
+     *
      * @param stroke 颜色
      * @return 边框
      */
@@ -322,6 +332,7 @@ public class ControlUtil {
 
     /***
      * 生成默认宽度的边框，仅右侧
+     *
      * @param stroke 颜色
      * @return 边框
      */

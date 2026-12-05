@@ -25,13 +25,33 @@ import java.io.IOException;
  */
 public interface ClipInterface {
 
-	/** Publish text to the local system clipboard. */
+	/**
+	 * Publish text to the local system clipboard.
+	 *
+	 * @param text 文本
+	 */
 	void copyTextToClipboard(String text);
 
-	/** Read the local system clipboard as text, or null when it holds none. */
+	/**
+	 * Read the local system clipboard as text, or null when it holds none.
+	 */
 	String getLocalText();
 
+	/**
+	 * 发送数据
+	 *
+	 * @param data 数据
+	 * @param length 长度
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	void send_data(byte[] data, int length) throws RdesktopException, IOException;
 
+	/**
+	 * 发送null
+	 *
+	 * @param type 类型
+	 * @param status 状态
+	 */
 	void send_null(int type, int status);
 }

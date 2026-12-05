@@ -29,6 +29,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyClipboardWrite {
 
+    /**
+     * 构造GhosttyClipboardWrite实例
+     */
     GhosttyClipboardWrite() {
         // Should not be called directly
     }
@@ -83,6 +86,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -93,6 +98,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -127,6 +135,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyClipboardLocation location
      * }
+     *
+     * @param struct 参数
      */
     public static int location(MemorySegment struct) {
         return struct.get(location$LAYOUT, location$OFFSET);
@@ -137,6 +147,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyClipboardLocation location
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void location(MemorySegment struct, int fieldValue) {
         struct.set(location$LAYOUT, location$OFFSET, fieldValue);
@@ -171,6 +184,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * const GhosttyClipboardContent *contents
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment contents(MemorySegment struct) {
         return struct.get(contents$LAYOUT, contents$OFFSET);
@@ -181,6 +196,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * const GhosttyClipboardContent *contents
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void contents(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(contents$LAYOUT, contents$OFFSET, fieldValue);
@@ -215,6 +233,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * size_t contents_len
      * }
+     *
+     * @param struct 参数
      */
     public static long contents_len(MemorySegment struct) {
         return struct.get(contents_len$LAYOUT, contents_len$OFFSET);
@@ -225,6 +245,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * size_t contents_len
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void contents_len(MemorySegment struct, long fieldValue) {
         struct.set(contents_len$LAYOUT, contents_len$OFFSET, fieldValue);
@@ -259,6 +282,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyString name
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment name(MemorySegment struct) {
         return struct.asSlice(name$OFFSET, name$LAYOUT.byteSize());
@@ -269,6 +294,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyString name
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void name(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, name$OFFSET, name$LAYOUT.byteSize());
@@ -303,6 +331,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * _Bool granted
      * }
+     *
+     * @param struct 参数
      */
     public static boolean granted(MemorySegment struct) {
         return struct.get(granted$LAYOUT, granted$OFFSET);
@@ -313,6 +343,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * _Bool granted
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void granted(MemorySegment struct, boolean fieldValue) {
         struct.set(granted$LAYOUT, granted$OFFSET, fieldValue);
@@ -347,6 +380,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * _Bool can_remember
      * }
+     *
+     * @param struct 参数
      */
     public static boolean can_remember(MemorySegment struct) {
         return struct.get(can_remember$LAYOUT, can_remember$OFFSET);
@@ -357,6 +392,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * _Bool can_remember
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void can_remember(MemorySegment struct, boolean fieldValue) {
         struct.set(can_remember$LAYOUT, can_remember$OFFSET, fieldValue);
@@ -391,6 +429,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * const void *ctx
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment ctx(MemorySegment struct) {
         return struct.get(ctx$LAYOUT, ctx$OFFSET);
@@ -401,6 +441,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * const void *ctx
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void ctx(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(ctx$LAYOUT, ctx$OFFSET, fieldValue);
@@ -435,6 +478,8 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyClipboardWriteReplyFn reply
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment reply(MemorySegment struct) {
         return struct.get(reply$LAYOUT, reply$OFFSET);
@@ -445,6 +490,9 @@ public class GhosttyClipboardWrite {
      * {@snippet lang=c :
      * GhosttyClipboardWriteReplyFn reply
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void reply(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(reply$LAYOUT, reply$OFFSET, fieldValue);
@@ -453,6 +501,9 @@ public class GhosttyClipboardWrite {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -465,6 +516,8 @@ public class GhosttyClipboardWrite {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -473,6 +526,9 @@ public class GhosttyClipboardWrite {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -481,6 +537,10 @@ public class GhosttyClipboardWrite {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -489,6 +549,11 @@ public class GhosttyClipboardWrite {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

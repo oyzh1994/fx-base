@@ -42,6 +42,9 @@ class TypedCharacterTest {
 
     private XServer server;
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -49,6 +52,11 @@ class TypedCharacterTest {
         }
     }
 
+    /**
+     * 执行CharacterNo键CarriesReaches客户端处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aCharacterNoKeyCarriesReachesTheClient() throws IOException {
         startServer();
@@ -70,6 +78,11 @@ class TypedCharacterTest {
         }
     }
 
+    /**
+     * 执行CharacterKeyboardCarriesIsNotSentTwice处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aCharacterTheKeyboardCarriesIsNotSentTwice() throws IOException {
         startServer();
@@ -177,6 +190,8 @@ class TypedCharacterTest {
      * A client that hears key presses, which is what a text field does: a window of its own, the
      * keyboard, and the focus - keys go to the focused window, and a client that never asks for the
      * focus is not told about any.
+     *
+     * @param client 客户端
      */
     private int watchKeys(RawXClient client) throws IOException {
         int window = client.allocateId();
@@ -197,6 +212,8 @@ class TypedCharacterTest {
      * <p>Read one type at a time and the events that do not match are thrown away, so a test that is
      * waiting for the key press loses it while looking for the mapping change. A keystroke is several
      * events and the client sees all of them.
+     *
+     * @param client 客户端
      */
     private static List<byte[]> drain(RawXClient client) throws IOException {
         List<byte[]> events = new java.util.ArrayList<>();
@@ -214,6 +231,13 @@ class TypedCharacterTest {
         return events;
     }
 
+    /**
+     * 查找
+     *
+     * @param events 参数
+     * @param type 类型
+     * @return 结果集合
+     */
     private static byte[] find(List<byte[]> events, int type) {
         for (byte[] event : events) {
             if ((event[0] & 0x7F) == type) {
@@ -223,6 +247,11 @@ class TypedCharacterTest {
         return null;
     }
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     private void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
                 "--geometry", "400x300", "--backend", "headless", "--single-window", "--no-unix"}));

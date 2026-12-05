@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 介于条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBBetweenCondition extends DBCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBBetweenCondition extends DBCondition {
         super(I18nHelper.between(), "BETWEEN");
     }
 
+    /**
+     * 构造DBBetweenCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public DBBetweenCondition(String name, String value) {
         super(name, value);
     }
@@ -27,6 +33,12 @@ public abstract class DBBetweenCondition extends DBCondition {
         return this.getValue() + " " + super.wrapBetweenCondition(condition);
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBBetweenCondition of(DBDialect dialect) {
         return new DBBetweenCondition() {
             @Override

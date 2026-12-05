@@ -63,10 +63,17 @@ public final class RenderDecoders {
     private static final int CREATE_ANIM_CURSOR = 31;
     private static final int ADD_TRAPS = 32;
 
+    /**
+     * 构造RenderDecoders实例
+     */
     private RenderDecoders() {
     }
 
-    /** True when this RENDER opcode needs the corrected decoder. */
+    /**
+     * True when this RENDER opcode needs the corrected decoder.
+     *
+     * @param minorOpcode minorOpcode
+     */
     public static boolean handles(int minorOpcode) {
         return switch (minorOpcode) {
             case CREATE_ANIM_CURSOR, FREE_GLYPHS, COMPOSITE_GLYPHS_8, COMPOSITE_GLYPHS_16,
@@ -79,6 +86,9 @@ public final class RenderDecoders {
     /**
      * Decodes one of them. The opcode byte has already been consumed, so the input starts at the
      * minor opcode - the same position the generated reader expects.
+     *
+     * @param minorOpcode minorOpcode
+     * @param in 参数
      */
     public static XRequest decode(int minorOpcode, X11Input in) throws IOException {
         return switch (minorOpcode) {
@@ -105,6 +115,13 @@ public final class RenderDecoders {
     // Drawing requests
     // ------------------------------------------------------------------
 
+    /**
+     * 读取FillRectangles
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static FillRectangles readFillRectangles(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -125,6 +142,13 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取Trapezoids
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Trapezoids readTrapezoids(X11Input in) throws IOException {
         DrawHeader header = readDrawHeader(in);
         int n = count(header.length, 24, 40);
@@ -143,6 +167,13 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取Triangles
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Triangles readTriangles(X11Input in) throws IOException {
         DrawHeader header = readDrawHeader(in);
         int n = count(header.length, 24, 24);
@@ -161,6 +192,14 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取TriStripOrFan
+     *
+     * @param in 参数
+     * @param strip 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static XRequest readTriStripOrFan(X11Input in, boolean strip) throws IOException {
         DrawHeader header = readDrawHeader(in);
         int n = count(header.length, 24, 8);
@@ -182,6 +221,13 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取添加Traps
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static AddTraps readAddTraps(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -206,6 +252,13 @@ public final class RenderDecoders {
                               short srcY) {
     }
 
+    /**
+     * 读取Draw头信息
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static DrawHeader readDrawHeader(X11Input in) throws IOException {
         // The minor opcode byte, which the caller has already identified but the layout still has.
         in.readPad(1);
@@ -224,6 +277,13 @@ public final class RenderDecoders {
     // Pictures and cursors
     // ------------------------------------------------------------------
 
+    /**
+     * 读取SetPictureClipRectangles
+     *
+     * @param in 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static SetPictureClipRectangles readSetPictureClipRectangles(X11Input in)
             throws IOException {
         in.readPad(1);
@@ -244,6 +304,13 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取SetPictureFilter
+     *
+     * @param in 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static SetPictureFilter readSetPictureFilter(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -269,6 +336,13 @@ public final class RenderDecoders {
                 .build();
     }
 
+    /**
+     * 读取创建AnimCursor
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static CreateAnimCursor readCreateAnimCursor(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -288,6 +362,13 @@ public final class RenderDecoders {
     // Glyphs
     // ------------------------------------------------------------------
 
+    /**
+     * 读取添加Glyphs
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static AddGlyphs readAddGlyphs(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -316,7 +397,12 @@ public final class RenderDecoders {
                 .build();
     }
 
-    /** CompositeGlyphs8, 16 and 32 differ only in the width of the characters in the command stream. */
+    /**
+     * CompositeGlyphs8, 16 and 32 differ only in the width of the characters in the command stream.
+     *
+     * @param in 参数
+     * @param bits 参数
+     */
     private static XRequest readCompositeGlyphs(X11Input in, int bits) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -352,6 +438,13 @@ public final class RenderDecoders {
         };
     }
 
+    /**
+     * 读取FreeGlyphs
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static FreeGlyphs readFreeGlyphs(X11Input in) throws IOException {
         in.readPad(1);
         int length = Short.toUnsignedInt(in.readCard16());
@@ -374,6 +467,10 @@ public final class RenderDecoders {
     /**
      * Elements in the list that fills the rest of a request, where {@code headerBytes} is the fixed
      * part counted from the start of the request including its opcode.
+     *
+     * @param lengthUnits 长度Units
+     * @param headerBytes 头信息字节数组
+     * @param elementBytes 元素字节数组
      */
     private static int count(int lengthUnits, int headerBytes, int elementBytes) {
         int available = lengthUnits * 4 - headerBytes;

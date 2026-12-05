@@ -32,6 +32,11 @@ import javafx.stage.Stage;
  */
 public class AtlantafxTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -52,6 +57,11 @@ public class AtlantafxTest extends Application {
         test11(stage);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         CustomTextField customTextField = new CustomTextField();
         customTextField.setLeft(new SaveSVGGlyph());
@@ -62,6 +72,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         Breadcrumbs.BreadCrumbItem<String> item1 = new Breadcrumbs.BreadCrumbItem<>("aaa");
         Breadcrumbs.BreadCrumbItem<String> sub1 = new Breadcrumbs.BreadCrumbItem<>("sub1");
@@ -77,6 +92,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @param stage 阶段
+     */
     private void test3(Stage stage) {
         Calendar calendar = new Calendar();
         FXVBox fxVBox = new FXVBox(calendar);
@@ -85,6 +105,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @param stage 阶段
+     */
     private void test4(Stage stage) {
         Card card = new Card();
         card.setHeader(new CopySVGGlyph());
@@ -97,6 +122,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @param stage 阶段
+     */
     private void test5(Stage stage) {
         MaskTextField textField = new MaskTextField();
         textField.setMask("######");
@@ -106,6 +136,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test6处理
+     *
+     * @param stage 阶段
+     */
     private void test6(Stage stage) {
         ModalPane modalPane = new ModalPane();
         modalPane.setContent(new SaveSVGGlyph());
@@ -116,6 +151,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test7处理
+     *
+     * @param stage 阶段
+     */
     private void test7(Stage stage) {
         SegmentedControl control = new SegmentedControl();
         control.getSegments().add(new ToggleLabel("aaa"));
@@ -126,6 +166,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test8处理
+     *
+     * @param stage 阶段
+     */
     private void test8(Stage stage) {
         TabLine control = new TabLine();
         control.getTabs().add(new Tab("name"));
@@ -135,6 +180,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test9处理
+     *
+     * @param stage 阶段
+     */
     private void test9(Stage stage) {
         DeckPane pane = new DeckPane();
         pane.getChildren().add(new SaveSVGGlyph());
@@ -145,6 +195,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test10处理
+     *
+     * @param stage 阶段
+     */
     private void test10(Stage stage) {
         InputGroup pane = new InputGroup();
         pane.getChildren().add(new SaveSVGGlyph());
@@ -155,6 +210,11 @@ public class AtlantafxTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test11处理
+     *
+     * @param stage 阶段
+     */
     private void test11(Stage stage) {
         ModalBox pane = new ModalBox();
         pane.getChildren().add(new SaveSVGGlyph());
@@ -167,6 +227,11 @@ public class AtlantafxTest extends Application {
 
     public static class AtlantafxTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             AtlantafxTest.main(args);
         }

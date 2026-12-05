@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGLabel;
  * 布局切换图标面板
  *
  * @author oyzh
- * @since 2025-04-02
+ * @since 2026-10-16
  */
 public class LayoutSVGLabel extends SVGLabel {
 

@@ -80,9 +80,6 @@ public interface DBCheck extends DBNameObject, DBDatabaseObject, DBSchemaObject,
         return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getClause());
     }
 
-    /**
-     * 初始化公共检查约束属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

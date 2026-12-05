@@ -26,6 +26,11 @@ package com.tangluobo.rdp4j.keymapping;
  */
 public class KeyMapException extends Exception {
 
+	/**
+	 * 构造KeyMapException实例
+	 *
+	 * @param s 参数
+	 */
 	public KeyMapException(String s) {
 		super(s);
 	}

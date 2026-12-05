@@ -50,6 +50,7 @@ public class Param1Property<P1> {
      * 创建属性对象
      *
      * @param p1 参数1
+     * @param <P1> 泛型类型
      * @return 属性对象
      */
     public static <P1> Param1Property<P1> of(P1 p1) {

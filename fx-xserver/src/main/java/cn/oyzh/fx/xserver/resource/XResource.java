@@ -29,29 +29,58 @@ public abstract class XResource {
     /** Set when the resource has been destroyed but not yet reaped, so double frees are no-ops. */
     private boolean destroyed;
 
+    /**
+     * 构造XResource实例
+     *
+     * @param id 标识
+     * @param resourceClass resource类
+     * @param owner 参数
+     */
     protected XResource(int id, int resourceClass, ClientConnection owner) {
         this.id = id;
         this.resourceClass = resourceClass;
         this.owner = owner;
     }
 
-    /** Allocates a fresh resource class for an extension. */
+    /**
+     * Allocates a fresh resource class for an extension.
+     */
     public static synchronized int newExtensionClass() {
         return nextExtensionClass++;
     }
 
+    /**
+     * 获取标识
+     *
+     * @return 处理结果
+     */
     public final int id() {
         return id;
     }
 
+    /**
+     * 获取resource类
+     *
+     * @return 处理结果
+     */
     public final int resourceClass() {
         return resourceClass;
     }
 
+    /**
+     * 获取owner
+     *
+     * @return 处理结果
+     */
     public final ClientConnection owner() {
         return owner;
     }
 
+    /**
+     * 判断是否为Destroyed
+     *
+     * @return 是否满足条件
+     */
     public final boolean isDestroyed() {
         return destroyed;
     }
@@ -62,11 +91,16 @@ public abstract class XResource {
     protected void onDestroy() {
     }
 
+    /**
+     * 执行markDestroyed处理
+     */
     final void markDestroyed() {
         destroyed = true;
     }
 
-    /** Name used in error messages and diagnostics. */
+    /**
+     * Name used in error messages and diagnostics.
+     */
     public String typeName() {
         return getClass().getSimpleName();
     }

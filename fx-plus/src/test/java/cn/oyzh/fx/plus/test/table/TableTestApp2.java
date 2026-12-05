@@ -22,6 +22,11 @@ import javafx.stage.Stage;
  */
 public class TableTestApp2 extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(TableTestApp2.class, args);
     }
@@ -65,6 +70,11 @@ public class TableTestApp2 extends FXApplication {
 
     public static class TableTestApp2Starter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             TableTestApp2.main(args);
         }

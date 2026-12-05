@@ -12,7 +12,7 @@ import javafx.util.Callback;
  * 编辑器格式类型输入框皮肤，候选项同时显示扩展名，便于过滤选择。
  *
  * @author oyzh
- * @since 2026-10-24
+ * @since 2025-06-08
  */
 public class EditorFormatTypeTextFieldSkin extends SelectTextFiledSkin<EditorFormatType> {
 

@@ -29,10 +29,20 @@ package com.glavsoft.core;
 public class SettingsChangedEvent {
 	private final Object source;
 
+	/**
+	 * 构造SettingsChangedEvent实例
+	 *
+	 * @param source 来源
+	 */
 	public SettingsChangedEvent(Object source) {
 		this.source = source;
 	}
 
+	/**
+	 * 获取来源
+	 *
+	 * @return 获取到的来源
+	 */
 	public Object getSource() {
 		return source;
 	}

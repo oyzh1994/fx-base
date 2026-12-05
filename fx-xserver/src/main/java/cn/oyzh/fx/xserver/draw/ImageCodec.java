@@ -45,6 +45,9 @@ public final class ImageCodec {
     /** Upper bound on the byte size of a decoded or encoded image. */
     private static final long MAX_IMAGE_BYTES = 256L * 1024 * 1024;
 
+    /**
+     * 构造ImageCodec实例
+     */
     private ImageCodec() {
     }
 
@@ -59,6 +62,13 @@ public final class ImageCodec {
      * @param depth depth of the drawable the image is going to, which fixes the wire layout
      * @param offset first byte of the image inside {@code data}
      * @param bigEndian true when the client is a big endian machine
+     * @param store 参数
+     * @param out 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param data 数据
      */
     public static void putImage(PixelStore store, Rasterizer out, int x, int y, int width, int height,
             int format, int leftPad, int depth, byte[] data, int offset, boolean bigEndian) {
@@ -92,6 +102,24 @@ public final class ImageCodec {
         }
     }
 
+    /**
+     * 放入Z
+     *
+     * @param out 参数
+     * @param data 数据
+     * @param offset 偏移量
+     * @param width 宽度
+     * @param height 高度
+     * @param x 参数
+     * @param y 参数
+     * @param colStart colStart
+     * @param colEnd colEnd
+     * @param rowStart 行Start
+     * @param rowEnd 行End
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     */
     private static void putZ(Rasterizer out, byte[] data, int offset, int width, int height,
             int x, int y, int colStart, int colEnd, int rowStart, int rowEnd, int depth,
             VisualInfo visual, boolean bigEndian) {
@@ -143,6 +171,25 @@ public final class ImageCodec {
         }
     }
 
+    /**
+     * 放入XY
+     *
+     * @param out 参数
+     * @param data 数据
+     * @param offset 偏移量
+     * @param width 宽度
+     * @param height 高度
+     * @param leftPad leftPad
+     * @param x 参数
+     * @param y 参数
+     * @param colStart colStart
+     * @param colEnd colEnd
+     * @param rowStart 行Start
+     * @param rowEnd 行End
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     */
     private static void putXY(Rasterizer out, byte[] data, int offset, int width, int height,
             int leftPad, int x, int y, int colStart, int colEnd, int rowStart, int rowEnd,
             int depth, VisualInfo visual, boolean bigEndian) {
@@ -171,6 +218,25 @@ public final class ImageCodec {
         }
     }
 
+    /**
+     * 放入Bitmap
+     *
+     * @param out 参数
+     * @param data 数据
+     * @param offset 偏移量
+     * @param width 宽度
+     * @param height 高度
+     * @param leftPad leftPad
+     * @param x 参数
+     * @param y 参数
+     * @param colStart colStart
+     * @param colEnd colEnd
+     * @param rowStart 行Start
+     * @param rowEnd 行End
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     */
     private static void putBitmap(Rasterizer out, byte[] data, int offset, int width, int height,
             int leftPad, int x, int y, int colStart, int colEnd, int rowStart, int rowEnd,
             int depth, VisualInfo visual, boolean bigEndian) {
@@ -206,6 +272,12 @@ public final class ImageCodec {
      * @param depth depth of the drawable, which fixes the wire layout
      * @param visual visual of the drawable, or null to assume a true colour default for the depth
      * @param bigEndian true when the client is a big endian machine
+     * @param store 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param format 格式
      */
     public static byte[] getImage(PixelStore store, int x, int y, int width, int height,
             int format, int planeMask, int depth, VisualInfo visual, boolean bigEndian) {
@@ -221,6 +293,20 @@ public final class ImageCodec {
         };
     }
 
+    /**
+     * 获取Z
+     *
+     * @param store 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param planeMask planeMask
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     * @return 获取到的Z
+     */
     private static byte[] getZ(PixelStore store, int x, int y, int width, int height, int planeMask,
             int depth, VisualInfo visual, boolean bigEndian) {
         int bpp = depth == 24 && visual == null ? 24 : bitsPerPixel(depth, visual);
@@ -252,6 +338,20 @@ public final class ImageCodec {
         return out;
     }
 
+    /**
+     * 获取XY
+     *
+     * @param store 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param planeMask planeMask
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     * @return 获取到的XY
+     */
     private static byte[] getXY(PixelStore store, int x, int y, int width, int height, int planeMask,
             int depth, VisualInfo visual, boolean bigEndian) {
         int scanline = scanlineBytes(width, 1);
@@ -277,6 +377,20 @@ public final class ImageCodec {
         return out;
     }
 
+    /**
+     * 获取Bitmap
+     *
+     * @param store 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param planeMask planeMask
+     * @param depth 参数
+     * @param visual 参数
+     * @param bigEndian bigEndian
+     * @return 获取到的Bitmap
+     */
     private static byte[] getBitmap(PixelStore store, int x, int y, int width, int height,
             int planeMask, int depth, VisualInfo visual, boolean bigEndian) {
         int scanline = scanlineBytes(width, 1);
@@ -298,18 +412,35 @@ public final class ImageCodec {
 
     // ---------------------------------------------------------------- helpers
 
-    /** Bytes one scanline of {@code width} pixels occupies, padded to 32 bits. */
+    /**
+     * Bytes one scanline of {@code width} pixels occupies, padded to 32 bits.
+     *
+     * @param width 宽度
+     * @param bitsPerPixel bitsPerPixel
+     */
     private static int scanlineBytes(int width, int bitsPerPixel) {
         long bits = (long) width * bitsPerPixel;
         long bytes = (bits + SCANLINE_PAD - 1) / SCANLINE_PAD * (SCANLINE_PAD / 8);
         return (int) Math.max(0, bytes);
     }
 
+    /**
+     * 获取raster字节数组
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param bitsPerPixel bitsPerPixel
+     * @return 处理结果
+     */
     private static int rasterBytes(int width, int height, int bitsPerPixel) {
         return scanlineBytes(width, bitsPerPixel) * height;
     }
 
-    /** Allocates the reply buffer, or null when the request asks for something unreasonable. */
+    /**
+     * Allocates the reply buffer, or null when the request asks for something unreasonable.
+     *
+     * @param size 大小
+     */
     private static byte[] allocate(long size) {
         if (size <= 0 || size > MAX_IMAGE_BYTES) {
             return null;
@@ -321,6 +452,9 @@ public final class ImageCodec {
      * Bits per pixel used on the wire for a drawable of this depth. Depth 24 is stored as 32 bits
      * because that is the format its screen advertises; the visual only refines which bits carry
      * which channel.
+     *
+     * @param depth 参数
+     * @param visual 参数
      */
     private static int bitsPerPixel(int depth, VisualInfo visual) {
         return switch (depth) {
@@ -333,7 +467,14 @@ public final class ImageCodec {
         };
     }
 
-    /** Reads one packed pixel in the client's byte order. */
+    /**
+     * Reads one packed pixel in the client's byte order.
+     *
+     * @param data 数据
+     * @param at 位置
+     * @param bytes 字节数组
+     * @param bigEndian bigEndian
+     */
     private static int readPixel(byte[] data, int at, int bytes, boolean bigEndian) {
         int value = 0;
         if (bigEndian) {
@@ -348,6 +489,15 @@ public final class ImageCodec {
         return value;
     }
 
+    /**
+     * 写入Pixel
+     *
+     * @param out 参数
+     * @param at 位置
+     * @param value 值
+     * @param bytes 字节数组
+     * @param bigEndian bigEndian
+     */
     private static void writePixel(byte[] out, int at, int value, int bytes, boolean bigEndian) {
         if (bigEndian) {
             for (int i = 0; i < bytes; i++) {
@@ -363,6 +513,12 @@ public final class ImageCodec {
     /**
      * Reads {@code count} bits starting at {@code bit}, the layout {@code ZPixmap} uses when a
      * pixel is narrower than a byte, as it is for a depth one drawable.
+     *
+     * @param data 数据
+     * @param base 参数
+     * @param bit 参数
+     * @param count 数量
+     * @param bigEndian bigEndian
      */
     private static int readBits(byte[] data, int base, int bit, int count, boolean bigEndian) {
         int value = 0;
@@ -378,6 +534,15 @@ public final class ImageCodec {
         return value;
     }
 
+    /**
+     * 读取Bit
+     *
+     * @param data 数据
+     * @param base 参数
+     * @param bit 参数
+     * @param bigEndian bigEndian
+     * @return 是否满足条件
+     */
     private static boolean readBit(byte[] data, int base, int bit, boolean bigEndian) {
         int at = base + (bit >> 3);
         if (at < 0 || at >= data.length) {
@@ -387,7 +552,16 @@ public final class ImageCodec {
         return (data[at] & mask) != 0;
     }
 
-    /** Writes {@code count} bits of {@code value}, the inverse of {@link #readBits}. */
+    /**
+     * Writes {@code count} bits of {@code value}, the inverse of {@link #readBits}.
+     *
+     * @param out 参数
+     * @param base 参数
+     * @param bit 参数
+     * @param count 数量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void writeBits(byte[] out, int base, int bit, int count, int value,
             boolean bigEndian) {
         for (int i = 0; i < count; i++) {
@@ -398,6 +572,14 @@ public final class ImageCodec {
         }
     }
 
+    /**
+     * 设置Bit
+     *
+     * @param out 参数
+     * @param base 参数
+     * @param bit 参数
+     * @param bigEndian bigEndian
+     */
     private static void setBit(byte[] out, int base, int bit, boolean bigEndian) {
         int at = base + (bit >> 3);
         if (at < 0 || at >= out.length) {
@@ -419,6 +601,10 @@ public final class ImageCodec {
      * shows smooth edges - and the same loss hit every antialiased glyph drawn beside it. A drawable
      * with a colour visual still shows the right colours, because the picture's format carries the
      * same masks and decodes the byte on the way out.
+     *
+     * @param value 值
+     * @param depth 参数
+     * @param visual 参数
      */
     private static int argb(int value, int depth, VisualInfo visual) {
         if (depth == 1) {
@@ -441,7 +627,13 @@ public final class ImageCodec {
         };
     }
 
-    /** Converts 0xAARRGGBB to a wire pixel value for a drawable of this depth. */
+    /**
+     * Converts 0xAARRGGBB to a wire pixel value for a drawable of this depth.
+     *
+     * @param argb 参数
+     * @param depth 参数
+     * @param visual 参数
+     */
     private static int packed(int argb, int depth, VisualInfo visual) {
         if (depth == 1) {
             return (argb & 0x00FFFFFF) != 0 ? 1 : 0;
@@ -464,6 +656,12 @@ public final class ImageCodec {
         };
     }
 
+    /**
+     * 获取expand565
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int expand565(int value) {
         int r = (value >> 11) & 0x1F;
         int g = (value >> 5) & 0x3F;
@@ -474,7 +672,11 @@ public final class ImageCodec {
         return 0xFF000000 | (r8 << 16) | (g8 << 8) | b8;
     }
 
-    /** The visual of the drawable, when the store knows one. */
+    /**
+     * The visual of the drawable, when the store knows one.
+     *
+     * @param store 参数
+     */
     private static VisualInfo visualOf(PixelStore store) {
         return store instanceof XPixmap pixmap ? pixmap.visual() : null;
     }

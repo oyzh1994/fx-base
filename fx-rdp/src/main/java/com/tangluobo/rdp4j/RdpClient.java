@@ -73,15 +73,31 @@ public class RdpClient {
         private volatile boolean loggedOn = false;
         private volatile boolean ready = false;
 
+        /**
+         * 构造EmbeddedContext实例
+         *
+         * @param attemptId 尝试标识
+         * @param attemptState 尝试状态
+         */
         EmbeddedContext(long attemptId, com.tangluobo.rdp4j.State attemptState) {
             this.attemptId = attemptId;
             this.attemptState = attemptState;
         }
 
+        /**
+         * 绑定Canvas
+         *
+         * @param attemptCanvas 尝试Canvas
+         */
         void bindCanvas(RdesktopCanvas attemptCanvas) {
             this.attemptCanvas = attemptCanvas;
         }
 
+        /**
+         * 判断是否为当前尝试
+         *
+         * @return 是否满足条件
+         */
         private boolean isCurrentAttempt() {
             return attemptId == currentAttemptId;
         }
@@ -159,10 +175,20 @@ public class RdpClient {
             }
         }
 
+        /**
+         * 判断是否为LoggedOn
+         *
+         * @return 是否满足条件
+         */
         public boolean isLoggedOn() {
             return loggedOn;
         }
 
+        /**
+         * 判断是否为Ready
+         *
+         * @return 是否满足条件
+         */
         public boolean isReady() {
             return ready;
         }
@@ -172,6 +198,11 @@ public class RdpClient {
 //        this(new SwingRdpFrontend());
 //    }
 
+    /**
+     * 构造RdpClient实例
+     *
+     * @param frontend 前端
+     */
     public RdpClient(RdpFrontend frontend) {
         this.frontend = Objects.requireNonNull(frontend, "frontend");
         this.frontend.setFocusGainedListener(this::synchronizeClipboard);
@@ -190,7 +221,7 @@ public class RdpClient {
      * @param bpp          色深（16/24）
      * @param useSsl       是否使用SSL/TLS加密（无TLS服务器需设为false）
      * @param mapClipboard 是否启用剪贴板同步（本地与远程桌面互拷文本）
-     * @param enableSound
+     * @param enableSound enableSound
      */
     public void connect(String host, int port, String username, String password,
                         String domain, int width, int height, int bpp, boolean useSsl,
@@ -203,6 +234,17 @@ public class RdpClient {
      * 连接到RDP服务器（异步，连接就绪后通过onConnected回调通知）。
      *
      * @param enableWallpaper 是否启用远程桌面壁纸
+     * @param host 主机
+     * @param port 端口
+     * @param username 参数
+     * @param password 密码
+     * @param domain 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param bpp 参数
+     * @param useSsl useSsl
+     * @param mapClipboard 映射Clipboard
+     * @param enableSound enableSound
      */
     public void connect(String host, int port, String username, String password,
                         String domain, int width, int height, int bpp, boolean useSsl,
@@ -468,6 +510,10 @@ public class RdpClient {
     /**
      * 注册剪贴板同步虚拟通道（启用时）。
      * 注意：回退重连路径会重建VChannels/Canvas，必须重新注册，否则回退后剪贴板同步失效。
+     *
+     * @param state 状态
+     * @param canvas 参数
+     * @param channels 参数
      */
     private void registerClipboardChannel(com.tangluobo.rdp4j.State state, RdesktopCanvas canvas, VChannels channels) {
         if (!mapClipboard || !state.isRDP5()) {
@@ -490,6 +536,8 @@ public class RdpClient {
 
     /**
      * 注册RDPDR声明通道。Windows以该通道的存在作为启动RDPSND的前提。
+     *
+     * @param channels 参数
      */
     private void registerRdpdrChannel(VChannels channels) {
         if (!soundEnabled) {
@@ -509,6 +557,8 @@ public class RdpClient {
      * javardp库本身无rdpsnd实现，由{@link com.tangluobo.rdp4j.RdpsndChannel}完整实现
      * 格式协商、训练应答、两段式音频接收与WAVECONFIRM流控。
      * 注意：回退重连路径会重建VChannels，必须重新注册。
+     *
+     * @param channels 参数
      */
     private void registerSoundChannel(VChannels channels) {
         shutdownSoundChannel(); // 重连路径：先释放旧通道的播放线程
@@ -527,6 +577,9 @@ public class RdpClient {
 
     /**
      * Registers MS-RDPEDYC for the graphics pipeline and high-resolution cursors.
+     *
+     * @param channels 参数
+     * @param attemptId 尝试标识
      */
     private void registerGraphicsChannel(VChannels channels, long attemptId) {
         try {
@@ -548,6 +601,12 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 通知Disconnected
+     *
+     * @param reason 参数
+     * @param ex 异常
+     */
     private void notifyDisconnected(String reason, Exception ex) {
         connected = false;
         clearClipboardChannel();
@@ -558,6 +617,11 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 获取begin尝试
+     *
+     * @return 处理结果
+     */
     private long beginAttempt() {
         connected = false;
         clearClipboardChannel();
@@ -567,12 +631,18 @@ public class RdpClient {
         return attemptId;
     }
 
+    /**
+     * 执行retire当前尝试处理
+     */
     private void retireCurrentAttempt() {
         connected = false;
         clearClipboardChannel();
         currentAttemptId = attemptSequence.incrementAndGet();
     }
 
+    /**
+     * 清空Clipboard通道
+     */
     private void clearClipboardChannel() {
         stopClipboardPolling();
         FixedClipChannel current = clipboardChannel;
@@ -582,6 +652,9 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 启动ClipboardPolling
+     */
     private synchronized void startClipboardPolling() {
         if (!mapClipboard || clipboardPollFuture != null && !clipboardPollFuture.isDone()) {
             return;
@@ -599,6 +672,9 @@ public class RdpClient {
                 500, 500, TimeUnit.MILLISECONDS);
     }
 
+    /**
+     * 停止ClipboardPolling
+     */
     private synchronized void stopClipboardPolling() {
         ScheduledFuture<?> current = clipboardPollFuture;
         clipboardPollFuture = null;
@@ -607,6 +683,9 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 轮询LocalClipboard
+     */
     private void pollLocalClipboard() {
         FixedClipChannel current = clipboardChannel;
         if (connected && mapClipboard && current != null) {
@@ -651,6 +730,9 @@ public class RdpClient {
     /**
      * Connects one transport attempt and tracks the pending IO so disconnect()
      * can cancel a blocking TCP connect / TLS handshake.
+     *
+     * @param io 参数
+     * @param dcp 参数
      */
     private void connectLayer(com.tangluobo.rdp4j.io.IO io, CredentialProvider dcp) throws Exception {
         if (connectCancelled) {
@@ -673,6 +755,12 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 判断是否为TlsNegotiationFailure
+     *
+     * @param error 异常
+     * @return 是否满足条件
+     */
     private boolean isTlsNegotiationFailure(Throwable error) {
         Throwable current = error;
         for (int depth = 0; current != null && depth < 12; depth++) {
@@ -685,6 +773,13 @@ public class RdpClient {
         return false;
     }
 
+    /**
+     * 休眠BeforeTls重试
+     *
+     * @param host 主机
+     * @param retry 重试
+     * @throws InterruptedException 异常
+     */
     private void sleepBeforeTlsRetry(String host, int retry) throws InterruptedException {
         long delay = TLS_RETRY_DELAY_MILLIS * retry;
         JulLog.warn("TLS握手失败，准备第" + retry + "次重试: " + host
@@ -697,6 +792,10 @@ public class RdpClient {
     /**
      * SSL协商失败后，回退到Standard RDP Security（无TLS）重试连接。
      * 重新创建所有RDP层对象，仅使用STANDARD安全类型。
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
      */
     private void retryWithStandardSecurity(String host, int port, CredentialProvider dcp) {
         try {
@@ -769,11 +868,23 @@ public class RdpClient {
     /**
      * 服务器要求SSL/TLS（SSL_REQUIRED_BY_SERVER）时，回退到SSL/TLS加密重试连接。
      * 重新创建所有RDP层对象，使用SSL作为优先安全类型。
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
      */
     private void retryWithSslSecurity(String host, int port, CredentialProvider dcp) {
         retryWithSslSecurity(host, port, dcp, 0);
     }
 
+    /**
+     * 执行重试SslSecurity处理
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
+     * @param tlsRetry tls重试
+     */
     private void retryWithSslSecurity(String host, int port, CredentialProvider dcp, int tlsRetry) {
         try {
             // 断开之前的连接
@@ -858,6 +969,10 @@ public class RdpClient {
      * 使用HYBRID（CredSSP/NLA）安全类型重试连接。
      * 当SSL/TLS握手失败时，服务器可能要求NLA（网络级别认证）而非纯TLS。
      * HYBRID在TLS握手后进行CredSSP（NTLM/Kerberos）认证。
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
      */
     private void retryWithHybridSecurity(String host, int port, CredentialProvider dcp) {
         retryWithHybridSecurity(host, port, dcp, null);
@@ -868,6 +983,11 @@ public class RdpClient {
      * {@code initialRedirection} is non-null, the first HYBRID connection was
      * already established by the normal connection path and only its handover
      * packet remains to be processed.
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
+     * @param initialRedirection initialRedirection
      */
     private void retryWithHybridSecurity(String host, int port, CredentialProvider dcp,
                                          com.tangluobo.rdp4j.RdpRedirectionException initialRedirection) {
@@ -986,6 +1106,10 @@ public class RdpClient {
     /**
      * Connect once with the configured NTLM token format, falling back to the
      * other wrapper only for an actual token-format failure.
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param credentials 参数
      */
     private Exception connectHybridWithTokenFallback(String host, int port,
                                                      CredentialProvider credentials)
@@ -1019,6 +1143,11 @@ public class RdpClient {
     /**
      * 创建一套全新的HYBRID协议对象并执行一次连接。NTLM的RC4状态和消息序号
      * 不能跨尝试复用，所以令牌格式回退必须走这里重新初始化整条连接。
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
+     * @param tokenMode 令牌模式
      */
     private void connectHybridAttempt(String host, int port, CredentialProvider dcp,
                                       CredSspTokenMode tokenMode) throws Exception {
@@ -1051,6 +1180,15 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 连接Hybrid尝试Once
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param dcp 参数
+     * @param tokenMode 令牌模式
+     * @throws Exception 异常
+     */
     private void connectHybridAttemptOnce(String host, int port, CredentialProvider dcp,
                                           CredSspTokenMode tokenMode) throws Exception {
         if (rdpLayer != null) {
@@ -1095,6 +1233,10 @@ public class RdpClient {
 
     /**
      * Creates a fresh redirected connection and performs native RDSTLS v1.
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param credentials 参数
      */
     private void connectRdstlsAttempt(String host, int port,
                                       RdstlsCredentials credentials) throws Exception {
@@ -1149,6 +1291,8 @@ public class RdpClient {
 
     /**
      * 只对令牌格式/封装不兼容进行第二次认证，避免密码错误时重复尝试。
+     *
+     * @param error 错误
      */
     private boolean isCredSspTokenFormatFailure(Throwable error) {
         Throwable current = error;
@@ -1176,6 +1320,9 @@ public class RdpClient {
      * 将CredSSP服务端错误翻译为可操作的信息。WinPR/FreeRDP在NTLM服务端
      * 校验失败时可能把线程中遗留的ERROR_MORE_DATA (234)放入TSRequest，
      * 它不是SPNEGO继续交换指令，不能据此重复认证。
+     *
+     * @param error 错误
+     * @param credentials 参数
      */
     private String describeHybridFailure(Throwable error, CredentialProvider credentials) {
         HResultException hresult = findCause(error, HResultException.class);
@@ -1205,6 +1352,14 @@ public class RdpClient {
         return describeException(error);
     }
 
+    /**
+     * 查找Cause
+     *
+     * @param <T> 泛型类型
+     * @param error 异常
+     * @param type 类型
+     * @return 处理结果
+     */
     private <T extends Throwable> T findCause(Throwable error, Class<T> type) {
         Throwable current = error;
         for (int depth = 0; current != null && depth < 12; depth++) {
@@ -1218,6 +1373,8 @@ public class RdpClient {
 
     /**
      * 将无原因码的断开补充为服务端关闭，并保留底层网络异常。
+     *
+     * @param error 错误
      */
     private String describeDisconnect(com.tangluobo.rdp4j.RdesktopDisconnectException error) {
         if (error.getReason() == com.tangluobo.rdp4j.RdesktopDisconnectException.exDiscReasonAPIInitiatedDisconnect) {
@@ -1244,6 +1401,8 @@ public class RdpClient {
 
     /**
      * 返回可复制、不会退化成null的异常摘要，并保留最底层异常类型。
+     *
+     * @param error 错误
      */
     private String describeException(Throwable error) {
         if (error == null) {
@@ -1283,6 +1442,8 @@ public class RdpClient {
 
     /**
      * 设置断开连接回调
+     *
+     * @param callback 回调
      */
     public void setOnDisconnected(BiConsumer<String, Throwable> callback) {
         this.onDisconnected = callback;
@@ -1290,6 +1451,8 @@ public class RdpClient {
 
     /**
      * 设置连接就绪回调
+     *
+     * @param callback 回调
      */
     public void setOnConnected(Runnable callback) {
         this.onConnected = callback;
@@ -1297,21 +1460,40 @@ public class RdpClient {
 
     /**
      * Sets a callback that runs only after the first desktop bitmap is rendered.
+     *
+     * @param callback 回调
      */
     public void setOnFirstFrame(Runnable callback) {
         this.onFirstFrame = callback;
     }
 
+    /**
+     * 执行configure帧回调处理
+     *
+     * @param patch 参数
+     * @param attemptId 尝试标识
+     */
     private void configureFrameCallback(RdpPatch patch, long attemptId) {
         patch.setOnFirstFrame(v -> notifyFirstFrame(attemptId));
     }
 
+    /**
+     * 执行configureDisplay帧回调处理
+     *
+     * @param targetCanvas 目标Canvas
+     * @param attemptId 尝试标识
+     */
     private void configureDisplayFrameCallback(RdesktopCanvas targetCanvas, long attemptId) {
         // Drawing orders, legacy bitmap updates and RDPGFX all repaint after
         // pixels have been committed, independently of the chosen UI toolkit.
         targetCanvas.getDisplay().setFirstRemoteUpdateListener(() -> notifyFirstFrame(attemptId));
     }
 
+    /**
+     * 通知First帧
+     *
+     * @param attemptId 尝试标识
+     */
     private void notifyFirstFrame(long attemptId) {
         if (attemptId != currentAttemptId
                 || firstFrameNotifiedAttempt.getAndSet(attemptId) == attemptId
@@ -1352,6 +1534,13 @@ public class RdpClient {
         }
     }
 
+    /**
+     * 创建前端Canvas
+     *
+     * @param context 上下文
+     * @param state 状态
+     * @return 处理结果
+     */
     private RdesktopCanvas createFrontendCanvas(IContext context, State state) {
         frontend.disposeCanvas(canvas);
         return frontend.createCanvas(context, state);

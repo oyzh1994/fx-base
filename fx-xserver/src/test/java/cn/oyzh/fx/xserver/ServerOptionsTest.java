@@ -17,21 +17,36 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class ServerOptionsTest {
 
+    /**
+     * 解析
+     *
+     * @param args 参数
+     * @return 处理结果
+     */
     private static ServerOptions parse(String... args) {
         return ServerOptions.parse(args);
     }
 
+    /**
+     * 将scaleDefaults转换为One
+     */
     @Test
     void scaleDefaultsToOne() {
         assertEquals(1, parse().scale(), "a display that says nothing is a 1x display");
     }
 
+    /**
+     * 执行ExplicitScaleIsTakenAsGiven处理
+     */
     @Test
     void anExplicitScaleIsTakenAsGiven() {
         assertEquals(2, parse("--scale", "2").scale());
         assertEquals(1, parse("--scale", "1").scale(), "and 1 is how a user turns scaling off");
     }
 
+    /**
+     * 执行autoMeansWhatever主机Says处理
+     */
     @Test
     void autoMeansWhateverTheHostSays() {
         // The value the test machine would report, which is 1 on anything without a HiDPI panel -
@@ -45,6 +60,9 @@ class ServerOptionsTest {
                 "the screen is the host's scale times the logical size");
     }
 
+    /**
+     * 执行ScaleNoDisplayCan行UpIsRefused处理
+     */
     @Test
     void aScaleNoDisplayCanLineUpWithIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> parse("--scale", "0"));
@@ -53,6 +71,9 @@ class ServerOptionsTest {
         assertThrows(IllegalArgumentException.class, () -> parse("--scale", "two"));
     }
 
+    /**
+     * 执行最大值ScreenIsParsedCapped处理
+     */
     @Test
     void maxScreenIsParsedAndCapped() {
         ServerOptions options = parse("--max-screen", "1024x768");
@@ -88,7 +109,9 @@ class ServerOptionsTest {
         assertThrows(IllegalArgumentException.class, () -> parse("--vnc-password", "").vncPassword());
     }
 
-    /** The direct X server credential is the standard MIT-MAGIC-COOKIE-1 value, as hexadecimal. */
+    /**
+     * The direct X server credential is the standard MIT-MAGIC-COOKIE-1 value, as hexadecimal.
+     */
     @Test
     void theXserverCookieIsConfiguredAsAValue() {
         String hex = "00112233445566778899aabbccddeeff";

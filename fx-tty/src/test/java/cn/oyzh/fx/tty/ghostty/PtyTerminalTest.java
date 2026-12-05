@@ -22,16 +22,27 @@ final class PtyTerminalTest {
     private static final boolean WINDOWS =
             System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
 
+    /**
+     * 执行默认值Shell命令IsNotEmpty处理
+     */
     @Test
     void defaultShellCommandIsNotEmpty() {
         assertFalse(GhosttyTerminals.defaultShellCommand().isEmpty());
     }
 
+    /**
+     * 执行默认值Working目录Exists处理
+     */
     @Test
     void defaultWorkingDirectoryExists() {
         assertTrue(Files.isDirectory(GhosttyTerminals.defaultWorkingDirectory()));
     }
 
+    /**
+     * 执行readsProcess输出Closes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void readsProcessOutputAndCloses() throws Exception {
         var command = WINDOWS
@@ -55,6 +66,11 @@ final class PtyTerminalTest {
         assertEquals(-1, terminal.process().getInputStream().read());
     }
 
+    /**
+     * 执行resizesRunningPty处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void resizesRunningPty() throws Exception {
         if (WINDOWS) {

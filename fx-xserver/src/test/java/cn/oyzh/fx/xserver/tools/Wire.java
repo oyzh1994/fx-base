@@ -31,6 +31,15 @@ final class Wire implements AutoCloseable {
     private final int idBase;
     private int nextId = 1;
 
+    /**
+     * 构造Wire实例
+     *
+     * @param socket 参数
+     * @param in 参数
+     * @param out 参数
+     * @param root 根
+     * @param idBase 标识Base
+     */
     private Wire(Socket socket, DataInputStream in, OutputStream out, int root, int idBase) {
         this.socket = socket;
         this.in = in;
@@ -39,6 +48,14 @@ final class Wire implements AutoCloseable {
         this.idBase = idBase;
     }
 
+    /**
+     * 连接
+     *
+     * @param host 主机
+     * @param port 端口
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     static Wire connect(String host, int port) throws IOException {
         Socket socket = new Socket();
         socket.connect(new InetSocketAddress(host, port), 5000);
@@ -70,19 +87,39 @@ final class Wire implements AutoCloseable {
         return new Wire(socket, in, out, readInt(rest, screensAt), idBase);
     }
 
+    /**
+     * 获取根
+     *
+     * @return 处理结果
+     */
     int root() {
         return root;
     }
 
+    /**
+     * 分配标识
+     *
+     * @return 处理结果
+     */
     int allocateId() {
         return idBase + nextId++;
     }
 
-    /** How long a read waits for a message before answering null. */
+    /**
+     * How long a read waits for a message before answering null.
+     *
+     * @param millis 参数
+     */
     void readTimeoutMillis(int millis) throws IOException {
         socket.setSoTimeout(millis);
     }
 
+    /**
+     * 发送
+     *
+     * @param request 请求
+     * @throws IOException 异常
+     */
     void send(byte[] request) throws IOException {
         out.write(request);
         out.flush();
@@ -104,7 +141,11 @@ final class Wire implements AutoCloseable {
         return message;
     }
 
-    /** A reply with a {@code length} field larger than its fixed part carries data after it. */
+    /**
+     * A reply with a {@code length} field larger than its fixed part carries data after it.
+     *
+     * @param message 消息
+     */
     static boolean hasExtraData(byte[] message) {
         return readInt(message, 4) != 0;
     }
@@ -116,6 +157,8 @@ final class Wire implements AutoCloseable {
      * whose answer fits in the fixed part - and wrong for the ones that carry a list, where the
      * unread data stays in the stream and every message after it is read from the wrong offset. A
      * caller that expects a list says so here.
+     *
+     * @param message 消息
      */
     byte[] withExtraData(byte[] message) throws IOException {
         int extra = readInt(message, 4) * 4;
@@ -128,6 +171,13 @@ final class Wire implements AutoCloseable {
         return whole;
     }
 
+    /**
+     * 获取internAtom
+     *
+     * @param name 名称
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     int internAtom(String name) throws IOException {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 16;                            // InternAtom
@@ -148,7 +198,11 @@ final class Wire implements AutoCloseable {
         }
     }
 
-    /** What an atom is called, or a hex id when the server does not know it. */
+    /**
+     * What an atom is called, or a hex id when the server does not know it.
+     *
+     * @param atom 参数
+     */
     String atomName(int atom) throws IOException {
         byte[] request = new byte[8];
         request[0] = 17;                            // GetAtomName
@@ -169,15 +223,36 @@ final class Wire implements AutoCloseable {
         }
     }
 
+    /**
+     * 读取Int
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int readInt(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8)
                 | ((bytes[offset + 2] & 0xFF) << 16) | ((bytes[offset + 3] & 0xFF) << 24);
     }
 
+    /**
+     * 读取Short
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int readShort(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 写入Int
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     static void writeInt(byte[] bytes, int offset, int value) {
         bytes[offset] = (byte) value;
         bytes[offset + 1] = (byte) (value >> 8);
@@ -185,12 +260,23 @@ final class Wire implements AutoCloseable {
         bytes[offset + 3] = (byte) (value >> 24);
     }
 
+    /**
+     * 写入Short
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     static void writeShort(byte[] bytes, int offset, int value) {
         bytes[offset] = (byte) value;
         bytes[offset + 1] = (byte) (value >> 8);
     }
 
-    /** A request's length in four byte units, which every hand written request has to carry. */
+    /**
+     * A request's length in four byte units, which every hand written request has to carry.
+     *
+     * @param byteLength 字节长度
+     */
     static int units(int byteLength) {
         return byteLength / 4;
     }

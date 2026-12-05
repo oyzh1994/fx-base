@@ -16,9 +16,17 @@ public class BerTeletexString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.TELETEX_STRING_TAG);
 
+    /**
+     * 构造BerTeletexString实例
+     */
     public BerTeletexString() {
     }
 
+    /**
+     * 构造BerTeletexString实例
+     *
+     * @param value 值
+     */
     public BerTeletexString(byte[] value) {
         this.value = value;
     }

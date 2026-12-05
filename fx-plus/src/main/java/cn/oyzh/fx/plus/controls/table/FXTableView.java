@@ -249,6 +249,7 @@ public class FXTableView<S> extends TableView<S> implements ContextMenuAdapter, 
      * 添加列
      *
      * @param column 列
+     * @param <T> 泛型类型
      */
     public <T extends TableColumn<S, ?>> void addColumn(T column) {
         FXUtil.runWait(() -> super.getColumns().add(column));

@@ -881,6 +881,12 @@ public class Keymap {
 		{ 0x20ac, 0x20ac }, /*                    EuroSign  EURO SIGN */
 	});
 
+	/**
+	 * 转换为映射
+	 *
+	 * @param keys 参数
+	 * @return 结果集合
+	 */
 	private static Map<Integer, Integer> toMap(int[][] keys) {
 		Map<Integer, Integer> keyMap = new HashMap<Integer, Integer>();
 		for (int[] km: keys) {
@@ -889,6 +895,12 @@ public class Keymap {
 		return keyMap;
 	}
 
+	/**
+	 * 获取unicode2keysym
+	 *
+	 * @param ch 参数
+	 * @return 处理结果
+	 */
 	public static int unicode2keysym(int ch) {
 		if (ch >= 32 && ch <= 126 || ch >= 160 && ch <= 255)
 			return ch;

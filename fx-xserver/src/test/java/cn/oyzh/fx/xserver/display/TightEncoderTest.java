@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TightEncoderTest {
 
+    /**
+     * 执行FlatPanelOr文本IsNotPhotographicPhotoIs处理
+     */
     @Test
     void aFlatPanelOrTextIsNotPhotographicAndAPhotoIs() {
         int[] flat = new int[200 * 150];
@@ -57,6 +60,11 @@ class TightEncoderTest {
                 "a rectangle too small to be worth a JPEG header");
     }
 
+    /**
+     * 执行Compact长度IsProtocolsOneTwoOrThree字节数组处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theCompactLengthIsTheProtocolsOneTwoOrThreeBytes() throws IOException {
         // 0xxxxxxx for 0..127, 1xxxxxxx 0yyyyyyy for 128..16383, and three bytes above that - the
@@ -69,6 +77,13 @@ class TightEncoderTest {
         assertEquals("808001", hex(16384));
     }
 
+    /**
+     * 获取hex
+     *
+     * @param length 长度
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String hex(int length) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         TightEncoder.writeCompactLength(out, length);
@@ -79,6 +94,11 @@ class TightEncoderTest {
         return hex.toString();
     }
 
+    /**
+     * 执行JpegIs流AnotherDecoderCan读取处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theJpegIsAStreamAnotherDecoderCanRead() throws IOException {
         int width = 40;

@@ -25,18 +25,37 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class RasterizerTest {
 
+    /**
+     * 获取pixmap
+     *
+     * @param w 参数
+     * @param h 参数
+     * @param argb 参数
+     * @return 处理结果
+     */
     private static XPixmap pixmap(int w, int h, int argb) {
         XPixmap pixmap = new XPixmap(1, null, null, w, h, 24, VisualInfo.trueColor24(1));
         pixmap.fillRect(0, 0, w, h, argb);
         return pixmap;
     }
 
+    /**
+     * 获取gc
+     *
+     * @return 处理结果
+     */
     private static XGC gc() {
         XGC gc = new XGC(1, null, null);
         gc.setForegroundArgb(0xFFFFFFFF);
         return gc;
     }
 
+    /**
+     * 获取lit
+     *
+     * @param store 参数
+     * @return 处理结果
+     */
     private static int lit(PixelStore store) {
         int count = 0;
         for (int y = 0; y < store.height(); y++) {
@@ -51,6 +70,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ raster ops
 
+    /**
+     * 执行rasterOpsFollowProtocol表处理
+     */
     @Test
     void rasterOpsFollowTheProtocolTable() {
         // X names the functions after what happens to the source, so AndReverse inverts the
@@ -75,6 +97,9 @@ class RasterizerTest {
         assertEquals(0xFFFFFFFF, Rasterizer.applyFunction(old, src, XGC.GX_SET));
     }
 
+    /**
+     * 执行planeMaskKeepsRestDestination处理
+     */
     @Test
     void planeMaskKeepsTheRestOfTheDestination() {
         XPixmap target = pixmap(4, 1, 0xFF112233);
@@ -84,6 +109,9 @@ class RasterizerTest {
         assertEquals(0xFF11FF33, target.pixel(0, 0));
     }
 
+    /**
+     * 将functionApplies转换为Destination值
+     */
     @Test
     void functionAppliesToTheDestinationValue() {
         XPixmap target = pixmap(4, 1, 0xFF123456);
@@ -98,6 +126,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ clipping
 
+    /**
+     * 执行callerClipIntersectsDrawable处理
+     */
     @Test
     void callerClipIntersectsTheDrawable() {
         XPixmap target = pixmap(8, 4, 0xFF000000);
@@ -128,6 +159,9 @@ class RasterizerTest {
         assertEquals(6 * 10, lit(target));
     }
 
+    /**
+     * 将clipRectanglesAreRelative转换为Clip原始值
+     */
     @Test
     void clipRectanglesAreRelativeToTheClipOrigin() {
         XPixmap target = pixmap(12, 12, 0xFF000000);
@@ -142,6 +176,9 @@ class RasterizerTest {
         assertEquals(4, lit(target));
     }
 
+    /**
+     * 执行clipMaskPixelsAre偏移量ByClip原始值处理
+     */
     @Test
     void clipMaskPixelsAreOffsetByTheClipOrigin() {
         XPixmap mask = new XPixmap(2, null, null, 4, 4, 1, VisualInfo.staticGray1(1));
@@ -163,6 +200,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ fills
 
+    /**
+     * 执行fillRectangleCoversExactlyItsPixels处理
+     */
     @Test
     void fillRectangleCoversExactlyItsPixels() {
         XPixmap target = pixmap(8, 6, 0xFF000000);
@@ -172,6 +212,9 @@ class RasterizerTest {
         assertEquals(0xFF000000, target.pixel(7, 1));
     }
 
+    /**
+     * 执行tileFillRepeatsFromTile原始值处理
+     */
     @Test
     void tileFillRepeatsFromTheTileOrigin() {
         XPixmap tile = pixmap(2, 2, 0xFF000000);
@@ -186,6 +229,9 @@ class RasterizerTest {
         assertEquals(0xFF000000, target.pixel(1, 0));
     }
 
+    /**
+     * 执行stippleOnlyPaintsWhereStippleIsSet处理
+     */
     @Test
     void stippleOnlyPaintsWhereTheStippleIsSet() {
         XPixmap stipple = new XPixmap(2, null, null, 4, 1, 1, VisualInfo.staticGray1(1));
@@ -205,6 +251,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ lines
 
+    /**
+     * 执行thin行RunsThroughBothEndPoints处理
+     */
     @Test
     void thinLineRunsThroughBothEndPoints() {
         XPixmap target = pixmap(16, 4, 0xFF000000);
@@ -212,6 +261,9 @@ class RasterizerTest {
         assertEquals(11, lit(target));
     }
 
+    /**
+     * 执行wideLinesUseRectangleXorgDraws处理
+     */
     @Test
     void wideLinesUseTheRectangleXorgDraws() {
         // Width 3 from 0 to 20: rows -1..1 around the line and the far end point excluded.
@@ -232,6 +284,12 @@ class RasterizerTest {
         assertEquals(0xFF000000, even.pixel(0, 3));
     }
 
+    /**
+     * 获取rowsInk
+     *
+     * @param store 参数
+     * @return 处理结果
+     */
     private static int rowsWithInk(PixelStore store) {
         int rows = 0;
         for (int y = 0; y < store.height(); y++) {
@@ -245,6 +303,9 @@ class RasterizerTest {
         return rows;
     }
 
+    /**
+     * 执行buttCapsStopOnEndPoints处理
+     */
     @Test
     void buttCapsStopOnTheEndPoints() {
         XPixmap target = pixmap(24, 8, 0xFF000000);
@@ -257,6 +318,9 @@ class RasterizerTest {
         assertEquals(0xFF000000, target.pixel(12, 4));
     }
 
+    /**
+     * 执行dashesAlternateFromDash偏移量处理
+     */
     @Test
     void dashesAlternateFromTheDashOffset() {
         XPixmap target = pixmap(32, 2, 0xFF000000);
@@ -273,6 +337,13 @@ class RasterizerTest {
         assertEquals("##....####....####....####....#.", row(shifted, 0));
     }
 
+    /**
+     * 获取行
+     *
+     * @param store 参数
+     * @param y 参数
+     * @return 结果字符串
+     */
     private static String row(PixelStore store, int y) {
         StringBuilder text = new StringBuilder();
         for (int x = 0; x < store.width(); x++) {
@@ -283,6 +354,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ shapes
 
+    /**
+     * 执行rectangleOutlineIsOnePixelLargerThanFilledRectangle处理
+     */
     @Test
     void rectangleOutlineIsOnePixelLargerThanTheFilledRectangle() {
         // PolyRectangle corners are (x,y) and (x+w,y+h): a 6 by 4 rectangle draws a 7 by 5 ring.
@@ -293,6 +367,9 @@ class RasterizerTest {
         assertEquals(0xFF000000, target.pixel(2, 2));
     }
 
+    /**
+     * 执行polygonFillUsesEvenOddOrWinding规则处理
+     */
     @Test
     void polygonFillUsesTheEvenOddOrWindingRule() {
         XPixmap target = pixmap(16, 12, 0xFF000000);
@@ -350,6 +427,9 @@ class RasterizerTest {
         assertEquals(0xFF000000, target.pixel(1, 12));
     }
 
+    /**
+     * 执行filledArcStaysInsideItsBoundingBox处理
+     */
     @Test
     void filledArcStaysInsideItsBoundingBox() {
         XPixmap target = pixmap(16, 16, 0xFF000000);
@@ -371,6 +451,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ copies
 
+    /**
+     * 复制区域SurvivesOverlap
+     */
     @Test
     void copyAreaSurvivesOverlap() {
         XPixmap target = pixmap(8, 2, 0xFF000000);
@@ -384,6 +467,9 @@ class RasterizerTest {
         assertEquals(0xFF100003, target.pixel(5, 0));
     }
 
+    /**
+     * 复制PlaneExpandsOneBitToAllBits
+     */
     @Test
     void copyPlaneExpandsOneBitToAllBits() {
         XPixmap source = pixmap(4, 1, 0xFF000000);
@@ -396,6 +482,9 @@ class RasterizerTest {
 
     // ------------------------------------------------------------ image codec
 
+    /**
+     * 执行zPixmapRoundTripsInBoth字节Orders处理
+     */
     @Test
     void zPixmapRoundTripsInBothByteOrders() {
         XPixmap target = pixmap(2, 1, 0xFF000000);
@@ -415,6 +504,12 @@ class RasterizerTest {
         assertEquals(0xFF112233, other.pixel(0, 0));
     }
 
+    /**
+     * 断言数组Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertArrayEquals(byte[] expected, byte[] actual) {
         assertEquals(expected.length, actual.length);
         for (int i = 0; i < expected.length; i++) {
@@ -422,6 +517,9 @@ class RasterizerTest {
         }
     }
 
+    /**
+     * 放入图片GoesThroughGcFunction
+     */
     @Test
     void putImageGoesThroughTheGcFunction() {
         XPixmap target = pixmap(1, 1, 0xFFF0F0F0);
@@ -432,6 +530,9 @@ class RasterizerTest {
         assertEquals(0xFFF0F0F0 ^ 0xFFF00CE4, target.pixel(0, 0));
     }
 
+    /**
+     * 放入图片HonoursPlaneMask
+     */
     @Test
     void putImageHonoursThePlaneMask() {
         XPixmap target = pixmap(1, 1, 0xFF00FF00);
@@ -442,6 +543,9 @@ class RasterizerTest {
         assertEquals(0xFFF0FF00, target.pixel(0, 0));
     }
 
+    /**
+     * 执行xyBitmapPacksBitsLeastSignificantFirst处理
+     */
     @Test
     void xyBitmapPacksBitsLeastSignificantFirst() {
         XPixmap target = pixmap(8, 2, 0xFF000000);
@@ -454,6 +558,9 @@ class RasterizerTest {
         assertArrayEquals(data, back);
     }
 
+    /**
+     * 执行xyPixmapSendsMostSignificantPlaneFirst处理
+     */
     @Test
     void xyPixmapSendsTheMostSignificantPlaneFirst() {
         XPixmap target = pixmap(8, 1, 0xFF000000);
@@ -471,6 +578,12 @@ class RasterizerTest {
         assertEquals((byte) 0x00, masked[4]);
     }
 
+    /**
+     * 获取值列表
+     *
+     * @param store 参数
+     * @return 结果字符串
+     */
     private static String values(PixelStore store) {
         StringBuilder text = new StringBuilder();
         for (int x = 0; x < store.width(); x++) {
@@ -479,6 +592,9 @@ class RasterizerTest {
         return text.toString();
     }
 
+    /**
+     * 执行depthOneZPixmapUsesOneBitPerPixel处理
+     */
     @Test
     void depthOneZPixmapUsesOneBitPerPixel() {
         XPixmap target = new XPixmap(1, null, null, 8, 1, 1, VisualInfo.staticGray1(1));
@@ -491,6 +607,9 @@ class RasterizerTest {
         assertNotEquals(0, lit(target));
     }
 
+    /**
+     * 获取图片MasksPixelsPlaneMask
+     */
     @Test
     void getImageMasksPixelsWithThePlaneMask() {
         XPixmap target = pixmap(1, 1, 0xFF112233);

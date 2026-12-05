@@ -97,21 +97,6 @@ public final class PresentExtension implements Extension {
         return plugin;
     }
 
-    /**
-     * {@code PresentPixmap} is decoded here rather than by the generated reader, for the reason
-     * {@code VariableLengthDecoders} documents for sixteen core requests and XFixes' two: the
-     * generated reader sizes its trailing {@code notifies} list with {@code withInitialCapacity(
-     * length - javaStart)}, where {@code length} is in four byte units and {@code javaStart} is a byte
-     * offset. For this request the fixed part is 72 bytes, so a present with no notifies - which is
-     * every present a client that wants nothing extra sends, and what this probe sends - asks for a
-     * capacity of {@code 4*units - <start>} negative and the whole request is refused:
-     * `initial capacity cannot be less than 0`, measured against this server before the decoder
-     * existed.
-     *
-     * <p>The field order and types are the generated reader's, which are right; only the arithmetic
-     * is replaced, and the count comes from the request's own length field the way every hand-written
-     * decoder here does it.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
@@ -191,6 +176,10 @@ public final class PresentExtension implements Extension {
      * <p>Straight into the window's own pixels when it keeps them - which is every window but the
      * root - and onto the screen when it does not, which is the same split every drawing request
      * makes ({@code DrawHandlers.target}).
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void presentPixmap(XServer server, ClientConnection client, Pixmap request) {
         XWindow window = (XWindow) server.resources().require(client, request.getWindow(),
@@ -216,6 +205,13 @@ public final class PresentExtension implements Extension {
                 CompleteMode.COPY);
     }
 
+    /**
+     * 通知Msc
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void notifyMsc(XServer server, ClientConnection client, NotifyMSC request) {
         XWindow window = (XWindow) server.resources().require(client, request.getWindow(),
                 XResource.CLASS_WINDOW, false);
@@ -231,6 +227,13 @@ public final class PresentExtension implements Extension {
      * honest than a fabricated frame counter. The reference reports its own uptime here, so the two
      * differ by construction - which is why the probe compares the event's kind, mode and serial and
      * not its clock.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param window 窗口
+     * @param serial 参数
+     * @param kind 参数
+     * @param mode 模式
      */
     private void complete(XServer server, ClientConnection client, XWindow window, int serial,
                           CompleteKind kind, CompleteMode mode) {

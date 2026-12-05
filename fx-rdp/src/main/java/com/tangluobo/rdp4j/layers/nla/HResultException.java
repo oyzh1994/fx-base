@@ -14,10 +14,21 @@ public class HResultException extends IOException {
 	private int facility;
 	private int code;
 
+	/**
+	 * 构造HResultException实例
+	 *
+	 * @param code 代码
+	 */
 	public HResultException(int code) {
 		this(code, null);
 	}
 
+	/**
+	 * 构造HResultException实例
+	 *
+	 * @param code 代码
+	 * @param cause 异常
+	 */
 	public HResultException(int code, Throwable cause) {
 		super(cause);
 		customer = ((code >> 29) & 0x01) != 0;
@@ -33,22 +44,47 @@ public class HResultException extends IOException {
 		}
 	}
 
+	/**
+	 * 获取Severity
+	 *
+	 * @return 获取到的Severity
+	 */
 	public Severity getSeverity() {
 		return severity;
 	}
 
+	/**
+	 * 判断是否为Customer
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean isCustomer() {
 		return customer;
 	}
 
+	/**
+	 * 判断是否为Nt状态
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean isNtStatus() {
 		return ntStatus;
 	}
 
+	/**
+	 * 获取Facility
+	 *
+	 * @return 获取到的Facility
+	 */
 	public int getFacility() {
 		return facility;
 	}
 
+	/**
+	 * 获取代码
+	 *
+	 * @return 获取到的代码
+	 */
 	public int getCode() {
 		return code;
 	}

@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 小于条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBLtCondition extends DBCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBLtCondition extends DBCondition {
         super(I18nHelper.lt(), "<");
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBLtCondition of(DBDialect dialect) {
         return new DBLtCondition() {
             @Override

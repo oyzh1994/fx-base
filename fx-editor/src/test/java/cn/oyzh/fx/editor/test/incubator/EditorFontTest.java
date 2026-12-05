@@ -15,6 +15,11 @@ import javafx.stage.Stage;
  */
 public class EditorFontTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(EditorFontTest.class, args);
     }
@@ -26,11 +31,23 @@ public class EditorFontTest extends Application {
         stage.setTitle("编辑器测试");
     }
 
+    /**
+     * 加载Custom字体
+     *
+     * @param path 路径
+     * @param size 大小
+     * @return 处理结果
+     */
     public static Font loadCustomFont(String path, double size) {
         Font font = Font.loadFont(EditorFontTest.class.getResourceAsStream(path), size);
         return font;
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
 
         Editor editor = new Editor();
@@ -55,6 +72,11 @@ public class EditorFontTest extends Application {
 
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
 
         Editor editor = new Editor();
@@ -81,6 +103,11 @@ public class EditorFontTest extends Application {
 
     public static class EditorFontTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             EditorFontTest.main(args);
         }

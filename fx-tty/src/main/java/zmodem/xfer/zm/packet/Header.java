@@ -13,6 +13,12 @@ import zmodem.xfer.zm.util.ZModemCharacter;
 
 public class Header extends ZMPacket {
 
+    /**
+     * 获取unmarshall
+     *
+     * @param buff 参数
+     * @return 处理结果
+     */
     public static Header unmarshall(Buffer buff) {
 
         Format fmt = null;
@@ -55,46 +61,101 @@ public class Header extends ZMPacket {
     private ZModemCharacter type;
     private byte[] data = {0, 0, 0, 0};
 
+    /**
+     * 构造Header实例
+     *
+     * @param fFmt fFmt
+     */
     private Header(Format fFmt) {
         format = fFmt;
     }
 
+    /**
+     * 构造Header实例
+     *
+     * @param fFmt fFmt
+     * @param fType f类型
+     */
     public Header(Format fFmt, ZModemCharacter fType) {
         this(fFmt);
         type = fType;
     }
 
+    /**
+     * 构造Header实例
+     *
+     * @param fFmt fFmt
+     * @param fType f类型
+     * @param flags 参数
+     */
     public Header(Format fFmt, ZModemCharacter fType, byte[] flags) {
         this(fFmt, fType);
         setFlags(flags);
     }
 
+    /**
+     * 构造Header实例
+     *
+     * @param fFmt fFmt
+     * @param fType f类型
+     * @param pos 参数
+     */
     public Header(Format fFmt, ZModemCharacter fType, int pos) {
         this(fFmt, fType);
         setPos(pos);
     }
 
 
+    /**
+     * 获取类型
+     *
+     * @return 处理结果
+     */
     public ZModemCharacter type() {
         return type;
     }
 
+    /**
+     * 格式化
+     *
+     * @return 处理结果
+     */
     public Format format() {
         return format;
     }
 
+    /**
+     * 设置Flags
+     *
+     * @param flags 参数
+     */
     public void setFlags(byte[] flags) {
         data = Arrays.copyOf(flags, flags.length);
     }
 
+    /**
+     * 获取Flags
+     *
+     * @return 获取到的Flags
+     */
     public byte[] getFlags() {
         return data;
     }
 
+    /**
+     * 设置Pos
+     *
+     * @param num 数值
+     */
     public void setPos(int num) {
         data = Arrays.fromInt(num, Arrays.Endianness.Little);
     }
 
+    /**
+     * 获取Pos
+     *
+     * @return 获取到的Pos
+     */
     public int getPos() {
         return Arrays.toInt(data, Arrays.Endianness.Little);
     }

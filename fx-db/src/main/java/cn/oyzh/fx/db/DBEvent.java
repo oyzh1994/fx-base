@@ -483,9 +483,6 @@ public interface DBEvent extends DBNameObject, DBDatabaseObject, DBSchemaObject 
         return StringUtil.isBlank(this.getName());
     }
 
-    /**
-     * 初始化公共事件属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

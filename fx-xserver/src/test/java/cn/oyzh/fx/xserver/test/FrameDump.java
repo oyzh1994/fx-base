@@ -24,6 +24,12 @@ import java.io.File;
  */
 public final class FrameDump {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String display = args.length > 0 ? args[0] : ":9";
         String prefix = args.length > 1 ? args[1] : "/tmp/frame";
@@ -49,6 +55,13 @@ public final class FrameDump {
         server.startEventLoop();
     }
 
+    /**
+     * 输出Forever
+     *
+     * @param server 服务端
+     * @param framebuffer 参数
+     * @param prefix 前缀
+     */
     private static void dumpForever(XServer server, Framebuffer framebuffer, String prefix) {
         while (true) {
             try {

@@ -24,17 +24,33 @@ public final class RawEvent implements XEvent {
     private final byte[] bytes;
     private final short sequenceNumber;
 
+    /**
+     * 构造RawEvent实例
+     *
+     * @param bytes 字节数组
+     * @param sequenceNumber sequence数值
+     */
     private RawEvent(byte[] bytes, short sequenceNumber) {
         this.bytes = bytes;
         this.sequenceNumber = sequenceNumber;
     }
 
-    /** Starts building a core event with the given response code. */
+    /**
+     * Starts building a core event with the given response code.
+     *
+     * @param recipient 参数
+     * @param eventCode 事件代码
+     */
     public static Builder builder(ClientConnection recipient, int eventCode) {
         return new Builder(recipient, eventCode);
     }
 
-    /** Starts building from bytes that are already in {@code recipient}'s byte order. */
+    /**
+     * Starts building from bytes that are already in {@code recipient}'s byte order.
+     *
+     * @param bytes 字节数组
+     * @param sequenceNumber sequence数值
+     */
     public static RawEvent of(byte[] bytes, short sequenceNumber) {
         if (bytes.length != SIZE) {
             throw new IllegalArgumentException("an event is exactly " + SIZE + " bytes");
@@ -83,6 +99,12 @@ public final class RawEvent implements XEvent {
         private final boolean bigEndian;
         private final short sequenceNumber;
 
+        /**
+         * 构造Builder实例
+         *
+         * @param recipient 参数
+         * @param eventCode 事件代码
+         */
         private Builder(ClientConnection recipient, int eventCode) {
             this.bigEndian = recipient.isBigEndian();
             this.sequenceNumber = recipient.sequenceNumber();
@@ -90,16 +112,37 @@ public final class RawEvent implements XEvent {
             putCard16(2, sequenceNumber);
         }
 
+        /**
+         * 获取字节位置
+         *
+         * @param offset 偏移量
+         * @param value 值
+         * @return 处理结果
+         */
         public Builder byteAt(int offset, int value) {
             bytes[offset] = (byte) value;
             return this;
         }
 
+        /**
+         * 获取card16
+         *
+         * @param offset 偏移量
+         * @param value 值
+         * @return 处理结果
+         */
         public Builder card16(int offset, int value) {
             putCard16(offset, value);
             return this;
         }
 
+        /**
+         * 获取card32
+         *
+         * @param offset 偏移量
+         * @param value 值
+         * @return 处理结果
+         */
         public Builder card32(int offset, int value) {
             if (bigEndian) {
                 bytes[offset] = (byte) (value >> 24);
@@ -115,12 +158,20 @@ public final class RawEvent implements XEvent {
             return this;
         }
 
-        /** Marks the event as synthetic, which is what {@code SendEvent} requires. */
+        /**
+         * Marks the event as synthetic, which is what {@code SendEvent} requires.
+         */
         public Builder sentEvent() {
             bytes[0] = (byte) (bytes[0] | 0x80);
             return this;
         }
 
+        /**
+         * 放入Card16
+         *
+         * @param offset 偏移量
+         * @param value 值
+         */
         private void putCard16(int offset, int value) {
             if (bigEndian) {
                 bytes[offset] = (byte) (value >> 8);
@@ -131,6 +182,11 @@ public final class RawEvent implements XEvent {
             }
         }
 
+        /**
+         * 构建
+         *
+         * @return 处理结果
+         */
         public RawEvent build() {
             return new RawEvent(bytes, sequenceNumber);
         }

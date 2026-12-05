@@ -110,6 +110,12 @@ public final class ClientOutput {
      */
     private boolean pending;
 
+    /**
+     * 构造ClientOutput实例
+     *
+     * @param out 参数
+     * @param bigEndian bigEndian
+     */
     public ClientOutput(OutputStream out, boolean bigEndian) {
         this.out = out;
         this.bigEndian = bigEndian;
@@ -119,11 +125,20 @@ public final class ClientOutput {
         this.writer.start();
     }
 
+    /**
+     * 判断是否为BigEndian
+     *
+     * @return 是否满足条件
+     */
     public boolean isBigEndian() {
         return bigEndian;
     }
 
-    /** Sets the listener told about every message. Null is nobody, which is the default. */
+    /**
+     * Sets the listener told about every message. Null is nobody, which is the default.
+     *
+     * @param listener 监听器
+     */
     public void setListener(Listener listener) {
         this.listener = listener;
     }
@@ -132,14 +147,27 @@ public final class ClientOutput {
     @FunctionalInterface
     public interface Listener {
 
+        /**
+         * 执行消息处理
+         *
+         * @param bytes 字节数组
+         */
         void message(byte[] bytes);
     }
 
-    /** True once a write has failed; the connection is torn down by the owner. */
+    /**
+     * True once a write has failed; the connection is torn down by the owner.
+     */
     public boolean isBroken() {
         return broken;
     }
 
+    /**
+     * 写入Reply
+     *
+     * @param reply 参数
+     * @throws IOException 异常
+     */
     public synchronized void writeReply(XReply reply) throws IOException {
         byte[] bytes = serialize(out -> reply.write(out));
         if (bytes.length < REPLY_HEADER_SIZE) {
@@ -161,6 +189,8 @@ public final class ClientOutput {
     /**
      * Writes a reply whose length field is part of its own layout rather than the reply length.
      * Only the connection setup reply works this way: its bytes 4..8 hold the protocol version.
+     *
+     * @param reply 参数
      */
     public synchronized void writeReplyRaw(XReply reply) throws IOException {
         write(serialize(out -> reply.write(out)));
@@ -169,6 +199,8 @@ public final class ClientOutput {
     /**
      * Writes a protocol struct verbatim. The connection setup reply is a struct rather than a
      * reply, and its length field counts only the variable part, so nothing is patched here.
+     *
+     * @param struct 参数
      */
     public synchronized void writeStruct(com.github.moaxcp.x11.protocol.XStruct struct)
             throws IOException {
@@ -181,6 +213,8 @@ public final class ClientOutput {
      * <p>RECORD wants the connection setup reply as the client-started element (F2), which is the one
      * message the server has to hand over rather than merely observe: the listener sees it go past,
      * but by then it is already queued for the socket.
+     *
+     * @param struct 参数
      */
     public synchronized byte[] encode(com.github.moaxcp.x11.protocol.XStruct struct)
             throws IOException {
@@ -194,6 +228,8 @@ public final class ClientOutput {
      * toolkit's own thread - and a client waiting for that event has nothing else to send. Left in
      * the buffer it would sit there until some unrelated request happened to arrive, which for a
      * client blocked on the event is never.
+     *
+     * @param event 事件
      */
     public synchronized void writeEvent(XEvent event) throws IOException {
         byte[] bytes = serialize(out -> event.write(out));
@@ -216,6 +252,9 @@ public final class ClientOutput {
      *
      * <p>Patched here for the same reason {@link #correctEventType} is: the fault is in a dependency,
      * every event already passes through this method, and the real fix belongs in the generator.
+     *
+     * @param bytes 字节数组
+     * @param event 事件
      */
     private void correctGenericEventLength(byte[] bytes, XEvent event) {
         if (!(event instanceof com.github.moaxcp.x11.protocol.XGenericEvent) || bytes.length < 8) {
@@ -247,6 +286,9 @@ public final class ClientOutput {
      * <p>Done here because every generated class's output already passes through this method, and
      * because the fault is in a dependency: the real fix is for the generator to honour the number
      * on an {@code eventcopy}.
+     *
+     * @param bytes 字节数组
+     * @param event 事件
      */
     private static void correctEventType(byte[] bytes, XEvent event) {
         Byte number = EVENT_NUMBERS.get(event.getClass());
@@ -259,6 +301,12 @@ public final class ClientOutput {
     /**
      * Writes an error. The wire format is fixed, so it is produced directly rather than going
      * through the generated per-code error classes.
+     *
+     * @param errorCode 错误代码
+     * @param badValue bad值
+     * @param sequenceNumber sequence数值
+     * @param majorOpcode majorOpcode
+     * @param minorOpcode minorOpcode
      */
     public synchronized void writeError(byte errorCode, int badValue, short sequenceNumber,
                                         byte majorOpcode, short minorOpcode) throws IOException {
@@ -273,12 +321,18 @@ public final class ClientOutput {
         write(bytes);
     }
 
-    /** Writes an already encoded reply/event image, used by extensions that format their own. */
+    /**
+     * Writes an already encoded reply/event image, used by extensions that format their own.
+     *
+     * @param bytes 字节数组
+     */
     public synchronized void writeRaw(byte[] bytes) throws IOException {
         write(bytes);
     }
 
-    /** True when a reply, event or error is still queued for the writer. */
+    /**
+     * True when a reply, event or error is still queued for the writer.
+     */
     public boolean hasPending() {
         return pending && !queue.isEmpty();
     }
@@ -296,9 +350,22 @@ public final class ClientOutput {
     }
 
     private interface Writer {
+        /**
+         * 写入
+         *
+         * @param out 参数
+         * @throws IOException 异常
+         */
         void write(X11Output out) throws IOException;
     }
 
+    /**
+     * 序列化
+     *
+     * @param writer 写入器
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private byte[] serialize(Writer writer) throws IOException {
         scratch.reset();
         X11OutputStream encoded = bigEndian
@@ -317,6 +384,8 @@ public final class ClientOutput {
      * - has to be released rather than blocked. The exception's message is what the log line says, so
      * it names the reason: a client that is gone and a client that is not reading look the same from
      * a closed socket, and they are not the same thing to whoever reads the JulLog.
+     *
+     * @param bytes 字节数组
      */
     private void write(byte[] bytes) throws IOException {
         if (broken) {
@@ -396,6 +465,9 @@ public final class ClientOutput {
         closeQuietly();
     }
 
+    /**
+     * 关闭Quietly
+     */
     private void closeQuietly() {
         try {
             out.close();
@@ -404,6 +476,13 @@ public final class ClientOutput {
         }
     }
 
+    /**
+     * 获取padTo
+     *
+     * @param bytes 字节数组
+     * @param size 大小
+     * @return 结果集合
+     */
     private static byte[] padTo(byte[] bytes, int size) {
         if (bytes.length >= size) {
             return bytes;
@@ -413,6 +492,13 @@ public final class ClientOutput {
         return padded;
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void putCard16(byte[] bytes, int offset, short value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -423,6 +509,13 @@ public final class ClientOutput {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void putCard32(byte[] bytes, int offset, int value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -437,7 +530,11 @@ public final class ClientOutput {
         }
     }
 
-    /** Convenience for {@link XError} instances produced by extension code. */
+    /**
+     * Convenience for {@link XError} instances produced by extension code.
+     *
+     * @param error 错误
+     */
     public synchronized void writeError(XError error) throws IOException {
         byte[] bytes = serialize(out -> error.write(out));
         write(padTo(bytes, EVENT_SIZE));

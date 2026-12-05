@@ -120,6 +120,16 @@ public class RdpSoundChannel extends VChannel {
          */
         final byte[] raw;
 
+        /**
+         * 构造AudioFormatEntry实例
+         *
+         * @param raw 参数
+         * @param formatTag 格式Tag
+         * @param channels 参数
+         * @param samplesPerSec samplesPerSec
+         * @param bitsPerSample bitsPerSample
+         * @param blockAlign blockAlign
+         */
         AudioFormatEntry(byte[] raw, int formatTag, int channels, long samplesPerSec,
                          int bitsPerSample, int blockAlign) {
             this.raw = raw;
@@ -221,6 +231,8 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * 解析服务器格式列表，筛选可播放的PCM格式并应答。
+     *
+     * @param packet 数据包
      */
     private void recvServerFormats(Packet packet) throws RdesktopException, IOException {
         if (packet.getEnd() - packet.getPosition() < 20) {
@@ -266,6 +278,8 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * PCM可播放条件：非零采样率/声道/位深/块对齐，位深8/16/24
+     *
+     * @param e 参数
      */
     private boolean isPlayable(AudioFormatEntry e) {
         if (e.formatTag != WAVE_FORMAT_PCM) {
@@ -279,6 +293,8 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * 读取一个WAVEFORMATEX格式（18+cbSize字节），同时保留原始字节。
+     *
+     * @param packet 数据包
      */
     private AudioFormatEntry readAudioFormat(Packet packet) {
         int start = packet.getPosition();
@@ -360,6 +376,13 @@ public class RdpSoundChannel extends VChannel {
     // SNDC_TRAINING：训练回显
     // =====================================================================
 
+    /**
+     * 执行recvTraining处理
+     *
+     * @param packet 数据包
+     * @throws RdesktopException 异常
+     * @throws IOException 异常
+     */
     private void recvTraining(Packet packet) throws RdesktopException, IOException {
         if (packet.getEnd() - packet.getPosition() < 4) {
             return;
@@ -384,6 +407,9 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * Wave Info：携带音频块元信息+前4字节数据，数据主体在下一条消息。
+     *
+     * @param packet 数据包
+     * @param bodySize 内容大小
      */
     private void recvWaveInfo(Packet packet, int bodySize) {
         if (packet.getEnd() - packet.getPosition() < 12) {
@@ -408,6 +434,8 @@ public class RdpSoundChannel extends VChannel {
     /**
      * Wave续传消息：前4字节为填充，替换为Wave Info携带的前4字节后
      * 得到完整音频块，立即播放并回执WaveConfirm。
+     *
+     * @param packet 数据包
      */
     private void recvWaveContinuation(Packet packet) {
         expectingWave = false;
@@ -434,6 +462,9 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * Wave2（Win8+服务器）：元信息+全部音频数据在单消息内。
+     *
+     * @param packet 数据包
+     * @param bodySize 内容大小
      */
     private void recvWave2(Packet packet, int bodySize) {
         if (packet.getEnd() - packet.getPosition() < 12) {
@@ -462,6 +493,8 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * 提交当前块到播放器（使用waveFormatNo索引clientFormats）
+     *
+     * @param audio 参数
      */
     private void playCurrentBlock(byte[] audio) {
         if (waveFormatNo < 0 || waveFormatNo >= clientFormats.size()) {
@@ -473,6 +506,8 @@ public class RdpSoundChannel extends VChannel {
 
     /**
      * 回执WaveConfirm（服务器据此控制发送节奏）。
+     *
+     * @param timeStamp 时间Stamp
      */
     private void sendWaveConfirm(int timeStamp) {
         try {
@@ -494,6 +529,11 @@ public class RdpSoundChannel extends VChannel {
     // SNDC_SETVOLUME：音量
     // =====================================================================
 
+    /**
+     * 执行recvVolume处理
+     *
+     * @param packet 数据包
+     */
     private void recvVolume(Packet packet) {
         if (packet.getEnd() - packet.getPosition() < 4) {
             return;
@@ -509,6 +549,8 @@ public class RdpSoundChannel extends VChannel {
     /**
      * 持CommLock发送（与ClipChannel.send_data一致：跨线程发送串行化，
      * 避免与AWT输入事件并发写socket）。
+     *
+     * @param packet 数据包
      */
     private void sendWithLock(Packet packet) throws RdesktopException, IOException {
         try {

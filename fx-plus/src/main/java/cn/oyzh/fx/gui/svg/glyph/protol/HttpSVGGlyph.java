@@ -6,7 +6,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * HTTP 协议 SVG 图标控件
  *
  * @author oyzh
- * @since 2026-11-07
+ * @since 2026-11-08
  */
 public class HttpSVGGlyph extends SVGGlyph {
 

@@ -28,6 +28,12 @@ package com.glavsoft.exceptions;
  */
 @SuppressWarnings("serial")
 public class FatalException extends CommonException {
+	/**
+	 * 构造FatalException实例
+	 *
+	 * @param message 消息
+	 * @param e 异常
+	 */
 	public FatalException(String message, Throwable e) {
 		super(message, e);
 	}

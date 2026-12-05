@@ -52,6 +52,12 @@ public class JfxVncViewer extends Application {
         }
     }
 
+    /**
+     * 执行show连接Dialog处理
+     *
+     * @param owner 参数
+     * @param defaultConfig 默认值配置
+     */
     private void showConnectionDialog(Stage owner, ConnectionConfig defaultConfig) {
         JfxConnectionDialog dialog = new JfxConnectionDialog(owner, defaultConfig);
         ConnectionConfig config = dialog.showAndWait();
@@ -60,11 +66,23 @@ public class JfxVncViewer extends Application {
         }
     }
 
+    /**
+     * 打开Viewer
+     *
+     * @param viewerStage viewer阶段
+     * @param config 配置
+     */
     private void openViewer(Stage viewerStage, ConnectionConfig config) {
         JfxVncViewerStage viewer = new JfxVncViewerStage(viewerStage, config);
         viewerStage.show();
     }
 
+    /**
+     * 解析参数
+     *
+     * @param params 参数
+     * @return 处理结果
+     */
     private ConnectionConfig parseArgs(Parameters params) {
         ConnectionConfig config = new ConnectionConfig();
 
@@ -108,6 +126,11 @@ public class JfxVncViewer extends Application {
         Platform.exit();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("prism.lcdtext", "false");
         System.setProperty("prism.allowhidpi", "true");
@@ -115,6 +138,11 @@ public class JfxVncViewer extends Application {
     }
 
     public static class JfxVncViewerStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             args = new String[]{
                     "--host=localhost",

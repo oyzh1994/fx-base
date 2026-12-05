@@ -34,6 +34,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class HostWindowPositionTest {
 
+    /**
+     * 执行窗口OpensWhereItWasLeftLast时间处理
+     *
+     * @param directory 目录
+     * @throws Exception 异常
+     */
     @Test
     void aWindowOpensWhereItWasLeftLastTime(@TempDir Path directory) throws Exception {
         Path file = directory.resolve("host-windows.properties");
@@ -68,6 +74,12 @@ class HostWindowPositionTest {
         }
     }
 
+    /**
+     * 执行where窗口OpensIsNot移动用户Made处理
+     *
+     * @param directory 目录
+     * @throws Exception 异常
+     */
     @Test
     void whereAWindowOpensIsNotAMoveTheUserMade(@TempDir Path directory) throws Exception {
         HostWindowStore store = HostWindowStore.at(directory.resolve("opened.properties"));
@@ -90,6 +102,12 @@ class HostWindowPositionTest {
         }
     }
 
+    /**
+     * 执行客户端ThatPublishesNo类IsNotRemembered处理
+     *
+     * @param directory 目录
+     * @throws Exception 异常
+     */
     @Test
     void aClientThatPublishesNoClassIsNotRemembered(@TempDir Path directory) throws Exception {
         HostWindowStore store = HostWindowStore.at(directory.resolve("no-class.properties"));
@@ -105,6 +123,12 @@ class HostWindowPositionTest {
         }
     }
 
+    /**
+     * 执行anotherClients窗口IsNotMoved处理
+     *
+     * @param directory 目录
+     * @throws Exception 异常
+     */
     @Test
     void anotherClientsWindowIsNotMoved(@TempDir Path directory) throws Exception {
         HostWindowStore store = HostWindowStore.at(directory.resolve("two.properties"));
@@ -121,6 +145,13 @@ class HostWindowPositionTest {
     // Harness
     // ------------------------------------------------------------------
 
+    /**
+     * 等待
+     *
+     * @param what 参数
+     * @param condition 条件
+     * @return 是否满足条件
+     */
     private static boolean await(String what, java.util.function.BooleanSupplier condition) {
         long deadline = System.currentTimeMillis() + 4000;
         while (System.currentTimeMillis() < deadline) {
@@ -144,6 +175,13 @@ class HostWindowPositionTest {
         final List<TestWindow> windows = new CopyOnWriteArrayList<>();
         private final RawXClient client;
 
+        /**
+         * 构造Server实例
+         *
+         * @param display 参数
+         * @param store 参数
+         * @throws Exception 异常
+         */
         Server(int display, HostWindowStore store) throws Exception {
             xserver = new XServer(ServerOptions.parse(new String[]{"--display", ":" + display,
                     "--backend", "headless", "--no-unix"}));
@@ -158,11 +196,18 @@ class HostWindowPositionTest {
             client = RawXClient.connect(display);
         }
 
+        /**
+         * 获取客户端
+         *
+         * @return 处理结果
+         */
         RawXClient client() {
             return client;
         }
 
-        /** The window the server has opened for the client, once it has opened one. */
+        /**
+         * The window the server has opened for the client, once it has opened one.
+         */
         TestWindow awaitWindow() {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && windows.isEmpty()) {
@@ -189,11 +234,18 @@ class HostWindowPositionTest {
         private InputSink input;
         private Point rememberedPosition;
 
+        /**
+         * 获取remembered位置
+         *
+         * @return 处理结果
+         */
         Point rememberedPosition() {
             return rememberedPosition;
         }
 
-        /** This window, once the server has started it and it has somewhere to report moves to. */
+        /**
+         * This window, once the server has started it and it has somewhere to report moves to.
+         */
         TestWindow awaitInput() {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && input == null) {
@@ -208,6 +260,11 @@ class HostWindowPositionTest {
             return this;
         }
 
+        /**
+         * 获取输入
+         *
+         * @return 处理结果
+         */
         InputSink input() {
             return input;
         }

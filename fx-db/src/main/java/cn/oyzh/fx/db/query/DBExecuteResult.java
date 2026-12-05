@@ -20,7 +20,7 @@ import java.util.List;
  * @param <X> 字段类型
  * @param <R> 记录类型
  * @author oyzh
- * @since 2026-11-30
+ * @since 2026-12-01
  */
 public abstract class DBExecuteResult<
         X extends DBColumn,

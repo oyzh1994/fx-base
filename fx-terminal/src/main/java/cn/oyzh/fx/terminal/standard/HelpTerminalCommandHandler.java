@@ -66,6 +66,12 @@ public class HelpTerminalCommandHandler extends BaseTerminalCommandHandler<Termi
         return result;
     }
 
+    /**
+     * 格式化输出
+     *
+     * @param list 列表
+     * @return 结果字符串
+     */
     protected String formatOutput(Collection<String> list) {
         int index = 0;
         List<String> list1 = new ArrayList<>();

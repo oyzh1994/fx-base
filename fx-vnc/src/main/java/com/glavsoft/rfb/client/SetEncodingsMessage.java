@@ -32,6 +32,11 @@ import java.util.Set;
 public class SetEncodingsMessage implements ClientToServerMessage {
 	private final Set<EncodingType> encodings;
 
+	/**
+	 * 构造SetEncodingsMessage实例
+	 *
+	 * @param set 参数
+	 */
 	public SetEncodingsMessage(Set<EncodingType> set) {
 		this.encodings = set;
 	}

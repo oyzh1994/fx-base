@@ -48,12 +48,6 @@ public interface Terminal extends AutoCloseable {
         resize(columns, rows);
     }
 
-    /// Closes the terminal and releases its associated resources.
-    ///
-    /// Implementations should stop the process or backend they own and close any
-    /// streams returned by this terminal.
-    ///
-    /// @throws Exception if the terminal cannot be closed cleanly
     @Override
     void close() throws Exception;
 }

@@ -26,6 +26,11 @@ package com.glavsoft.exceptions;
 @SuppressWarnings("serial")
 public class CouldNotConnectException extends TransportException {
 
+  /**
+   * 构造CouldNotConnectException实例
+   *
+   * @param exception 异常
+   */
   public CouldNotConnectException(Throwable exception) {
     super(exception);
   }

@@ -27,6 +27,12 @@ import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 
 public class Strings {
+	/**
+	 * 转换为字符串
+	 *
+	 * @param byteArray 字节数组
+	 * @return 结果字符串
+	 */
 	public static String toString(byte[] byteArray) {
 		StringBuilder sb = new StringBuilder("[");
 		boolean notFirst = false;
@@ -41,10 +47,23 @@ public class Strings {
 		return sb.append("]").toString();
 	}
 
+	/**
+	 * 判断是否为TrimmedEmpty
+	 *
+	 * @param s 参数
+	 * @return 是否满足条件
+	 */
 	public static boolean isTrimmedEmpty(String s) {
 		return null == s || (s.trim().length() == 0);
 	}
 
+  /**
+   * 获取字节数组字符集
+   *
+   * @param string 字符串
+   * @param charset 字符集
+   * @return 获取到的字节数组字符集
+   */
   public static byte[] getBytesWithCharset(String string, Charset charset) {
     byte[] result;
     try {

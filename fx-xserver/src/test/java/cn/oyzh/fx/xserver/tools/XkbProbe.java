@@ -45,6 +45,12 @@ public final class XkbProbe {
     /** Core {@code GetKeyboardControl}, whose per-key bitmap is the same table XKB publishes. */
     private static final int GET_KEYBOARD_CONTROL = 103;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: XkbProbe <host> <port> [which] [dump <file>]"
@@ -177,6 +183,9 @@ public final class XkbProbe {
      * specification this fork has no class for. Words whose atom lookup fails print as {@code -}, and
      * only replies small enough to be headers and names get looked up at all (a GetMap reply's arrays
      * are not atoms and there would be hundreds of lookups).
+     *
+     * @param wire 参数
+     * @param reply 参数
      */
     private static void printWords(Wire wire, byte[] reply) {
         boolean atoms = reply.length <= 256;
@@ -189,7 +198,12 @@ public final class XkbProbe {
         }
     }
 
-    /** {@code GetAtomName}, for reading a reply whose fields are atom ids. */
+    /**
+     * {@code GetAtomName}, for reading a reply whose fields are atom ids.
+     *
+     * @param wire 参数
+     * @param atom 参数
+     */
     private static String atomName(Wire wire, int atom) {
         if (atom == 0) {
             return "None";
@@ -223,7 +237,12 @@ public final class XkbProbe {
         }
     }
 
-    /** {@code XkbUseExtension}: the version a client offers, and the one the server has. */
+    /**
+     * {@code XkbUseExtension}: the version a client offers, and the one the server has.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     */
     private static byte[] useExtension(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -234,7 +253,12 @@ public final class XkbProbe {
         return answer(wire, request, "UseExtension");
     }
 
-    /** {@code XkbGetState}: the modifier and group state the keyboard is in. */
+    /**
+     * {@code XkbGetState}: the modifier and group state the keyboard is in.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     */
     private static byte[] getState(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -244,7 +268,12 @@ public final class XkbProbe {
         return answer(wire, request, "GetState");
     }
 
-    /** {@code XkbGetControls}: the repeat delay/rate and the detectable-auto-repeat flag live here. */
+    /**
+     * {@code XkbGetControls}: the repeat delay/rate and the detectable-auto-repeat flag live here.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     */
     private static byte[] getControls(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -254,7 +283,18 @@ public final class XkbProbe {
         return answer(wire, request, "GetControls");
     }
 
-    /** {@code XkbSetControls}, which has no reply: the answer is the next GetControls. */
+    /**
+     * {@code XkbSetControls}, which has no reply: the answer is the next GetControls.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param changeControls changeControls
+     * @param affectEnabled affectEnabled
+     * @param enabled 参数
+     * @param delay 延迟
+     * @param interval 间隔
+     * @param perKeyRepeat per键Repeat
+     */
     private static void setControls(Wire wire, int opcode, int changeControls, int affectEnabled,
                                     int enabled, int delay, int interval, byte[] perKeyRepeat)
             throws Exception {
@@ -282,6 +322,8 @@ public final class XkbProbe {
      * the repeat delay sits at 20 and the interval at 22, which is where changing the rate through
      * {@code xset r rate} moves the bytes. The per-key bitmap is the last thirty two bytes, one bit
      * per keycode, least significant bit of each byte first.
+     *
+     * @param reply 参数
      */
     private static void printControls(byte[] reply) {
         System.out.printf("  deviceID=%d mouseKeysDfltBtn=%d numGroups=%d groupsWrap=%d%n",
@@ -313,6 +355,8 @@ public final class XkbProbe {
      * number in it. Its reply is fifty two bytes - the global flag at 1, the LED mask at 8, the bell
      * and click settings at 12, and the thirty two bitmap bytes at 20 - and the bitmap is the same
      * table XKB's {@code GetControls} publishes, which is the point of asking for both.
+     *
+     * @param wire 参数
      */
     private static byte[] getKeyboardControl(Wire wire) throws Exception {
         byte[] request = new byte[4];
@@ -334,10 +378,24 @@ public final class XkbProbe {
         }
     }
 
+    /**
+     * 获取short位置
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int shortAt(byte[] bytes, int offset) {
         return (short) ((bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8));
     }
 
+    /**
+     * 获取int位置
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int intAt(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8)
                 | ((bytes[offset + 2] & 0xFF) << 16) | ((bytes[offset + 3] & 0xFF) << 24);
@@ -347,6 +405,10 @@ public final class XkbProbe {
      * {@code XkbGetMap}: the request {@code xdotool} builds. Seven four byte units, and the field
      * order is the one the protocol header declares - device, what to send, what to leave out, then
      * one first/count pair per part.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param which 参数
      */
     private static byte[] getMap(Wire wire, int opcode, int which) throws Exception {
         byte[] request = new byte[28];
@@ -365,6 +427,9 @@ public final class XkbProbe {
     /**
      * {@code PerClientFlags}: what a toolkit asks to be allowed to change for itself. JavaFX asks
      * this one as EasyShell starts, which is why the probe does too.
+     *
+     * @param wire 参数
+     * @param opcode 参数
      */
     private static byte[] perClientFlags(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[28];
@@ -380,7 +445,12 @@ public final class XkbProbe {
         return answer(wire, request, "PerClientFlags");
     }
 
-    /** {@code GetDeviceInfo}: the one keyboard, as a device. */
+    /**
+     * {@code GetDeviceInfo}: the one keyboard, as a device.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     */
     private static byte[] getDeviceInfo(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[20];
         request[0] = (byte) opcode;
@@ -403,6 +473,10 @@ public final class XkbProbe {
      * same with {@code -variant nodeadkeys} and watching only that string move. This probe sends the
      * same string in that position and leaves the other seven empty, so a reference server's answer
      * says whether that is the position it reads - which is the thing a reply built here depends on.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param symbols 参数
      */
     private static byte[] getKbdByName(Wire wire, int opcode, String symbols) throws Exception {
         // The strings, as a real `setxkbmap -layout de` sends them, read off the wire (strace, see
@@ -437,6 +511,10 @@ public final class XkbProbe {
      * {@code XkbGetNames}: the component names a client reads to know which keymap is loaded, and the
      * one request this server refuses - which is worse than an empty answer, because Xlib's default
      * error handler ends the client's process.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param which 参数
      */
     private static byte[] getNames(Wire wire, int opcode, int which) throws Exception {
         byte[] request = new byte[12];
@@ -449,6 +527,15 @@ public final class XkbProbe {
         return answer(wire, request, "GetNames");
     }
 
+    /**
+     * 获取answer
+     *
+     * @param wire 参数
+     * @param request 请求
+     * @param what 参数
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] answer(Wire wire, byte[] request, String what) throws Exception {
         wire.send(request);
         while (true) {
@@ -468,6 +555,9 @@ public final class XkbProbe {
      * The reply's counts and the arrays they reach. The offsets are the protocol header's own: the
      * GetMap reply is forty bytes before any array starts, not thirty two, because its two tail
      * fields (the modifier map's first/count) are read as part of it.
+     *
+     * @param map 映射
+     * @param which 参数
      */
     private static void printMap(byte[] map, int which) {
         if (map.length < 40) {
@@ -547,6 +637,12 @@ public final class XkbProbe {
         System.out.println("  arrays end at " + at + " of " + map.length);
     }
 
+    /**
+     * 获取hex
+     *
+     * @param message 消息
+     * @return 结果字符串
+     */
     private static String hex(byte[] message) {
         StringBuilder text = new StringBuilder();
         for (byte b : message) {

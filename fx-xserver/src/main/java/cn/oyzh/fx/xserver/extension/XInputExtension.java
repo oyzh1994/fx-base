@@ -291,6 +291,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>The minor version is 2.0 rather than the 2.4 a reference reports: this is the version this
      * server implements, and a client that is told 2.4 will ask for requests that would be refused.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void getExtensionVersion(ClientConnection client, GetExtensionVersion request) {
         byte[] reply = new byte[32];
@@ -314,6 +317,9 @@ public final class XInputExtension implements Extension {
      * names as length-prefixed strings. The classes' {@code event_type_base} is the core event type
      * that class's events would be reported with - 4 for a button, 2 for a key, 6 for a motion - and
      * nothing arrives on that rail here, because this server's device events are the XI2 ones.
+     *
+     * @param client 客户端
+     * @param minor 参数
      */
     private void listInputDevices(ClientConnection client, int minor) {
         List<int[]> devices = xi1Devices();
@@ -362,6 +368,9 @@ public final class XInputExtension implements Extension {
      * <p>AWT opens the pointer to count its buttons and the keyboard to read its keymap, so these
      * answer from the same tables {@code XIQueryDevice} and the core requests do - one device model
      * with two faces, rather than two that can disagree.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void deviceRequest(ClientConnection client, DeviceRequest request) {
         if (request.minor() == CLOSE_DEVICE) {
@@ -422,7 +431,9 @@ public final class XInputExtension implements Extension {
         send(client, reply);
     }
 
-    /** This server's devices as XInput 1 numbers them: id, class count and {@code DeviceUse}. */
+    /**
+     * This server's devices as XInput 1 numbers them: id, class count and {@code DeviceUse}.
+     */
     private List<int[]> xi1Devices() {
         // **A master a client *added* is not in this list, which is measured**: after an
         // `XIAddMaster` on a reference, `ListInputDevices` listed eight devices - the core pointer
@@ -449,7 +460,11 @@ public final class XInputExtension implements Extension {
         return listed;
     }
 
-    /** The class records of one device: class id and the core event type it would be reported with. */
+    /**
+     * The class records of one device: class id and the core event type it would be reported with.
+     *
+     * @param device 参数
+     */
     private List<int[]> xi1Classes(int device) {
         cn.oyzh.fx.xserver.input.DeviceTable.Device known = devices.byId(device);
         return known == null || known.isPointer()
@@ -457,6 +472,12 @@ public final class XInputExtension implements Extension {
                 : List.of(new int[] {0, 2});                        // Key
     }
 
+    /**
+     * 获取align4
+     *
+     * @param size 大小
+     * @return 处理结果
+     */
     private static int align4(int size) {
         return (size + 3) & ~3;
     }
@@ -472,7 +493,11 @@ public final class XInputExtension implements Extension {
     private static final int USE_IS_X_EXTENSION_POINTER = 4;
     private static final int USE_IS_X_EXTENSION_KEYBOARD = 3;
 
-    /** The names the two devices answer to, by id. */
+    /**
+     * The names the two devices answer to, by id.
+     *
+     * @param device 参数
+     */
     private String xi1Name(int device) {
         cn.oyzh.fx.xserver.input.DeviceTable.Device known = devices.byId(device);
         return known == null ? "" : known.name();
@@ -484,6 +509,8 @@ public final class XInputExtension implements Extension {
      * <p>With one pointer this is the core request with a device name on it, so it sets the same
      * window attribute the core path does - a client that changes the cursor over a text field and
      * gets neither the change nor an error would keep the arrow over its own I-beam.
+     *
+     * @param request 请求
      */
     private void changeCursor(ChangeCursor request) {
         XWindow window = checkWindow(request.window());
@@ -506,6 +533,9 @@ public final class XInputExtension implements Extension {
      * which every client that draws its own pointer does. Neither is core to XI2, and both are sent
      * by real toolkits, so refusing them would be an X protocol error where a client expects a
      * working call - and an error under Xlib's default handler ends the client's process.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void answerUnused(ClientConnection client, UnusedQuery request) {
         byte[] reply = new byte[32];
@@ -528,6 +558,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>A client that is not told it may use XI2 will not: GDK, JavaFX and every toolkit that has
      * the code path ask this before anything else.
+     *
+     * @param client 客户端
+     * @param query 查询
      */
     private void queryVersion(ClientConnection client, VersionQuery query) {
         // **The lower of the two versions, and never a lie about the minor** - measured against Xvfb
@@ -553,7 +586,12 @@ public final class XInputExtension implements Extension {
         send(client, reply);
     }
 
-    /** {@code XIGetClientPointer}: which device this client's pointer events come from. */
+    /**
+     * {@code XIGetClientPointer}: which device this client's pointer events come from.
+     *
+     * @param client 客户端
+     * @param query 查询
+     */
     private void getClientPointer(ClientConnection client, ClientPointerQuery query) {
         checkWindow(query.window());
         byte[] reply = new byte[32];
@@ -579,6 +617,9 @@ public final class XInputExtension implements Extension {
      * its buttons and their atom labels, a valuator class one axis with its range and its current
      * value. Everything is positional, so the fields were read off a captured reference reply -
      * {@code tools/XiProbe ... dump}.
+     *
+     * @param client 客户端
+     * @param query 查询
      */
     private void queryDevice(ClientConnection client, DeviceQuery query) {
         List<cn.oyzh.fx.xserver.input.DeviceTable.Device> wanted =
@@ -602,7 +643,11 @@ public final class XInputExtension implements Extension {
         send(client, reply);
     }
 
-    /** {@code XIQueryDevice}'s devices for a selector, or the one device named. */
+    /**
+     * {@code XIQueryDevice}'s devices for a selector, or the one device named.
+     *
+     * @param deviceId device标识
+     */
     private List<cn.oyzh.fx.xserver.input.DeviceTable.Device> devicesFor(
             int deviceId) {
         if (deviceId == XInputMasks.ALL_DEVICES || deviceId == XInputMasks.ALL_MASTER_DEVICES) {
@@ -625,6 +670,8 @@ public final class XInputExtension implements Extension {
      * slaves (4, 5) attached to them, and the class records of a master name the **slave** the class
      * comes from as their {@code sourceid} - device 2's button and axis classes say {@code sourceid
      * 4}, not 2, which is what makes a client able to tell where a master's input really comes from.
+     *
+     * @param device 参数
      */
     private byte[] deviceRecord(cn.oyzh.fx.xserver.input.DeviceTable.Device device) {
         if (device.isPointer()) {
@@ -635,7 +682,15 @@ public final class XInputExtension implements Extension {
                 device.classSource());
     }
 
-    /** The pointer: a button class and the two axes, as a reference describes one. */
+    /**
+     * The pointer: a button class and the two axes, as a reference describes one.
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param attachment 参数
+     * @param name 名称
+     * @param source 来源
+     */
     private byte[] pointerLike(int id, int type, int attachment, String name, int source) {
         // A button class is its header, the button count, one state word per thirty two buttons and
         // one atom label per button. The state word is easy to leave out and the class length then
@@ -656,7 +711,15 @@ public final class XInputExtension implements Extension {
         return deviceInfo(id, type, attachment, name, classes);
     }
 
-    /** The keyboard: one key class, listing every keycode it has. */
+    /**
+     * The keyboard: one key class, listing every keycode it has.
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param attachment 参数
+     * @param name 名称
+     * @param source 来源
+     */
     private byte[] keyboardLike(int id, int type, int attachment, String name, int source) {
         int first = cn.oyzh.fx.xserver.input.Keymap.MIN_KEYCODE;
         int count = cn.oyzh.fx.xserver.input.Keymap.MAX_KEYCODE - first + 1;
@@ -677,6 +740,13 @@ public final class XInputExtension implements Extension {
      *
      * <p>{@code mode} 0 is absolute, which is what a pointer's axes are - the pointer's position,
      * not a delta. The values are {@code FP3232}, a 32 bit integer part and a 32 bit fraction.
+     *
+     * @param number 数值
+     * @param label 参数
+     * @param min 最小值
+     * @param max 最大值
+     * @param value 值
+     * @param source 来源
      */
     private byte[] valuatorClass(int number, int label, int min, int max, int value, int source) {
         byte[] axis = new byte[44];
@@ -693,7 +763,15 @@ public final class XInputExtension implements Extension {
         return axis;
     }
 
-    /** One {@code XIDeviceInfo}: the device, its name, and its classes. */
+    /**
+     * One {@code XIDeviceInfo}: the device, its name, and its classes.
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param attachment 参数
+     * @param name 名称
+     * @param classes 参数
+     */
     private byte[] deviceInfo(int id, int type, int attachment, String name, byte[][] classes) {
         int nameLength = name.length();
         int at = 12 + ((nameLength + 3) & ~3);
@@ -724,6 +802,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>The selection is kept on the window, so it goes away with it. A zero mask clears it, which
      * is how a client unsubscribes.
+     *
+     * @param client 客户端
+     * @param select 选择
      */
     private void selectEvents(ClientConnection client, SelectEvents select) {
         XWindow window = checkWindow(select.window());
@@ -766,6 +847,9 @@ public final class XInputExtension implements Extension {
      * type: this server has no touch device (either server's bed has none) and a crossing grab is not
      * something its input path arms, so an error a client can see is better than a grab that never
      * fires.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void passiveGrab(ClientConnection client, PassiveGrabRequest request) {
         XWindow window = checkWindow(request.window());
@@ -821,6 +905,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>{@code detail} 0 means every detail, and {@code XIAnyModifier} every modifier, which is the
      * same rule the core {@code UngrabKey} follows.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void passiveUngrab(ClientConnection client, PassiveUngrabRequest request) {
         XWindow window = checkWindow(request.window());
@@ -833,7 +920,11 @@ public final class XInputExtension implements Extension {
         }
     }
 
-    /** Whether a grab type is about the pointer, and refusing the ones that are neither. */
+    /**
+     * Whether a grab type is about the pointer, and refusing the ones that are neither.
+     *
+     * @param grabType grab类型
+     */
     private static boolean grabIsPointer(int grabType) {
         if (grabType == XI_GRABTYPE_KEYCODE) {
             return false;
@@ -845,7 +936,11 @@ public final class XInputExtension implements Extension {
                 "grab type " + grabType + " is not one this server arms");
     }
 
-    /** XI2's modifier values in the core numbering the grab table uses. */
+    /**
+     * XI2's modifier values in the core numbering the grab table uses.
+     *
+     * @param modifier 参数
+     */
     private static int coreModifier(int modifier) {
         return modifier == XI_ANY_MODIFIER ? 0x8000 : modifier;
     }
@@ -858,6 +953,13 @@ public final class XInputExtension implements Extension {
                                       int grabMode, boolean ownerEvents,
                                       List<Integer> modifiers, int[] mask)
             implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static PassiveGrabRequest read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -908,6 +1010,13 @@ public final class XInputExtension implements Extension {
     /** {@code XI_PassiveUngrabDevice}: the same names with no mask and no reply. */
     private record PassiveUngrabRequest(int window, int detail, int grabType,
                                         List<Integer> modifiers) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static PassiveUngrabRequest read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -957,6 +1066,8 @@ public final class XInputExtension implements Extension {
      * <p>The event goes out after every change in the list has been applied, with the flags of all of
      * them: it describes the device tree <em>after</em> the request, which is what a client needs to
      * rebuild its model, and it is one event per request rather than one per change.
+     *
+     * @param request 请求
      */
     private void changeHierarchy(HierarchyChange request) {
         int flags = 0;
@@ -1016,6 +1127,8 @@ public final class XInputExtension implements Extension {
      * two byte fixed part - {@code deviceid} 0, the time, the flags and the count - and then one
      * twelve byte record per device the server has, which is the whole tree after the change (344
      * bytes with 26 devices on the reference this was measured on).
+     *
+     * @param flags 参数
      */
     private void sendHierarchyChanged(int flags) {
         List<cn.oyzh.fx.xserver.input.DeviceTable.Device> all = devices.all();
@@ -1053,6 +1166,9 @@ public final class XInputExtension implements Extension {
      * GDK selects, measured from this server's own log of its masks. Accepting them everywhere looks
      * harmless until a client uses the answer to know whether it will hear about a device appearing:
      * a reference tells it plainly that it will not.
+     *
+     * @param deviceId device标识
+     * @param mask 参数
      */
     private void checkSelectable(int deviceId, int[] mask) {
         if (deviceId == XInputMasks.ALL_DEVICES) {
@@ -1080,6 +1196,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>An empty request is accepted in silence: there is nothing to release and nothing to
      * refuse.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void releaseBarrier(ClientConnection client, BarrierRelease request) {
         if (request.count() == 0) {
@@ -1094,7 +1213,12 @@ public final class XInputExtension implements Extension {
                 "no such barrier " + request.barrier());
     }
 
-    /** {@code XIGetSelectedEvents}: what this client selected on a window. */
+    /**
+     * {@code XIGetSelectedEvents}: what this client selected on a window.
+     *
+     * @param client 客户端
+     * @param query 查询
+     */
     private void getSelectedEvents(ClientConnection client, SelectedEventsQuery query) {
         XWindow window = checkWindow(query.window());
         List<XWindow.Xi2Selection> mine = new ArrayList<>();
@@ -1136,6 +1260,9 @@ public final class XInputExtension implements Extension {
      * minor opcode - all three read off a reference's own reply for a device that <em>has</em>
      * properties ({@code XiProbe listprops 2}), because the empty answer this server gives is the same
      * reply with the count at zero.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void listProperties(ClientConnection client, ListPropertiesRequest request) {
         checkRealDevice(request.device());
@@ -1175,6 +1302,9 @@ public final class XInputExtension implements Extension {
      * request with {@code BadLength} and answers a six unit one, so what a real client sends is the
      * shorter form and the {@code delete} flag some readings of the request put at the end is not
      * part of it.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void getProperty(ClientConnection client, GetPropertyRequest request) {
         checkRealDevice(request.device());
@@ -1210,6 +1340,9 @@ public final class XInputExtension implements Extension {
      *
      * <p>{@code same_screen} is at offset 32 here and not in the header's data byte, which the
      * protocol XML states by padding byte 1 and putting the flag after the coordinates.
+     *
+     * @param client 客户端
+     * @param query 查询
      */
     private void queryPointer(ClientConnection client, XIQueryPointerRequest query) {
         XWindow window = checkWindow(query.window());
@@ -1259,6 +1392,9 @@ public final class XInputExtension implements Extension {
      * the query about the toplevel, and the client stops after those two. This server answered
      * `input.pointerWindow()` for both - the deepest window, which for the second query is the
      * toplevel itself - and the client asked about it ~3700 times a second for ever.
+     *
+     * @param window 窗口
+     * @param pointerWindow pointer窗口
      */
     private static XWindow childOf(XWindow window, XWindow pointerWindow) {
         for (XWindow candidate = pointerWindow; candidate != null && candidate != window;
@@ -1270,7 +1406,12 @@ public final class XInputExtension implements Extension {
         return null;
     }
 
-    /** {@code XIWarpPointer}: the same as the core request, with the device named. */
+    /**
+     * {@code XIWarpPointer}: the same as the core request, with the device named.
+     *
+     * @param client 客户端
+     * @param warp 参数
+     */
     private void warpPointer(ClientConnection client, XIWarpPointerRequest warp) {
         XWindow destination = warp.destination() == 0 ? null : checkWindow(warp.destination());
         if (destination == null) {
@@ -1291,6 +1432,10 @@ public final class XInputExtension implements Extension {
      * device, so this is the core path with an XI2 face: the same state, the same delivery, the same
      * release rules. The reply's status is what a client waits for - GDK treats "not granted" as a
      * grab it did not get and keeps its own state accordingly.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param grab 参数
      */
     private void grabDevice(XServer server, ClientConnection client, GrabDevice grab) {
         XWindow window = checkWindow(grab.window());
@@ -1317,6 +1462,8 @@ public final class XInputExtension implements Extension {
      * too - by luck - and {@code XIGrabModeSync} is 2 where {@code GrabModeSync} is 0. Left
      * unconverted, every synchronised grab would be taken as an asynchronous one, which is a menu
      * that never freezes the device it meant to.
+     *
+     * @param xi2Mode xi2模式
      */
     private static int coreMode(int xi2Mode) {
         return xi2Mode == XI2_GRAB_MODE_SYNC ? 0 : 1;
@@ -1336,6 +1483,9 @@ public final class XInputExtension implements Extension {
      * reference server does - measured, a client with {@code XI_ButtonPress} selected gets one event
      * for a click and the core {@code ButtonPress} never arrives, even though it asked for that too.
      * Sending both would make every click arrive twice for a toolkit that handles both rails.
+     *
+     * @param client 客户端
+     * @param core 参数
      */
     public Xi2Event twinOf(ClientConnection client, com.github.moaxcp.x11.protocol.XEvent core) {
         Core coreEvent = coreEvent(core);
@@ -1369,23 +1519,53 @@ public final class XInputExtension implements Extension {
      * <p>This server has one pointer and one keyboard and no slaves (Xvfb's four slave devices are a
      * separate gap, measured in the backlog), so the source id is the device itself: the same choice
      * its device events already make, and the honest one for a server with nothing else to name.
+     *
+     * @param root 根
+     * @param source 来源
+     * @param x 参数
+     * @param y 参数
      */
     public void rawMotion(XWindow root, int source, int x, int y) {
         deliverRaw(root, XInputMasks.RAW_MOTION, XInputMasks.POINTER_DEVICE, source, 0, x, y);
     }
 
-    /** One raw button event, from the press or the release. */
+    /**
+     * One raw button event, from the press or the release.
+     *
+     * @param root 根
+     * @param source 来源
+     * @param button 参数
+     * @param pressed 参数
+     */
     public void rawButton(XWindow root, int source, int button, boolean pressed) {
         deliverRaw(root, pressed ? XInputMasks.RAW_BUTTON_PRESS : XInputMasks.RAW_BUTTON_RELEASE,
                 XInputMasks.POINTER_DEVICE, source, button, 0, 0);
     }
 
-    /** One raw key event, from the press or the release. */
+    /**
+     * One raw key event, from the press or the release.
+     *
+     * @param root 根
+     * @param source 来源
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     public void rawKey(XWindow root, int source, int keycode, boolean pressed) {
         deliverRaw(root, pressed ? XInputMasks.RAW_KEY_PRESS : XInputMasks.RAW_KEY_RELEASE,
                 XInputMasks.KEYBOARD_DEVICE, source, keycode, 0, 0);
     }
 
+    /**
+     * 执行deliverRaw处理
+     *
+     * @param root 根
+     * @param eventNumber 事件数值
+     * @param device 参数
+     * @param source 来源
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private void deliverRaw(XWindow root, int eventNumber, int device, int source, int detail,
                             int x, int y) {
         if (root == null) {
@@ -1412,7 +1592,13 @@ public final class XInputExtension implements Extension {
         }
     }
 
-    /** Whether {@code client} selected the XI2 twin of core mask {@code coreMask} on a window. */
+    /**
+     * Whether {@code client} selected the XI2 twin of core mask {@code coreMask} on a window.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param coreMask coreMask
+     */
     public boolean wants(ClientConnection client, XWindow window, int coreMask) {
         int eventNumber = XInputMasks.eventForCoreMask(coreMask);
         if (eventNumber == 0) {
@@ -1424,7 +1610,12 @@ public final class XInputExtension implements Extension {
                         && wants(client, window, device, XInputMasks.FOCUS_OUT));
     }
 
-    /** Whether any client selected the XI2 twin of {@code coreMask} on a window. */
+    /**
+     * Whether any client selected the XI2 twin of {@code coreMask} on a window.
+     *
+     * @param window 窗口
+     * @param coreMask coreMask
+     */
     public boolean anyoneWants(XWindow window, int coreMask) {
         int eventNumber = XInputMasks.eventForCoreMask(coreMask);
         if (eventNumber == 0 || window == null) {
@@ -1442,6 +1633,15 @@ public final class XInputExtension implements Extension {
         return false;
     }
 
+    /**
+     * 判断是否wants
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param device 参数
+     * @param eventNumber 事件数值
+     * @return 是否满足条件
+     */
     private boolean wants(ClientConnection client, XWindow window, int device, int eventNumber) {
         for (XWindow.Xi2Selection selection : window.xi2Selections()) {
             if (selection.client() == client
@@ -1460,6 +1660,9 @@ public final class XInputExtension implements Extension {
      * <p>Measured (A48): a reference's XTEST input is {@code device 2, sourceid 4} - the master as
      * the device and the slave that produced it as the source - and this server has the same two
      * XTEST slaves. Host input names the master, which is where this server's own device sits.
+     *
+     * @param client 客户端
+     * @param device 参数
      */
     private int sourceOf(ClientConnection client, int device) {
         cn.oyzh.fx.xserver.input.InputState input = server.inputFor(client);
@@ -1473,7 +1676,11 @@ public final class XInputExtension implements Extension {
     private record Core(int eventNumber, int window) {
     }
 
-    /** The XI2 event a core event stands for and the window it names, or null when it has no twin. */
+    /**
+     * The XI2 event a core event stands for and the window it names, or null when it has no twin.
+     *
+     * @param core 参数
+     */
     private static Core coreEvent(com.github.moaxcp.x11.protocol.XEvent core) {
         return switch (core) {
             case com.github.moaxcp.x11.protocol.xproto.KeyPressEvent e ->
@@ -1505,6 +1712,11 @@ public final class XInputExtension implements Extension {
      * screen and in the event window - and the keyboard's state in the two places XI2 keeps it. A
      * focus event has no state in the core protocol, so the modifiers are zero there, which is what
      * a client gets for free: it reads the modifiers it needs from the state it keeps itself.
+     *
+     * @param client 客户端
+     * @param core 参数
+     * @param eventNumber 事件数值
+     * @param device 参数
      */
     private Xi2Event build(ClientConnection client, com.github.moaxcp.x11.protocol.XEvent core,
                            int eventNumber, int device) {
@@ -1703,6 +1915,8 @@ public final class XInputExtension implements Extension {
      * pointer here - which is what a reference sends (measured: its focus event had the pointer's
      * own position in both fields, the same numbers its crossing for the same gesture carried).
      * Answers zeros when the window is gone, which a focus pair can still name.
+     *
+     * @param windowId 窗口标识
      */
     private int[] pointerAt(int windowId) {
         cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(windowId);
@@ -1719,12 +1933,22 @@ public final class XInputExtension implements Extension {
     // Checks and helpers
     // ------------------------------------------------------------------
 
-    /** The root of the screen a window is on, or 0 when it is gone - a focus event outlives one. */
+    /**
+     * The root of the screen a window is on, or 0 when it is gone - a focus event outlives one.
+     *
+     * @param windowId 窗口标识
+     */
     private int rootOf(int windowId) {
         cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(windowId);
         return resource instanceof XWindow window ? window.root().id() : 0;
     }
 
+    /**
+     * 检查窗口
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow checkWindow(int id) {
         cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(id);
         if (!(resource instanceof XWindow window)) {
@@ -1733,6 +1957,11 @@ public final class XInputExtension implements Extension {
         return window;
     }
 
+    /**
+     * 检查Device
+     *
+     * @param deviceId device标识
+     */
     private void checkDevice(int deviceId) {
         if (deviceId == XInputMasks.ALL_DEVICES || deviceId == XInputMasks.ALL_MASTER_DEVICES
                 || devices.isDevice(deviceId)) {
@@ -1750,6 +1979,8 @@ public final class XInputExtension implements Extension {
      * {@code XiProbe}: {@code XIListProperties} and {@code XIGetProperty} both answer an error for
      * device 0. Being lenient about it was this server's own invention, and it read as a device that
      * has no properties rather than as the bad request it is.
+     *
+     * @param deviceId device标识
      */
     private void checkRealDevice(int deviceId) {
         if (deviceId != XInputMasks.POINTER_DEVICE && deviceId != XInputMasks.KEYBOARD_DEVICE) {
@@ -1758,6 +1989,12 @@ public final class XInputExtension implements Extension {
         }
     }
 
+    /**
+     * 发送
+     *
+     * @param client 客户端
+     * @param bytes 字节数组
+     */
     private static void send(ClientConnection client, byte[] bytes) {
         try {
             client.output().writeRaw(bytes);
@@ -1766,6 +2003,14 @@ public final class XInputExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -1776,6 +2021,14 @@ public final class XInputExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -1790,7 +2043,13 @@ public final class XInputExtension implements Extension {
         }
     }
 
-    /** An {@code FP3232}: a whole number in two words, which is how a valuator's range is carried. */
+    /**
+     * An {@code FP3232}: a whole number in two words, which is how a valuator's range is carried.
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void putFixed(byte[] bytes, int offset, int value) {
         putCard32(bytes, offset, value, false);
         putCard32(bytes, offset + 4, 0, false);
@@ -1802,6 +2061,10 @@ public final class XInputExtension implements Extension {
      *
      * <p>The two fixed point types are not interchangeable and using the wrong one is not a rounding
      * error: it is four bytes of overrun into whatever follows.
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
      */
     private static void putFp1616(byte[] bytes, int offset, int value) {
         putCard32(bytes, offset, value << 16, false);
@@ -1813,6 +2076,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code XIQueryVersion}'s body: the two versions the client speaks. */
     private record VersionQuery(int major, int minor) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static VersionQuery read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -1841,6 +2111,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code XIQueryDevice}'s body: one device id, or {@code XIAllDevices}. */
     private record DeviceQuery(int deviceId) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static DeviceQuery read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -1898,6 +2175,14 @@ public final class XInputExtension implements Extension {
      */
     private record DeviceRequest(int minor, int deviceId, int firstKeycode, int count)
             implements XRequest {
+        /**
+         * 读取
+         *
+         * @param minor 参数
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static DeviceRequest read(int minor, X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -1933,6 +2218,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code GetExtensionVersion}: XInput 1.x's handshake, whose body is a name it is not read for. */
     private record GetExtensionVersion(int nameLength) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static GetExtensionVersion read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -1983,6 +2275,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code XIGetClientPointer}: which client, for whom the answer is "the default pointer". */
     private record ClientPointerQuery(int window) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static ClientPointerQuery read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2011,6 +2310,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code XIChangeCursor}: a window, a cursor resource, and no reply. */
     private record ChangeCursor(int window, int cursor) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static ChangeCursor read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2041,6 +2347,12 @@ public final class XInputExtension implements Extension {
 
     /** A request this server answers from its own state rather than from a reading of the body. */
     private record UnusedQuery(int minor) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param minor 参数
+         * @return 处理结果
+         */
         static UnusedQuery read(int minor) {
             return new UnusedQuery(minor);
         }
@@ -2067,6 +2379,13 @@ public final class XInputExtension implements Extension {
 
     /** {@code XIGetSelectedEvents}: the window to read the selection back from. */
     private record SelectedEventsQuery(int window) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static SelectedEventsQuery read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2115,6 +2434,13 @@ public final class XInputExtension implements Extension {
         record Change(int type, int deviceId, int returnPointer, int returnKeyboard, String name) {
         }
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static HierarchyChange read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2186,6 +2512,13 @@ public final class XInputExtension implements Extension {
     }
 
     private record BarrierRelease(int count, int deviceId, int barrier) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static BarrierRelease read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2227,6 +2560,13 @@ public final class XInputExtension implements Extension {
         record Mask(int deviceId, int[] mask) {
         }
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static SelectEvents read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2278,6 +2618,13 @@ public final class XInputExtension implements Extension {
     private record GetPropertyRequest(int device, int property, int type, int offset, int length)
             implements XRequest {
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static GetPropertyRequest read(X11Input in) throws IOException {
             in.readCard8();                     // the minor opcode, already known
             in.readCard16();                    // length
@@ -2317,6 +2664,13 @@ public final class XInputExtension implements Extension {
      */
     private record ListPropertiesRequest(int device) implements XRequest {
 
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 结果集合
+         * @throws IOException 异常
+         */
         static ListPropertiesRequest read(X11Input in) throws IOException {
             in.readCard8();                     // the minor opcode, already known
             in.readCard16();                    // length
@@ -2344,6 +2698,13 @@ public final class XInputExtension implements Extension {
     }
 
     private record XIQueryPointerRequest(int window) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static XIQueryPointerRequest read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2373,6 +2734,13 @@ public final class XInputExtension implements Extension {
     /** {@code XIWarpPointer}: where the pointer goes, in the destination's own coordinates. */
     private record XIWarpPointerRequest(int destination, int deviceId, int destinationX,
                                         int destinationY) implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static XIWarpPointerRequest read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2413,6 +2781,13 @@ public final class XInputExtension implements Extension {
     private record GrabDevice(int window, int time, int cursor, int deviceId, int eventMask,
                               int thisDeviceMode, int pairedDeviceMode, boolean ownerEvents)
             implements XRequest {
+        /**
+         * 读取
+         *
+         * @param in 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         static GrabDevice read(X11Input in) throws IOException {
             in.readCard8();
             in.readCard16();
@@ -2445,6 +2820,8 @@ public final class XInputExtension implements Extension {
          * <p>The mapping is the one {@link XInputMasks} defines, run backwards: the two rails number
          * the same events and the grab has to honour the client's choice on whichever one it made
          * it.
+         *
+         * @param xi2Word xi2Word
          */
         private static int coreMaskOf(int xi2Word) {
             int core = 0;
@@ -2459,6 +2836,12 @@ public final class XInputExtension implements Extension {
             return core;
         }
 
+        /**
+         * 获取coreMask事件
+         *
+         * @param eventNumber 事件数值
+         * @return 处理结果
+         */
         private static int coreMaskOfEvent(int eventNumber) {
             return switch (eventNumber) {
                 case XInputMasks.KEY_PRESS -> EventMasks.KEY_PRESS;

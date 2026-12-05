@@ -9,6 +9,9 @@ package cn.oyzh.fx.xserver.event;
  */
 public final class EventMasks {
 
+    /**
+     * 构造EventMasks实例
+     */
     private EventMasks() {
     }
 

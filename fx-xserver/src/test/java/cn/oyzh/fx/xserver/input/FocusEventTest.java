@@ -58,6 +58,11 @@ class FocusEventTest {
     private int inner;
     private int other;
 
+    /**
+     * 启动服务端ThreeWindows
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndThreeWindows() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -103,6 +108,11 @@ class FocusEventTest {
         client.readTimeoutMillis(5000);
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -219,6 +229,11 @@ class FocusEventTest {
                 "the focus arrived from a window with nothing to do with this one");
     }
 
+    /**
+     * 执行settingSameFocusAgainSaysNothing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void settingTheSameFocusAgainSaysNothing() throws Exception {
         client.setInputFocus(other, REVERT_TO_POINTER_ROOT);
@@ -296,7 +311,9 @@ class FocusEventTest {
         assertEquals(INFERIOR, in[1] & 0xFF, "the focus came from a window inside this one");
     }
 
-    /** The same, for a window that goes away entirely rather than being unmapped. */
+    /**
+     * The same, for a window that goes away entirely rather than being unmapped.
+     */
     @Test
     void destroyingTheFocusedWindowRevertsTheFocus() throws Exception {
         client.setInputFocus(inner, REVERT_TO_PARENT);

@@ -37,6 +37,11 @@ class XineramaTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -44,6 +49,9 @@ class XineramaTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -51,6 +59,11 @@ class XineramaTest {
         }
     }
 
+    /**
+     * 执行itIsOfferedReportshis版本处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itIsOfferedAndReportshisVersion() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -62,6 +75,11 @@ class XineramaTest {
         }
     }
 
+    /**
+     * 执行itSaysItIsNotSeveralScreens处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itSaysItIsNotSeveralScreens() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -72,6 +90,11 @@ class XineramaTest {
         }
     }
 
+    /**
+     * 执行ItCanSayWhichScreenThatIs处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void andItCanSayWhichScreenThatIs() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {

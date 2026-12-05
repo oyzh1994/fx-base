@@ -73,17 +73,34 @@ public final class Screen {
     private int whitePixel;
     private int blackPixel;
 
+    /**
+     * 构造Screen实例
+     *
+     * @param number 数值
+     * @param width 宽度
+     * @param height 高度
+     * @param visuals 参数
+     * @param rootDepth 根Depth
+     * @param rootVisualId 根Visual标识
+     */
     public Screen(int number, int width, int height, List<VisualInfo> visuals, int rootDepth,
                   int rootVisualId) {
         this(number, width, height, 1, visuals, rootDepth, rootVisualId);
     }
 
     /**
+     *
      * @param scale how many of this screen's pixels a client should draw per logical pixel. The
      *     physical size is reported from the logical size, so a screen that is twice as many pixels
      *     across the same hand-span is reported as twice the resolution - which is how a client that
      *     sizes its interface by the reported resolution ends up drawing at the screen's real
      *     resolution instead of being enlarged to it.
+     * @param number 数值
+     * @param width 宽度
+     * @param height 高度
+     * @param visuals 参数
+     * @param rootDepth 根Depth
+     * @param rootVisualId 根Visual标识
      */
     public Screen(int number, int width, int height, int scale, List<VisualInfo> visuals,
                   int rootDepth, int rootVisualId) {
@@ -105,6 +122,12 @@ public final class Screen {
         this.framebuffer = new Framebuffer(width, height, DEFAULT_BACKGROUND_ARGB);
     }
 
+    /**
+     * 获取组ByDepth
+     *
+     * @param visuals 参数
+     * @return 结果集合
+     */
     private static List<DepthInfo> groupByDepth(List<VisualInfo> visuals) {
         Map<Integer, List<VisualInfo>> byDepth = new LinkedHashMap<>();
         for (VisualInfo visual : visuals) {
@@ -117,11 +140,18 @@ public final class Screen {
         return result;
     }
 
+    /**
+     * 获取数值
+     *
+     * @return 处理结果
+     */
     public int number() {
         return number;
     }
 
-    /** How many framebuffer pixels a logical pixel is, which is what a backend draws at. */
+    /**
+     * How many framebuffer pixels a logical pixel is, which is what a backend draws at.
+     */
     public int scale() {
         return scale;
     }
@@ -141,6 +171,9 @@ public final class Screen {
      * <p>A screen never shrinks. Growing is what a user asks for by dragging a window bigger, and
      * there is no matching gesture that says "and now the desktop is smaller"; a window that goes
      * back to a small size simply leaves the rest of the screen showing its background.
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     public void resize(int width, int height) {
         if (width == this.width && height == this.height) {
@@ -163,38 +196,84 @@ public final class Screen {
         return widthMillimeters;
     }
 
+    /**
+     * 获取高度Millimeters
+     *
+     * @return 处理结果
+     */
     public int heightMillimeters() {
         return heightMillimeters;
     }
 
+    /**
+     * 获取宽度
+     *
+     * @return 处理结果
+     */
     public int width() {
         return width;
     }
 
+    /**
+     * 获取高度
+     *
+     * @return 处理结果
+     */
     public int height() {
         return height;
     }
 
+    /**
+     * 获取framebuffer
+     *
+     * @return 处理结果
+     */
     public Framebuffer framebuffer() {
         return framebuffer;
     }
 
+    /**
+     * 获取visuals
+     *
+     * @return 结果集合
+     */
     public List<VisualInfo> visuals() {
         return visuals;
     }
 
+    /**
+     * 获取depths
+     *
+     * @return 结果集合
+     */
     public List<DepthInfo> depths() {
         return depths;
     }
 
+    /**
+     * 获取根Depth
+     *
+     * @return 处理结果
+     */
     public int rootDepth() {
         return rootDepth;
     }
 
+    /**
+     * 获取根Visual
+     *
+     * @return 处理结果
+     */
     public VisualInfo rootVisual() {
         return rootVisual;
     }
 
+    /**
+     * 获取visualBy标识
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public VisualInfo visualById(int id) {
         for (VisualInfo visual : visuals) {
             if (visual.id() == id) {
@@ -204,7 +283,11 @@ public final class Screen {
         return null;
     }
 
-    /** The visual a new window of the given depth gets when the client says "copy from parent". */
+    /**
+     * The visual a new window of the given depth gets when the client says "copy from parent".
+     *
+     * @param depth 参数
+     */
     public VisualInfo defaultVisualForDepth(int depth) {
         if (depth == rootDepth) {
             return rootVisual;
@@ -217,6 +300,12 @@ public final class Screen {
         return null;
     }
 
+    /**
+     * 判断是否supportsDepth
+     *
+     * @param depth 参数
+     * @return 是否满足条件
+     */
     public boolean supportsDepth(int depth) {
         for (DepthInfo info : depths) {
             if (info.depth() == depth) {
@@ -226,50 +315,110 @@ public final class Screen {
         return false;
     }
 
+    /**
+     * 获取根
+     *
+     * @return 处理结果
+     */
     public XWindow root() {
         return root;
     }
 
+    /**
+     * 设置根
+     *
+     * @param root 根
+     */
     public void setRoot(XWindow root) {
         this.root = root;
     }
 
+    /**
+     * 获取根Cursor
+     *
+     * @return 处理结果
+     */
     public XCursor rootCursor() {
         return rootCursor;
     }
 
+    /**
+     * 设置根Cursor
+     *
+     * @param rootCursor 根Cursor
+     */
     public void setRootCursor(XCursor rootCursor) {
         this.rootCursor = rootCursor;
     }
 
+    /**
+     * 获取wmCheck窗口
+     *
+     * @return 处理结果
+     */
     public XWindow wmCheckWindow() {
         return wmCheckWindow;
     }
 
+    /**
+     * 设置WmCheck窗口
+     *
+     * @param wmCheckWindow wmCheck窗口
+     */
     public void setWmCheckWindow(XWindow wmCheckWindow) {
         this.wmCheckWindow = wmCheckWindow;
     }
 
+    /**
+     * 获取默认值Colormap
+     *
+     * @return 处理结果
+     */
     public XColormap defaultColormap() {
         return defaultColormap;
     }
 
+    /**
+     * 设置默认值Colormap
+     *
+     * @param defaultColormap 默认值Colormap
+     */
     public void setDefaultColormap(XColormap defaultColormap) {
         this.defaultColormap = defaultColormap;
     }
 
+    /**
+     * 获取whitePixel
+     *
+     * @return 处理结果
+     */
     public int whitePixel() {
         return whitePixel;
     }
 
+    /**
+     * 设置WhitePixel
+     *
+     * @param whitePixel whitePixel
+     */
     public void setWhitePixel(int whitePixel) {
         this.whitePixel = whitePixel;
     }
 
+    /**
+     * 获取blackPixel
+     *
+     * @return 处理结果
+     */
     public int blackPixel() {
         return blackPixel;
     }
 
+    /**
+     * 设置BlackPixel
+     *
+     * @param blackPixel blackPixel
+     */
     public void setBlackPixel(int blackPixel) {
         this.blackPixel = blackPixel;
     }
@@ -298,7 +447,12 @@ public final class Screen {
         return formats;
     }
 
-    /** The {@code Screen} struct sent during connection setup. */
+    /**
+     * The {@code Screen} struct sent during connection setup.
+     *
+     * @param rootWindowId 根窗口标识
+     * @param defaultColormapId 默认值Colormap标识
+     */
     public com.github.moaxcp.x11.protocol.xproto.Screen toProtocolScreen(int rootWindowId,
                                                                         int defaultColormapId) {
         List<Depth> protocolDepths = new ArrayList<>();

@@ -12,21 +12,42 @@ public class Escape {
     private Action action = Action.ESCAPE;
 
 
+    /**
+     * 构造Escape实例
+     *
+     * @param a 
+     */
     public Escape(Action a) {
         this(a, 0);
     }
 
 
+    /**
+     * 构造Escape实例
+     *
+     * @param a 
+     * @param l 参数
+     */
     public Escape(Action a, int l) {
         len = l;
         action = a;
     }
 
+    /**
+     * 获取action
+     *
+     * @return 处理结果
+     */
     public Action action() {
         return action;
     }
 
 
+    /**
+     * 获取len
+     *
+     * @return 处理结果
+     */
     public int len() {
         return len;
     }
@@ -45,6 +66,13 @@ public class Escape {
     }
 
 
+    /**
+     * 获取detect
+     *
+     * @param b 参数
+     * @param acceptsHeader accepts头信息
+     * @return 处理结果
+     */
     public static Escape detect(byte b, boolean acceptsHeader) {
         Escape r = _specials.get(b);
 
@@ -55,6 +83,14 @@ public class Escape {
         return r;
     }
 
+    /**
+     * 判断是否mustEscape
+     *
+     * @param b 参数
+     * @param previous 前一个
+     * @param escapeCtl escapeCtl
+     * @return 是否满足条件
+     */
     public static boolean mustEscape(byte b, byte previous, boolean escapeCtl) {
         switch (b) {
             case 0xd:
@@ -79,6 +115,12 @@ public class Escape {
         return false;
     }
 
+    /**
+     * 转义It
+     *
+     * @param b 参数
+     * @return 处理结果
+     */
     public static byte escapeIt(byte b) {
         if (b == (byte) 0x7f)
             return ZModemCharacter.ZRUB0.value();

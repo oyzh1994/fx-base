@@ -76,6 +76,8 @@ public class Param2Property<P1, P2> {
      *
      * @param p1 参数1
      * @param p2 参数2
+     * @param <P1> 泛型类型
+     * @param <P2> 泛型类型
      * @return 属性对象
      */
     public static <P1, P2> Param2Property<P1, P2> of(P1 p1, P2 p2) {

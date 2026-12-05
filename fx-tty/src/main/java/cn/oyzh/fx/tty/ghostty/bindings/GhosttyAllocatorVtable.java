@@ -24,6 +24,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyAllocatorVtable {
 
+    /**
+     * 构造GhosttyAllocatorVtable实例
+     */
     GhosttyAllocatorVtable() {
         // Should not be called directly
     }
@@ -49,6 +52,9 @@ public class GhosttyAllocatorVtable {
      */
     public final static class alloc {
 
+        /**
+         * 构造alloc实例
+         */
         private alloc() {
             // Should not be called directly
         }
@@ -57,6 +63,15 @@ public class GhosttyAllocatorVtable {
          * The function pointer signature, expressed as a functional interface
          */
         public interface Function {
+            /**
+             * 应用
+             *
+             * @param _x0 参数
+             * @param _x1 参数
+             * @param _x2 参数
+             * @param _x3 参数
+             * @return 处理结果
+             */
             MemorySegment apply(MemorySegment _x0, long _x1, byte _x2, long _x3);
         }
 
@@ -80,6 +95,9 @@ public class GhosttyAllocatorVtable {
         /**
          * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
          * The lifetime of the returned segment is managed by {@code arena}
+         *
+         * @param fi 参数
+         * @param arena 参数
          */
         public static MemorySegment allocate(alloc.Function fi, Arena arena) {
             return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -89,6 +107,12 @@ public class GhosttyAllocatorVtable {
 
         /**
          * Invoke the upcall stub {@code funcPtr}, with given parameters
+         *
+         * @param funcPtr funcPtr
+         * @param _x0 参数
+         * @param _x1 参数
+         * @param _x2 参数
+         * @param _x3 参数
          */
         public static MemorySegment invoke(MemorySegment funcPtr, MemorySegment _x0, long _x1, byte _x2, long _x3) {
             try {
@@ -130,6 +154,8 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void *(*alloc)(void *, size_t, uint8_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment alloc(MemorySegment struct) {
         return struct.get(alloc$LAYOUT, alloc$OFFSET);
@@ -140,6 +166,9 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void *(*alloc)(void *, size_t, uint8_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void alloc(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(alloc$LAYOUT, alloc$OFFSET, fieldValue);
@@ -152,6 +181,9 @@ public class GhosttyAllocatorVtable {
      */
     public final static class resize {
 
+        /**
+         * 构造resize实例
+         */
         private resize() {
             // Should not be called directly
         }
@@ -160,6 +192,17 @@ public class GhosttyAllocatorVtable {
          * The function pointer signature, expressed as a functional interface
          */
         public interface Function {
+            /**
+             * 应用
+             *
+             * @param _x0 参数
+             * @param _x1 参数
+             * @param _x2 参数
+             * @param _x3 参数
+             * @param _x4 参数
+             * @param _x5 参数
+             * @return 是否满足条件
+             */
             boolean apply(MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4, long _x5);
         }
 
@@ -185,6 +228,9 @@ public class GhosttyAllocatorVtable {
         /**
          * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
          * The lifetime of the returned segment is managed by {@code arena}
+         *
+         * @param fi 参数
+         * @param arena 参数
          */
         public static MemorySegment allocate(resize.Function fi, Arena arena) {
             return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -194,6 +240,14 @@ public class GhosttyAllocatorVtable {
 
         /**
          * Invoke the upcall stub {@code funcPtr}, with given parameters
+         *
+         * @param funcPtr funcPtr
+         * @param _x0 参数
+         * @param _x1 参数
+         * @param _x2 参数
+         * @param _x3 参数
+         * @param _x4 参数
+         * @param _x5 参数
          */
         public static boolean invoke(MemorySegment funcPtr, MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4, long _x5) {
             try {
@@ -235,6 +289,8 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * _Bool (*resize)(void *, void *, size_t, uint8_t, size_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment resize(MemorySegment struct) {
         return struct.get(resize$LAYOUT, resize$OFFSET);
@@ -245,6 +301,9 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * _Bool (*resize)(void *, void *, size_t, uint8_t, size_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void resize(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(resize$LAYOUT, resize$OFFSET, fieldValue);
@@ -257,6 +316,9 @@ public class GhosttyAllocatorVtable {
      */
     public final static class remap {
 
+        /**
+         * 构造remap实例
+         */
         private remap() {
             // Should not be called directly
         }
@@ -265,6 +327,17 @@ public class GhosttyAllocatorVtable {
          * The function pointer signature, expressed as a functional interface
          */
         public interface Function {
+            /**
+             * 应用
+             *
+             * @param _x0 参数
+             * @param _x1 参数
+             * @param _x2 参数
+             * @param _x3 参数
+             * @param _x4 参数
+             * @param _x5 参数
+             * @return 处理结果
+             */
             MemorySegment apply(MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4, long _x5);
         }
 
@@ -290,6 +363,9 @@ public class GhosttyAllocatorVtable {
         /**
          * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
          * The lifetime of the returned segment is managed by {@code arena}
+         *
+         * @param fi 参数
+         * @param arena 参数
          */
         public static MemorySegment allocate(remap.Function fi, Arena arena) {
             return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -299,6 +375,14 @@ public class GhosttyAllocatorVtable {
 
         /**
          * Invoke the upcall stub {@code funcPtr}, with given parameters
+         *
+         * @param funcPtr funcPtr
+         * @param _x0 参数
+         * @param _x1 参数
+         * @param _x2 参数
+         * @param _x3 参数
+         * @param _x4 参数
+         * @param _x5 参数
          */
         public static MemorySegment invoke(MemorySegment funcPtr, MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4, long _x5) {
             try {
@@ -340,6 +424,8 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void *(*remap)(void *, void *, size_t, uint8_t, size_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment remap(MemorySegment struct) {
         return struct.get(remap$LAYOUT, remap$OFFSET);
@@ -350,6 +436,9 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void *(*remap)(void *, void *, size_t, uint8_t, size_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void remap(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(remap$LAYOUT, remap$OFFSET, fieldValue);
@@ -362,6 +451,9 @@ public class GhosttyAllocatorVtable {
      */
     public final static class free {
 
+        /**
+         * 构造free实例
+         */
         private free() {
             // Should not be called directly
         }
@@ -370,6 +462,15 @@ public class GhosttyAllocatorVtable {
          * The function pointer signature, expressed as a functional interface
          */
         public interface Function {
+            /**
+             * 应用
+             *
+             * @param _x0 参数
+             * @param _x1 参数
+             * @param _x2 参数
+             * @param _x3 参数
+             * @param _x4 参数
+             */
             void apply(MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4);
         }
 
@@ -393,6 +494,9 @@ public class GhosttyAllocatorVtable {
         /**
          * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
          * The lifetime of the returned segment is managed by {@code arena}
+         *
+         * @param fi 参数
+         * @param arena 参数
          */
         public static MemorySegment allocate(free.Function fi, Arena arena) {
             return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -402,6 +506,13 @@ public class GhosttyAllocatorVtable {
 
         /**
          * Invoke the upcall stub {@code funcPtr}, with given parameters
+         *
+         * @param funcPtr funcPtr
+         * @param _x0 参数
+         * @param _x1 参数
+         * @param _x2 参数
+         * @param _x3 参数
+         * @param _x4 参数
          */
         public static void invoke(MemorySegment funcPtr, MemorySegment _x0, MemorySegment _x1, long _x2, byte _x3, long _x4) {
             try {
@@ -443,6 +554,8 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void (*free)(void *, void *, size_t, uint8_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment free(MemorySegment struct) {
         return struct.get(free$LAYOUT, free$OFFSET);
@@ -453,6 +566,9 @@ public class GhosttyAllocatorVtable {
      * {@snippet lang=c :
      * void (*free)(void *, void *, size_t, uint8_t, uintptr_t)
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void free(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(free$LAYOUT, free$OFFSET, fieldValue);
@@ -461,6 +577,9 @@ public class GhosttyAllocatorVtable {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -473,6 +592,8 @@ public class GhosttyAllocatorVtable {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -481,6 +602,9 @@ public class GhosttyAllocatorVtable {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -489,6 +613,10 @@ public class GhosttyAllocatorVtable {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -497,6 +625,11 @@ public class GhosttyAllocatorVtable {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

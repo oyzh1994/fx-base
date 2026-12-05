@@ -236,23 +236,20 @@ public class FixedClipChannel extends ClipChannel {
      */
     private volatile long lastObservedClipboardChangeCount = Long.MIN_VALUE;
 
+    /**
+     * 构造FixedClipChannel实例
+     */
     public FixedClipChannel() {
         super();
         // 替换库内bug版UnicodeHandler
         replaceUnicodeHandler();
     }
 
-    /**
-     * 本地→远程：把远程剪贴板文本写入本地系统剪贴板。
-     */
     @Override
     public void copyTextToClipboard(String text) {
         clipboard.writeText(text);
     }
 
-    /**
-     * 本地→远程：读取本地系统剪贴板文本。
-     */
     @Override
     public String getLocalText() {
         return clipboard.read().text();
@@ -380,6 +377,9 @@ public class FixedClipChannel extends ClipChannel {
      * 长/短格式名模式由双方CAPS协商决定（我的CAPS固定含
      * CB_USE_LONG_FORMAT_NAMES），服务器通告含该标志即启用长格式名解析，
      * 否则回退短格式名（36字节项，兼容老服务器）。
+     *
+     * @param packet 数据包
+     * @param dataLen 数据Len
      */
     private void handleServerCaps(Packet packet, int dataLen) {
         try {
@@ -596,6 +596,12 @@ public class FixedClipChannel extends ClipChannel {
         }
     }
 
+    /**
+     * 获取clipboardSignature
+     *
+     * @param local 参数
+     * @return 结果字符串
+     */
     private static String clipboardSignature(SystemClipboardAdapter.LocalContents local) {
         StringBuilder signature = new StringBuilder();
         if (local.hasText()) {
@@ -617,6 +623,10 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 写入长格式名格式项：formatId(4) + UTF-16LE null-terminated名字。
+     *
+     * @param p 参数
+     * @param formatId 格式标识
+     * @param name 名称
      */
     private void writeLongFormatName(Packet p, int formatId, String name) {
         p.setLittleEndian32(formatId);
@@ -629,6 +639,8 @@ public class FixedClipChannel extends ClipChannel {
     /**
      * 递归展开文件列表为扁平描述列表（目录在前、子项带相对路径）。
      * relPath用于FILEGROUPDESW的cFileName，远程粘贴时保留目录结构。
+     *
+     * @param files 参数
      */
     private List<FlatLocalFile> flattenFiles(List<File> files) {
         List<FlatLocalFile> out = new ArrayList<>();
@@ -640,6 +652,13 @@ public class FixedClipChannel extends ClipChannel {
         return out;
     }
 
+    /**
+     * 执行flattenInto处理
+     *
+     * @param f 参数
+     * @param relPath rel路径
+     * @param out 参数
+     */
     private void flattenInto(File f, String relPath, List<FlatLocalFile> out) {
         boolean dir = f.isDirectory();
         out.add(new FlatLocalFile(f, relPath, dir, dir ? 0 : f.length()));
@@ -689,6 +708,9 @@ public class FixedClipChannel extends ClipChannel {
      * 标志组合与FreeRDP的convert_local_file_to_filedescriptor对齐：
      * FD_ATTRIBUTES|FD_FILESIZE|FD_WRITESTIME|FD_PROGRESSUI，
      * 目录用FILE_ATTRIBUTE_DIRECTORY（大小0），文件用FILE_ATTRIBUTE_NORMAL。
+     *
+     * @param p 参数
+     * @param f 参数
      */
     private void writeFileDescriptorW(Packet p, FlatLocalFile f) throws IOException {
         p.setLittleEndian32(FD_ATTRIBUTES | FD_FILESIZE | FD_WRITESTIME | FD_PROGRESSUI);
@@ -714,6 +736,8 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * Java纪元毫秒 → Windows FILETIME（1601年起100纳秒单位）。
+     *
+     * @param epochMillis 纪元Millis
      */
     private static long toFileTime(long epochMillis) {
         if (epochMillis <= 0) {
@@ -727,6 +751,8 @@ public class FixedClipChannel extends ClipChannel {
      * <p>
      * - dwFlags含SIZE(0x1)：响应8字节文件大小
      * - dwFlags含RANGE(0x2)：响应从指定偏移起的cbRequested字节数据
+     *
+     * @param packet 数据包
      */
     private void handleFileContentsRequest(Packet packet) {
         try {
@@ -759,6 +785,9 @@ public class FixedClipChannel extends ClipChannel {
      * 发送FILECONTENTS_RESPONSE(9)：文件大小（8字节）。
      * msgFlags必须为CB_RESPONSE_OK(1)，否则服务器视为传输失败
      * （FreeRDP同样在成功时设置CB_RESPONSE_OK）。
+     *
+     * @param streamId 流标识
+     * @param size 大小
      */
     private void sendFileContentsSize(int streamId, long size) throws IOException, RdesktopException {
         Packet p = new Packet(8 + 4 + 8);
@@ -774,6 +803,11 @@ public class FixedClipChannel extends ClipChannel {
     /**
      * 发送FILECONTENTS_RESPONSE(9)：文件数据块。
      * 注意：服务器通常一次请求整个文件，大文件会占用较大内存。
+     *
+     * @param streamId 流标识
+     * @param f 参数
+     * @param offset 偏移量
+     * @param cbRequested cbRequested
      */
     private void sendFileContentsRange(int streamId, FlatLocalFile f, long offset, int cbRequested)
             throws IOException, RdesktopException {
@@ -814,6 +848,8 @@ public class FixedClipChannel extends ClipChannel {
     /**
      * 老服务器非流式回退：DATA_REQUEST("FileContents")响应整个文件内容。
      * lindex在msgFlags高16位（DATA_REQUEST分发处提取）。
+     *
+     * @param lindex 参数
      */
     private void sendWholeFileContents(int lindex) {
         try {
@@ -874,6 +910,10 @@ public class FixedClipChannel extends ClipChannel {
      * <p>
      * 检测"FileGroupDescriptorW"命名格式 → 发起文件下载流程；
      * 无文件格式时保持文本逻辑：优先CF_UNICODETEXT，回退CF_TEXT。
+     *
+     * @param packet 数据包
+     * @param dataLen 数据Len
+     * @param msgFlags 消息Flags
      */
     private void handleFormatAnnounce(Packet packet, int dataLen, int msgFlags) {
         try {
@@ -965,6 +1005,8 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 发送DATA_REQUEST(4)：请求远程FileGroupDescriptorW格式数据。
+     *
+     * @param formatId 格式标识
      */
     private void sendFormatDataRequest(int formatId) throws IOException, RdesktopException {
         Packet p = new Packet(8 + 4);
@@ -978,6 +1020,9 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 解析服务器DATA_RESPONSE返回的FILEGROUPDESW结构，开始下载文件。
+     *
+     * @param packet 数据包
+     * @param dataLen 数据Len
      */
     private void parseFileGroupDescriptor(Packet packet, int dataLen) {
         descPending = false;
@@ -1050,6 +1095,16 @@ public class FixedClipChannel extends ClipChannel {
         return true;
     }
 
+    /**
+     * 读取RemoteVirtual文件
+     *
+     * @param generation 参数
+     * @param fileIndex 文件索引
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private byte[] readRemoteVirtualFile(long generation, int fileIndex, long offset, int length)
             throws IOException {
         if (generation != remoteClipboardGeneration || remoteEntries == null
@@ -1082,6 +1137,16 @@ public class FixedClipChannel extends ClipChannel {
         return result.toByteArray();
     }
 
+    /**
+     * 获取请求Remote文件数据块
+     *
+     * @param generation 参数
+     * @param fileIndex 文件索引
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private byte[] requestRemoteFileChunk(long generation, int fileIndex, long offset, int length)
             throws IOException {
         int streamId = nextStreamId();
@@ -1110,6 +1175,15 @@ public class FixedClipChannel extends ClipChannel {
         }
     }
 
+    /**
+     * 创建文件Contents范围请求
+     *
+     * @param streamId 流标识
+     * @param fileIndex 文件索引
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 处理结果
+     */
     private Packet createFileContentsRangeRequest(int streamId, int fileIndex,
                                                   long offset, int length) {
         Packet packet = new Packet(8 + 24);
@@ -1126,10 +1200,22 @@ public class FixedClipChannel extends ClipChannel {
         return packet;
     }
 
+    /**
+     * 获取下一个流标识
+     *
+     * @return 处理结果
+     */
     private synchronized int nextStreamId() {
         return ++streamSeq;
     }
 
+    /**
+     * 发送Comm锁
+     *
+     * @param packet 数据包
+     * @throws IOException 异常
+     * @throws RdesktopException 异常
+     */
     private void sendWithCommLock(Packet packet) throws IOException, RdesktopException {
         try {
             state.getCommLock().acquire();
@@ -1223,6 +1309,10 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 处理FILECONTENTS_RESPONSE(9)：写入数据块并继续拉取。
+     *
+     * @param packet 数据包
+     * @param dataLen 数据Len
+     * @param msgFlags 消息Flags
      */
     private void handleFileContentsResponse(Packet packet, int dataLen, int msgFlags) {
         try {
@@ -1328,6 +1418,9 @@ public class FixedClipChannel extends ClipChannel {
         clipboard.dispose();
     }
 
+    /**
+     * 关闭下载Out
+     */
     private void closeDownloadOut() {
         if (downloadOut != null) {
             try {
@@ -1341,6 +1434,8 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 清理远程文件名中的路径穿越风险（去除..与绝对路径部分）。
+     *
+     * @param name 名称
      */
     private static String sanitizePath(String name) {
         String normalized = name.replace('/', '\\');
@@ -1371,6 +1466,14 @@ public class FixedClipChannel extends ClipChannel {
         final boolean dir;
         final long size;
 
+        /**
+         * 构造FlatLocalFile实例
+         *
+         * @param file 文件
+         * @param relPath rel路径
+         * @param dir 目录
+         * @param size 大小
+         */
         FlatLocalFile(File file, String relPath, boolean dir, long size) {
             this.file = file;
             this.relPath = relPath;
@@ -1387,6 +1490,13 @@ public class FixedClipChannel extends ClipChannel {
         final long size;
         final boolean dir;
 
+        /**
+         * 构造RemoteFileEntry实例
+         *
+         * @param name 名称
+         * @param size 大小
+         * @param dir 目录
+         */
         RemoteFileEntry(String name, long size, boolean dir) {
             this.name = name;
             this.size = size;
@@ -1397,6 +1507,9 @@ public class FixedClipChannel extends ClipChannel {
     /**
      * 反射调用父类package-private方法（按名称和参数个数匹配）。
      * 反射异常统一包装为RdesktopException以匹配process()签名。
+     *
+     * @param methodName 方法名称
+     * @param args 参数
      */
     private void invokePrivate(String methodName, Object... args) throws RdesktopException {
         try {
@@ -1424,6 +1537,9 @@ public class FixedClipChannel extends ClipChannel {
 
     /**
      * 反射设置父类package-private字段。
+     *
+     * @param fieldName 字段名称
+     * @param value 值
      */
     private void setField(String fieldName, Object value) throws Exception {
         Field f = ClipChannel.class.getDeclaredField(fieldName);

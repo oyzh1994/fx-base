@@ -71,6 +71,11 @@ class PassiveGrabTest {
     private int xtest;
     private int window;
 
+    /**
+     * 启动服务端TwoClients
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndTwoClients() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -93,6 +98,9 @@ class PassiveGrabTest {
         quiet(application);
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         close(shortcut);
@@ -100,6 +108,11 @@ class PassiveGrabTest {
         server.stop();
     }
 
+    /**
+     * 关闭
+     *
+     * @param client 客户端
+     */
     private void close(RawXClient client) {
         try {
             client.close();
@@ -111,6 +124,10 @@ class PassiveGrabTest {
     /**
      * Nothing of that type arrives, checked with a short read timeout: waiting out the client's own
      * five seconds for every "and it heard nothing" assertion is most of a test suite's run time.
+     *
+     * @param client 客户端
+     * @param type 类型
+     * @param why 参数
      */
     private void assertNothing(RawXClient client, int type, String why) throws Exception {
         client.readTimeoutMillis(200);
@@ -118,6 +135,12 @@ class PassiveGrabTest {
         client.readTimeoutMillis(5000);
     }
 
+    /**
+     * 执行quiet处理
+     *
+     * @param client 客户端
+     * @throws Exception 异常
+     */
     private void quiet(RawXClient client) throws Exception {
         client.readTimeoutMillis(200);
         while (client.readEvent() != null) {
@@ -126,7 +149,11 @@ class PassiveGrabTest {
         client.readTimeoutMillis(5000);
     }
 
-    /** Arms a button grab on the root - a global shortcut - and waits for the server to have it. */
+    /**
+     * Arms a button grab on the root - a global shortcut - and waits for the server to have it.
+     *
+     * @param modifiers 参数
+     */
     private void armButtonGrab(int modifiers) throws Exception {
         shortcut.grabButton(shortcut.root(), false, BUTTON, ANY, modifiers, ASYNC, ASYNC);
         shortcut.flush();
@@ -134,7 +161,9 @@ class PassiveGrabTest {
         shortcut.queryInputFocus();
     }
 
-    /** One press and release of button 1, with the pointer where it already is. */
+    /**
+     * One press and release of button 1, with the pointer where it already is.
+     */
     private void click() throws Exception {
         application.fakeButton(xtest, 1, true);
         application.fakeButton(xtest, 1, false);

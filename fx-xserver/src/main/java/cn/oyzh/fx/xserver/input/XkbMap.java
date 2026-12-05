@@ -75,10 +75,17 @@ public final class XkbMap {
     /** Mod2: what this server sets for Num Lock, and what the keypad type turns levels with. */
     private static final int NUM_LOCK = 0x10;
 
+    /**
+     * 构造XkbMap实例
+     */
     private XkbMap() {
     }
 
-    /** Which parts of a {@code GetMap} request this server has an answer for. */
+    /**
+     * Which parts of a {@code GetMap} request this server has an answer for.
+     *
+     * @param requested 参数
+     */
     public static int supportedParts(int requested) {
         return requested & ALL_CLIENT_INFO_MASK;
     }
@@ -101,6 +108,8 @@ public final class XkbMap {
      * @param keySymCount how many keycodes of syms to return, or 0 for all
      * @param firstModMapKey the first keycode of the modifier map, or 0
      * @param modMapKeyCount how many keycodes of it, or 0 for all
+     * @param sequenceNumber sequence数值
+     * @param bigEndian bigEndian
      */
     public static byte[] getMapReply(int requested, int firstType, int typeCount,
                                      int firstKeySym, int keySymCount,
@@ -220,6 +229,8 @@ public final class XkbMap {
      * reads {@code width} keysyms out of the reply, so padding ours to two would put the next key's
      * symbols in the wrong place. A keycode nothing is assigned to still gets one level, carrying
      * {@code NoSymbol}: every keycode in the range is described, which is what the reference does.
+     *
+     * @param keycode 参数
      */
     private static int[] keysymsFor(int keycode) {
         int plain = Keymap.keysym(keycode, 0);
@@ -230,7 +241,11 @@ public final class XkbMap {
         return shifted == plain ? new int[] {plain} : new int[] {plain, shifted};
     }
 
-    /** Which of the four types a key's keysyms call for. */
+    /**
+     * Which of the four types a key's keysyms call for.
+     *
+     * @param keysyms 参数
+     */
     private static int typeIndexFor(int[] keysyms) {
         if (keysyms.length < 2) {
             return ONE_LEVEL;
@@ -269,7 +284,13 @@ public final class XkbMap {
         };
     }
 
-    /** One key type: its eight byte descriptor, then its map entries (eight bytes each). */
+    /**
+     * One key type: its eight byte descriptor, then its map entries (eight bytes each).
+     *
+     * @param out 参数
+     * @param type 类型
+     * @param bigEndian bigEndian
+     */
     private static void writeType(ByteArrayOutputStream out, int[] type, boolean bigEndian) {
         card8(out, type[0]);
         card8(out, type[1]);
@@ -288,14 +309,35 @@ public final class XkbMap {
         }
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @param low 参数
+     * @param high 参数
+     * @return 处理结果
+     */
     private static int clamp(int value, int low, int high) {
         return Math.max(low, Math.min(high, value));
     }
 
+    /**
+     * 执行card8处理
+     *
+     * @param out 参数
+     * @param value 值
+     */
     private static void card8(ByteArrayOutputStream out, int value) {
         out.write(value & 0xFF);
     }
 
+    /**
+     * 执行card16处理
+     *
+     * @param out 参数
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void card16(ByteArrayOutputStream out, int value, boolean bigEndian) {
         if (bigEndian) {
             card8(out, value >> 8);
@@ -306,6 +348,13 @@ public final class XkbMap {
         }
     }
 
+    /**
+     * 执行card32处理
+     *
+     * @param out 参数
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void card32(ByteArrayOutputStream out, int value, boolean bigEndian) {
         if (bigEndian) {
             card8(out, value >> 24);
@@ -319,6 +368,14 @@ public final class XkbMap {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);

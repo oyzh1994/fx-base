@@ -22,6 +22,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyTerminalUnknownStringSequence {
 
+    /**
+     * 构造GhosttyTerminalUnknownStringSequence实例
+     */
     GhosttyTerminalUnknownStringSequence() {
         // Should not be called directly
     }
@@ -68,6 +71,8 @@ public class GhosttyTerminalUnknownStringSequence {
      * {@snippet lang=c :
      * _Bool truncated
      * }
+     *
+     * @param struct 参数
      */
     public static boolean truncated(MemorySegment struct) {
         return struct.get(truncated$LAYOUT, truncated$OFFSET);
@@ -78,6 +83,9 @@ public class GhosttyTerminalUnknownStringSequence {
      * {@snippet lang=c :
      * _Bool truncated
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void truncated(MemorySegment struct, boolean fieldValue) {
         struct.set(truncated$LAYOUT, truncated$OFFSET, fieldValue);
@@ -112,6 +120,8 @@ public class GhosttyTerminalUnknownStringSequence {
      * {@snippet lang=c :
      * GhosttyString content
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment content(MemorySegment struct) {
         return struct.asSlice(content$OFFSET, content$LAYOUT.byteSize());
@@ -122,6 +132,9 @@ public class GhosttyTerminalUnknownStringSequence {
      * {@snippet lang=c :
      * GhosttyString content
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void content(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, content$OFFSET, content$LAYOUT.byteSize());
@@ -130,6 +143,9 @@ public class GhosttyTerminalUnknownStringSequence {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -142,6 +158,8 @@ public class GhosttyTerminalUnknownStringSequence {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -150,6 +168,9 @@ public class GhosttyTerminalUnknownStringSequence {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -158,6 +179,10 @@ public class GhosttyTerminalUnknownStringSequence {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -166,6 +191,11 @@ public class GhosttyTerminalUnknownStringSequence {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

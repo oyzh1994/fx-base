@@ -51,6 +51,11 @@ class BackingStoreTest {
     private XServer server;
     private RawXClient client;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -59,6 +64,11 @@ class BackingStoreTest {
         client = RawXClient.connect(DISPLAY);
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -67,6 +77,11 @@ class BackingStoreTest {
         server.stop();
     }
 
+    /**
+     * 将窗口ThatAskedForOneIsNotAsked转换为DrawWhatItKept
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aWindowThatAskedForOneIsNotAskedToDrawWhatItKept() throws Exception {
         int lower = lowerWindow(WHEN_MAPPED);
@@ -80,6 +95,11 @@ class BackingStoreTest {
         assertNotNull(upper, "the covering window existed");
     }
 
+    /**
+     * 执行窗口NoBackingStoreKeepsItsPixelsToo处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aWindowWithNoBackingStoreKeepsItsPixelsToo() throws Exception {
         int lower = lowerWindow(0);
@@ -93,6 +113,11 @@ class BackingStoreTest {
                 "and its pixels are the ones that were under the window that covered it");
     }
 
+    /**
+     * 执行窗口ThatDrewWhileItWasCoveredKeepsWhatItDrew处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aWindowThatDrewWhileItWasCoveredKeepsWhatItDrew() throws Exception {
         int lower = lowerWindow(WHEN_MAPPED);
@@ -113,7 +138,11 @@ class BackingStoreTest {
 
     // ------------------------------------------------------------------
 
-    /** A window that shows white, with the backing store the test is about, mapped and quiet. */
+    /**
+     * A window that shows white, with the backing store the test is about, mapped and quiet.
+     *
+     * @param backingStore backingStore
+     */
     private int lowerWindow(int backingStore) throws Exception {
         int lower = client.allocateId();
         byte[] request = new byte[40];
@@ -140,11 +169,21 @@ class BackingStoreTest {
     /**
      * Covers the middle of {@code lower} with a black window and takes it away again, leaving
      * whatever the server did about the reveal for the caller to read.
+     *
+     * @param lower 参数
      */
     private int coverAndUncover(int lower) throws Exception {
         return coverAndUncover(lower, -1);
     }
 
+    /**
+     * 获取coverUncover
+     *
+     * @param lower 参数
+     * @param gc 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private int coverAndUncover(int lower, int gc) throws Exception {
         int upper = client.allocateId();
         client.createWindow(upper, client.root(), 50, 50, 100, 100, BLACK_RGB);
@@ -169,7 +208,9 @@ class BackingStoreTest {
         return upper;
     }
 
-    /** Reads and drops whatever is left, so a test only reads what its own step produced. */
+    /**
+     * Reads and drops whatever is left, so a test only reads what its own step produced.
+     */
     private void quiet() throws Exception {
         client.readTimeoutMillis(QUIET_MILLIS);
         while (client.readEvent() != null) {

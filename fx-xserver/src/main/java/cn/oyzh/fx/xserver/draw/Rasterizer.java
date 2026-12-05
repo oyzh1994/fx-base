@@ -149,23 +149,36 @@ public final class Rasterizer {
      */
     private final boolean boxIsClip;
 
+    /**
+     * 构造Rasterizer实例
+     *
+     * @param store 参数
+     * @param gc 参数
+     */
     public Rasterizer(PixelStore store, XGC gc) {
         this(store, gc, null);
     }
 
     /**
+     *
      * @param clip extra clip rectangle, intersected with the drawable bounds and the GC clip; the
      *     server passes the window and ancestor clip here.
+     * @param store 参数
+     * @param gc 参数
      */
     public Rasterizer(PixelStore store, XGC gc, Rectangle clip) {
         this(store, gc, clip, null);
     }
 
     /**
+     *
      * @param region the parts of a window that are actually visible, in screen coordinates, when
      *     windows are stacked on it. Drawing outside them would paint over the window on top, so
      *     every write is confined to this region; {@code clip} is its bounding box (or the window's
      *     clip when there is no region).
+     * @param store 参数
+     * @param gc 参数
+     * @param clip 参数
      */
     public Rasterizer(PixelStore store, XGC gc, Rectangle clip, List<Rectangle> region) {
         this.store = store;
@@ -301,7 +314,15 @@ public final class Rasterizer {
                 && (rects == null || coversBox(rects, clipX0, clipY0, clipX1, clipY1));
     }
 
-    /** True when a single rectangle of the region spans the whole clip box. */
+    /**
+     * True when a single rectangle of the region spans the whole clip box.
+     *
+     * @param pieces 参数
+     * @param x0 参数
+     * @param y0 参数
+     * @param x1 参数
+     * @param y1 参数
+     */
     private static boolean coversBox(int[] pieces, int x0, int y0, int x1, int y1) {
         return pieces.length == 4 && pieces[0] <= x0 && pieces[1] <= y0 && pieces[2] >= x1
                 && pieces[3] >= y1;
@@ -317,6 +338,7 @@ public final class Rasterizer {
      *
      * @param old the pixel already in the drawable, that is "dst"
      * @param src the value being drawn, that is "src"
+     * @param function 参数
      * @return {@code src op dst}; the plane mask is applied by {@link #writePixel}, not here
      */
     public static int applyFunction(int old, int src, int function) {
@@ -348,22 +370,36 @@ public final class Rasterizer {
      * <p>This is the only place that writes to the target, so every primitive shares the same
      * function, plane mask and clip semantics.
      */
-    /** The GC's foreground colour, used for the set bits of a bitmap put into a drawable. */
+    /**
+     * The GC's foreground colour, used for the set bits of a bitmap put into a drawable.
+     */
     public int foreground() {
         return foreground;
     }
 
-    /** The GC's background colour, used for the clear bits of a bitmap. */
+    /**
+     * The GC's background colour, used for the clear bits of a bitmap.
+     */
     public int background() {
         return background;
     }
 
-    /** The region written so far, or null when nothing has been. */
+    /**
+     * The region written so far, or null when nothing has been.
+     */
     public Rectangle drawnBounds() {
         return drawnX0 > drawnX1 ? null
                 : new Rectangle(drawnX0, drawnY0, drawnX1 - drawnX0 + 1, drawnY1 - drawnY0 + 1);
     }
 
+    /**
+     * 执行markDrawn处理
+     *
+     * @param x0 参数
+     * @param y0 参数
+     * @param x1 参数
+     * @param y1 参数
+     */
     private void markDrawn(int x0, int y0, int x1, int y1) {
         if (x0 < drawnX0) {
             drawnX0 = x0;
@@ -379,6 +415,13 @@ public final class Rasterizer {
         }
     }
 
+    /**
+     * 写入Pixel
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param src 参数
+     */
     public void writePixel(int x, int y, int src) {
         if (!clipContains(x, y)) {
             return;
@@ -409,6 +452,7 @@ public final class Rasterizer {
      * @param y    the row
      * @param src  the run, as 0xAARRGGBB values, starting at {@code offset}
      * @param len  how many pixels
+     * @param offset 偏移量
      */
     public void writeRun(int x, int y, int[] src, int offset, int len) {
         int x0 = Math.max(x, clipX0);
@@ -437,7 +481,12 @@ public final class Rasterizer {
         }
     }
 
-    /** True when the pixel survives the clip region: bounds, then rectangles, then mask. */
+    /**
+     * True when the pixel survives the clip region: bounds, then rectangles, then mask.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public boolean clipContains(int x, int y) {
         if (x < clipX0 || x >= clipX1 || y < clipY0 || y >= clipY1) {
             return false;
@@ -472,7 +521,9 @@ public final class Rasterizer {
         return true;
     }
 
-    /** The region actually drawable after clipping, as a rectangle. */
+    /**
+     * The region actually drawable after clipping, as a rectangle.
+     */
     public Rectangle clipBounds() {
         return new Rectangle(clipX0, clipY0, clipX1 - clipX0, clipY1 - clipY0);
     }
@@ -482,6 +533,11 @@ public final class Rasterizer {
     /**
      * Fills the {@code w} by {@code h} rectangle whose top left pixel is {@code (x, y)}, using the
      * GC fill style and function.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
      */
     public void fillRect(int x, int y, int w, int h) {
         if (w <= 0 || h <= 0) {
@@ -508,7 +564,15 @@ public final class Rasterizer {
         fillRectClipped(x, y, right, bottom, fastFill);
     }
 
-    /** The clipping itself, once the caller has settled which pieces are writable. */
+    /**
+     * The clipping itself, once the caller has settled which pieces are writable.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param right 参数
+     * @param bottom 参数
+     * @param asBlock asBlock
+     */
     private void fillRectClipped(int x, int y, long right, long bottom, boolean asBlock) {
         int x0 = Math.max(clipX0, x);
         int y0 = Math.max(clipY0, y);
@@ -529,7 +593,13 @@ public final class Rasterizer {
         }
     }
 
-    /** Fills the inclusive span {@code x0..x1} of row {@code y}. */
+    /**
+     * Fills the inclusive span {@code x0..x1} of row {@code y}.
+     *
+     * @param y 参数
+     * @param x0 参数
+     * @param x1 参数
+     */
     private void fillSpan(int y, int x0, int x1) {
         if (x0 > x1 || y < clipY0 || y >= clipY1) {
             return;
@@ -550,6 +620,14 @@ public final class Rasterizer {
         fillSpanClipped(y, x0, x1, fastFill);
     }
 
+    /**
+     * 执行fillSpanClipped处理
+     *
+     * @param y 参数
+     * @param x0 参数
+     * @param x1 参数
+     * @param asBlock asBlock
+     */
     private void fillSpanClipped(int y, int x0, int x1, boolean asBlock) {
         int px0 = Math.max(clipX0, x0);
         int px1 = Math.min(clipX1 - 1, x1);
@@ -566,7 +644,12 @@ public final class Rasterizer {
         }
     }
 
-    /** Paints one pixel of a filled area with the source the GC fill style selects. */
+    /**
+     * Paints one pixel of a filled area with the source the GC fill style selects.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private void fillPixel(int x, int y) {
         switch (fillStyle) {
             case XGC.FILL_TILED -> writePixel(x, y, tile == null ? foreground : tilePixel(x, y));
@@ -587,19 +670,31 @@ public final class Rasterizer {
      * <p>A depth one surface keeps two pixel values, and this server names them the way the rest of
      * it does, as ARGB: black is {@code 0xFF000000} (bit clear), white is {@code 0xFFFFFFFF} (bit
      * set). Decoded images use the same pair, so the colour bits decide.
+     *
+     * @param argb 参数
      */
     private static boolean bitSet(int argb) {
         return (argb & 0x00FFFFFF) != 0;
     }
 
-    /** Tile pixel, with the tile origin subtracted, or the foreground when no tile is set. */
+    /**
+     * Tile pixel, with the tile origin subtracted, or the foreground when no tile is set.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private int tilePixel(int x, int y) {
         int tx = Math.floorMod(x - tileOriginX, tileWidth);
         int ty = Math.floorMod(y - tileOriginY, tileHeight);
         return tile.pixel(tx, ty);
     }
 
-    /** True when the stipple is set at the pixel, or when there is no stipple at all. */
+    /**
+     * True when the stipple is set at the pixel, or when there is no stipple at all.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private boolean stippleSet(int x, int y) {
         if (stipple == null) {
             return true;
@@ -611,12 +706,22 @@ public final class Rasterizer {
 
     // ---------------------------------------------------------------- points
 
+    /**
+     * 执行draw点处理
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void drawPoint(int x, int y) {
         // PolyPoint honours the fill style in the same way a one pixel rectangle does.
         fillPixel(x, y);
     }
 
-    /** Draws a list of {@code x, y} pairs. */
+    /**
+     * Draws a list of {@code x, y} pairs.
+     *
+     * @param points 参数
+     */
     public void drawPoints(int[] points) {
         for (int i = 0; i + 1 < points.length; i += 2) {
             drawPoint(points[i], points[i + 1]);
@@ -625,11 +730,23 @@ public final class Rasterizer {
 
     // ---------------------------------------------------------------- lines
 
+    /**
+     * 执行draw行处理
+     *
+     * @param x1 参数
+     * @param y1 参数
+     * @param x2 参数
+     * @param y2 参数
+     */
     public void drawLine(int x1, int y1, int x2, int y2) {
         strokePolyline(new int[]{x1, y1, x2, y2}, 2, false);
     }
 
-    /** Draws each {@code x1, y1, x2, y2} quadruple as an independent segment. */
+    /**
+     * Draws each {@code x1, y1, x2, y2} quadruple as an independent segment.
+     *
+     * @param points 参数
+     */
     public void drawSegments(int[] points) {
         for (int i = 0; i + 3 < points.length; i += 4) {
             // Each segment is its own figure, so the dash pattern restarts for every one of them.
@@ -644,6 +761,11 @@ public final class Rasterizer {
      * <p>{@code PolyRectangle} is not the outline of the filled rectangle: its corners are
      * {@code (x, y)} and {@code (x + w, y + h)}, so a 6 by 4 rectangle draws a 7 by 5 pixel ring
      * and a zero width draws a line one pixel longer than the height.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
      */
     public void drawRect(int x, int y, int w, int h) {
         if (w < 0 || h < 0) {
@@ -652,7 +774,11 @@ public final class Rasterizer {
         strokePolyline(new int[]{x, y, x + w, y, x + w, y + h, x, y + h}, 4, true);
     }
 
-    /** Draws the polyline through the points, without closing the loop. */
+    /**
+     * Draws the polyline through the points, without closing the loop.
+     *
+     * @param points 参数
+     */
     public void drawPolyline(int[] points) {
         int count = points.length / 2;
         if (count < 2) {
@@ -664,7 +790,11 @@ public final class Rasterizer {
         strokePolyline(points, count, false);
     }
 
-    /** Outline of the polygon, closing the loop back to the first point. */
+    /**
+     * Outline of the polygon, closing the loop back to the first point.
+     *
+     * @param points 参数
+     */
     public void drawPolygon(int[] points) {
         int count = points.length / 2;
         if (count < 2) {
@@ -676,6 +806,11 @@ public final class Rasterizer {
         strokePolyline(points, count, true);
     }
 
+    /**
+     * 创建Dasher
+     *
+     * @return 处理结果
+     */
     private Dasher newDasher() {
         if (lineStyle == XGC.LINE_SOLID) {
             return null;
@@ -688,6 +823,8 @@ public final class Rasterizer {
      * Strokes a polyline: a center line from Bresenham, widened and dashed as the GC asks.
      *
      * @param closed when true the last point joins back to the first and no caps are drawn
+     * @param points 参数
+     * @param count 数量
      */
     private void strokePolyline(int[] points, int count, boolean closed) {
         if (count < 2) {
@@ -708,6 +845,17 @@ public final class Rasterizer {
         }
     }
 
+    /**
+     * 执行stroke片段处理
+     *
+     * @param x0 参数
+     * @param y0 参数
+     * @param x1 参数
+     * @param y1 参数
+     * @param dasher 参数
+     * @param capStart capStart
+     * @param capEnd capEnd
+     */
     private void strokeSegment(int x0, int y0, int x1, int y1, Dasher dasher, boolean capStart,
             boolean capEnd) {
         if (lineWidth == 0) {
@@ -805,7 +953,15 @@ public final class Rasterizer {
         }
     }
 
-    /** Bresenham tracer for {@code lineWidth} zero, the one pixel line both ends included. */
+    /**
+     * Bresenham tracer for {@code lineWidth} zero, the one pixel line both ends included.
+     *
+     * @param x0 参数
+     * @param y0 参数
+     * @param x1 参数
+     * @param y1 参数
+     * @param dasher 参数
+     */
     private void strokeThin(int x0, int y0, int x1, int y1, Dasher dasher) {
         int dx = Math.abs(x1 - x0);
         int dy = -Math.abs(y1 - y0);
@@ -853,6 +1009,11 @@ public final class Rasterizer {
         private int runStart;
         private int runEnd;
 
+        /**
+         * 构造Dasher实例
+         *
+         * @param pattern 模式
+         */
         Dasher(byte[] pattern) {
             this.pattern = pattern;
             this.doubleDash = lineStyle == XGC.LINE_DOUBLE_DASH;
@@ -877,6 +1038,9 @@ public final class Rasterizer {
             this.runEnd = remaining;
         }
 
+        /**
+         * 执行advance处理
+         */
         private void advance() {
             index = (index + 1) % pattern.length;
             on = (index & 1) == 0;
@@ -889,17 +1053,23 @@ public final class Rasterizer {
             }
         }
 
-        /** First pixel step of the dash the last {@link #next()} call landed in. */
+        /**
+         * First pixel step of the dash the last {@link #next()} call landed in.
+         */
         int runStart() {
             return runStart;
         }
 
-        /** One past the last pixel step of that dash. */
+        /**
+         * One past the last pixel step of that dash.
+         */
         int runEnd() {
             return runEnd;
         }
 
-        /** True when the pixel at the current position along the line is painted. */
+        /**
+         * True when the pixel at the current position along the line is painted.
+         */
         boolean next() {
             if (remaining <= 0) {
                 advance();
@@ -921,13 +1091,29 @@ public final class Rasterizer {
      * Strokes an arc of the ellipse inscribed in the bounding box. Angles are in 1/64 degrees,
      * counter-clockwise, zero at three o'clock; screen y grows downwards, so the sign of the sine
      * is flipped.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @param angle1 参数
+     * @param angle2 参数
      */
     public void drawArc(int x, int y, int w, int h, int angle1, int angle2) {
         int[] points = arcPoints(x, y, w, h, angle1, angle2);
         strokePolyline(points, points.length / 2, false);
     }
 
-    /** Fills the arc, closed by its chord ({@code arcMode} 0) or through the centre (mode 1). */
+    /**
+     * Fills the arc, closed by its chord ({@code arcMode} 0) or through the centre (mode 1).
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @param angle1 参数
+     * @param angle2 参数
+     */
     public void fillArc(int x, int y, int w, int h, int angle1, int angle2) {
         int[] arc = arcPoints(x, y, w, h, angle1, angle2);
         int count = arc.length / 2;
@@ -955,6 +1141,13 @@ public final class Rasterizer {
      * height, which is how Xorg parameterises an arc: the outline of {@code (0,0,10,10)} therefore
      * reaches x 0 to 10, while the fill stays at 0 to 9 because the polygon filler only paints
      * pixels whose centre is inside.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @param angle1 参数
+     * @param angle2 参数
      */
     private static int[] arcPoints(int x, int y, int w, int h, int angle1, int angle2) {
         double rx = Math.max(0, w) / 2.0;
@@ -999,6 +1192,7 @@ public final class Rasterizer {
      * (slope 2, which puts every crossing on an integer at these scanlines) is there to pin.
      *
      * @param winding true for {@code FillWinding}, false for {@code FillEvenOdd}
+     * @param points 参数
      */
     public void fillPolygon(int[] points, boolean winding) {
         int n = points.length / 2;
@@ -1058,21 +1252,38 @@ public final class Rasterizer {
     /**
      * First pixel of a span starting at {@code x}. A scan line runs from the first whole column at
      * or after the start of the span, so a span from 1 to 10 covers the pixels 1 to 9.
+     *
+     * @param x 参数
      */
     private static int firstPixel(double x) {
         return (int) Math.ceil(x);
     }
 
-    /** One past the last pixel covered by a span ending at {@code x}. */
+    /**
+     * One past the last pixel covered by a span ending at {@code x}.
+     *
+     * @param x 参数
+     */
     private static int pastLastPixel(double x) {
         return (int) Math.ceil(x);
     }
 
-    /** First pixel whose centre is at or right of {@code x}, the outline sampling rule. */
+    /**
+     * First pixel whose centre is at or right of {@code x}, the outline sampling rule.
+     *
+     * @param x 参数
+     */
     private static int pixelCentre(double x) {
         return (int) Math.ceil(x - 0.5);
     }
 
+    /**
+     * 排序Crossings
+     *
+     * @param xs 参数
+     * @param dirs 参数
+     * @param count 数量
+     */
     private static void sortCrossings(double[] xs, int[] dirs, int count) {
         for (int i = 1; i < count; i++) {
             double x = xs[i];
@@ -1093,6 +1304,13 @@ public final class Rasterizer {
     /**
      * Draws {@code length} bytes of text with the pen starting at {@code (x, y)}, where y is the
      * baseline. Bytes are Latin-1, the range a core font can address.
+     *
+     * @param font 字体
+     * @param x 参数
+     * @param y 参数
+     * @param chars 参数
+     * @param offset 偏移量
+     * @param length 长度
      */
     public void drawText8(XFont font, int x, int y, byte[] chars, int offset, int length) {
         if (font == null) {
@@ -1117,6 +1335,11 @@ public final class Rasterizer {
      * over a cell whose background was never filled. Measured with xterm against a reference: an
      * image text request leaves the character's whole cell in the background colour, and without
      * that here every cursor position xterm ever visited stayed behind as a black block.
+     *
+     * @param font 字体
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
      */
     public void imageTextBackground(XFont font, int x, int y, int width) {
         if (font == null || width <= 0) {
@@ -1143,7 +1366,16 @@ public final class Rasterizer {
         }
     }
 
-    /** Draws {@code length} 16 bit characters, the {@code PolyText16} mapping. */
+    /**
+     * Draws {@code length} 16 bit characters, the {@code PolyText16} mapping.
+     *
+     * @param font 字体
+     * @param x 参数
+     * @param y 参数
+     * @param chars 参数
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public void drawText16(XFont font, int x, int y, char[] chars, int offset, int length) {
         if (font == null) {
             return;
@@ -1156,6 +1388,14 @@ public final class Rasterizer {
         }
     }
 
+    /**
+     * 执行drawGlyph处理
+     *
+     * @param font 字体
+     * @param ch 参数
+     * @param pen 参数
+     * @param baseline 参数
+     */
     private void drawGlyph(XFont font, int ch, int pen, int baseline) {
         Glyph glyph = glyphFor(font, ch);
         if (fillStyle != XGC.FILL_OPAQUE_STIPPLED) {
@@ -1192,6 +1432,13 @@ public final class Rasterizer {
     /** A rasterized glyph: a 1 bit per pixel ink mask positioned relative to the pen and baseline. */
     private record Glyph(int originX, int originY, int width, int height, byte[] bits) {
 
+        /**
+         * 判断是否ink
+         *
+         * @param relX relX
+         * @param relY relY
+         * @return 是否满足条件
+         */
         boolean ink(int relX, int relY) {
             int mx = relX - originX;
             int my = relY - originY;
@@ -1213,6 +1460,13 @@ public final class Rasterizer {
 
     private static final int GLYPH_CACHE_LIMIT = 8192;
 
+    /**
+     * 获取glyphFor
+     *
+     * @param font 字体
+     * @param ch 参数
+     * @return 处理结果
+     */
     private static Glyph glyphFor(XFont font, int ch) {
         // A font with a real table draws its own glyph - the shape a reference server draws, which
         // is the whole of D3's other half. When the table has no ink for the code (a space, a
@@ -1245,7 +1499,12 @@ public final class Rasterizer {
         return GLYPH_CACHE.computeIfAbsent(key, k -> rasterize(awt, k.codePoint()));
     }
 
-    /** Scan converts a glyph outline into a 1 bit ink mask. */
+    /**
+     * Scan converts a glyph outline into a 1 bit ink mask.
+     *
+     * @param font 字体
+     * @param ch 参数
+     */
     private static Glyph rasterize(Font font, int ch) {
         FontRenderContext frc = new FontRenderContext(null, false, false);
         GlyphVector vector = font.createGlyphVector(frc, new char[]{(char) ch});
@@ -1362,6 +1621,14 @@ public final class Rasterizer {
      *
      * <p>A copy on to the same surface walks rows and columns away from the source, so overlapping
      * areas are safe without first copying the rectangle aside.
+     *
+     * @param src 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param w 参数
+     * @param h 参数
      */
     public void copyArea(PixelStore src, int srcX, int srcY, int dstX, int dstY, int w, int h) {
         copyRect(src, srcX, srcY, dstX, dstY, w, h, -1);
@@ -1370,12 +1637,33 @@ public final class Rasterizer {
     /**
      * Copies one plane of a source rectangle: a set bit becomes all ones (the foreground colour in
      * the destination), a clear bit becomes all zeros, and the GC function then combines it.
+     *
+     * @param src 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param w 参数
+     * @param h 参数
+     * @param plane 参数
      */
     public void copyPlane(PixelStore src, int srcX, int srcY, int dstX, int dstY, int w, int h,
             int plane) {
         copyRect(src, srcX, srcY, dstX, dstY, w, h, plane & 31);
     }
 
+    /**
+     * 复制Rect
+     *
+     * @param src 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param w 参数
+     * @param h 参数
+     * @param plane 参数
+     */
     private void copyRect(PixelStore src, int srcX, int srcY, int dstX, int dstY, int w, int h,
             int plane) {
         if (src == null || w <= 0 || h <= 0) {

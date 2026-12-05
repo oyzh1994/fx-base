@@ -24,6 +24,12 @@ public final class DamageProbe {
     private static final int DESTROY = 2;
     private static final int SUBTRACT = 3;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         try (RawXClient client = RawXClient.connect(args[0], Integer.parseInt(args[1]))) {
             int[] damage = client.queryExtensionInfo("DAMAGE");
@@ -107,7 +113,13 @@ public final class DamageProbe {
         }
     }
 
-    /** Every DamageNotify within the timeout, one line each. */
+    /**
+     * Every DamageNotify within the timeout, one line each.
+     *
+     * @param client 客户端
+     * @param firstEvent first事件
+     * @param millis 参数
+     */
     private static void report(RawXClient client, int firstEvent, int millis) throws Exception {
         int seen = 0;
         client.readTimeoutMillis(millis);
@@ -138,6 +150,9 @@ public final class DamageProbe {
         System.out.println("  notifications: " + seen);
     }
 
+    /**
+     * 构造DamageProbe实例
+     */
     private DamageProbe() {
     }
 }

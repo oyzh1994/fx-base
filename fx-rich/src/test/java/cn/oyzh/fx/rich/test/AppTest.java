@@ -9,6 +9,11 @@ package cn.oyzh.fx.rich.test;
  */
 public class AppTest {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         AppMain.main(args);
     }

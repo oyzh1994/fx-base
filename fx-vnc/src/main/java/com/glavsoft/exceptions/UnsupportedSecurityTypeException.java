@@ -25,6 +25,11 @@ package com.glavsoft.exceptions;
 
 @SuppressWarnings("serial")
 public class UnsupportedSecurityTypeException extends ProtocolException {
+	/**
+	 * 构造UnsupportedSecurityTypeException实例
+	 *
+	 * @param message 消息
+	 */
 	public UnsupportedSecurityTypeException(String message) {
 		super(message);
 	}

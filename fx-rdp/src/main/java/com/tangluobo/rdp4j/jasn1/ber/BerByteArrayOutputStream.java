@@ -12,6 +12,9 @@ public class BerByteArrayOutputStream extends OutputStream {
 	public int index;
 	private final boolean automaticResize;
 
+	/**
+	 * 构造BerByteArrayOutputStream实例
+	 */
 	public BerByteArrayOutputStream() {
 		this(0, true);
 	}
@@ -28,18 +31,42 @@ public class BerByteArrayOutputStream extends OutputStream {
 		this(new byte[bufferSize], bufferSize - 1, false);
 	}
 
+	/**
+	 * 构造BerByteArrayOutputStream实例
+	 *
+	 * @param bufferSize 缓冲区大小
+	 * @param automaticResize automaticResize
+	 */
 	public BerByteArrayOutputStream(int bufferSize, boolean automaticResize) {
 		this(new byte[bufferSize], bufferSize - 1, automaticResize);
 	}
 
+	/**
+	 * 构造BerByteArrayOutputStream实例
+	 *
+	 * @param buffer 缓冲区
+	 */
 	public BerByteArrayOutputStream(byte[] buffer) {
 		this(buffer, buffer.length - 1, false);
 	}
 
+	/**
+	 * 构造BerByteArrayOutputStream实例
+	 *
+	 * @param buffer 缓冲区
+	 * @param startingIndex starting索引
+	 */
 	public BerByteArrayOutputStream(byte[] buffer, int startingIndex) {
 		this(buffer, startingIndex, false);
 	}
 
+	/**
+	 * 构造BerByteArrayOutputStream实例
+	 *
+	 * @param buffer 缓冲区
+	 * @param startingIndex starting索引
+	 * @param automaticResize automaticResize
+	 */
 	public BerByteArrayOutputStream(byte[] buffer, int startingIndex, boolean automaticResize) {
 		if (buffer.length < 0) {
 			throw new IllegalArgumentException("buffer size may not be < 0");
@@ -54,6 +81,12 @@ public class BerByteArrayOutputStream extends OutputStream {
 		write((byte) arg0);
 	}
 
+	/**
+	 * 写入
+	 *
+	 * @param arg0 参数
+	 * @throws IOException 异常
+	 */
 	public void write(byte arg0) throws IOException {
 		try {
 			buffer[index] = arg0;
@@ -68,6 +101,9 @@ public class BerByteArrayOutputStream extends OutputStream {
 		index--;
 	}
 
+	/**
+	 * 执行resize处理
+	 */
 	private void resize() {
 		if (buffer.length == 0)
 			buffer = new byte[1];
@@ -112,10 +148,18 @@ public class BerByteArrayOutputStream extends OutputStream {
 		return subBuffer;
 	}
 
+	/**
+	 * 获取字节缓冲区
+	 *
+	 * @return 获取到的字节缓冲区
+	 */
 	public ByteBuffer getByteBuffer() {
 		return ByteBuffer.wrap(buffer, index + 1, buffer.length - (index + 1));
 	}
 
+	/**
+	 * 重置
+	 */
 	public void reset() {
 		index = Math.max(0, buffer.length - 1);
 	}

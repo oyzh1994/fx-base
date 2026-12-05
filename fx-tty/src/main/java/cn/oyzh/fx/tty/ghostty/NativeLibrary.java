@@ -14,13 +14,24 @@ final class NativeLibrary {
     private static final Path PATH = extractAndLoad();
     private static final MemorySegment PNG_DECODER = installPngDecoder();
 
+    /**
+     * 构造NativeLibrary实例
+     */
     private NativeLibrary() {}
 
+    /**
+     * 确保Loaded
+     */
     static void ensureLoaded() {
         PATH.toString();
         PNG_DECODER.address();
     }
 
+    /**
+     * 提取加载
+     *
+     * @return 处理结果
+     */
     private static Path extractAndLoad() {
         var platform = HostPlatform.CURRENT;
 
@@ -50,6 +61,11 @@ final class NativeLibrary {
         return library;
     }
 
+    /**
+     * 获取installPngDecoder
+     *
+     * @return 处理结果
+     */
     private static MemorySegment installPngDecoder() {
         try (var arena = Arena.ofConfined()) {
             var supported = arena.allocate(ValueLayout.JAVA_BOOLEAN);

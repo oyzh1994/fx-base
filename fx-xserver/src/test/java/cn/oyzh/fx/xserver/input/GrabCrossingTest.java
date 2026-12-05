@@ -52,6 +52,11 @@ class GrabCrossingTest {
     private int menu;
     private int submenu;
 
+    /**
+     * 启动服务端TwoWindows
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndTwoWindows() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -70,6 +75,11 @@ class GrabCrossingTest {
         client.flush();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {

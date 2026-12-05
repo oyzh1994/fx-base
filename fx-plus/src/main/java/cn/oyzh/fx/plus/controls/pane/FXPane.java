@@ -31,7 +31,7 @@ public class FXPane extends Pane implements FlexAdapter, LayoutAdapter, NodeAdap
     /**
      * 构造面板对象。
      *
-     * @param Node...nodes 节点节点集合
+     * @param nodes...nodes 节点节点集合
      */
     public FXPane(Node...nodes) {
         super(nodes);

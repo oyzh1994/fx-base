@@ -10,6 +10,11 @@ import cn.oyzh.common.util.StringUtil;
  */
 
 public class FlexUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FlexUtil() {
+    }
 
     /**
      * 设置流式宽

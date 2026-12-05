@@ -14,6 +14,9 @@ import java.util.List;
  */
 public class DBIndexDataTest {
 
+    /**
+     * 判断是否应当Preserve原始值ColumnsMarkLaterChanges
+     */
     @Test
     public void shouldPreserveOriginalColumnsAndMarkLaterChanges() {
         TestIndex index = new TestIndex();
@@ -30,6 +33,9 @@ public class DBIndexDataTest {
         Assert.assertTrue(index.isChanged());
     }
 
+    /**
+     * 判断是否应当SynchronizeSettersCachedProperties
+     */
     @Test
     public void shouldSynchronizeSettersWithCachedProperties() {
         TestIndex index = new TestIndex();

@@ -36,14 +36,30 @@ public enum LocalMouseCursorShape {
 
     private final String cursorName;
 
+    /**
+     * 构造LocalMouseCursorShape实例
+     *
+     * @param name 名称
+     */
     LocalMouseCursorShape(String name) {
         this.cursorName = name;
     }
 
+    /**
+     * 获取Cursor名称
+     *
+     * @return 获取到的Cursor名称
+     */
     public String getCursorName() {
         return cursorName;
     }
 
+    /**
+     * 获取Cursor名称
+     *
+     * @param cursorName cursor名称
+     * @return 处理结果
+     */
     public static LocalMouseCursorShape ofCursorName(String cursorName) {
         for (LocalMouseCursorShape value : values()) {
             if (StringUtil.endsWithIgnoreCase(value.getCursorName(), cursorName)) {

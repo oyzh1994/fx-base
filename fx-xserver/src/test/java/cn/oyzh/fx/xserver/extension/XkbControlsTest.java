@@ -68,6 +68,11 @@ class XkbControlsTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -78,6 +83,9 @@ class XkbControlsTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -85,6 +93,11 @@ class XkbControlsTest {
         }
     }
 
+    /**
+     * 执行延迟比率AreReadableSettable处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theDelayAndTheRateAreReadableAndSettable() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -196,6 +209,14 @@ class XkbControlsTest {
     // The two requests, in bytes, because the layout is positional
     // ------------------------------------------------------------------
 
+    /**
+     * 获取Controls
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 获取到的Controls
+     * @throws IOException 异常
+     */
     private static byte[] getControls(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -214,6 +235,14 @@ class XkbControlsTest {
      * was that a request which looked well formed changed nothing at all - which is also what a
      * correct request for a control the server does not implement looks like. What settled it was
      * sending the same request to Xvfb and watching the delay move.
+     *
+     * @param opcode 参数
+     * @param changeControls changeControls
+     * @param affectEnabled affectEnabled
+     * @param enabled 参数
+     * @param delay 延迟
+     * @param interval 间隔
+     * @param perKeyRepeat per键Repeat
      */
     private static byte[] setControls(int opcode, int changeControls, int affectEnabled,
                                       int enabled, int delay, int interval, byte[] perKeyRepeat) {
@@ -231,6 +260,13 @@ class XkbControlsTest {
         return request;
     }
 
+    /**
+     * 获取Keyboard控件
+     *
+     * @param client 客户端
+     * @return 获取到的Keyboard控件
+     * @throws IOException 异常
+     */
     private static byte[] getKeyboardControl(RawXClient client) throws IOException {
         byte[] request = new byte[4];
         request[0] = (byte) GET_KEYBOARD_CONTROL;
@@ -243,21 +279,41 @@ class XkbControlsTest {
     // Reading the replies
     // ------------------------------------------------------------------
 
-    /** The reply's own per-key bitmap, which is the last thirty two bytes. */
+    /**
+     * The reply's own per-key bitmap, which is the last thirty two bytes.
+     *
+     * @param controls 参数
+     */
     private static byte[] bitmapOf(byte[] controls) {
         return java.util.Arrays.copyOfRange(controls, CONTROLS_BITMAP, 92);
     }
 
+    /**
+     * 判断是否bit
+     *
+     * @param controls 参数
+     * @param keycode 参数
+     * @return 是否满足条件
+     */
     private static boolean bit(byte[] controls, int keycode) {
         int index = CONTROLS_BITMAP + (keycode >> 3);
         return index < controls.length && (controls[index] & (1 << (keycode & 7))) != 0;
     }
 
+    /**
+     * 获取short位置
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int shortAt(byte[] bytes, int offset) {
         return (short) ((bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8));
     }
 
-    /** A client with a window that has the keyboard focus and hears key presses. */
+    /**
+     * A client with a window that has the keyboard focus and hears key presses.
+     */
     private static RawXClient focusedWindow() throws IOException {
         RawXClient client = RawXClient.connect(DISPLAY);
         int window = client.allocateId();
@@ -269,11 +325,26 @@ class XkbControlsTest {
         return client;
     }
 
+    /**
+     * 断言No事件
+     *
+     * @param client 客户端
+     * @param message 消息
+     * @throws IOException 异常
+     */
     private static void assertNoEvent(RawXClient client, String message) throws IOException {
         byte[] event = client.readEvent();
         assertNull(event, message + " (got event type " + (event == null ? 0 : event[0] & 0xFF) + ")");
     }
 
+    /**
+     * 断言事件
+     *
+     * @param client 客户端
+     * @param type 类型
+     * @param message 消息
+     * @throws IOException 异常
+     */
     private static void assertEvent(RawXClient client, int type, String message) throws IOException {
         byte[] event = client.readEvent();
         assertNotNull(event, message + ": nothing arrived");

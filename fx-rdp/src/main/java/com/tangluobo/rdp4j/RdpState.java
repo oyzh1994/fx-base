@@ -23,6 +23,11 @@ public class RdpState extends State {
 
     private boolean rdp5Locked = false;
 
+    /**
+     * 构造RdpState实例
+     *
+     * @param options 参数
+     */
     public RdpState(Options options) {
         super(options);
     }

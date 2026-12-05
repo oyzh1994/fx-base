@@ -9,6 +9,11 @@ import javafx.stage.Screen;
  * @since 2025-08-20
  */
 public class ScreenUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ScreenUtil() {
+    }
 
     /**
      * 获取所有屏幕的宽

@@ -146,6 +146,9 @@ public interface TtyZModemTerminal {
 
         private static final Noop INSTANCE = new Noop();
 
+        /**
+         * 构造Noop实例
+         */
         private Noop() {
         }
 

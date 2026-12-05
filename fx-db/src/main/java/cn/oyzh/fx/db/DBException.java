@@ -6,7 +6,7 @@ package cn.oyzh.fx.db;
  * fx-db 通用实现抛出的运行时异常，供各数据库客户端统一捕获与转换。
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-12-04
  */
 public class DBException extends RuntimeException {
 

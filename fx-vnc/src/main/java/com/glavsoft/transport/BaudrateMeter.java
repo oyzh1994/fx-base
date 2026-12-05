@@ -36,19 +36,35 @@ public class BaudrateMeter {
     private long start;
     private long bytes;
 
+    /**
+     * 统计
+     *
+     * @param bytes 字节数组
+     */
     public void count(int bytes) {
         if (measure) this.bytes += bytes;
     }
 
+    /**
+     * 获取kBPS
+     *
+     * @return 处理结果
+     */
     public int kBPS() {
         return (int) (ema / 1000);
     }
 
+    /**
+     * 启动MeasuringCycle
+     */
     public void startMeasuringCycle() {
         measure = true;
         start = System.currentTimeMillis();
     }
 
+    /**
+     * 停止MeasuringCycle
+     */
     public void stopMeasuringCycle() {
         measure = false;
         long ms = System.currentTimeMillis() - start;

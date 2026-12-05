@@ -71,6 +71,12 @@ public final class PcfFont {
     private final byte[] data;
     private final String name;
 
+    /**
+     * 构造PcfFont实例
+     *
+     * @param data 数据
+     * @param name 名称
+     */
     private PcfFont(byte[] data, String name) {
         this.data = data;
         this.name = name;
@@ -81,6 +87,9 @@ public final class PcfFont {
      * into the table a font resource serves. Never null: a file that cannot be read is an exception
      * the caller turns into a refusal, because a server that answers {@code OpenFont} with a font it
      * invented is worse than one that says the name is unknown.
+     *
+     * @param stream 流
+     * @param name 名称
      */
     public static BitmapFont.Font read(InputStream stream, String name) throws IOException {
         byte[] raw = stream.readAllBytes();
@@ -98,6 +107,11 @@ public final class PcfFont {
     private record Section(int type, int format, int size, int offset) {
     }
 
+    /**
+     * 获取sections
+     *
+     * @return 结果集合
+     */
     private List<Section> sections() {
         if (data.length < 8 || ascii(0, 4).equals("fcp") == false) {
             throw new IllegalArgumentException("not a PCF file");
@@ -115,6 +129,13 @@ public final class PcfFont {
         return sections;
     }
 
+    /**
+     * 获取section
+     *
+     * @param sections 参数
+     * @param types 参数
+     * @return 处理结果
+     */
     private Section section(List<Section> sections, int... types) {
         for (int type : types) {
             for (Section section : sections) {
@@ -130,6 +151,11 @@ public final class PcfFont {
     // The font
     // ------------------------------------------------------------------
 
+    /**
+     * 解析
+     *
+     * @return 处理结果
+     */
     private BitmapFont.Font parse() {
         List<Section> sections = sections();
         Header header = header(sections);
@@ -181,6 +207,9 @@ public final class PcfFont {
      * the ones the encoding table maps - and the header's own bounds are only the starting point.
      * Both halves are measured: 8x13's header says its widest left bearing is zero where the glyphs'
      * is three, and a font whose codes above 0x7f are unmapped still counts their glyphs here.
+     *
+     * @param metrics 指标
+     * @param header 头信息
      */
     private static BitmapFont.Metric minBounds(Metrics metrics, Header header) {
         BitmapFont.Metric bounds = header.minBounds();
@@ -197,6 +226,13 @@ public final class PcfFont {
         return bounds;
     }
 
+    /**
+     * 获取最大值Bounds
+     *
+     * @param metrics 指标
+     * @param header 头信息
+     * @return 处理结果
+     */
     private static BitmapFont.Metric maxBounds(Metrics metrics, Header header) {
         BitmapFont.Metric bounds = header.maxBounds();
         for (BitmapFont.Metric metric : metrics.metrics()) {
@@ -220,6 +256,12 @@ public final class PcfFont {
     private record Metrics(BitmapFont.Metric[] metrics) {
     }
 
+    /**
+     * 获取头信息
+     *
+     * @param sections 参数
+     * @return 处理结果
+     */
     private Header header(List<Section> sections) {
         Section section = section(sections, ACCELERATORS, BDF_ACCELERATORS);
         if (section == null) {
@@ -237,6 +279,13 @@ public final class PcfFont {
         return new Header(ascent, descent, min, max);
     }
 
+    /**
+     * 获取指标
+     *
+     * @param sections 参数
+     * @param type 类型
+     * @return 处理结果
+     */
     private Metrics metrics(List<Section> sections, int type) {
         Section section = section(sections, type);
         if (section == null) {
@@ -270,6 +319,9 @@ public final class PcfFont {
      * Every glyph's ink, one array a glyph, in the file's own order and with the file's own bit and
      * byte order undone: the rows are packed left to right, most significant bit first, which is the
      * form {@link BitmapFont.Font#glyph} expands.
+     *
+     * @param sections 参数
+     * @param metrics 指标
      */
     private int[][][] bitmaps(List<Section> sections, Metrics metrics) {
         Section section = section(sections, BITMAPS);
@@ -322,6 +374,12 @@ public final class PcfFont {
         return ink;
     }
 
+    /**
+     * 获取log2
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int log2(int value) {
         int index = 0;
         while ((1 << index) < value) {
@@ -334,6 +392,12 @@ public final class PcfFont {
     private record Encoding(int firstCol, int lastCol, int firstRow, int lastRow, int defaultChar,
                             int[] glyphs) {
 
+        /**
+         * 获取glyphFor
+         *
+         * @param code 代码
+         * @return 处理结果
+         */
         int glyphFor(int code) {
             int row = (code >> 8) & 0xFF;
             int column = code & 0xFF;
@@ -345,6 +409,12 @@ public final class PcfFont {
         }
     }
 
+    /**
+     * 获取编码
+     *
+     * @param sections 参数
+     * @return 处理结果
+     */
     private Encoding encoding(List<Section> sections) {
         Section section = section(sections, BDF_ENCODINGS);
         if (section == null) {
@@ -375,6 +445,13 @@ public final class PcfFont {
     private record Properties(String[] names, int[] values, String[] strings, String xlfd) {
     }
 
+    /**
+     * 获取properties
+     *
+     * @param sections 参数
+     * @param header 头信息
+     * @return 处理结果
+     */
     private Properties properties(List<Section> sections, Header header) {
         Section section = section(sections, PROPERTIES);
         if (section == null) {
@@ -415,7 +492,11 @@ public final class PcfFont {
         return new Properties(names, values, strings, xlfd);
     }
 
-    /** Packs one glyph's rows the way the generated tables hold them: eight pixels to a byte. */
+    /**
+     * Packs one glyph's rows the way the generated tables hold them: eight pixels to a byte.
+     *
+     * @param rows 参数
+     */
     private static byte[] pack(int[][] rows) {
         int height = rows.length;
         int width = rows[0].length;
@@ -435,12 +516,27 @@ public final class PcfFont {
     // Bytes
     // ------------------------------------------------------------------
 
+    /**
+     * 获取指标
+     *
+     * @param at 位置
+     * @param msb 参数
+     * @return 处理结果
+     */
     private BitmapFont.Metric metric(int at, boolean msb) {
         return new BitmapFont.Metric((short) uint16(at, msb), (short) uint16(at + 2, msb),
                 (short) uint16(at + 4, msb), (short) uint16(at + 6, msb), (short) uint16(at + 8, msb),
                 uint16(at + 10, msb));
     }
 
+    /**
+     * 获取字符串
+     *
+     * @param base 参数
+     * @param offset 偏移量
+     * @param size 大小
+     * @return 结果字符串
+     */
     private String string(int base, int offset, int size) {
         if (offset < 0 || offset >= size) {
             return "";
@@ -453,30 +549,66 @@ public final class PcfFont {
                 java.nio.charset.StandardCharsets.ISO_8859_1);
     }
 
-    /** The table of contents is little endian whatever the file's own byte order is. */
+    /**
+     * The table of contents is little endian whatever the file's own byte order is.
+     *
+     * @param at 位置
+     */
     private int int32Little(int at) {
         return (byteAt(at)) | (byteAt(at + 1) << 8) | (byteAt(at + 2) << 16) | (byteAt(at + 3) << 24);
     }
 
+    /**
+     * 获取int32
+     *
+     * @param at 位置
+     * @param msb 参数
+     * @return 处理结果
+     */
     private int int32(int at, boolean msb) {
         return msb ? (byteAt(at) << 24) | (byteAt(at + 1) << 16) | (byteAt(at + 2) << 8)
                 | byteAt(at + 3)
                 : int32Little(at);
     }
 
+    /**
+     * 获取uint16
+     *
+     * @param at 位置
+     * @param msb 参数
+     * @return 处理结果
+     */
     private int uint16(int at, boolean msb) {
         return msb ? (byteAt(at) << 8) | byteAt(at + 1) : byteAt(at) | (byteAt(at + 1) << 8);
     }
 
+    /**
+     * 获取字节位置
+     *
+     * @param at 位置
+     * @return 处理结果
+     */
     private int byteAt(int at) {
         return data[at] & 0xFF;
     }
 
+    /**
+     * 获取ascii
+     *
+     * @param at 位置
+     * @param length 长度
+     * @return 结果字符串
+     */
     private String ascii(int at, int length) {
         return new String(data, at, length, java.nio.charset.StandardCharsets.ISO_8859_1);
     }
 
-    /** The whole file, for a caller that has already read it - {@link #read} takes a stream. */
+    /**
+     * The whole file, for a caller that has already read it - {@link #read} takes a stream.
+     *
+     * @param bytes 字节数组
+     * @param name 名称
+     */
     public static BitmapFont.Font read(byte[] bytes, String name) throws IOException {
         return read(new ByteArrayInputStream(bytes), name);
     }

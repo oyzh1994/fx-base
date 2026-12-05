@@ -27,34 +27,74 @@ public class JdbcDriverArtifact {
      */
     private boolean required = true;
 
+    /**
+     * 获取Maven
+     *
+     * @return 获取到的Maven
+     */
     public String getMaven() {
         return maven;
     }
 
+    /**
+     * 设置Maven
+     *
+     * @param maven 参数
+     */
     public void setMaven(String maven) {
         this.maven = maven;
     }
 
+    /**
+     * 获取Classifier
+     *
+     * @return 获取到的Classifier
+     */
     public String getClassifier() {
         return classifier;
     }
 
+    /**
+     * 设置Classifier
+     *
+     * @param classifier 参数
+     */
     public void setClassifier(String classifier) {
         this.classifier = classifier;
     }
 
+    /**
+     * 获取类型
+     *
+     * @return 获取到的类型
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 设置类型
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type;
     }
 
+    /**
+     * 判断是否为Required
+     *
+     * @return 是否满足条件
+     */
     public boolean isRequired() {
         return required;
     }
 
+    /**
+     * 设置Required
+     *
+     * @param required 参数
+     */
     public void setRequired(boolean required) {
         this.required = required;
     }

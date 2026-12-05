@@ -14,6 +14,9 @@ public final class DBOraclePagination {
     /** 11g兼容分页产生的伪列名称。 */
     public static final String ROW_NUMBER_ALIAS = OracleSqlDialect.PAGE_ROWNUM_ALIAS;
 
+    /**
+     * 构造DBOraclePagination实例
+     */
     private DBOraclePagination() {
     }
 

@@ -24,6 +24,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttySysImage {
 
+    /**
+     * 构造GhosttySysImage实例
+     */
     GhosttySysImage() {
         // Should not be called directly
     }
@@ -71,6 +74,8 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint32_t width
      * }
+     *
+     * @param struct 参数
      */
     public static int width(MemorySegment struct) {
         return struct.get(width$LAYOUT, width$OFFSET);
@@ -81,6 +86,9 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint32_t width
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void width(MemorySegment struct, int fieldValue) {
         struct.set(width$LAYOUT, width$OFFSET, fieldValue);
@@ -115,6 +123,8 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint32_t height
      * }
+     *
+     * @param struct 参数
      */
     public static int height(MemorySegment struct) {
         return struct.get(height$LAYOUT, height$OFFSET);
@@ -125,6 +135,9 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint32_t height
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void height(MemorySegment struct, int fieldValue) {
         struct.set(height$LAYOUT, height$OFFSET, fieldValue);
@@ -159,6 +172,8 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint8_t *data
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment data(MemorySegment struct) {
         return struct.get(data$LAYOUT, data$OFFSET);
@@ -169,6 +184,9 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * uint8_t *data
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void data(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(data$LAYOUT, data$OFFSET, fieldValue);
@@ -203,6 +221,8 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * size_t data_len
      * }
+     *
+     * @param struct 参数
      */
     public static long data_len(MemorySegment struct) {
         return struct.get(data_len$LAYOUT, data_len$OFFSET);
@@ -213,6 +233,9 @@ public class GhosttySysImage {
      * {@snippet lang=c :
      * size_t data_len
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void data_len(MemorySegment struct, long fieldValue) {
         struct.set(data_len$LAYOUT, data_len$OFFSET, fieldValue);
@@ -221,6 +244,9 @@ public class GhosttySysImage {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -233,6 +259,8 @@ public class GhosttySysImage {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -241,6 +269,9 @@ public class GhosttySysImage {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -249,6 +280,10 @@ public class GhosttySysImage {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -257,6 +292,11 @@ public class GhosttySysImage {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

@@ -32,6 +32,12 @@ public class UnicodeHandler extends TypeHandler {
 		return (format == CF_UNICODETEXT);
 	}
 
+	/**
+	 * 从文本
+	 *
+	 * @param s 参数
+	 * @return 结果集合
+	 */
 	public byte[] fromText(String s) {
 		if (s == null) {
 			return null;

@@ -16,6 +16,11 @@ import javafx.scene.input.ClipboardContent;
  * @since 2023-11-22
  */
 public class ClipboardUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ClipboardUtil() {
+    }
 
     /**
      * 复制到粘贴板

@@ -23,6 +23,13 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
 
     private JdbcDriverConnection proxy;
 
+    /**
+     * 构造JdbcDriverConnectionProxy实例
+     *
+     * @param connection 连接
+     * @param connectionInfo 连接信息
+     * @param release 参数
+     */
     private JdbcDriverConnectionProxy(Connection connection,
                                       JdbcConnectionInfo connectionInfo,
                                       Runnable release) {
@@ -31,6 +38,14 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
         this.release = release;
     }
 
+    /**
+     * 包装
+     *
+     * @param connection 连接
+     * @param connectionInfo 连接信息
+     * @param release 参数
+     * @return 处理结果
+     */
     static JdbcDriverConnection wrap(Connection connection,
                                      JdbcConnectionInfo connectionInfo,
                                      Runnable release) {
@@ -100,6 +115,9 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
         }
     }
 
+    /**
+     * 释放
+     */
     private void release() {
         if (this.released.compareAndSet(false, true)) {
             this.release.run();

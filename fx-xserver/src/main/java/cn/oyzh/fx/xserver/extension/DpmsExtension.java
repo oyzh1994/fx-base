@@ -107,6 +107,11 @@ public final class DpmsExtension implements Extension {
         }
     }
 
+    /**
+     * 获取版本
+     *
+     * @param client 客户端
+     */
     private void getVersion(ClientConnection client) {
         client.sendReply(GetVersionReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -115,7 +120,11 @@ public final class DpmsExtension implements Extension {
                 .build());
     }
 
-    /** Whether the display can be powered down by this server. It cannot. */
+    /**
+     * Whether the display can be powered down by this server. It cannot.
+     *
+     * @param client 客户端
+     */
     private void capable(ClientConnection client) {
         client.sendReply(CapableReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -123,6 +132,12 @@ public final class DpmsExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取Timeouts
+     *
+     * @param client 客户端
+     * @param state 状态
+     */
     private void getTimeouts(ClientConnection client, ScreenSaverState state) {
         client.sendReply(GetTimeoutsReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -132,6 +147,12 @@ public final class DpmsExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 执行信息处理
+     *
+     * @param client 客户端
+     * @param state 状态
+     */
     private void info(ClientConnection client, ScreenSaverState state) {
         client.sendReply(InfoReply.builder()
                 .sequenceNumber(client.sequenceNumber())

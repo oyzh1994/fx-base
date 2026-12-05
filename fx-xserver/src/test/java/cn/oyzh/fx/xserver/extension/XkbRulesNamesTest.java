@@ -37,6 +37,11 @@ class XkbRulesNamesTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -44,6 +49,9 @@ class XkbRulesNamesTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -51,6 +59,11 @@ class XkbRulesNamesTest {
         }
     }
 
+    /**
+     * 执行客户端SeesRulesNamesOnItsOwn根处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aClientSeesTheRulesNamesOnItsOwnRoot() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -64,7 +77,9 @@ class XkbRulesNamesTest {
         }
     }
 
-    /** And on every screen, not only the first: a second client gets one of its own. */
+    /**
+     * And on every screen, not only the first: a second client gets one of its own.
+     */
     @Test
     void everyScreensRootHasIt() throws Exception {
         try (RawXClient first = RawXClient.connect(DISPLAY);

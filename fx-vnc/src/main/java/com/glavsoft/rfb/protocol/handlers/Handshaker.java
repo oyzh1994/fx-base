@@ -69,6 +69,11 @@ public class Handshaker {
     //private Logger logger;
     private final Map<Integer, AuthHandler> registeredAuthHandlers = new HashMap<Integer, AuthHandler>();
 
+    /**
+     * 构造Handshaker实例
+     *
+     * @param protocol 参数
+     */
     public Handshaker(Protocol protocol) {
         this.protocol = protocol;
         //logger = Logger.getLogger(getClass().getName());
@@ -86,6 +91,17 @@ public class Handshaker {
         registerAuthHandler(SecurityType.TIGHT_AUTHENTICATION.getId(), tightAuthentication);
     }
 
+    /**
+     * 获取handshake
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     * @throws UnsupportedProtocolVersionException 异常
+     * @throws AuthenticationFailedException 异常
+     * @throws FatalException 异常
+     * @throws UnsupportedSecurityTypeException 异常
+     */
     public Transport handshake(Transport transport) throws TransportException, UnsupportedProtocolVersionException, AuthenticationFailedException, FatalException, UnsupportedSecurityTypeException {
         String protocolString = transport.readString(PROTOCOL_STRING_LENGTH);
         if (isDispatcherConnection(protocolString)) {
@@ -122,7 +138,7 @@ public class Handshaker {
      * On keep alive byte immediately answer with the same byte, and wain for next byte,
      * on start byte go to ordinary rfb negotiation.
      *
-     * @param transport
+     * @param transport 参数
      *
      * @throws TransportException when some io error happens
      * @throws UnsupportedProtocolVersionException when protocol doesn't match
@@ -239,6 +255,17 @@ public class Handshaker {
         return ver;
     }
 
+    /**
+     * 获取auth
+     *
+     * @param transport 参数
+     * @param ver 参数
+     * @return 处理结果
+     * @throws UnsupportedSecurityTypeException 异常
+     * @throws TransportException 异常
+     * @throws FatalException 异常
+     * @throws AuthenticationFailedException 异常
+     */
     private Transport auth(Transport transport, ProtocolVersion ver) throws UnsupportedSecurityTypeException, TransportException, FatalException, AuthenticationFailedException {
         AuthHandler handler;
         switch (ver) {
@@ -263,6 +290,14 @@ public class Handshaker {
         return transport;
     }
 
+    /**
+     * 获取auth33
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     * @throws UnsupportedSecurityTypeException 异常
+     */
     private AuthHandler auth33(Transport transport) throws TransportException, UnsupportedSecurityTypeException {
 		int type = transport.readInt32();
         JulLog.info("Type received: " + type);
@@ -272,6 +307,14 @@ public class Handshaker {
         return handler;
     }
 
+    /**
+     * 获取auth3738
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     * @throws UnsupportedSecurityTypeException 异常
+     */
     private AuthHandler auth37_38(Transport transport) throws TransportException, UnsupportedSecurityTypeException {
         int secTypesNum = transport.readUInt8();
 		if (0 == secTypesNum)
@@ -284,6 +327,14 @@ public class Handshaker {
         return authHandler;
     }
 
+    /**
+     * 查询Auth处理器标识
+     *
+     * @param secTypes secTypes
+     * @return 处理结果
+     * @throws UnsupportedSecurityTypeException 异常
+     * @throws TransportException 异常
+     */
     private int selectAuthHandlerId(byte... secTypes)
             throws UnsupportedSecurityTypeException, TransportException {
 		AuthHandler handler;
@@ -320,6 +371,12 @@ public class Handshaker {
 						+ "' security types, but we do not support any of their.");
 	}
 
+    /**
+     * 注册Auth处理器
+     *
+     * @param id 标识
+     * @param handler 处理器
+     */
     private void registerAuthHandler(int id, AuthHandler handler) {
         registeredAuthHandlers.put(id, handler);
     }
@@ -332,6 +389,12 @@ public class Handshaker {
         public final int minor;
         public final int major;
 
+        /**
+         * 构造ProtocolVersion实例
+         *
+         * @param major 参数
+         * @param minor 参数
+         */
         ProtocolVersion(int major, int minor) {
             this.major = major;
             this.minor = minor;

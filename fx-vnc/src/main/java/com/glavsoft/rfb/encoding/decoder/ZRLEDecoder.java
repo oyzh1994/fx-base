@@ -81,6 +81,18 @@ public class ZRLEDecoder extends ZlibDecoder {
 		}
 	}
 
+	/**
+	 * 解码PlainRle
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @param renderer 渲染器
+	 * @param tileX tileX
+	 * @param tileY tileY
+	 * @param tileWidth tile宽度
+	 * @param tileHeight tile高度
+	 * @return 处理结果
+	 */
 	private int decodePlainRle(byte[] bytes, int offset, Renderer renderer,
 			int tileX, int tileY, int tileWidth, int tileHeight) {
 		int bytesPerCPixel = renderer.getBytesPerCPixel();
@@ -102,6 +114,18 @@ public class ZRLEDecoder extends ZlibDecoder {
 		return index - offset;
 	}
 
+	/**
+	 * 解码PaletteRle
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @param renderer 渲染器
+	 * @param tileX tileX
+	 * @param tileY tileY
+	 * @param tileWidth tile宽度
+	 * @param tileHeight tile高度
+	 * @return 处理结果
+	 */
 	private int decodePaletteRle(byte[] bytes, int offset, Renderer renderer,
                                  int tileX, int tileY, int tileWidth, int tileHeight) {
 		int decodedOffset = 0;
@@ -124,6 +148,19 @@ public class ZRLEDecoder extends ZlibDecoder {
 		return index - offset;
 	}
 
+	/**
+	 * 解码Packed
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @param renderer 渲染器
+	 * @param paletteSize palette大小
+	 * @param tileX tileX
+	 * @param tileY tileY
+	 * @param tileWidth tile宽度
+	 * @param tileHeight tile高度
+	 * @return 处理结果
+	 */
 	private int decodePacked(byte[] bytes, int offset, Renderer renderer,
                              int paletteSize, int tileX, int tileY, int tileWidth, int tileHeight) {
 		int bitsPerPalletedPixel = paletteSize > 16 ? 8 : paletteSize > 4 ? 4 : paletteSize > 2 ? 2 : 1;
@@ -150,11 +187,33 @@ public class ZRLEDecoder extends ZlibDecoder {
 		return packedOffset - offset;
 	}
 
+	/**
+	 * 解码Raw
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @param renderer 渲染器
+	 * @param tileX tileX
+	 * @param tileY tileY
+	 * @param tileWidth tile宽度
+	 * @param tileHeight tile高度
+	 * @return 处理结果
+	 * @throws TransportException 异常
+	 */
 	private int decodeRaw(byte[] bytes, int offset, Renderer renderer,
 			int tileX, int tileY, int tileWidth, int tileHeight) throws TransportException {
 		return renderer.drawCompactBytes(bytes, offset, tileX, tileY, tileWidth, tileHeight);
 	}
 
+	/**
+	 * 读取Palette
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @param renderer 渲染器
+	 * @param paletteSize palette大小
+	 * @return 处理结果
+	 */
 	private int readPalette(byte[] bytes, int offset, Renderer renderer, int paletteSize) {
         final int bytesPerCPixel = renderer.getBytesPerCPixel();
 		for (int i=0; i<paletteSize; ++i) {

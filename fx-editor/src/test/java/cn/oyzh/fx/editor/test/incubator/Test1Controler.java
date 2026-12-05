@@ -26,9 +26,19 @@ public class Test1Controler extends StageController {
     @FXML
     private RichTextArea content;
 
+    /**
+     * 保存
+     *
+     * @param mouseEvent 鼠标事件
+     */
     public void save(MouseEvent mouseEvent) {
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param mouseEvent 鼠标事件
+     */
     public void run(MouseEvent mouseEvent) {
     }
 

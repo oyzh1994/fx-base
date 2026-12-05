@@ -27,6 +27,14 @@ public final class RawXClient implements AutoCloseable {
     private final DataInputStream in;
     private final OutputStream out;
 
+    /**
+     * 构造RawXClient实例
+     *
+     * @param socket 参数
+     * @param root 根
+     * @param idBase 标识Base
+     * @throws IOException 异常
+     */
     private RawXClient(Socket socket, int root, int idBase) throws IOException {
         this.socket = socket;
         this.root = root;
@@ -35,7 +43,11 @@ public final class RawXClient implements AutoCloseable {
         this.out = socket.getOutputStream();
     }
 
-    /** Connects to a display's TCP port and completes the connection setup. */
+    /**
+     * Connects to a display's TCP port and completes the connection setup.
+     *
+     * @param display 参数
+     */
     public static RawXClient connect(int display) throws IOException {
         return connect("127.0.0.1", 6000 + display);
     }
@@ -43,6 +55,9 @@ public final class RawXClient implements AutoCloseable {
     /**
      * Connects to a server by host and port, for comparing this one against another - a reference
      * server on a different machine answers the same questions, and the answers are the point.
+     *
+     * @param host 主机
+     * @param port 端口
      */
     public static RawXClient connect(String host, int port) throws IOException {
         return connect(host, port, null, null);
@@ -57,6 +72,11 @@ public final class RawXClient implements AutoCloseable {
      * XSecurityAuthorizationName}, and *not* "SECURITY", which a reference refuses outright - and the
      * connection it gets is an *untrusted* one: a different kind of connection, not a different
      * request (F7). A null name offers nothing.
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param authName auth名称
+     * @param authData auth数据
      */
     public static RawXClient connect(String host, int port, String authName, byte[] authData)
             throws IOException {
@@ -112,6 +132,11 @@ public final class RawXClient implements AutoCloseable {
         return new RawXClient(socket, readInt(rest, screensAt), idBase);
     }
 
+    /**
+     * 获取根
+     *
+     * @return 处理结果
+     */
     public int root() {
         return root;
     }
@@ -128,6 +153,8 @@ public final class RawXClient implements AutoCloseable {
     /**
      * Shrinks this client's receive buffer, so a test that deliberately stops reading fills the
      * server's output queue for it quickly instead of needing a megabyte of traffic first.
+     *
+     * @param bytes 字节数组
      */
     public void smallReceiveBuffer(int bytes) throws IOException {
         socket.setReceiveBufferSize(bytes);
@@ -136,6 +163,8 @@ public final class RawXClient implements AutoCloseable {
     /**
      * How long a read waits before reporting silence, for a probe that reads a stream rather than an
      * answer. {@link #readEvent} turns the timeout into {@code null}; the raw reads throw.
+     *
+     * @param millis 参数
      */
     public void socketTimeout(int millis) throws IOException {
         socket.setSoTimeout(millis);
@@ -147,16 +176,31 @@ public final class RawXClient implements AutoCloseable {
      * <p>For a message whose layout this class cannot assume: RECORD's {@code EnableContext} answers
      * with a stream of replies whose data is a recorded request, reply or event, and what is in them
      * is what the probe is measuring.
+     *
+     * @param count 数量
      */
     public byte[] readBytes(int count) throws IOException {
         return readFully(count);
     }
 
-    /** An id from this client's range, for a window it creates. */
+    /**
+     * An id from this client's range, for a window it creates.
+     */
     public int allocateId() {
         return idBase + nextId++;
     }
 
+    /**
+     * 创建窗口
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws IOException 异常
+     */
     public void createWindow(int window, int parent, int x, int y, int width, int height)
             throws IOException {
         createWindow(window, parent, x, y, width, height, -1);
@@ -168,6 +212,16 @@ public final class RawXClient implements AutoCloseable {
      *
      * <p>Needed by anything that wants a window whose visual has an alpha channel (B5) - the visual
      * id comes from the connection setup reply, and a test that wants one has to know it.
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param depth 参数
+     * @param visual 参数
+     * @param backgroundPixel backgroundPixel
      */
     public void createWindowWithVisual(int window, int parent, int x, int y, int width, int height,
                                        int depth, int visual, int backgroundPixel) throws IOException {
@@ -197,7 +251,17 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Creates a window, optionally with a background pixel - which a ClearArea then paints it in. */
+    /**
+     * Creates a window, optionally with a background pixel - which a ClearArea then paints it in.
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param backgroundPixel backgroundPixel
+     */
     public void createWindow(int window, int parent, int x, int y, int width, int height,
                              int backgroundPixel) throws IOException {
         createWindow(window, parent, x, y, width, height, backgroundPixel, 0);
@@ -206,6 +270,15 @@ public final class RawXClient implements AutoCloseable {
     /**
      * The same with a border width, which is a window's own thing and not the parent's: {@code xlogo}
      * asks for one, and the fill difference the probe was built for only shows up in its window.
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param backgroundPixel backgroundPixel
+     * @param borderWidth border宽度
      */
     public void createWindow(int window, int parent, int x, int y, int width, int height,
                              int backgroundPixel, int borderWidth) throws IOException {
@@ -236,6 +309,15 @@ public final class RawXClient implements AutoCloseable {
      *
      * <p>They are X's own numbers: {@code bitGravity} says what happens to the window's own contents
      * when it is resized, {@code winGravity} where the window goes when its <em>parent</em> is.
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param bitGravity bitGravity
+     * @param winGravity winGravity
      */
     public void createWindowWithGravity(int window, int parent, int x, int y, int width, int height,
                                         int bitGravity, int winGravity) throws IOException {
@@ -256,7 +338,15 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Fills a rectangle of a window with its background pixel. */
+    /**
+     * Fills a rectangle of a window with its background pixel.
+     *
+     * @param window 窗口
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     public void clearArea(int window, int x, int y, int width, int height) throws IOException {
         byte[] request = new byte[16];
         request[0] = 61;                            // ClearArea
@@ -270,6 +360,16 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
+    /**
+     * 执行configure窗口处理
+     *
+     * @param window 窗口
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws IOException 异常
+     */
     public void configureWindow(int window, int x, int y, int width, int height)
             throws IOException {
         byte[] request = new byte[28];
@@ -284,6 +384,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
+    /**
+     * 执行destroy窗口处理
+     *
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     public void destroyWindow(int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = 4;                             // DestroyWindow
@@ -295,6 +401,8 @@ public final class RawXClient implements AutoCloseable {
     /**
      * GetGeometry: {@code {x, y, width, height}} of a window, with x and y signed and the size
      * unsigned - a window can hang off the left of the screen, and a screen cannot.
+     *
+     * @param window 窗口
      */
     public int[] geometry(int window) throws IOException {
         byte[] request = new byte[8];
@@ -307,14 +415,24 @@ public final class RawXClient implements AutoCloseable {
                 readShort(reply, 18)};
     }
 
-    /** One pixel of a drawable as ARGB, which is the shape the rest of the server talks in. */
+    /**
+     * One pixel of a drawable as ARGB, which is the shape the rest of the server talks in.
+     *
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     */
     public int pixelAt(int drawable, int x, int y) throws IOException {
         byte[] image = getImage(drawable, x, y, 1, 1);
         return 0xFF000000 | ((image[34] & 0xFF) << 16) | ((image[33] & 0xFF) << 8)
                 | (image[32] & 0xFF);
     }
 
-    /** The root a window belongs to, which is how a test tells two screens apart. */
+    /**
+     * The root a window belongs to, which is how a test tells two screens apart.
+     *
+     * @param window 窗口
+     */
     public int rootOf(int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = 14;                            // GetGeometry
@@ -343,7 +461,11 @@ public final class RawXClient implements AutoCloseable {
         return names;
     }
 
-    /** Looks up an extension's major opcode, or 0 when the server does not have it. */
+    /**
+     * Looks up an extension's major opcode, or 0 when the server does not have it.
+     *
+     * @param name 名称
+     */
     public int queryExtension(String name) throws IOException {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -364,6 +486,8 @@ public final class RawXClient implements AutoCloseable {
      * <p>The first event code is what a caller has to add to an extension event's own number to
      * recognise it on the wire, and it is not derivable from anything the client already knows - a
      * probe that guesses it reads the event as a core one with a nonsense type.
+     *
+     * @param name 名称
      */
     public int[] queryExtensionInfo(String name) throws IOException {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
@@ -378,7 +502,13 @@ public final class RawXClient implements AutoCloseable {
         return new int[] {reply[8] & 0xFF, reply[9] & 0xFF, reply[10] & 0xFF, reply[11] & 0xFF};
     }
 
-    /** XFixesQueryVersion: {@code {major, minor}} as the server reports them. */
+    /**
+     * XFixesQueryVersion: {@code {major, minor}} as the server reports them.
+     *
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     */
     public int[] queryXfixesVersion(int opcode, int major, int minor) throws IOException {
         byte[] request = new byte[12];
         request[0] = (byte) opcode;
@@ -396,6 +526,9 @@ public final class RawXClient implements AutoCloseable {
      *
      * @param eventMask bit 0 SetSelectionOwner, bit 1 SelectionWindowDestroy, bit 2
      *     SelectionClientClose
+     * @param opcode 参数
+     * @param window 窗口
+     * @param selection 参数
      */
     public void selectSelectionInput(int opcode, int window, int selection, int eventMask)
             throws IOException {
@@ -409,7 +542,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** OpenFont: {@code name} is an X font name, e.g. {@code cursor} for the cursor font. */
+    /**
+     * OpenFont: {@code name} is an X font name, e.g. {@code cursor} for the cursor font.
+     *
+     * @param font 字体
+     * @param name 名称
+     */
     public void openFont(int font, String name) throws IOException {
         byte[] request = new byte[(12 + name.length() + 3) & ~3];
         request[0] = 45;                            // OpenFont
@@ -426,6 +564,14 @@ public final class RawXClient implements AutoCloseable {
      * CreateGlyphCursor: a cursor drawn from one glyph of a font, which is what
      * {@code XCreateFontCursor} does - {@code source} is the shape's bitmap, {@code mask} the
      * character whose bitmap says where it is transparent.
+     *
+     * @param cursor 参数
+     * @param sourceFont 来源字体
+     * @param maskFont mask字体
+     * @param sourceChar 来源字符
+     * @param maskChar mask字符
+     * @param foreground 参数
+     * @param background 参数
      */
     public void createGlyphCursor(int cursor, int sourceFont, int maskFont, int sourceChar,
                                   int maskChar, int foreground, int background) throws IOException {
@@ -449,7 +595,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** ChangeWindowAttributes with just {@code CWCursor}: which cursor the window shows. */
+    /**
+     * ChangeWindowAttributes with just {@code CWCursor}: which cursor the window shows.
+     *
+     * @param window 窗口
+     * @param cursor 参数
+     */
     public void setWindowCursor(int window, int cursor) throws IOException {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -460,7 +611,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** WarpPointer: moves the pointer into {@code destination} at a window relative point. */
+    /**
+     * WarpPointer: moves the pointer into {@code destination} at a window relative point.
+     *
+     * @param destination 参数
+     * @param x 参数
+     * @param y 参数
+     */
     public void warpPointer(int destination, int x, int y) throws IOException {
         byte[] request = new byte[24];
         request[0] = 41;                            // WarpPointer
@@ -472,7 +629,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** XFixesSelectCursorInput: subscribe to notifications about the cursor displayed on a screen. */
+    /**
+     * XFixesSelectCursorInput: subscribe to notifications about the cursor displayed on a screen.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param eventMask 事件Mask
+     */
     public void selectCursorInput(int opcode, int window, int eventMask) throws IOException {
         byte[] request = new byte[12];
         request[0] = (byte) opcode;
@@ -488,17 +651,31 @@ public final class RawXClient implements AutoCloseable {
      *
      * <p>Counted is the point: the requests pair up, a window that asked twice needs two shows, and
      * the cursor is hidden in that window rather than everywhere.
+     *
+     * @param opcode 参数
+     * @param window 窗口
      */
     public void hideCursor(int opcode, int window) throws IOException {
         xfixesCursorRequest(opcode, 29, window);    // X_XFixesHideCursor
     }
 
-    /** XFixesShowCursor: takes one hide back off the same window. */
+    /**
+     * XFixesShowCursor: takes one hide back off the same window.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     */
     public void showCursor(int opcode, int window) throws IOException {
         xfixesCursorRequest(opcode, 30, window);    // X_XFixesShowCursor
     }
 
-    /** The shape both of the cursor-visibility requests have: the minor opcode and a window. */
+    /**
+     * The shape both of the cursor-visibility requests have: the minor opcode and a window.
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param window 窗口
+     */
     private void xfixesCursorRequest(int opcode, int minor, int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -514,6 +691,9 @@ public final class RawXClient implements AutoCloseable {
      * expected to answer by writing the state into the window's property.
      *
      * @param action 0 removes, 1 adds, 2 toggles
+     * @param window 窗口
+     * @param first 参数
+     * @param second 参数
      */
     public void sendWindowState(int window, int action, int first, int second) throws IOException {
         byte[] event = new byte[32];
@@ -530,13 +710,20 @@ public final class RawXClient implements AutoCloseable {
     /**
      * Sets a client's urgency hint, which is one bit of {@code WM_HINTS}' flags word: the client is
      * asking the window manager to bring it to the user's attention.
+     *
+     * @param window 窗口
+     * @param urgent 参数
      */
     public void setUrgency(int window, boolean urgent) throws IOException {
         int hints = internAtom("WM_HINTS");
         setCardinalProperty(window, hints, hints, urgent ? 0x100 : 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
 
-    /** The atom ids in a {@code _NET_WM_STATE} property, in the order the window carries them. */
+    /**
+     * The atom ids in a {@code _NET_WM_STATE} property, in the order the window carries them.
+     *
+     * @param window 窗口
+     */
     public int[] windowState(int window) throws IOException {
         int atom = internAtom("_NET_WM_STATE");
         byte[] reply = getProperty(window, atom, 0, false);
@@ -557,6 +744,9 @@ public final class RawXClient implements AutoCloseable {
      * <p>Four bytes: the major opcode, the minor opcode, and a length of one unit. A request that
      * does take arguments cannot be sent this way, and the server would answer a shorter request than
      * it expects with {@code BadLength} - which is how a probe finds out.
+     *
+     * @param majorOpcode majorOpcode
+     * @param minorOpcode minorOpcode
      */
     public byte[] extensionRequest(int majorOpcode, int minorOpcode) throws IOException {
         return extensionRequest(majorOpcode, minorOpcode, 1);
@@ -568,6 +758,10 @@ public final class RawXClient implements AutoCloseable {
      * <p>An extension's request length is its own: Xinerama's QueryVersion carries two argument bytes
      * and is therefore two units, and a server that reads its arguments would take the shorter one
      * as a bad request - which is how this was found.
+     *
+     * @param majorOpcode majorOpcode
+     * @param minorOpcode minorOpcode
+     * @param units 参数
      */
     public byte[] extensionRequest(int majorOpcode, int minorOpcode, int units) throws IOException {
         byte[] request = new byte[units * 4];
@@ -584,6 +778,8 @@ public final class RawXClient implements AutoCloseable {
      * <p>One helper per extension request would double the size of this class and still miss the next
      * one; a test that needs one builds the bytes and reads the reply, which is the same shape the
      * hand-written probes use.
+     *
+     * @param request 请求
      */
     public void sendRequest(byte[] request) throws IOException {
         send(request);
@@ -596,6 +792,11 @@ public final class RawXClient implements AutoCloseable {
      * @param modifiers {@code 0x8000} is {@code AnyModifier}; a specific one must match the state
      *     exactly
      * @param button 0 is {@code AnyButton}
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param eventMask 事件Mask
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
      */
     public void grabButton(int window, boolean ownerEvents, int eventMask, int button, int modifiers,
                            int pointerMode, int keyboardMode) throws IOException {
@@ -612,7 +813,16 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Arms a passive key grab. {@code key} 0 is {@code AnyKey}. */
+    /**
+     * Arms a passive key grab. {@code key} 0 is {@code AnyKey}.
+     *
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param modifiers 参数
+     * @param key 键
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
+     */
     public void grabKey(int window, boolean ownerEvents, int modifiers, int key, int pointerMode,
                         int keyboardMode) throws IOException {
         byte[] request = new byte[16];
@@ -630,6 +840,10 @@ public final class RawXClient implements AutoCloseable {
     /**
      * Disarms a passive button grab: {@code UngrabButton}. The button is the byte right after the
      * opcode, not the field the window is in - writing it there loses the window.
+     *
+     * @param window 窗口
+     * @param button 参数
+     * @param modifiers 参数
      */
     public void ungrabButton(int window, int button, int modifiers) throws IOException {
         byte[] request = new byte[12];
@@ -641,7 +855,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Disarms a passive key grab: {@code UngrabKey}, on the same terms as {@link #ungrabButton}. */
+    /**
+     * Disarms a passive key grab: {@code UngrabKey}, on the same terms as {@link #ungrabButton}.
+     *
+     * @param window 窗口
+     * @param key 键
+     * @param modifiers 参数
+     */
     public void ungrabKey(int window, int key, int modifiers) throws IOException {
         byte[] request = new byte[12];
         request[0] = 34;                            // UngrabKey
@@ -652,7 +872,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** GetKeyboardMapping: the keysyms a keycode carries, one entry per shift level. */
+    /**
+     * GetKeyboardMapping: the keysyms a keycode carries, one entry per shift level.
+     *
+     * @param firstKeycode firstKeycode
+     * @param count 数量
+     */
     public int[] keyboardMapping(int firstKeycode, int count) throws IOException {
         byte[] request = new byte[8];
         request[0] = 101;                           // GetKeyboardMapping
@@ -669,7 +894,11 @@ public final class RawXClient implements AutoCloseable {
         return keysyms;
     }
 
-    /** GetAtomName: what an atom is called, or "<unset>" for one the server does not know. */
+    /**
+     * GetAtomName: what an atom is called, or "<unset>" for one the server does not know.
+     *
+     * @param atom 参数
+     */
     public String atomName(int atom) throws IOException {
         byte[] request = new byte[8];
         request[0] = 17;                            // GetAtomName
@@ -684,7 +913,13 @@ public final class RawXClient implements AutoCloseable {
                 : new String(reply, 32, length, java.nio.charset.StandardCharsets.ISO_8859_1);
     }
 
-    /** SetSelectionOwner: {@code owner} 0 gives the selection up, 1 names the requesting client. */
+    /**
+     * SetSelectionOwner: {@code owner} 0 gives the selection up, 1 names the requesting client.
+     *
+     * @param owner 参数
+     * @param selection 参数
+     * @param time 时间
+     */
     public void setSelectionOwner(int owner, int selection, int time) throws IOException {
         byte[] request = new byte[16];
         request[0] = 22;                            // SetSelectionOwner
@@ -695,7 +930,11 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** GetSelectionOwner: the window id that owns a selection, or 0 when nobody does. */
+    /**
+     * GetSelectionOwner: the window id that owns a selection, or 0 when nobody does.
+     *
+     * @param selection 参数
+     */
     public int getSelectionOwner(int selection) throws IOException {
         byte[] request = new byte[8];
         request[0] = 23;                            // GetSelectionOwner
@@ -705,7 +944,15 @@ public final class RawXClient implements AutoCloseable {
         return readInt(readReply(), 8);
     }
 
-    /** ConvertSelection: asks the owner for a target, to be put in a property of the requestor. */
+    /**
+     * ConvertSelection: asks the owner for a target, to be put in a property of the requestor.
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
+     * @param time 时间
+     */
     public void convertSelection(int requestor, int selection, int target, int property, int time)
             throws IOException {
         byte[] request = new byte[24];
@@ -722,6 +969,10 @@ public final class RawXClient implements AutoCloseable {
     /**
      * GetProperty for a whole property.
      *
+     * @param window 窗口
+     * @param property 属性
+     * @param type 类型
+     * @param delete 删除
      * @return the reply's bytes, with the format at offset 1, the type at 8, {@code bytesAfter} at
      *     12, the item count at 16 and the value from offset 32 - the raw reply, because a test
      *     usually wants more than one of those fields
@@ -735,6 +986,13 @@ public final class RawXClient implements AutoCloseable {
      * GetProperty with the two fields that decide how much is read: {@code longOffset} and
      * {@code longLength}, both in 4 byte units. {@code longLength} 0xFFFFFFFF is the conventional
      * "as much as there is", and is what a client reading a clipboard property sends.
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @param type 类型
+     * @param delete 删除
+     * @param longOffset long偏移量
+     * @param longLength long长度
      */
     public byte[] getProperty(int window, int property, int type, boolean delete, int longOffset,
                               int longLength) throws IOException {
@@ -754,6 +1012,13 @@ public final class RawXClient implements AutoCloseable {
     /**
      * SendEvent with a {@code SelectionNotify}, which is how the owner of a selection answers: it
      * tells the requestor where the data was put, or {@code property 0} when it refuses the target.
+     *
+     * @param destination 参数
+     * @param time 时间
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
      */
     public void sendSelectionNotify(int destination, int time, int requestor, int selection,
                                     int target, int property) throws IOException {
@@ -771,6 +1036,10 @@ public final class RawXClient implements AutoCloseable {
     /**
      * The {@code ClientMessage} one client sends another: no event mask, so it goes to whoever
      * created the destination window. This is the shape every EWMH and XDND message takes.
+     *
+     * @param destination 参数
+     * @param messageType 消息类型
+     * @param data 数据
      */
     public void sendClientMessage(int destination, int messageType, int... data) throws IOException {
         byte[] event = new byte[32];
@@ -784,7 +1053,13 @@ public final class RawXClient implements AutoCloseable {
         sendEvent(destination, event);
     }
 
-    /** SendEvent with an event mask, so it goes to whoever selected for that mask. */
+    /**
+     * SendEvent with an event mask, so it goes to whoever selected for that mask.
+     *
+     * @param destination 参数
+     * @param eventMask 事件Mask
+     * @param event 事件
+     */
     public void sendEventWithMask(int destination, int eventMask, byte[] event) throws IOException {
         byte[] request = new byte[44];
         request[0] = 25;                            // SendEvent
@@ -796,7 +1071,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** SendEvent: {@code event} is 32 bytes in the client's own byte order, as Xlib sends it. */
+    /**
+     * SendEvent: {@code event} is 32 bytes in the client's own byte order, as Xlib sends it.
+     *
+     * @param destination 参数
+     * @param event 事件
+     */
     public void sendEvent(int destination, byte[] event) throws IOException {
         byte[] request = new byte[44];
         request[0] = 25;                            // SendEvent
@@ -813,6 +1093,8 @@ public final class RawXClient implements AutoCloseable {
      * remembers a client's host window by - {@code null} for the class leaves the property off, as a
      * client that publishes none does.
      *
+     * @param className 类名称
+     * @param title 参数
      * @return the window id
      */
     public int mapWindowWithClass(String className, String title) throws IOException {
@@ -830,16 +1112,38 @@ public final class RawXClient implements AutoCloseable {
         return window;
     }
 
-    /** Moves the pointer through XTEST, which is how a test plays the part of the user. */
+    /**
+     * Moves the pointer through XTEST, which is how a test plays the part of the user.
+     *
+     * @param opcode 参数
+     * @param x 参数
+     * @param y 参数
+     */
     public void fakeMotion(int opcode, int x, int y) throws IOException {
         fakeInput(opcode, 6, 0, x, y);               // MotionNotify, absolute
     }
 
-    /** Presses or releases a button through XTEST, at wherever the pointer already is. */
+    /**
+     * Presses or releases a button through XTEST, at wherever the pointer already is.
+     *
+     * @param opcode 参数
+     * @param button 参数
+     * @param pressed 参数
+     */
     public void fakeButton(int opcode, int button, boolean pressed) throws IOException {
         fakeInput(opcode, pressed ? 4 : 5, button, 0, 0);
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param opcode 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws IOException 异常
+     */
     private void fakeInput(int opcode, int type, int detail, int x, int y) throws IOException {
         byte[] request = new byte[36];
         request[0] = (byte) opcode;
@@ -857,6 +1161,8 @@ public final class RawXClient implements AutoCloseable {
      *
      * @param ownerEvents true when the client wants the crossings of its own windows rather than
      *     every event reported against the grab window
+     * @param window 窗口
+     * @param eventMask 事件Mask
      */
     public int grabPointer(int window, boolean ownerEvents, int eventMask) throws IOException {
         return grabPointer(window, ownerEvents, eventMask, GRAB_ASYNC, GRAB_ASYNC);
@@ -870,6 +1176,12 @@ public final class RawXClient implements AutoCloseable {
      * {@code AllowEvents}, where {@code SyncPointer} is 1. A {@code Sync} grab tells the server to
      * stop the device after the event that triggered it, and {@code AllowEvents} is what starts it
      * again - or reprocesses the event it stopped on.
+     *
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param eventMask 事件Mask
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
      */
     public int grabPointer(int window, boolean ownerEvents, int eventMask, int pointerMode,
                            int keyboardMode) throws IOException {
@@ -893,6 +1205,8 @@ public final class RawXClient implements AutoCloseable {
      * {@code AllowEvents}, with the mode numbered as the protocol numbers it: 0
      * {@code AsyncPointer}, 1 {@code SyncPointer}, 2 {@code ReplayPointer}, 3/4/5 the keyboard's,
      * 6 {@code AsyncBoth}, 7 {@code SyncBoth}.
+     *
+     * @param mode 模式
      */
     public void allowEvents(int mode) throws IOException {
         allowEvents(mode, 0);
@@ -902,6 +1216,9 @@ public final class RawXClient implements AutoCloseable {
      * The same with a time of its own, which the protocol compares with now and with the grab's own
      * time: a request outside that range is ignored. Zero is {@code CurrentTime} and is what every
      * real client sends.
+     *
+     * @param mode 模式
+     * @param time 时间
      */
     public void allowEvents(int mode, int time) throws IOException {
         byte[] request = new byte[8];
@@ -916,6 +1233,7 @@ public final class RawXClient implements AutoCloseable {
      * {@code QueryPointer} against a window: its answer is where the pointer the <em>clients</em>
      * see is, which is not the same as where the device is while one of them is frozen.
      *
+     * @param window 窗口
      * @return {rootX, rootY}
      */
     public int[] queryPointer(int window) throws IOException {
@@ -928,6 +1246,11 @@ public final class RawXClient implements AutoCloseable {
         return new int[] {readShort(reply, 16), readShort(reply, 18)};
     }
 
+    /**
+     * 执行ungrabPointer处理
+     *
+     * @throws IOException 异常
+     */
     public void ungrabPointer() throws IOException {
         byte[] request = new byte[8];
         request[0] = 27;                            // UngrabPointer
@@ -944,6 +1267,9 @@ public final class RawXClient implements AutoCloseable {
      * that reads the reply with {@link #readReply} and then the events finds the events, because
      * {@code readReply} stops at the first reply and leaves everything after it alone. Read the
      * status first, then the events: the other order reads a reply as an event of type 1.
+     *
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
      */
     public void sendGrabKeyboard(int window, boolean ownerEvents) throws IOException {
         byte[] request = new byte[16];
@@ -957,7 +1283,9 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** {@code UngrabKeyboard}, which also answers with the focus events before anything else. */
+    /**
+     * {@code UngrabKeyboard}, which also answers with the focus events before anything else.
+     */
     public void sendUngrabKeyboard() throws IOException {
         byte[] request = new byte[8];
         request[0] = 32;                            // UngrabKeyboard
@@ -966,7 +1294,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Creates a graphics context on a screen with the given foreground pixel. */
+    /**
+     * Creates a graphics context on a screen with the given foreground pixel.
+     *
+     * @param gc 参数
+     * @param screenRoot screen根
+     * @param foreground 参数
+     */
     public int createGC(int gc, int screenRoot, int foreground) throws IOException {
         byte[] request = new byte[20];
         request[0] = 55;                            // CreateGC
@@ -982,6 +1316,12 @@ public final class RawXClient implements AutoCloseable {
     /**
      * CreatePixmap: a drawable of its own depth, which is how a one-bit glyph mask is captured -
      * a depth 1 pixmap answers {@code GetImage} with one bit per pixel and nothing to separate.
+     *
+     * @param pixmap 参数
+     * @param drawable 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param depth 参数
      */
     public int createPixmap(int pixmap, int drawable, int width, int height, int depth)
             throws IOException {
@@ -1000,6 +1340,10 @@ public final class RawXClient implements AutoCloseable {
     /**
      * ChangeGC with one value: the mask says which one and the value follows it, in mask bit order.
      * A caller that changes two things at once would have to order the values itself - none does.
+     *
+     * @param gc 参数
+     * @param mask 参数
+     * @param value 值
      */
     public void changeGC(int gc, int mask, int value) throws IOException {
         byte[] request = new byte[16];
@@ -1020,7 +1364,17 @@ public final class RawXClient implements AutoCloseable {
     /** {@code GCBackground}, the colour image text fills the characters' cells with. */
     public static final int GCBACKGROUND = 0x8;
 
-    /** ImageText8: a Latin-1 string drawn with the GC's font at a baseline origin. */
+    /**
+     * ImageText8: a Latin-1 string drawn with the GC's font at a baseline origin.
+     *
+     * @param drawable 参数
+     * @param gc 参数
+     * @param x 参数
+     * @param y 参数
+     * @param text 文本
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public void imageText8(int drawable, int gc, int x, int y, byte[] text, int offset, int length)
             throws IOException {
         byte[] request = new byte[(16 + length + 3) & ~3];
@@ -1035,7 +1389,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** The bytes of a {@code ListFonts}-family request: the pattern, padded to four bytes. */
+    /**
+     * The bytes of a {@code ListFonts}-family request: the pattern, padded to four bytes.
+     *
+     * @param opcode 参数
+     * @param pattern 模式
+     * @param maxNames 最大值Names
+     */
     private static byte[] listFontsRequest(int opcode, String pattern, int maxNames) {
         byte[] request = new byte[(8 + pattern.length() + 3) & ~3];
         request[0] = (byte) opcode;
@@ -1048,7 +1408,12 @@ public final class RawXClient implements AutoCloseable {
         return request;
     }
 
-    /** {@code ListFonts}: the names of the fonts matching a pattern, at most {@code maxNames}. */
+    /**
+     * {@code ListFonts}: the names of the fonts matching a pattern, at most {@code maxNames}.
+     *
+     * @param pattern 模式
+     * @param maxNames 最大值Names
+     */
     public java.util.List<String> listFonts(String pattern, int maxNames) throws IOException {
         send(listFontsRequest(49, pattern, maxNames));
         byte[] reply = readReply();
@@ -1065,6 +1430,9 @@ public final class RawXClient implements AutoCloseable {
      * place Xlib's font-set machinery can read a font's charset from. A server that answers with
      * the alias name makes every font unclassifiable and every {@code XCreateFontSet} fail, which is
      * what no X input method could be used against this server for (backlog C10).
+     *
+     * @param pattern 模式
+     * @param maxNames 最大值Names
      */
     public java.util.List<String> listFontsWithInfo(String pattern, int maxNames)
             throws IOException {
@@ -1084,7 +1452,13 @@ public final class RawXClient implements AutoCloseable {
         }
     }
 
-    /** A list of length prefixed names, as the {@code ListFonts} family returns them. */
+    /**
+     * A list of length prefixed names, as the {@code ListFonts} family returns them.
+     *
+     * @param reply 参数
+     * @param offset 偏移量
+     * @param count 数量
+     */
     private static java.util.List<String> names(byte[] reply, int offset, int count) {
         java.util.List<String> out = new java.util.ArrayList<>();
         for (int i = 0; i < count; i++) {
@@ -1100,6 +1474,8 @@ public final class RawXClient implements AutoCloseable {
      * QueryFont, whole. The reply is one of the long ones - the fixed part is 60 bytes and the
      * properties and per-character metrics follow it - so the caller reads the fields it wants out
      * of the bytes rather than this class guessing which they are.
+     *
+     * @param font 字体
      */
     public byte[] queryFont(int font) throws IOException {
         byte[] request = new byte[8];
@@ -1110,7 +1486,16 @@ public final class RawXClient implements AutoCloseable {
         return readReply();
     }
 
-    /** Fills a rectangle of a drawable with the GC's foreground. */
+    /**
+     * Fills a rectangle of a drawable with the GC's foreground.
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     public void fillRectangle(int window, int gc, int x, int y, int width, int height)
             throws IOException {
         // One request, rectangles included: the length field has to cover them or the server reads
@@ -1132,6 +1517,10 @@ public final class RawXClient implements AutoCloseable {
      * over several areas, which is what a test needs to see how an update splits them.
      *
      * <p>Each argument is {@code x, y, width, height}.
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @param rectangles 参数
      */
     public void fillRectangles(int window, int gc, int[]... rectangles) throws IOException {
         byte[] request = new byte[12 + 8 * rectangles.length];
@@ -1158,6 +1547,10 @@ public final class RawXClient implements AutoCloseable {
      * <p>Added for the polygon-fill investigation the xlogo difference led to: the fill is where a
      * server's scan conversion shows, and a hand-written client is the only way to ask both servers
      * the same question.
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @param points 参数
      */
     public void fillPolygon(int window, int gc, int[] points) throws IOException {
         int count = points.length / 2;
@@ -1186,6 +1579,14 @@ public final class RawXClient implements AutoCloseable {
     /**
      * Sends a whole ZPixmap image, which is what a toolkit's software renderer uploads each frame.
      * The data is BGRA, one int per pixel, as the server's image byte order expects.
+     *
+     * @param drawable 参数
+     * @param gc 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param bgra 参数
      */
     public void putImage(int drawable, int gc, int x, int y, int width, int height, byte[] bgra)
             throws IOException {
@@ -1219,6 +1620,16 @@ public final class RawXClient implements AutoCloseable {
      * is how a caret blink puts a frame on the screen - into a pixmap, then copied to the window -
      * so a window that keeps its own pixels has to take the copy there rather than straight onto the
      * screen (B5, {@code WindowStoreTest}).
+     *
+     * @param srcDrawable srcDrawable
+     * @param dstDrawable dstDrawable
+     * @param gc 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param width 宽度
+     * @param height 高度
      */
     public void copyArea(int srcDrawable, int dstDrawable, int gc, int srcX, int srcY, int dstX,
                          int dstY, int width, int height) throws IOException {
@@ -1237,7 +1648,11 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** The children of a window, which for a root is every window the client has made. */
+    /**
+     * The children of a window, which for a root is every window the client has made.
+     *
+     * @param window 窗口
+     */
     public int[] queryTree(int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = 15;                            // QueryTree
@@ -1260,6 +1675,10 @@ public final class RawXClient implements AutoCloseable {
      * <p>This is the request a client makes twice - once for the count, once with room for the
      * events - and the reply's {@code nitems} is what says which. Times are 32 bit and wrap, so the
      * caller brackets its own gestures with the same clock the server stamps them with.
+     *
+     * @param window 窗口
+     * @param start 参数
+     * @param stop 参数
      */
     public java.util.List<long[]> getMotionEvents(int window, long start, long stop)
             throws IOException {
@@ -1294,6 +1713,14 @@ public final class RawXClient implements AutoCloseable {
      * the shape. This is what {@code XShapeCombineMask} sends, and the call xeyes shapes its window
      * with - the mask is built by drawing into a depth 1 pixmap, so using it exercises the whole
      * path from a pixmap's bits to a window's shape.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param kind 参数
+     * @param operation 参数
+     * @param xOffset x偏移量
+     * @param yOffset y偏移量
+     * @param bitmap 参数
      */
     public void shapeMask(int opcode, int window, int kind, int operation, int xOffset, int yOffset,
                           int bitmap) throws IOException {
@@ -1315,6 +1742,12 @@ public final class RawXClient implements AutoCloseable {
      * SHAPE's {@code ShapeRectangles}: replaces or combines one of a window's shapes, in window
      * coordinates. {@code kind} is 0 bounding, 1 clip, 2 input; {@code operation} is 0 set, 1 union,
      * 2 intersect, 3 subtract, 4 invert.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param kind 参数
+     * @param operation 参数
+     * @param rectangles 参数
      */
     public void shapeRectangles(int opcode, int window, int kind, int operation, int[][] rectangles)
             throws IOException {
@@ -1344,6 +1777,10 @@ public final class RawXClient implements AutoCloseable {
     /**
      * XFixesCreateRegion: a region made of rectangles, which is how a client builds the shapes and
      * clips it hands to {@code SetWindowShapeRegion} and friends.
+     *
+     * @param opcode 参数
+     * @param region 参数
+     * @param rectangles 参数
      */
     public void createRegion(int opcode, int region, int[][] rectangles) throws IOException {
         byte[] request = new byte[8 + rectangles.length * 8];
@@ -1360,7 +1797,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** XFixesSetCursorName: the name a client gives a cursor of its own, or "" to take one back. */
+    /**
+     * XFixesSetCursorName: the name a client gives a cursor of its own, or "" to take one back.
+     *
+     * @param opcode 参数
+     * @param cursor 参数
+     * @param name 名称
+     */
     public void setCursorName(int opcode, int cursor, String name) throws IOException {
         byte[] bytes = name.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
         byte[] request = new byte[12 + ((bytes.length + 3) & ~3)];
@@ -1373,7 +1816,14 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** DAMAGE's Create: a damage object on a drawable, at one of X's report levels. */
+    /**
+     * DAMAGE's Create: a damage object on a drawable, at one of X's report levels.
+     *
+     * @param opcode 参数
+     * @param damage 参数
+     * @param drawable 参数
+     * @param level 级别
+     */
     public void createDamage(int opcode, int damage, int drawable, int level) throws IOException {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -1385,7 +1835,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** DAMAGE's Destroy: the object goes and the client's id is free again. */
+    /**
+     * DAMAGE's Destroy: the object goes and the client's id is free again.
+     *
+     * @param opcode 参数
+     * @param damage 参数
+     */
     public void destroyDamage(int opcode, int damage) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -1398,6 +1853,9 @@ public final class RawXClient implements AutoCloseable {
     /**
      * DAMAGE's Subtract with no repair and no parts: what the client has caught up with is thrown
      * away, and at the bounding levels the next change is the one that gets reported.
+     *
+     * @param opcode 参数
+     * @param damage 参数
      */
     public void subtractDamage(int opcode, int damage) throws IOException {
         byte[] request = new byte[16];
@@ -1408,7 +1866,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** XFixesSetRegion: replaces the rectangles a region is made of. */
+    /**
+     * XFixesSetRegion: replaces the rectangles a region is made of.
+     *
+     * @param opcode 参数
+     * @param region 参数
+     * @param rectangles 参数
+     */
     public void setRegion(int opcode, int region, int[][] rectangles) throws IOException {
         byte[] request = new byte[8 + rectangles.length * 8];
         request[0] = (byte) opcode;
@@ -1424,7 +1888,14 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** XFixesSetWindowShapeRegion: one of a window's three shapes, from a region. */
+    /**
+     * XFixesSetWindowShapeRegion: one of a window's three shapes, from a region.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param kind 参数
+     * @param region 参数
+     */
     public void setWindowShapeRegion(int opcode, int window, int kind, int region)
             throws IOException {
         // dest, destination kind, three bytes of pad, x offset, y offset, region: five units.
@@ -1438,7 +1909,13 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Presses or releases one key, through XTEST. */
+    /**
+     * Presses or releases one key, through XTEST.
+     *
+     * @param opcode 参数
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     public void fakeKey(int opcode, int keycode, boolean pressed) throws IOException {
         byte[] request = new byte[36];
         request[0] = (byte) opcode;                 // XTEST FakeInput
@@ -1452,6 +1929,9 @@ public final class RawXClient implements AutoCloseable {
 
     /**
      * {@code ChangeKeyboardControl}, for the auto-repeat mode: an empty keycode list means every key.
+     *
+     * @param keycode 参数
+     * @param on 参数
      */
     public void setAutoRepeat(int keycode, boolean on) throws IOException {
         byte[] request = new byte[12];
@@ -1462,7 +1942,15 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Reads pixels back from a drawable, as ZPixmap bytes. */
+    /**
+     * Reads pixels back from a drawable, as ZPixmap bytes.
+     *
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     public byte[] getImage(int drawable, int x, int y, int width, int height) throws IOException {
         return getImage(drawable, x, y, width, height, 0xFFFFFFFF);
     }
@@ -1471,6 +1959,13 @@ public final class RawXClient implements AutoCloseable {
      * The same with the plane mask spelled out, which a <em>pixmap</em> needs: a reference server
      * refuses a mask with bits set outside the drawable's depth ({@code BadMatch}), so reading back a
      * one-bit glyph mask asks for plane 0 alone.
+     *
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param planeMask planeMask
      */
     public byte[] getImage(int drawable, int x, int y, int width, int height, int planeMask)
             throws IOException {
@@ -1489,7 +1984,12 @@ public final class RawXClient implements AutoCloseable {
         return readReply();
     }
 
-    /** ChangeWindowAttributes with an event mask, which is how a client says what it wants to hear. */
+    /**
+     * ChangeWindowAttributes with an event mask, which is how a client says what it wants to hear.
+     *
+     * @param window 窗口
+     * @param mask 参数
+     */
     public void selectInput(int window, int mask) throws IOException {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -1500,6 +2000,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
+    /**
+     * 执行映射窗口处理
+     *
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     public void mapWindow(int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -1508,6 +2014,12 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
+    /**
+     * 执行unmap窗口处理
+     *
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     public void unmapWindow(int window) throws IOException {
         byte[] request = new byte[8];
         request[0] = 10;                            // UnmapWindow
@@ -1516,7 +2028,11 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** Makes a window override-redirect, which is what a menu or a tooltip is. */
+    /**
+     * Makes a window override-redirect, which is what a menu or a tooltip is.
+     *
+     * @param window 窗口
+     */
     public void setOverrideRedirect(int window) throws IOException {
         byte[] request = new byte[12];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -1534,6 +2050,8 @@ public final class RawXClient implements AutoCloseable {
      * asks for its atoms, its properties and its geometry *first*: done the other way round, the
      * event being waited for is the one that disappears, and the failure looks like a server that
      * sent nothing.
+     *
+     * @param name 名称
      */
     public int internAtom(String name) throws IOException {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
@@ -1549,7 +2067,14 @@ public final class RawXClient implements AutoCloseable {
         return readInt(readReply(), 8);
     }
 
-    /** ChangeProperty in replace mode, with 32 bit items. */
+    /**
+     * ChangeProperty in replace mode, with 32 bit items.
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @param type 类型
+     * @param atoms 参数
+     */
     public void setAtomListProperty(int window, int property, int type, int... atoms)
             throws IOException {
         byte[] request = new byte[(24 + atoms.length * 4 + 3) & ~3];
@@ -1575,6 +2100,9 @@ public final class RawXClient implements AutoCloseable {
      * the payload on - so an over-long request here passes against this server and is rejected by a
      * real one. That is exactly the kind of difference the probes against a reference server exist to
      * catch, and it caught this.
+     *
+     * @param focus 参数
+     * @param revertTo revertTo
      */
     public void setInputFocus(int focus, int revertTo) throws IOException {
         byte[] request = new byte[12];
@@ -1592,12 +2120,16 @@ public final class RawXClient implements AutoCloseable {
      * <p>Five seconds by default, which is what a test that waits for an event wants. A test that
      * has to prove nothing came, or that drains what a setup produced before reading its own, wants
      * it much shorter - waiting out the default costs a test five seconds an assertion.
+     *
+     * @param millis 参数
      */
     public void readTimeoutMillis(int millis) throws IOException {
         socket.setSoTimeout(millis);
     }
 
-    /** GetInputFocus: the focus window, 0 for None or 1 for PointerRoot. */
+    /**
+     * GetInputFocus: the focus window, 0 for None or 1 for PointerRoot.
+     */
     public int queryInputFocus() throws IOException {
         byte[] request = new byte[4];
         request[0] = 43;                            // GetInputFocus
@@ -1606,7 +2138,14 @@ public final class RawXClient implements AutoCloseable {
         return readInt(readReply(), 8);
     }
 
-    /** ChangeProperty in replace mode, with 8 bit items: how a window title is published. */
+    /**
+     * ChangeProperty in replace mode, with 8 bit items: how a window title is published.
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @param type 类型
+     * @param value 值
+     */
     public void setStringProperty(int window, int property, int type, String value)
             throws IOException {
         byte[] bytes = value.getBytes(java.nio.charset.StandardCharsets.UTF_8);
@@ -1623,7 +2162,14 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
-    /** ChangeProperty in replace mode, with 32 bit items: how an icon is published. */
+    /**
+     * ChangeProperty in replace mode, with 32 bit items: how an icon is published.
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @param type 类型
+     * @param values 值列表
+     */
     public void setCardinalProperty(int window, int property, int type, int... values)
             throws IOException {
         byte[] request = new byte[(24 + values.length * 4 + 3) & ~3];
@@ -1641,11 +2187,18 @@ public final class RawXClient implements AutoCloseable {
         send(request);
     }
 
+    /**
+     * 执行flush处理
+     *
+     * @throws IOException 异常
+     */
     public void flush() throws IOException {
         out.flush();
     }
 
-    /** Reads one event, or returns null when the server sends nothing within the socket's timeout. */
+    /**
+     * Reads one event, or returns null when the server sends nothing within the socket's timeout.
+     */
     public byte[] readEvent() throws IOException {
         byte[] event = new byte[32];
         try {
@@ -1689,6 +2242,8 @@ public final class RawXClient implements AutoCloseable {
      * damaged area and the drawable's geometry after the fixed part. A probe says which types are
      * long (the extension's own event base is what it knows and this reader cannot), and every read
      * after that brings the whole event.
+     *
+     * @param types 参数
      */
     public void longEvents(int... types) {
         for (int type : types) {
@@ -1699,7 +2254,11 @@ public final class RawXClient implements AutoCloseable {
     /** The event types registered as longer than thirty two bytes. */
     private final java.util.Set<Integer> longEventTypes = new java.util.HashSet<>();
 
-    /** Reads an event and keeps reading until it is the wanted one, or the server goes quiet. */
+    /**
+     * Reads an event and keeps reading until it is the wanted one, or the server goes quiet.
+     *
+     * @param type 类型
+     */
     public byte[] readEvent(int type) throws IOException {
         for (byte[] event = readEvent(); event != null; event = readEvent()) {
             if ((event[0] & 0x7F) == type) {
@@ -1757,7 +2316,9 @@ public final class RawXClient implements AutoCloseable {
         return reply;
     }
 
-    /** True once the server has closed the connection, which is how a disconnect shows up here. */
+    /**
+     * True once the server has closed the connection, which is how a disconnect shows up here.
+     */
     public boolean atEndOfStream() throws IOException {
         try {
             return in.read() < 0;
@@ -1766,21 +2327,47 @@ public final class RawXClient implements AutoCloseable {
         }
     }
 
-    /** Writes a CARD32 into a request a caller is building, at a protocol offset. */
+    /**
+     * Writes a CARD32 into a request a caller is building, at a protocol offset.
+     *
+     * @param request 请求
+     * @param offset 偏移量
+     * @param value 值
+     */
     public static void writeIntAt(byte[] request, int offset, int value) {
         writeInt(request, offset, value);
     }
 
-    /** Writes a CARD16 into a request a caller is building, at a protocol offset. */
+    /**
+     * Writes a CARD16 into a request a caller is building, at a protocol offset.
+     *
+     * @param request 请求
+     * @param offset 偏移量
+     * @param value 值
+     */
     public static void writeShortAt(byte[] request, int offset, int value) {
         writeShort(request, offset, value);
     }
 
+    /**
+     * 读取Int
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     public static int readInt(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8)
                 | ((bytes[offset + 2] & 0xFF) << 16) | ((bytes[offset + 3] & 0xFF) << 24);
     }
 
+    /**
+     * 读取Short
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     public static int readShort(byte[] bytes, int offset) {
         return (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8);
     }
@@ -1793,6 +2380,8 @@ public final class RawXClient implements AutoCloseable {
      * to my request" from "this is the answer to an earlier one": a reply left unread desynchronises
      * everything after it, and the symptom is not an error but a *wrong value* - which is how a test
      * that asks for an empty range once came back with the three events of the query before it.
+     *
+     * @param request 请求
      */
     private void send(byte[] request) throws IOException {
         out.write(request);
@@ -1800,7 +2389,9 @@ public final class RawXClient implements AutoCloseable {
         sequence++;
     }
 
-    /** The sequence number of the request whose reply is expected next. */
+    /**
+     * The sequence number of the request whose reply is expected next.
+     */
     private int outstandingSequence() {
         return sequence;
     }
@@ -1813,12 +2404,26 @@ public final class RawXClient implements AutoCloseable {
         return sequence;
     }
 
+    /**
+     * 读取Fully
+     *
+     * @param count 数量
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private byte[] readFully(long count) throws IOException {
         byte[] bytes = new byte[(int) count];
         in.readFully(bytes);
         return bytes;
     }
 
+    /**
+     * 写入Int
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void writeInt(byte[] bytes, int offset, int value) {
         bytes[offset] = (byte) value;
         bytes[offset + 1] = (byte) (value >> 8);
@@ -1830,6 +2435,10 @@ public final class RawXClient implements AutoCloseable {
      * The request length is a card16. Writing only its low byte works for every small request
      * and silently truncates a large one - a property value of more than 1020 bytes, which is
      * exactly the size a chunked clipboard transfer is made of.
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
      */
     private static void writeShort(byte[] bytes, int offset, int value) {
         bytes[offset] = (byte) value;

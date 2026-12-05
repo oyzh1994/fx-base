@@ -33,12 +33,23 @@ public class NLA3 {
 	private HexDump dump;
 	private Configuration configuration;
 
+	/**
+	 * 构造NLA3实例
+	 *
+	 * @param state 状态
+	 * @param transport 参数
+	 */
 	public NLA3(State state, Transport transport) {
 		this.state = state;
 		this.transport = transport;
 		dump = new HexDump();
 	}
 
+	/**
+	 * 启动
+	 *
+	 * @throws IOException 异常
+	 */
 	public void start() throws IOException {
 		if (state.getOptions().getJaasConfiguration() == null) {
 			// configuration = new Configuration() {
@@ -66,6 +77,12 @@ public class NLA3 {
 		}
 	}
 
+	/**
+	 * 发送Negotiate
+	 *
+	 * @throws IOException 异常
+	 * @throws GSSException 异常
+	 */
 	private void sendNegotiate() throws IOException, GSSException {
 		JulLog.info("Sending SPNEGO");
 		if (configuration == null) {
@@ -102,6 +119,14 @@ public class NLA3 {
 		// }
 	}
 
+	/**
+	 * 执行SPNEGO
+	 *
+	 * @param serverPrinc 服务端Princ
+	 * @throws GSSException 异常
+	 * @throws IOException 异常
+	 * @throws UnsupportedEncodingException 异常
+	 */
 	private void doSPNEGO(String serverPrinc) throws GSSException, IOException, UnsupportedEncodingException {
 		DataOutputStream outStream = transport.getOut();
 		DataInputStream inStream = transport.getIn();

@@ -8,6 +8,12 @@ package cn.oyzh.fx.editor.test;
  */
 public class JsonFormatter {
     
+    /**
+     * 删除JSONFormatting
+     *
+     * @param jsonString JSON字符串
+     * @return 结果字符串
+     */
     public static String removeJsonFormatting(String jsonString) {
         if (jsonString == null || jsonString.isEmpty()) {
             return jsonString;

@@ -40,6 +40,12 @@ public final class SyncProbe {
     /** {@code XSyncAlarmNotifyMask}: ask the alarm to send its notification to its creator. */
     private static final int ALARM_NOTIFY = 1;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: SyncProbe <host> <port>");
@@ -203,6 +209,11 @@ public final class SyncProbe {
      *
      * <p>The notification is a real extension event - 32 bytes at {@code firstEvent + 1}, not a
      * generic event - so it is read with the plain event reader and its type byte is printed.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param firstEvent first事件
+     * @param firstError first错误
      */
     private static void alarms(RawXClient client, int opcode, int firstEvent, int firstError)
             throws Exception {
@@ -325,7 +336,13 @@ public final class SyncProbe {
         System.out.println("  ChangeCounter -30 (below it) -> " + readAlarmNotify(client, firstEvent, firstError));
     }
 
-    /** A counter created at a value, which is how an alarm's starting side is set up. */
+    /**
+     * A counter created at a value, which is how an alarm's starting side is set up.
+     *
+     * @param opcode 参数
+     * @param counter 计数器
+     * @param value 值
+     */
     private static byte[] counterRequest(int opcode, int counter, long value) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -337,7 +354,14 @@ public final class SyncProbe {
         return request;
     }
 
-    /** ChangeCounter by a signed amount, which is how a transition is driven. */
+    /**
+     * ChangeCounter by a signed amount, which is how a transition is driven.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param counter 计数器
+     * @param amount 参数
+     */
     private static void sendChange(RawXClient client, int opcode, int counter, long amount)
             throws Exception {
         byte[] request = new byte[16];
@@ -351,7 +375,19 @@ public final class SyncProbe {
         client.flush();
     }
 
-    /** A create (or change) request for an alarm, with every field present. */
+    /**
+     * A create (or change) request for an alarm, with every field present.
+     *
+     * @param minor 参数
+     * @param opcode 参数
+     * @param id 标识
+     * @param counter 计数器
+     * @param valueType 值类型
+     * @param value 值
+     * @param testType test类型
+     * @param delta 参数
+     * @param events 参数
+     */
     private static byte[] alarm(int minor, int opcode, int id, int counter, int valueType,
                                 long value, int testType, long delta, int events) {
         byte[] request = new byte[44];
@@ -371,7 +407,14 @@ public final class SyncProbe {
         return request;
     }
 
-    /** {@code QueryAlarm}: the trigger's own fields, then the alarm's state. */
+    /**
+     * {@code QueryAlarm}: the trigger's own fields, then the alarm's state.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param alarm 参数
+     * @param firstError first错误
+     */
     private static String queryAlarm(RawXClient client, int opcode, int alarm, int firstError) {
         try {
             byte[] request = new byte[8];
@@ -404,6 +447,9 @@ public final class SyncProbe {
      *
      * <p>Reading it is not optional: an error left on the stream is read as the *next* reply and
      * shifts every value after it, which is a wrong measurement that looks like a server bug.
+     *
+     * @param client 客户端
+     * @param firstError first错误
      */
     private static String readRefusal(RawXClient client, int firstError) throws Exception {
         client.readTimeoutMillis(600);
@@ -422,12 +468,21 @@ public final class SyncProbe {
      * An error named the way a client reads it: a core error by its own code, and an extension error
      * by its offset from the extension's base - because the base is what the server assigns, and
      * printing "135" against "35" for the same BadAlarm is a difference that is not one.
+     *
+     * @param code 代码
+     * @param firstError first错误
      */
     private static String errorText(int code, int firstError) {
         return code >= firstError ? "extension error +" + (code - firstError) : "core error " + code;
     }
 
-    /** The next event if it is an alarm notification, and what it carried; "none" when it is not. */
+    /**
+     * The next event if it is an alarm notification, and what it carried; "none" when it is not.
+     *
+     * @param client 客户端
+     * @param firstEvent first事件
+     * @param firstError first错误
+     */
     private static String readAlarmNotify(RawXClient client, int firstEvent, int firstError)
             throws Exception {
         client.readTimeoutMillis(600);
@@ -451,11 +506,26 @@ public final class SyncProbe {
                 + " state=" + (event[28] & 0xFF);
     }
 
+    /**
+     * 获取int64
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long int64(byte[] bytes, int offset) {
         return (RawXClient.readInt(bytes, offset) & 0xFFFFFFFFL)
                 | ((long) RawXClient.readInt(bytes, offset + 4) << 32);
     }
 
+    /**
+     * 获取Priority
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 获取到的Priority
+     * @throws Exception 异常
+     */
     private static String getPriority(RawXClient client, int opcode) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -466,6 +536,15 @@ public final class SyncProbe {
         return String.valueOf(RawXClient.readInt(client.readReply(), 8));
     }
 
+    /**
+     * 查询Fence
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param fence 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String queryFence(RawXClient client, int opcode, int fence) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -476,6 +555,15 @@ public final class SyncProbe {
         return client.readReply()[8] == 0 ? "triggered=no" : "triggered=yes";
     }
 
+    /**
+     * 查询计数器
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param counter 计数器
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String queryCounter(RawXClient client, int opcode, int counter) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -489,6 +577,9 @@ public final class SyncProbe {
         return String.valueOf(low | (high << 32));
     }
 
+    /**
+     * 构造SyncProbe实例
+     */
     private SyncProbe() {
     }
 }

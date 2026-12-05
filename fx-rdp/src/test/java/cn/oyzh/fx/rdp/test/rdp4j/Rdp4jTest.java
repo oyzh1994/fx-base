@@ -15,6 +15,11 @@ import javafx.stage.Stage;
  */
 public class Rdp4jTest extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     static void main(String[] args) {
         launch(args);
     }
@@ -40,6 +45,11 @@ public class Rdp4jTest extends FXApplication {
 //                1080, 32, true, false, false);
 //    }
 
+    /**
+     * 执行test2处理
+     *
+     * @param primaryStage primary阶段
+     */
     private void test2(Stage primaryStage) {
         RdpView view = new RdpView();
         view.setFlexWidth("100%");
@@ -66,6 +76,11 @@ public class Rdp4jTest extends FXApplication {
     }
 
     public static class Rdp4jStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         static void main(String[] args) {
             Rdp4jTest.main(args);
         }

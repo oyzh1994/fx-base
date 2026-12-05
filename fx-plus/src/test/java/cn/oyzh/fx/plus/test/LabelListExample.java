@@ -40,6 +40,11 @@ public class LabelListExample extends Application
         window.show ();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String [] args)
     {
         launch (args);

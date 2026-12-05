@@ -15,6 +15,11 @@ import java.security.cert.Certificate;
 public class SocketIO implements IO {
 	private Socket socket;
 
+	/**
+	 * 构造SocketIO实例
+	 *
+	 * @param socket 参数
+	 */
 	public SocketIO(Socket socket) {
 		this.socket = socket;
 	}
@@ -53,6 +58,13 @@ public class SocketIO implements IO {
 		return new byte[0];
 	}
 
+	/**
+	 * 从Socket获取Pk
+	 *
+	 * @param socket 参数
+	 * @return 获取到的Pk
+	 * @throws SSLPeerUnverifiedException 异常
+	 */
 	public static byte[] getPkFromSocket(SSLSocket socket) throws SSLPeerUnverifiedException {
 		SSLSession sesh = socket.getSession();
 		Certificate[] certificates = sesh.getPeerCertificates();

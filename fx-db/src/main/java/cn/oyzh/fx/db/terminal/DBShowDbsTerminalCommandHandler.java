@@ -4,7 +4,7 @@ package cn.oyzh.fx.db.terminal;
  * 显示数据库命令处理器
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public class DBShowDbsTerminalCommandHandler extends DBShowDatabasesTerminalCommandHandler {
 

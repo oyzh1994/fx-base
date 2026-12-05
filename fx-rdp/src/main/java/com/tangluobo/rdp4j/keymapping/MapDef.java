@@ -121,14 +121,30 @@ public class MapDef {
 		}
 	}
 
+	/**
+	 * 判断是否appliesTo
+	 *
+	 * @param c 参数
+	 * @return 是否满足条件
+	 */
 	public boolean appliesTo(char c) {
 		return ((characterDef) && (this.keyChar == c) && !(capslockDown));
 	}
 
+	/**
+	 * 获取键字符
+	 *
+	 * @return 获取到的键字符
+	 */
 	public char getKeyChar() {
 		return keyChar;
 	}
 
+	/**
+	 * 获取键代码
+	 *
+	 * @return 获取到的键代码
+	 */
 	public int getKeyCode() {
 		return keyCode;
 	}

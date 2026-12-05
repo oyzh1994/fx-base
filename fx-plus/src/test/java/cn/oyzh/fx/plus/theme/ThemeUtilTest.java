@@ -6,6 +6,9 @@ import static org.junit.Assert.assertSame;
 
 public class ThemeUtilTest {
 
+    /**
+     * 执行getsInverseThemeForAllPairedThemes处理
+     */
     @Test
     public void getsInverseThemeForAllPairedThemes() {
         assertInverse(Themes.PRIMER_LIGHT, Themes.PRIMER_DARK);
@@ -30,6 +33,9 @@ public class ThemeUtilTest {
         assertInverse(Themes.GITHUB_LIGHT_TRITANOPIA, Themes.GITHUB_DARK_TRITANOPIA);
     }
 
+    /**
+     * 将fallsBack转换为PrimerForUnpairedThemes
+     */
     @Test
     public void fallsBackToPrimerForUnpairedThemes() {
         assertSame(Themes.PRIMER_LIGHT, ThemeUtil.getInverseTheme(Themes.DRACULA));
@@ -37,6 +43,12 @@ public class ThemeUtilTest {
         assertSame(expected, ThemeUtil.getInverseTheme(Themes.AUTUMN));
     }
 
+    /**
+     * 断言Inverse
+     *
+     * @param light 参数
+     * @param dark 参数
+     */
     private static void assertInverse(ThemeStyle light, ThemeStyle dark) {
         assertSame(dark, ThemeUtil.getInverseTheme(light));
         assertSame(light, ThemeUtil.getInverseTheme(dark));

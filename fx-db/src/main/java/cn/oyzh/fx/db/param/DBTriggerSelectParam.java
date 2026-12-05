@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * <p>各数据库统一使用此参数查询触发器列表，库名称与模式名称同时保留，由各数据库按需取用。
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBTriggerSelectParam extends DBScopeBase {
 
@@ -30,6 +30,8 @@ public class DBTriggerSelectParam extends DBScopeBase {
      * 构造触发器查询参数
      *
      * @param triggerName 触发器名称，为空表示查询全部
+     * @param dbName 数据库名称
+     * @param schema 参数
      */
     public DBTriggerSelectParam(String dbName, String schema, String triggerName) {
         super(dbName, schema);

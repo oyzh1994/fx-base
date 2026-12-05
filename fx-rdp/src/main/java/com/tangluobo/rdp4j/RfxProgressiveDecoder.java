@@ -69,6 +69,13 @@ final class RfxProgressiveDecoder {
 
     private final Map<Long, ProgressiveTileState> tileStates = new HashMap<>();
 
+    /**
+     * 解码
+     *
+     * @param data 数据
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     List<Region> decode(byte[] data) throws RdesktopException {
         if (data == null || data.length < 6) {
             throw new RdesktopException("RFX Progressive数据过短");
@@ -108,6 +115,14 @@ final class RfxProgressiveDecoder {
         return regions;
     }
 
+    /**
+     * 解析Sync
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private static void parseSync(byte[] data, int offset, int length) throws RdesktopException {
         require(data, offset, Math.min(length, 6), "RFX同步块");
         if (length < 6 || u32(data, offset) != 0xCACCACCAL) {
@@ -115,6 +130,14 @@ final class RfxProgressiveDecoder {
         }
     }
 
+    /**
+     * 解析上下文
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @throws RdesktopException 异常
+     */
     private static void parseContext(byte[] data, int offset, int length) throws RdesktopException {
         require(data, offset, Math.min(length, 4), "RFX上下文块");
         if (length < 4) {
@@ -128,6 +151,15 @@ final class RfxProgressiveDecoder {
         // DWT extrapolation is selected by the region flag and is supported.
     }
 
+    /**
+     * 解析Region
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private Region parseRegion(byte[] data, int offset, int length) throws RdesktopException {
         if (length < 12) {
             throw new RdesktopException("RFX区域头过短");
@@ -211,6 +243,17 @@ final class RfxProgressiveDecoder {
         return new Region(rectangles, tiles);
     }
 
+    /**
+     * 解码SimpleTile
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param quants 参数
+     * @param extrapolate 参数
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private Tile decodeSimpleTile(byte[] data, int offset, int length, int[][] quants,
             boolean extrapolate)
             throws RdesktopException {
@@ -247,6 +290,18 @@ final class RfxProgressiveDecoder {
                 y, cb, cr, extrapolate);
     }
 
+    /**
+     * 解码FirstTile
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param quants 参数
+     * @param progressiveQuants progressiveQuants
+     * @param extrapolate 参数
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private Tile decodeFirstTile(byte[] data, int offset, int length, int[][] quants,
             ProgressiveQuant[] progressiveQuants, boolean extrapolate) throws RdesktopException {
         if (length < 17) {
@@ -278,6 +333,25 @@ final class RfxProgressiveDecoder {
                 progressive.y, progressive.cb, progressive.cr, y, cb, cr, extrapolate);
     }
 
+    /**
+     * 解码InitialTile
+     *
+     * @param tileXIndex tileX索引
+     * @param tileYIndex tileY索引
+     * @param flags 参数
+     * @param qY qY
+     * @param qCb qCb
+     * @param qCr qCr
+     * @param progressiveY progressiveY
+     * @param progressiveCb progressiveCb
+     * @param progressiveCr progressiveCr
+     * @param encodedY encodedY
+     * @param encodedCb encodedCb
+     * @param encodedCr encodedCr
+     * @param extrapolate 参数
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private Tile decodeInitialTile(int tileXIndex, int tileYIndex, int flags,
             int[] qY, int[] qCb, int[] qCr, int[] progressiveY, int[] progressiveCb,
             int[] progressiveCr, short[] encodedY, short[] encodedCb, short[] encodedCr,
@@ -310,6 +384,15 @@ final class RfxProgressiveDecoder {
         return renderTile(tileXIndex, tileYIndex, state);
     }
 
+    /**
+     * 解码InitialComponent
+     *
+     * @param encoded 参数
+     * @param quantization 参数
+     * @param progressiveQuantization progressiveQuantization
+     * @param extrapolate 参数
+     * @return 结果集合
+     */
     private static short[] decodeInitialComponent(short[] encoded, int[] quantization,
             int[] progressiveQuantization, boolean extrapolate) {
         short[] coefficients = encoded.clone();
@@ -325,6 +408,18 @@ final class RfxProgressiveDecoder {
         return coefficients;
     }
 
+    /**
+     * 解码UpgradeTile
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param quants 参数
+     * @param progressiveQuants progressiveQuants
+     * @param extrapolate 参数
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private Tile decodeUpgradeTile(byte[] data, int offset, int length, int[][] quants,
             ProgressiveQuant[] progressiveQuants, boolean extrapolate) throws RdesktopException {
         if (length < 20) {
@@ -371,6 +466,22 @@ final class RfxProgressiveDecoder {
         return renderTile(tileXIndex, tileYIndex, state);
     }
 
+    /**
+     * 执行upgradeComponent处理
+     *
+     * @param current 当前
+     * @param sign 参数
+     * @param oldBitPosition 旧Bit位置
+     * @param quantization 参数
+     * @param progressiveQuantization progressiveQuantization
+     * @param data 数据
+     * @param srlOffset srl偏移量
+     * @param srlLength srl长度
+     * @param rawOffset raw偏移量
+     * @param rawLength raw长度
+     * @param extrapolate 参数
+     * @throws RdesktopException 异常
+     */
     private static void upgradeComponent(short[] current, short[] sign, int[] oldBitPosition,
             int[] quantization, int[] progressiveQuantization, byte[] data,
             int srlOffset, int srlLength, int rawOffset, int rawLength, boolean extrapolate)
@@ -410,6 +521,14 @@ final class RfxProgressiveDecoder {
         System.arraycopy(newBitPosition, 0, oldBitPosition, 0, newBitPosition.length);
     }
 
+    /**
+     * 获取renderTile
+     *
+     * @param tileXIndex tileX索引
+     * @param tileYIndex tileY索引
+     * @param state 状态
+     * @return 处理结果
+     */
     private static Tile renderTile(int tileXIndex, int tileYIndex, ProgressiveTileState state) {
         short[] y = state.currentY.clone();
         short[] cb = state.currentCb.clone();
@@ -427,22 +546,50 @@ final class RfxProgressiveDecoder {
         return new Tile(tileXIndex * TILE_SIZE, tileYIndex * TILE_SIZE, yCbCrToArgb(y, cb, cr));
     }
 
+    /**
+     * 添加Coefficients
+     *
+     * @param difference 参数
+     * @param previous 前一个
+     */
     private static void addCoefficients(short[] difference, short[] previous) {
         for (int i = 0; i < difference.length; i++) {
             difference[i] = (short) (difference[i] + previous[i]);
         }
     }
 
+    /**
+     * 添加Quantization
+     *
+     * @param first 参数
+     * @param second 参数
+     * @return 结果集合
+     */
     private static int[] addQuantization(int[] first, int[] second) {
         int[] result = new int[10];
         for (int i = 0; i < result.length; i++) result[i] = first[i] + second[i];
         return result;
     }
 
+    /**
+     * 获取tile键
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private static long tileKey(int x, int y) {
         return ((long) y << 32) | (x & 0xFFFFFFFFL);
     }
 
+    /**
+     * 获取progressiveQuant位置
+     *
+     * @param quants 参数
+     * @param index 索引
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private static ProgressiveQuant progressiveQuantAt(ProgressiveQuant[] quants, int index)
             throws RdesktopException {
         if (index == 0xFF) return ProgressiveQuant.FULL;
@@ -452,6 +599,14 @@ final class RfxProgressiveDecoder {
         return quants[index];
     }
 
+    /**
+     * 获取quant位置
+     *
+     * @param quants 参数
+     * @param index 索引
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     private static int[] quantAt(int[][] quants, int index) throws RdesktopException {
         if (index < 0 || index >= quants.length || quants[index] == null) {
             throw new RdesktopException("RFX图块引用了不存在的量化表: " + index);
@@ -459,6 +614,13 @@ final class RfxProgressiveDecoder {
         return quants[index];
     }
 
+    /**
+     * 获取unpackQuantization
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 结果集合
+     */
     private static int[] unpackQuantization(byte[] data, int offset) {
         return new int[] {
                 data[offset] & 0x0F,
@@ -474,6 +636,14 @@ final class RfxProgressiveDecoder {
         };
     }
 
+    /**
+     * 解码Rlgr1
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     */
     private static short[] decodeRlgr1(byte[] data, int offset, int length) {
         short[] output = new short[COEFFICIENT_COUNT];
         BitReader reader = new BitReader(data, offset, length);
@@ -532,12 +702,28 @@ final class RfxProgressiveDecoder {
         return output;
     }
 
+    /**
+     * 执行differentialDecode处理
+     *
+     * @param coefficients 参数
+     * @param offset 偏移量
+     * @param count 数量
+     */
     private static void differentialDecode(short[] coefficients, int offset, int count) {
         for (int i = offset + 1; i < offset + count; i++) {
             coefficients[i] = (short) (coefficients[i] + coefficients[i - 1]);
         }
     }
 
+    /**
+     * 执行dequantize处理
+     *
+     * @param coefficients 参数
+     * @param quantization 参数
+     * @param subbands 参数
+     * @param from 参数
+     * @param to 参数
+     */
     private static void dequantize(short[] coefficients, int[] quantization,
             Subband[] subbands, int from, int to) {
         for (int subbandIndex = from; subbandIndex < to; subbandIndex++) {
@@ -551,12 +737,27 @@ final class RfxProgressiveDecoder {
         }
     }
 
+    /**
+     * 执行inverseDwtExtrapolate处理
+     *
+     * @param coefficients 参数
+     * @param temporary 参数
+     */
     private static void inverseDwtExtrapolate(short[] coefficients, short[] temporary) {
         inverseDwtExtrapolateLevel(coefficients, temporary, 3807, 9, 8);
         inverseDwtExtrapolateLevel(coefficients, temporary, 3007, 17, 16);
         inverseDwtExtrapolateLevel(coefficients, temporary, 0, 33, 31);
     }
 
+    /**
+     * 执行inverseDwtExtrapolate级别处理
+     *
+     * @param values 值列表
+     * @param temporary 参数
+     * @param offset 偏移量
+     * @param lowSize low大小
+     * @param highSize high大小
+     */
     private static void inverseDwtExtrapolateLevel(short[] values, short[] temporary,
             int offset, int lowSize, int highSize) {
         int outputSize = lowSize + highSize;
@@ -597,6 +798,13 @@ final class RfxProgressiveDecoder {
         }
     }
 
+    /**
+     * 执行inverseDwtExtrapolate1d处理
+     *
+     * @param output 输出
+     * @param low 参数
+     * @param high 参数
+     */
     private static void inverseDwtExtrapolate1d(short[] output, short[] low, short[] high) {
         int lowSize = low.length;
         int highSize = high.length;
@@ -643,16 +851,36 @@ final class RfxProgressiveDecoder {
         }
     }
 
+    /**
+     * 获取saturate16
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int saturate16(int value) {
         return Math.max(Short.MIN_VALUE, Math.min(Short.MAX_VALUE, value));
     }
 
+    /**
+     * 执行inverseDwt处理
+     *
+     * @param coefficients 参数
+     * @param temporary 参数
+     */
     private static void inverseDwt(short[] coefficients, short[] temporary) {
         inverseDwtLevel(coefficients, temporary, 3840, 8);
         inverseDwtLevel(coefficients, temporary, 3072, 16);
         inverseDwtLevel(coefficients, temporary, 0, 32);
     }
 
+    /**
+     * 执行inverseDwt级别处理
+     *
+     * @param values 值列表
+     * @param temporary 参数
+     * @param offset 偏移量
+     * @param n 参数
+     */
     private static void inverseDwtLevel(short[] values, short[] temporary, int offset, int n) {
         int doubled = n * 2;
         int area = n * n;
@@ -688,6 +916,14 @@ final class RfxProgressiveDecoder {
         }
     }
 
+    /**
+     * 执行inverseDwt1d处理
+     *
+     * @param output 输出
+     * @param low 参数
+     * @param high 参数
+     * @param n 参数
+     */
     private static void inverseDwt1d(short[] output, short[] low, short[] high, int n) {
         output[0] = (short) (low[0] - ((high[0] + high[0] + 1) >> 1));
         for (int i = 1; i < n; i++) {
@@ -700,6 +936,14 @@ final class RfxProgressiveDecoder {
         output[n * 2 - 1] = (short) ((high[n - 1] << 1) + output[(n - 1) * 2]);
     }
 
+    /**
+     * 将yCbCr转换为Argb
+     *
+     * @param y 参数
+     * @param cb 参数
+     * @param cr 参数
+     * @return 结果集合
+     */
     private static int[] yCbCrToArgb(short[] y, short[] cb, short[] cr) {
         int[] output = new int[COEFFICIENT_COUNT];
         for (int i = 0; i < output.length; i++) {
@@ -712,10 +956,24 @@ final class RfxProgressiveDecoder {
         return output;
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int clamp(long value) {
         return value < 0 ? 0 : value > 255 ? 255 : (int) value;
     }
 
+    /**
+     * 获取checked长度
+     *
+     * @param value 值
+     * @param field 字段
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private static int checkedLength(long value, String field) throws RdesktopException {
         if (value > Integer.MAX_VALUE) {
             throw new RdesktopException(field + "长度过大: " + value);
@@ -723,10 +981,24 @@ final class RfxProgressiveDecoder {
         return (int) value;
     }
 
+    /**
+     * 获取u16
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int u16(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取u32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long u32(byte[] data, int offset) {
         return (data[offset] & 0xFFL)
                 | ((data[offset + 1] & 0xFFL) << 8)
@@ -734,12 +1006,31 @@ final class RfxProgressiveDecoder {
                 | ((data[offset + 3] & 0xFFL) << 24);
     }
 
+    /**
+     * 校验
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param field 字段
+     * @throws RdesktopException 异常
+     */
     private static void require(byte[] data, int offset, int length, String field) throws RdesktopException {
         if (offset < 0 || length < 0 || offset > data.length - length) {
             throw new RdesktopException(field + "数据不完整");
         }
     }
 
+    /**
+     * 校验Within
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param end 参数
+     * @param field 字段
+     * @throws RdesktopException 异常
+     */
     private static void requireWithin(byte[] data, int offset, int length, int end, String field)
             throws RdesktopException {
         require(data, offset, length, field);
@@ -752,15 +1043,31 @@ final class RfxProgressiveDecoder {
         private final List<Rectangle> rectangles;
         private final List<Tile> tiles;
 
+        /**
+         * 构造Region实例
+         *
+         * @param rectangles 参数
+         * @param tiles 参数
+         */
         Region(List<Rectangle> rectangles, List<Tile> tiles) {
             this.rectangles = Collections.unmodifiableList(new ArrayList<>(rectangles));
             this.tiles = Collections.unmodifiableList(new ArrayList<>(tiles));
         }
 
+        /**
+         * 获取rectangles
+         *
+         * @return 结果集合
+         */
         List<Rectangle> rectangles() {
             return rectangles;
         }
 
+        /**
+         * 获取tiles
+         *
+         * @return 结果集合
+         */
         List<Tile> tiles() {
             return tiles;
         }
@@ -772,6 +1079,14 @@ final class RfxProgressiveDecoder {
         final int width;
         final int height;
 
+        /**
+         * 构造Rectangle实例
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param width 宽度
+         * @param height 高度
+         */
         Rectangle(int x, int y, int width, int height) {
             this.x = x;
             this.y = y;
@@ -785,6 +1100,13 @@ final class RfxProgressiveDecoder {
         final int y;
         final int[] argb;
 
+        /**
+         * 构造Tile实例
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param argb 参数
+         */
         Tile(int x, int y, int[] argb) {
             this.x = x;
             this.y = y;
@@ -797,6 +1119,13 @@ final class RfxProgressiveDecoder {
         final int length;
         final int quantIndex;
 
+        /**
+         * 构造Subband实例
+         *
+         * @param offset 偏移量
+         * @param length 长度
+         * @param quantIndex quant索引
+         */
         Subband(int offset, int length, int quantIndex) {
             this.offset = offset;
             this.length = length;
@@ -812,6 +1141,13 @@ final class RfxProgressiveDecoder {
         final int[] cb;
         final int[] cr;
 
+        /**
+         * 构造ProgressiveQuant实例
+         *
+         * @param y 参数
+         * @param cb 参数
+         * @param cr 参数
+         */
         ProgressiveQuant(int[] y, int[] cb, int[] cr) {
             this.y = y;
             this.cb = cb;
@@ -831,6 +1167,20 @@ final class RfxProgressiveDecoder {
         final int[] bitPositionCr;
         final boolean extrapolate;
 
+        /**
+         * 构造ProgressiveTileState实例
+         *
+         * @param currentY 当前Y
+         * @param currentCb 当前Cb
+         * @param currentCr 当前Cr
+         * @param signY signY
+         * @param signCb signCb
+         * @param signCr signCr
+         * @param bitPositionY bit位置Y
+         * @param bitPositionCb bit位置Cb
+         * @param bitPositionCr bit位置Cr
+         * @param extrapolate 参数
+         */
         ProgressiveTileState(short[] currentY, short[] currentCb, short[] currentCr,
                 short[] signY, short[] signCb, short[] signCr,
                 int[] bitPositionY, int[] bitPositionCb, int[] bitPositionCr,
@@ -854,10 +1204,22 @@ final class RfxProgressiveDecoder {
         private int zeroes;
         private boolean unaryMode;
 
+        /**
+         * 构造SrlState实例
+         *
+         * @param reader 读取器
+         */
         SrlState(UpgradeBitReader reader) {
             this.reader = reader;
         }
 
+        /**
+         * 读取
+         *
+         * @param bitCount bit数量
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         int read(int bitCount) throws RdesktopException {
             if (zeroes > 0) {
                 zeroes--;
@@ -899,6 +1261,14 @@ final class RfxProgressiveDecoder {
         private final String streamName;
         private int bitPosition;
 
+        /**
+         * 构造UpgradeBitReader实例
+         *
+         * @param data 数据
+         * @param offset 偏移量
+         * @param length 长度
+         * @param streamName 流名称
+         */
         UpgradeBitReader(byte[] data, int offset, int length, String streamName) {
             this.data = data;
             this.bitPosition = offset * 8;
@@ -906,6 +1276,12 @@ final class RfxProgressiveDecoder {
             this.streamName = streamName;
         }
 
+        /**
+         * 读取Bit
+         *
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         int readBit() throws RdesktopException {
             if (bitPosition >= endBit) {
                 throw new RdesktopException("RFX " + streamName + "位流数据不足");
@@ -915,6 +1291,13 @@ final class RfxProgressiveDecoder {
             return value;
         }
 
+        /**
+         * 读取Bits
+         *
+         * @param count 数量
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         int readBits(int count) throws RdesktopException {
             if (count < 0 || count > endBit - bitPosition) {
                 throw new RdesktopException("RFX " + streamName + "位流数据不足");
@@ -930,16 +1313,33 @@ final class RfxProgressiveDecoder {
         private final int endBit;
         private int bitPosition;
 
+        /**
+         * 构造BitReader实例
+         *
+         * @param data 数据
+         * @param offset 偏移量
+         * @param length 长度
+         */
         BitReader(byte[] data, int offset, int length) {
             this.data = data;
             this.bitPosition = offset * 8;
             this.endBit = (offset + length) * 8;
         }
 
+        /**
+         * 获取remaining
+         *
+         * @return 处理结果
+         */
         int remaining() {
             return endBit - bitPosition;
         }
 
+        /**
+         * 读取Bit
+         *
+         * @return 处理结果
+         */
         int readBit() {
             if (bitPosition >= endBit) return 0;
             int value = (data[bitPosition >>> 3] >>> (7 - (bitPosition & 7))) & 1;
@@ -947,6 +1347,12 @@ final class RfxProgressiveDecoder {
             return value;
         }
 
+        /**
+         * 读取Bits
+         *
+         * @param count 数量
+         * @return 处理结果
+         */
         int readBits(int count) {
             int value = 0;
             for (int i = 0; i < count; i++) {
@@ -955,6 +1361,11 @@ final class RfxProgressiveDecoder {
             return value;
         }
 
+        /**
+         * 统计LeadingZeros
+         *
+         * @return 处理结果
+         */
         int countLeadingZeros() {
             int count = 0;
             while (remaining() > 0) {
@@ -964,6 +1375,11 @@ final class RfxProgressiveDecoder {
             return count;
         }
 
+        /**
+         * 统计LeadingOnes
+         *
+         * @return 处理结果
+         */
         int countLeadingOnes() {
             int count = 0;
             while (remaining() > 0) {

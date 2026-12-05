@@ -56,6 +56,12 @@ class AuthenticationTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @param directory 目录
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer(@TempDir Path directory) throws IOException {
         File authFile = directory.resolve("Xauthority").toFile();
@@ -65,6 +71,9 @@ class AuthenticationTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -72,17 +81,32 @@ class AuthenticationTest {
         }
     }
 
+    /**
+     * 执行客户端ThatOffersNothingIsRefusedWhenAccess控件IsOn处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatOffersNothingIsRefusedWhenAccessControlIsOn() throws IOException {
         assertEquals("", handshake(null, null),
                 "a handshake with no credentials must not be answered with a setup reply");
     }
 
+    /**
+     * 执行MatchingCookieIsAccepted处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theMatchingCookieIsAccepted() throws IOException {
         assertEquals("setup", handshake("MIT-MAGIC-COOKIE-1", COOKIE));
     }
 
+    /**
+     * 执行WrongCookieIsRefused处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aWrongCookieIsRefused() throws IOException {
         byte[] wrong = COOKIE.clone();
@@ -90,11 +114,21 @@ class AuthenticationTest {
         assertEquals("", handshake("MIT-MAGIC-COOKIE-1", wrong));
     }
 
+    /**
+     * 执行UnknownAuthorizationProtocolIsRefused处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void anUnknownAuthorizationProtocolIsRefused() throws IOException {
         assertEquals("", handshake("XDM-AUTHORIZATION-1", COOKIE));
     }
 
+    /**
+     * 执行EmptyCookieIsNotSameAsOfferingNone处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void anEmptyCookieIsNotTheSameAsOfferingNone() throws IOException {
         // A client with an Xauthority entry that happens to be empty offers the protocol with no
@@ -102,6 +136,11 @@ class AuthenticationTest {
         assertEquals("", handshake("MIT-MAGIC-COOKIE-1", new byte[0]));
     }
 
+    /**
+     * 执行服务端WithoutAccess控件Accepts客户端ThatOffersNothing处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aServerWithoutAccessControlAcceptsAClientThatOffersNothing() throws IOException {
         // The other half of the rule, and the path every other test takes: with --no-auth (the
@@ -116,6 +155,11 @@ class AuthenticationTest {
         }
     }
 
+    /**
+     * 执行XserverCookie值AuthenticatesX11Setup处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theXserverCookieValueAuthenticatesX11Setup() throws IOException {
         XServer cookieServer = new XServer(ServerOptions.parse(new String[]{
@@ -137,11 +181,23 @@ class AuthenticationTest {
     /**
      * Sends a connection setup and returns {@code "setup"} when the server answered one, or
      * {@code ""} when it refused - which is the whole answer these tests need.
+     *
+     * @param authName auth名称
+     * @param authData auth数据
      */
     private static String handshake(String authName, byte[] authData) throws IOException {
         return handshakeAt(DISPLAY, authName, authData);
     }
 
+    /**
+     * 获取handshake位置
+     *
+     * @param display 参数
+     * @param authName auth名称
+     * @param authData auth数据
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String handshakeAt(int display, String authName, byte[] authData)
             throws IOException {
         try (Socket socket = new Socket()) {
@@ -191,10 +247,22 @@ class AuthenticationTest {
         }
     }
 
+    /**
+     * 获取pad4
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int pad4(int value) {
         return (value + 3) & ~3;
     }
 
+    /**
+     * 获取hex
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String hex(byte[] bytes) {
         return java.util.HexFormat.of().formatHex(bytes);
     }
@@ -202,6 +270,10 @@ class AuthenticationTest {
     /**
      * Writes one {@code .Xauthority} entry, in the format Xlib reads: five counted fields, the
      * display number as a decimal string.
+     *
+     * @param file 文件
+     * @param display 参数
+     * @param cookie 参数
      */
     private static void writeAuthority(File file, int display, byte[] cookie) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();

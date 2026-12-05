@@ -30,6 +30,13 @@ public class NTLMAuthenticate implements com.tangluobo.rdp4j.layers.nla.PacketPa
 	private byte[] responseKeyNT;
 	private byte[] responseKeyLM;
 
+	/**
+	 * 构造NTLMAuthenticate实例
+	 *
+	 * @param state 状态
+	 * @throws IOException 异常
+	 * @throws RdesktopCryptoException 异常
+	 */
 	public NTLMAuthenticate(com.tangluobo.rdp4j.layers.nla.NTLMState state) throws IOException, RdesktopCryptoException {
 		this.state = state;
 		/*
@@ -346,6 +353,11 @@ public class NTLMAuthenticate implements com.tangluobo.rdp4j.layers.nla.PacketPa
 		return packet;
 	}
 
+	/**
+	 * 设置MIC
+	 *
+	 * @param mic 参数
+	 */
 	public void setMIC(byte[] mic) {
 		this.mic = mic;
 	}

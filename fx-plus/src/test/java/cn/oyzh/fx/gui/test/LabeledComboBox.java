@@ -32,12 +32,20 @@ public class LabeledComboBox extends VBox {
     private Label label;
     private static final int LABEL_START_X = 8;
 
+    /**
+     * 构造LabeledComboBox实例
+     *
+     * @param key 键
+     */
     public LabeledComboBox(String key) {
         super();
         this.key = key;
         initView();
     }
 
+    /**
+     * 初始化视图
+     */
     private void initView() {
         //创建视图
         comboBox = new ComboBox<>();
@@ -64,64 +72,127 @@ public class LabeledComboBox extends VBox {
         });
     }
 
+    /**
+     * 设置宽度
+     *
+     * @param width 宽度
+     */
     public void setWidth(double width) {
         super.setWidth(width);
         this.comboBox.setPrefWidth(width);
     }
 
+    /**
+     * 设置高度
+     *
+     * @param height 高度
+     */
     public void setHeight(double height) {
         super.setHeight(height);
         this.comboBox.setPrefHeight(height);
     }
 
+    /**
+     * 设置Items
+     *
+     * @param items 参数
+     */
     public void setItems(List<String> items) {
         this.comboBox.setItems(FXCollections.observableArrayList(items));
     }
 
+    /**
+     * 设置SelectedItem
+     *
+     * @param item 参数
+     */
     public void setSelectedItem(String item) {
         this.comboBox.getSelectionModel().select(item);
     }
 
+    /**
+     * 设置键
+     *
+     * @param key 键
+     */
     public void setKey(String key) {
         this.key = key;
         this.label.setText(key);
     }
 
+    /**
+     * 设置Border宽度
+     *
+     * @param borderWidth border宽度
+     */
     public void setBorderWidth(double borderWidth) {
         this.borderWidth = borderWidth;
         updateComboBoxStyle();
     }
 
+    /**
+     * 设置BorderRadius
+     *
+     * @param borderRadius borderRadius
+     */
     public void setBorderRadius(double borderRadius) {
         this.borderRadius = borderRadius;
         updateComboBoxStyle();
     }
 
+    /**
+     * 设置Border颜色
+     *
+     * @param borderColor border颜色
+     */
     public void setBorderColor(String borderColor) {
         this.borderColor = borderColor;
         updateComboBoxStyle();
     }
 
+    /**
+     * 设置Background颜色
+     *
+     * @param backgroundColor background颜色
+     */
     public void setBackgroundColor(String backgroundColor) {
         this.backgroundColor = backgroundColor;
         updateComboBoxStyle();
     }
 
+    /**
+     * 设置文本大小
+     *
+     * @param textSize 文本大小
+     */
     public void setTextSize(int textSize) {
         this.textSize = textSize;
         updateLabelStyle();
     }
 
+    /**
+     * 设置文本颜色
+     *
+     * @param textColor 文本颜色
+     */
     public void setTextColor(String textColor) {
         this.textColor = textColor;
         updateLabelStyle();
     }
 
+    /**
+     * 设置文本Padding
+     *
+     * @param textPadding 文本Padding
+     */
     public void setTextPadding(String textPadding) {
         this.textPadding = textPadding;
         updateLabelStyle();
     }
 
+    /**
+     * 更新LabelStyle
+     */
     private void updateLabelStyle() {
         label.setStyle(
                 "-fx-text-fill : " + textColor + ";\n" +
@@ -130,6 +201,9 @@ public class LabeledComboBox extends VBox {
         label.setFont(new Font(textSize));
     }
 
+    /**
+     * 更新ComboBoxStyle
+     */
     private void updateComboBoxStyle() {
         comboBox.setStyle(
                 "-fx-background-color : " + backgroundColor + ";\n" +
@@ -138,6 +212,9 @@ public class LabeledComboBox extends VBox {
                         "-fx-border-width     : " + borderWidth + ";\n");
     }
 
+    /**
+     * 更新视图
+     */
     public void update_view() {
         FXUtil.runLater(() -> {
             //计算文字宽高
@@ -151,6 +228,13 @@ public class LabeledComboBox extends VBox {
         });
     }
 
+    /**
+     * 获取measure文本Bounds
+     *
+     * @param font 字体
+     * @param text 文本
+     * @return 处理结果
+     */
     public static Bounds measureTextBounds(Font font, String text) {
         Text textNode = new Text(text);
         textNode.setFont(font);

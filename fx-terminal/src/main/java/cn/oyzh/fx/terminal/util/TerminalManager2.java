@@ -162,6 +162,7 @@ public class TerminalManager2 {
      * 寻找命令处理器
      *
      * @param commandHandlerClass 处理器类
+     * @param <T> 泛型类型
      * @return 处理器
      */
     public static <T extends TerminalCommandHandler<?, ?>> T findHandler(Class<?> commandHandlerClass) {

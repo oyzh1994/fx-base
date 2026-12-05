@@ -48,6 +48,11 @@ class TrayBridgeTest {
     private RawXClient client;
     private volatile RecordingWindow lastWindow;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         // --single-window: one screen, so the icon window is on the screen the master session shows
@@ -62,6 +67,11 @@ class TrayBridgeTest {
         client = RawXClient.connect(DISPLAY);
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -72,7 +82,9 @@ class TrayBridgeTest {
         }
     }
 
-    /** Owns the selection and publishes the three properties a tray client reads before docking. */
+    /**
+     * Owns the selection and publishes the three properties a tray client reads before docking.
+     */
     @Test
     void theTrayOwnsTheSelectionAndSaysWhatItIs() throws Exception {
         TrayBridge bridge = server.tray();
@@ -99,7 +111,9 @@ class TrayBridgeTest {
         assertTrue(RawXClient.readInt(visualValue, 32) != 0, "the icons' visual id is published");
     }
 
-    /** A docked icon is read out of the screen and handed to the menu bar, pixel for pixel. */
+    /**
+     * A docked icon is read out of the screen and handed to the menu bar, pixel for pixel.
+     */
     @Test
     void aDockedIconReachesTheMenuBarAsTheClientsOwnPixels() throws Exception {
         RecordingWindow backend = awaitBackend();
@@ -118,7 +132,9 @@ class TrayBridgeTest {
                 "the icon shows what the client drew");
     }
 
-    /** A click on the menu-bar icon arrives at the client's window, as a press and a release. */
+    /**
+     * A click on the menu-bar icon arrives at the client's window, as a press and a release.
+     */
     @Test
     void anIconDrawnByAChildWindowReachesTheMenuBarToo() throws Exception {
         // This is how a real toolkit does it, and it is why the tray "looked wrong" for every Java
@@ -149,7 +165,9 @@ class TrayBridgeTest {
                 "the icon shows what the client drew in its child, not the window's own background");
     }
 
-    /** A click on the menu-bar icon arrives at the client's window, as a press and a release. */
+    /**
+     * A click on the menu-bar icon arrives at the client's window, as a press and a release.
+     */
     @Test
     void aClickOnTheMenuBarIconReachesTheIconWindow() throws Exception {
         int icon = anIconWindow();
@@ -168,7 +186,9 @@ class TrayBridgeTest {
         assertNotNull(release, "and the button coming up");
     }
 
-    /** An icon goes away with its window: the menu bar is told, and the client is not asked to. */
+    /**
+     * An icon goes away with its window: the menu bar is told, and the client is not asked to.
+     */
     @Test
     void anIconGoesAwayWithItsWindow() throws Exception {
         RecordingWindow backend = awaitBackend();
@@ -186,7 +206,9 @@ class TrayBridgeTest {
         assertNull(backend.icon, "the menu bar still shows the icon of a window that is gone");
     }
 
-    /** A server with no menu bar serves no tray: a VNC screen has nowhere to put an icon. */
+    /**
+     * A server with no menu bar serves no tray: a VNC screen has nowhere to put an icon.
+     */
     @Test
     void aServerWithNoMenuBarHasNoTray() throws Exception {
         XServer withoutTray = new XServer(ServerOptions.parse(new String[]{"--display", ":67",
@@ -204,7 +226,9 @@ class TrayBridgeTest {
     // Helpers
     // ------------------------------------------------------------------
 
-    /** An icon window with something drawn in it, mapped and ready to dock. */
+    /**
+     * An icon window with something drawn in it, mapped and ready to dock.
+     */
     private int anIconWindow() throws Exception {
         awaitBackend();
         int icon = client.allocateId();
@@ -255,7 +279,11 @@ class TrayBridgeTest {
                 "and the disc the client drew is its colour");
     }
 
-    /** Asks the tray to display a window, the way a client does: a ClientMessage to the owner. */
+    /**
+     * Asks the tray to display a window, the way a client does: a ClientMessage to the owner.
+     *
+     * @param window 窗口
+     */
     private void dock(int window) throws Exception {
         awaitBackend();
         int selection = client.internAtom("_NET_SYSTEM_TRAY_S0");
@@ -269,6 +297,12 @@ class TrayBridgeTest {
         client.queryInputFocus();
     }
 
+    /**
+     * 等待后端
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private RecordingWindow awaitBackend() throws Exception {
         long deadline = System.currentTimeMillis() + 4000;
         while (System.currentTimeMillis() < deadline) {
@@ -288,6 +322,9 @@ class TrayBridgeTest {
         volatile String tooltip;
         volatile boolean started;
 
+        /**
+         * 构造RecordingWindow实例
+         */
         RecordingWindow() {
             lastWindow = this;
         }

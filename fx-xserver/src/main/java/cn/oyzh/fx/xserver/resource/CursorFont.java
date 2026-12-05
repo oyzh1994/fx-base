@@ -19,10 +19,17 @@ final class CursorFont {
                  byte[] mask) {
     }
 
+    /**
+     * 构造CursorFont实例
+     */
     private CursorFont() {
     }
 
-    /** The shape, or null when it is not one this table carries. */
+    /**
+     * The shape, or null when it is not one this table carries.
+     *
+     * @param shape 参数
+     */
     static Glyph glyph(int shape) {
         return switch (shape) {
             // XC_X_cursor
@@ -325,6 +332,12 @@ final class CursorFont {
         };
     }
 
+    /**
+     * 获取字节数组
+     *
+     * @param values 值列表
+     * @return 结果集合
+     */
     private static byte[] bytes(int... values) {
         byte[] data = new byte[values.length];
         for (int i = 0; i < values.length; i++) {

@@ -50,6 +50,11 @@ class BackpressureTest {
     private final java.util.concurrent.atomic.AtomicInteger sent =
             new java.util.concurrent.atomic.AtomicInteger();
 
+    /**
+     * 启动服务端Stall客户端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndStallAClient() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -77,7 +82,9 @@ class BackpressureTest {
         flood.start();
     }
 
-    /** Sends requests whose replies are never read, until the server drops this client. */
+    /**
+     * Sends requests whose replies are never read, until the server drops this client.
+     */
     private void floodWithUnreadRequests() {
         try {
             // Big replies first, and several of them: a socket buffer on this platform can absorb
@@ -99,7 +106,13 @@ class BackpressureTest {
         }
     }
 
-    /** {@code GetImage} of a whole window, built here so its reply is never read. */
+    /**
+     * {@code GetImage} of a whole window, built here so its reply is never read.
+     *
+     * @param drawable 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private static byte[] getImageRequest(int drawable, int width, int height) {
         byte[] request = new byte[20];
         request[0] = 73;                            // GetImage
@@ -114,6 +127,9 @@ class BackpressureTest {
         return request;
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (stalled != null) {
@@ -197,7 +213,11 @@ class BackpressureTest {
         }
     }
 
-    /** {@code GetGeometry}, built here so the client can send one without waiting for its reply. */
+    /**
+     * {@code GetGeometry}, built here so the client can send one without waiting for its reply.
+     *
+     * @param window 窗口
+     */
     private static byte[] geometryRequest(int window) {
         byte[] request = new byte[8];
         request[0] = 14;                            // GetGeometry

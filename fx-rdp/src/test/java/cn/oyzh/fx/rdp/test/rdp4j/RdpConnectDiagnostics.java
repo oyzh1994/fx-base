@@ -38,9 +38,18 @@ public final class RdpConnectDiagnostics {
     private static final boolean SIMULATE_INPUT = Boolean.getBoolean("rdp.simulateInput");
     private static final boolean USE_SSL = Boolean.parseBoolean(System.getProperty("rdp.useSsl", "true"));
 
+    /**
+     * 构造RdpConnectDiagnostics实例
+     */
     private RdpConnectDiagnostics() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         System.out.println("RDP diagnostics: " + HOST + ":" + PORT
                 + ", attempts=" + ATTEMPTS
@@ -70,6 +79,13 @@ public final class RdpConnectDiagnostics {
         }
     }
 
+    /**
+     * 运行尝试
+     *
+     * @param attempt 尝试
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static AttemptResult runAttempt(int attempt) throws Exception {
         System.out.println("\n===== ATTEMPT " + attempt + "/" + ATTEMPTS + " =====");
         CountDownLatch readyLatch = new CountDownLatch(1);
@@ -158,6 +174,11 @@ public final class RdpConnectDiagnostics {
     private static final class HeadlessInput implements RdpInput {
         private final State state;
 
+        /**
+         * 构造HeadlessInput实例
+         *
+         * @param state 状态
+         */
         private HeadlessInput(State state) {
             this.state = state;
         }

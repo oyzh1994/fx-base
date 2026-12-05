@@ -24,6 +24,11 @@ import java.util.List;
  * @since 2025-06-12
  */
 public class NodeDestroyUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private NodeDestroyUtil() {
+    }
 
     //    /**
     //     * 销毁属性

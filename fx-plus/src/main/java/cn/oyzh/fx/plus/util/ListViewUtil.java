@@ -18,6 +18,11 @@ import java.util.Collections;
  * @since 2024-07-12
  */
 public class ListViewUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ListViewUtil() {
+    }
 
     /**
      * 上移行

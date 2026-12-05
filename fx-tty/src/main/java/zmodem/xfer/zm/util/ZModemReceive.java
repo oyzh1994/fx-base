@@ -48,12 +48,26 @@ public class ZModemReceive {
         FILENAME, DATA, NOTHING;
     }
 
+    /**
+     * 构造ZModemReceive实例
+     *
+     * @param destDir dest目录
+     * @param netin 参数
+     * @param netout 参数
+     * @throws IOException 异常
+     */
     public ZModemReceive(Supplier<FileAdapter> destDir, InputStream netin, OutputStream netout) throws IOException {
         destinationSupplier = destDir;
         netIs = netin;
         netOs = netout;
     }
 
+    /**
+     * 打开
+     *
+     * @param offset 偏移量
+     * @throws IOException 异常
+     */
     private void open(int offset) throws IOException {
         if (file == null) {
             throw new IOException("Received data before ZModem file name");
@@ -74,6 +88,12 @@ public class ZModemReceive {
 
     }
 
+    /**
+     * 解码文件名称数据
+     *
+     * @param p 参数
+     * @throws IOException 异常
+     */
     private void decodeFileNameData(DataPacket p) throws IOException {
         ByteArrayOutputStream filename = new ByteArrayOutputStream();
         StringBuilder extract = new StringBuilder();
@@ -124,14 +144,30 @@ public class ZModemReceive {
                 this.filesize, fOffset, 0, false));
     }
 
+    /**
+     * 添加复制流监听器
+     *
+     * @param listener 监听器
+     */
     public void addCopyStreamListener(CopyStreamListener listener) {
         adapter.addCopyStreamListener(listener);
     }
 
+    /**
+     * 删除复制流监听器
+     *
+     * @param listener 监听器
+     */
     public void removeCopyStreamListener(CopyStreamListener listener) {
         adapter.removeCopyStreamListener(listener);
     }
 
+    /**
+     * 写入数据
+     *
+     * @param p 参数
+     * @throws IOException 异常
+     */
     private void writeData(DataPacket p) throws IOException {
         if (this.fileOs == null) {
             throw new IOException("Received data before ZModem file was opened");
@@ -146,6 +182,11 @@ public class ZModemReceive {
                 this.filesize, fOffset, 0, false));
     }
 
+    /**
+     * 初始化Destination
+     *
+     * @return 是否满足条件
+     */
     private boolean initDestination() {
         if (destination != null) {
             return true;
@@ -154,6 +195,12 @@ public class ZModemReceive {
         return !(destination instanceof EmptyFileAdapter);
     }
 
+    /**
+     * 接收
+     *
+     * @param isCancelled isCancelled
+     * @throws IOException 异常
+     */
     public void receive(Supplier<Boolean> isCancelled) throws IOException {
         ZMPacketInputStream is = new ZMPacketInputStream(netIs);
         ZMPacketOutputStream os = new ZMPacketOutputStream(netOs);

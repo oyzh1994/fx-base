@@ -96,6 +96,11 @@ public final class TrayBridge {
     private record Docked(XWindow window, XWindow trayWindow) {
     }
 
+    /**
+     * 构造TrayBridge实例
+     *
+     * @param server 服务端
+     */
     public TrayBridge(XServer server) {
         this.server = server;
         Screen screen = server.screen();
@@ -113,11 +118,18 @@ public final class TrayBridge {
         this.visualAtom = server.atoms().intern("_NET_SYSTEM_TRAY_VISUAL");
     }
 
-    /** Whether a window id belongs to this bridge - the window dock requests are sent to. */
+    /**
+     * Whether a window id belongs to this bridge - the window dock requests are sent to.
+     *
+     * @param windowId 窗口标识
+     */
     public boolean ownsWindow(int windowId) {
         return windowId == ownerWindow.id();
     }
 
+    /**
+     * 启动
+     */
     public void start() {
         // The properties that make the owner findable and usable, before the selection is taken: a
         // client that sees the owner first asks a tray that is not ready for it yet. The opcode
@@ -151,6 +163,9 @@ public final class TrayBridge {
                 SELECTION);
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running = false;
         if (worker != null) {
@@ -163,14 +178,29 @@ public final class TrayBridge {
         }
     }
 
+    /**
+     * 获取atomAtom
+     *
+     * @return 处理结果
+     */
     private int atomAtom() {
         return server.atoms().intern("ATOM", true);
     }
 
+    /**
+     * 获取cardinalAtom
+     *
+     * @return 处理结果
+     */
     private int cardinalAtom() {
         return server.atoms().intern("CARDINAL", true);
     }
 
+    /**
+     * 获取visual标识Atom
+     *
+     * @return 处理结果
+     */
     private int visualIdAtom() {
         return server.atoms().intern("VISUALID", true);
     }
@@ -179,6 +209,8 @@ public final class TrayBridge {
      * A 32 bit property value in the order properties are stored in: X11's own, which is big endian.
      * A client reads its 32 bit property data in its own order and swaps what it has to - Xlib does
      * it for every {@code XGetWindowProperty} - so what the server keeps is the canonical form.
+     *
+     * @param value 值
      */
     private static byte[] card32(int value) {
         return new byte[] {(byte) (value >> 24), (byte) (value >> 16), (byte) (value >> 8),
@@ -189,6 +221,9 @@ public final class TrayBridge {
      * A {@code ClientMessage} addressed to the tray: a client asking to be displayed, or a "balloon
      * message" the specification reserves and which nothing here shows - a menu bar has no place to
      * put one, and the protocol has no reply the sender waits for either way.
+     *
+     * @param messageType 消息类型
+     * @param data 数据
      */
     public void clientMessage(int messageType, int[] data) {
         if (messageType != opcodeAtom || data.length < 2) {
@@ -218,7 +253,11 @@ public final class TrayBridge {
         }
     }
 
-    /** Displays a client's icon window: what a dock request asks for, and all of it. */
+    /**
+     * Displays a client's icon window: what a dock request asks for, and all of it.
+     *
+     * @param windowId 窗口标识
+     */
     private void dock(int windowId) {
         XResource resource = server.resources().get(windowId);
         if (!(resource instanceof XWindow window)) {
@@ -260,7 +299,12 @@ public final class TrayBridge {
         }
     }
 
-    /** {@code XEMBED_EMBEDDED_NOTIFY}: the message that tells a client its icon is in the tray. */
+    /**
+     * {@code XEMBED_EMBEDDED_NOTIFY}: the message that tells a client its icon is in the tray.
+     *
+     * @param window 窗口
+     * @param trayWindow tray窗口
+     */
     private void sendEmbeddedNotify(XWindow window, XWindow trayWindow) {
         ClientConnection recipient = window.owner();
         if (recipient == null) {
@@ -285,6 +329,14 @@ public final class TrayBridge {
     /** {@code XEMBED_EMBEDDED_NOTIFY}, the first of the protocol's messages. */
     private static final int XEMBED_EMBEDDED_NOTIFY = 0;
 
+    /**
+     * 执行put2处理
+     *
+     * @param message 消息
+     * @param at 位置
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void put2(byte[] message, int at, int value, boolean bigEndian) {
         if (bigEndian) {
             message[at] = (byte) (value >> 8);
@@ -295,6 +347,14 @@ public final class TrayBridge {
         }
     }
 
+    /**
+     * 执行put4处理
+     *
+     * @param message 消息
+     * @param at 位置
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void put4(byte[] message, int at, int value, boolean bigEndian) {
         if (bigEndian) {
             message[at] = (byte) (value >> 24);
@@ -309,7 +369,11 @@ public final class TrayBridge {
         }
     }
 
-    /** An icon window (or something inside it) is going away: it leaves the tray. */
+    /**
+     * An icon window (or something inside it) is going away: it leaves the tray.
+     *
+     * @param window 窗口
+     */
     public void forgetWindow(XWindow window) {
         List<Docked> leaving = new ArrayList<>();
         server.lockServer();
@@ -333,7 +397,11 @@ public final class TrayBridge {
         }
     }
 
-    /** A client that disconnected takes its icons with it. */
+    /**
+     * A client that disconnected takes its icons with it.
+     *
+     * @param client 客户端
+     */
     public void clientDisconnected(ClientConnection client) {
         List<XWindow> orphans = new ArrayList<>();
         server.lockServer();
@@ -351,7 +419,9 @@ public final class TrayBridge {
         }
     }
 
-    /** How wide the composed strip of icons is, which is what a position inside it is relative to. */
+    /**
+     * How wide the composed strip of icons is, which is what a position inside it is relative to.
+     */
     private int stripWidth() {
         int width = 0;
         for (Docked icon : docked) {
@@ -360,7 +430,9 @@ public final class TrayBridge {
         return width;
     }
 
-    /** The icon windows on display, for tests and for the JulLog. */
+    /**
+     * The icon windows on display, for tests and for the JulLog.
+     */
     public List<XWindow> icons() {
         List<XWindow> windows = new ArrayList<>();
         server.lockServer();
@@ -374,12 +446,16 @@ public final class TrayBridge {
         return windows;
     }
 
-    /** What the menu bar is showing, or null when it shows nothing. */
+    /**
+     * What the menu bar is showing, or null when it shows nothing.
+     */
     public BufferedImage shownIcon() {
         return shown;
     }
 
-    /** The tooltip the menu bar was last given, or null for none. */
+    /**
+     * The tooltip the menu bar was last given, or null for none.
+     */
     public String shownTooltip() {
         return shownTooltip;
     }
@@ -388,6 +464,9 @@ public final class TrayBridge {
     // The menu bar's half
     // ------------------------------------------------------------------
 
+    /**
+     * 轮询
+     */
     private void poll() {
         while (running) {
             try {
@@ -413,6 +492,9 @@ public final class TrayBridge {
         updateIcon();
     }
 
+    /**
+     * 更新图标
+     */
     private void updateIcon() {
         BufferedImage image;
         String tooltip;
@@ -454,6 +536,12 @@ public final class TrayBridge {
         backend.setTrayIcon(image, tooltip);
     }
 
+    /**
+     * 判断是否sameAsShown
+     *
+     * @param image 图片
+     * @return 是否满足条件
+     */
     private boolean sameAsShown(BufferedImage image) {
         if (shown == null || shown.getWidth() != image.getWidth()
                 || shown.getHeight() != image.getHeight()) {
@@ -466,7 +554,9 @@ public final class TrayBridge {
         return Arrays.equals(before, after);
     }
 
-    /** The icons as one image, left to right, each read out of the screen they are drawn on. */
+    /**
+     * The icons as one image, left to right, each read out of the screen they are drawn on.
+     */
     private BufferedImage compose() {
         List<BufferedImage> images = new ArrayList<>();
         int height = 1;
@@ -494,7 +584,11 @@ public final class TrayBridge {
         return strip;
     }
 
-    /** One icon window's pixels, or null when it has none to read. */
+    /**
+     * One icon window's pixels, or null when it has none to read.
+     *
+     * @param window 窗口
+     */
     private BufferedImage capture(XWindow window) {
         if (!window.isMapped() || window.width() <= 0 || window.height() <= 0) {
             return null;
@@ -568,6 +662,11 @@ public final class TrayBridge {
      * <p>Synthetic, which is how every tray host does it: the icon's client is not the one the user
      * clicked, and the protocol has no other way to tell it. The coordinates are the icon window's
      * own, which is the space its client places its context menu in.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param button 参数
+     * @param clickCount click数量
      */
     public void clicked(int x, int y, int button, int clickCount) {
         XWindow target = null;
@@ -610,6 +709,15 @@ public final class TrayBridge {
         }
     }
 
+    /**
+     * 发送Button
+     *
+     * @param window 窗口
+     * @param button 参数
+     * @param pressed 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private void sendButton(XWindow window, int button, boolean pressed, int x, int y) {
         int time = server.events().time();
         int root = window.screen().root().id();

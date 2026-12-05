@@ -25,6 +25,11 @@ public class Cache {
 	private com.tangluobo.rdp4j.DataBlob[] textcache = new com.tangluobo.rdp4j.DataBlob[256];
 	private com.tangluobo.rdp4j.State state;
 
+	/**
+	 * 构造Cache实例
+	 *
+	 * @param state 状态
+	 */
 	public Cache(State state) {
 		this.state = state;
 		if(state.getOptions().getPersistentCacheBackend() != null)
@@ -275,6 +280,12 @@ public class Cache {
 		--num_bitmaps_in_memory[cache_id];
 	}
 
+	/**
+	 * 执行TOUCH处理
+	 *
+	 * @param id 标识
+	 * @param idx 参数
+	 */
 	void TOUCH(int id, int idx) {
 		bitmapcache[id][idx].usage = state.getOptions().getPersistentCacheBackend().nextSeq();
 	}

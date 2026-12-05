@@ -15,11 +15,26 @@ public interface FXJediTermSearchComponent extends JediTermSearchComponent {
         return null;
     }
 
+    /**
+     * 获取ComponentFX
+     *
+     * @return 获取到的ComponentFX
+     */
     @NotNull Pane getComponentFX();
 
+    /**
+     * 添加键监听器
+     *
+     * @param listener 监听器
+     */
     default void addKeyListener(@NotNull KeyListener listener) {
 
     }
 
+    /**
+     * 添加键监听器
+     *
+     * @param listener 监听器
+     */
     void addKeyListener(@NotNull TtyKeyListener listener);
 }

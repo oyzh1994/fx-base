@@ -32,14 +32,30 @@ public class WrongParameterException extends CommonException {
 
     private String propertyName;
 
+    /**
+     * 构造WrongParameterException实例
+     *
+     * @param message 消息
+     */
     public WrongParameterException(String message) {
         super(message);
     }
 
+    /**
+     * 获取属性名称
+     *
+     * @return 获取到的属性名称
+     */
     public String getPropertyName() {
         return propertyName;
     }
 
+    /**
+     * 构造WrongParameterException实例
+     *
+     * @param message 消息
+     * @param propertyName 属性名称
+     */
     public WrongParameterException(String message, String propertyName) {
         super(message);
         this.propertyName = propertyName;

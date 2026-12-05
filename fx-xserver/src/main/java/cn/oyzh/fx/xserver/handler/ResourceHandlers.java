@@ -182,6 +182,11 @@ public final class ResourceHandlers {
                 java.nio.file.Path.of(System.getProperty("user.home", "."), ".fx-xserver", "fonts")
                             .toString());
 
+    /**
+     * 构造ResourceHandlers实例
+     *
+     * @param server 服务端
+     */
     public ResourceHandlers(XServer server) {
         this.server = server;
     }
@@ -190,6 +195,12 @@ public final class ResourceHandlers {
     // Graphics contexts
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Gc
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void createGc(ClientConnection client, CreateGC r) {
         checkNewId(client, r.getCid());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -200,6 +211,12 @@ public final class ResourceHandlers {
         server.resources().add(gc);
     }
 
+    /**
+     * 执行changeGc处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeGc(ClientConnection client, ChangeGC r) {
         XGC gc = requireGc(client, r.getGc());
         // ChangeGC carries no drawable, so the depth a tile has to match is unknown here; the
@@ -207,6 +224,12 @@ public final class ResourceHandlers {
         applyGcValues(client, gc, -1, GcValues.of(r));
     }
 
+    /**
+     * 复制Gc
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void copyGc(ClientConnection client, CopyGC r) {
         int mask = r.getValueMask();
         if ((mask & ~GC_VALID_MASK) != 0) {
@@ -289,6 +312,12 @@ public final class ResourceHandlers {
         }
     }
 
+    /**
+     * 设置Dashes
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setDashes(ClientConnection client, SetDashes r) {
         XGC gc = requireGc(client, r.getGc());
         if ((r.getDashes().length & 1) != 0 || r.getDashes().length == 0) {
@@ -299,6 +328,12 @@ public final class ResourceHandlers {
         gc.setDashOffset(Short.toUnsignedInt(r.getDashOffset()));
     }
 
+    /**
+     * 设置ClipRectangles
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setClipRectangles(ClientConnection client, SetClipRectangles r) {
         XGC gc = requireGc(client, r.getGc());
         int ordering = r.getOrdering() & 0xFF;
@@ -316,6 +351,12 @@ public final class ResourceHandlers {
         gc.setClipOriginY(r.getClipYOrigin());
     }
 
+    /**
+     * 执行freeGc处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void freeGc(ClientConnection client, FreeGC r) {
         XGC gc = requireGc(client, r.getGc());
         server.resources().free(gc.id());
@@ -328,6 +369,9 @@ public final class ResourceHandlers {
      *
      * @param gcDepth depth of the drawable the context was created against, or -1 when unknown, in
      *                which case the tile depth check is skipped
+     * @param client 客户端
+     * @param gc 参数
+     * @param v 参数
      */
     private void applyGcValues(ClientConnection client, XGC gc, int gcDepth, GcValues v) {
         int mask = v.mask();
@@ -450,6 +494,12 @@ public final class ResourceHandlers {
                             int graphicsExposures, int clipXOrigin, int clipYOrigin, int clipMask,
                             int dashOffset, int arcMode) {
 
+        /**
+         * 获取
+         *
+         * @param r 参数
+         * @return 处理结果
+         */
         static GcValues of(CreateGC r) {
             return new GcValues(r.getValueMask(), r.getFunction(), r.getPlaneMask(), r.getForeground(),
                     r.getBackground(), r.getLineWidth(), r.getLineStyle(), r.getCapStyle(),
@@ -459,6 +509,12 @@ public final class ResourceHandlers {
                     r.getClipYOrigin(), r.getClipMask(), r.getDashOffset(), r.getArcMode());
         }
 
+        /**
+         * 获取
+         *
+         * @param r 参数
+         * @return 处理结果
+         */
         static GcValues of(ChangeGC r) {
             return new GcValues(r.getValueMask(), r.getFunction(), r.getPlaneMask(), r.getForeground(),
                     r.getBackground(), r.getLineWidth(), r.getLineStyle(), r.getCapStyle(),
@@ -473,6 +529,12 @@ public final class ResourceHandlers {
     // Pixmaps
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Pixmap
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void createPixmap(ClientConnection client, CreatePixmap r) {
         checkNewId(client, r.getPid());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -500,6 +562,12 @@ public final class ResourceHandlers {
         server.resources().add(pixmap);
     }
 
+    /**
+     * 执行freePixmap处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void freePixmap(ClientConnection client, FreePixmap r) {
         XPixmap pixmap = requirePixmap(client, r.getPixmap(), false);
         server.resources().free(pixmap.id());
@@ -509,6 +577,12 @@ public final class ResourceHandlers {
     // Fonts
     // ------------------------------------------------------------------
 
+    /**
+     * 打开字体
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void openFont(ClientConnection client, OpenFont r) {
         checkNewId(client, r.getFid());
         String name = ascii(r.getName()).trim();
@@ -523,11 +597,23 @@ public final class ResourceHandlers {
         server.resources().add(font);
     }
 
+    /**
+     * 关闭字体
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void closeFont(ClientConnection client, CloseFont r) {
         XFont font = requireFont(client, r.getFont());
         server.resources().free(font.id());
     }
 
+    /**
+     * 查询字体
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryFont(ClientConnection client, QueryFont r) {
         XFont font = requireFont(client, r.getFont());
         client.sendReply(QueryFontReply.builder()
@@ -548,6 +634,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 查询文本Extents
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryTextExtents(ClientConnection client, QueryTextExtents r) {
         XFont font = requireFont(client, r.getFont());
         List<Char2b> chars = r.getString();
@@ -605,6 +697,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行列表Fonts处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void listFonts(ClientConnection client, ListFonts r) {
         List<Str> names = new ArrayList<>();
         for (String name : matchFonts(ascii(r.getPattern()), Short.toUnsignedInt(r.getMaxNames()))) {
@@ -620,6 +718,9 @@ public final class ResourceHandlers {
      * {@code ListFontsWithInfo} answers with a reply per matching font and then a terminator whose
      * name is empty. All of them carry the sequence number of the one request, and the client
      * keeps reading until it sees the empty name.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void listFontsWithInfo(ClientConnection client, ListFontsWithInfo r) {
         List<String> names = matchFonts(ascii(r.getPattern()), Short.toUnsignedInt(r.getMaxNames()));
@@ -686,6 +787,9 @@ public final class ResourceHandlers {
     /**
      * Stores the path for {@code GetFontPath} to report and nothing else: fonts are resolved from
      * their names through the Java font machinery, so there is no directory to search.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void setFontPath(ClientConnection client, SetFontPath r) {
         if (r.getFont().isEmpty()) {
@@ -702,6 +806,12 @@ public final class ResourceHandlers {
         fontPath.setClientPath(path);
     }
 
+    /**
+     * 获取字体路径
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getFontPath(ClientConnection client, GetFontPath r) {
         List<Str> path = new ArrayList<>();
         for (String element : fontPath.elements()) {
@@ -717,6 +827,9 @@ public final class ResourceHandlers {
      * The fonts whose names match {@code pattern}, at most {@code maxNames} of them. Matching is
      * case insensitive, as X font names are, with {@code *} standing for any run of characters and
      * {@code ?} for exactly one.
+     *
+     * @param pattern 模式
+     * @param maxNames 最大值Names
      */
     private static List<String> matchFonts(String pattern, int maxNames) {
         List<String> matches = new ArrayList<>();
@@ -731,10 +844,26 @@ public final class ResourceHandlers {
         return matches;
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param pattern 模式
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private static boolean matches(String pattern, String name) {
         return matches(pattern, 0, name, 0);
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param pattern 模式
+     * @param p 参数
+     * @param name 名称
+     * @param n 参数
+     * @return 是否满足条件
+     */
     private static boolean matches(String pattern, int p, String name, int n) {
         while (p < pattern.length()) {
             char c = pattern.charAt(p);
@@ -764,7 +893,11 @@ public final class ResourceHandlers {
         return n == name.length();
     }
 
-    /** The font's property set, with each property name interned as an atom. */
+    /**
+     * The font's property set, with each property name interned as an atom.
+     *
+     * @param font 字体
+     */
     private List<Fontprop> properties(XFont font) {
         List<Fontprop> properties = new ArrayList<>();
         BitmapFont.Font bitmap = font.bitmap();
@@ -799,7 +932,11 @@ public final class ResourceHandlers {
         return List.copyOf(properties);
     }
 
-    /** The foundry component of an XLFD name, or the catch-all one for short alias names. */
+    /**
+     * The foundry component of an XLFD name, or the catch-all one for short alias names.
+     *
+     * @param fontName 字体名称
+     */
     private static String foundryOf(String fontName) {
         if (fontName.startsWith("-")) {
             String[] parts = fontName.split("-");
@@ -815,6 +952,9 @@ public final class ResourceHandlers {
      * the extremes of its table: a character's width can equal the font's minimum and maximum at once
      * (a fixed-pitch font is all one width), so which bound is being asked for has to be said rather
      * than inferred from the width.
+     *
+     * @param font 字体
+     * @param minBounds 最小值Bounds
      */
     private static Charinfo bounds(XFont font, boolean minBounds) {
         BitmapFont.Metric real = font.bitmapBounds(minBounds);
@@ -832,6 +972,11 @@ public final class ResourceHandlers {
                 .build();
     }
 
+    /**
+     * 获取zeroBounds
+     *
+     * @return 处理结果
+     */
     private static Charinfo zeroBounds() {
         return Charinfo.builder()
                 .leftSideBearing((short) 0)
@@ -847,6 +992,8 @@ public final class ResourceHandlers {
      * Per-character metrics for the whole byte range. Clients use these for proportional fonts and
      * for laying out text before drawing it, so they are reported rather than left for the client
      * to guess from the bounds.
+     *
+     * @param font 字体
      */
     private static List<Charinfo> charInfos(XFont font) {
         // The reply's table covers the font's own range of codes and no more, and a client indexes
@@ -875,6 +1022,12 @@ public final class ResourceHandlers {
         return List.copyOf(infos);
     }
 
+    /**
+     * 获取charinfo
+     *
+     * @param metric 指标
+     * @return 处理结果
+     */
     private static Charinfo charinfo(BitmapFont.Metric metric) {
         return Charinfo.builder()
                 .leftSideBearing((short) metric.leftBearing())
@@ -890,6 +1043,8 @@ public final class ResourceHandlers {
      * {@code QueryTextExtents} pads an odd length string with one dummy {@code Char2b}, and the
      * generated decoder keeps it. An even sized list that ends in NUL is therefore the padded form
      * of an odd string, and the padding has to be left out of the measurement.
+     *
+     * @param chars 参数
      */
     private static int charLength(List<Char2b> chars) {
         if (chars.size() % 2 == 0 && !chars.isEmpty()) {
@@ -905,6 +1060,8 @@ public final class ResourceHandlers {
      * The 16 bit character a {@code Char2b} names. Xlib sends Latin-1 text as {@code (0, char)},
      * but the two bytes are accepted either way round so a client that puts the character in the
      * high byte is measured correctly too.
+     *
+     * @param c 参数
      */
     private static int charCode(Char2b c) {
         int high = c.getByte1() & 0xFF;
@@ -918,7 +1075,12 @@ public final class ResourceHandlers {
         return (high << 8) | low;
     }
 
-    /** The size of a {@code ListFontsWithInfo} reply on the wire, padded to four bytes. */
+    /**
+     * The size of a {@code ListFontsWithInfo} reply on the wire, padded to four bytes.
+     *
+     * @param nameLength 名称长度
+     * @param propertyCount 属性数量
+     */
     private static int replySize(int nameLength, int propertyCount) {
         return (32 + propertyCount * 8 + nameLength + 3) & ~3;
     }
@@ -942,6 +1104,9 @@ public final class ResourceHandlers {
      * input fields lost their right-click menus, their clipboard items and their Ctrl+A (A22). The
      * hotspot is only an offset into the cursor image, so a hotspot outside it is a cursor whose image
      * hangs off its own origin, which is a perfectly drawable thing.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void createCursor(ClientConnection client, CreateCursor r) {
         checkNewId(client, r.getCid());
@@ -959,6 +1124,12 @@ public final class ResourceHandlers {
         server.resources().add(cursor);
     }
 
+    /**
+     * 创建GlyphCursor
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void createGlyphCursor(ClientConnection client, CreateGlyphCursor r) {
         checkNewId(client, r.getCid());
         XFont sourceFont = requireFont(client, r.getSourceFont());
@@ -972,11 +1143,23 @@ public final class ResourceHandlers {
         server.resources().add(cursor);
     }
 
+    /**
+     * 执行freeCursor处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void freeCursor(ClientConnection client, FreeCursor r) {
         XCursor cursor = requireCursor(client, r.getCursor());
         server.resources().free(cursor.id());
     }
 
+    /**
+     * 执行recolorCursor处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void recolorCursor(ClientConnection client, RecolorCursor r) {
         XCursor cursor = requireCursor(client, r.getCursor());
         if (!cursor.isRecolorable()) {
@@ -988,7 +1171,12 @@ public final class ResourceHandlers {
                 argb(r.getBackRed(), r.getBackGreen(), r.getBackBlue()));
     }
 
-    /** A cursor source or mask pixmap, or null when the field is None. */
+    /**
+     * A cursor source or mask pixmap, or null when the field is None.
+     *
+     * @param client 客户端
+     * @param id 标识
+     */
     private XPixmap requireCursorPixmap(ClientConnection client, int id) {
         if (id == 0) {
             return null;
@@ -1007,6 +1195,12 @@ public final class ResourceHandlers {
     // Colormaps
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Colormap
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void createColormap(ClientConnection client, CreateColormap r) {
         checkNewId(client, r.getMid());
         XWindow window = requireWindow(client, r.getWindow());
@@ -1030,6 +1224,12 @@ public final class ResourceHandlers {
         server.resources().add(colormap);
     }
 
+    /**
+     * 执行freeColormap处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void freeColormap(ClientConnection client, FreeColormap r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         if (colormap.id() == server.rootColormap().id()) {
@@ -1040,6 +1240,12 @@ public final class ResourceHandlers {
         server.resources().free(colormap.id());
     }
 
+    /**
+     * 复制ColormapFree
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void copyColormapAndFree(ClientConnection client, CopyColormapAndFree r) {
         checkNewId(client, r.getMid());
         XColormap source = requireColormap(client, r.getSrcCmap());
@@ -1060,6 +1266,12 @@ public final class ResourceHandlers {
         server.resources().free(source.id());
     }
 
+    /**
+     * 执行installColormap处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void installColormap(ClientConnection client, InstallColormap r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         if (!installedColormaps.contains(colormap)) {
@@ -1067,6 +1279,12 @@ public final class ResourceHandlers {
         }
     }
 
+    /**
+     * 执行uninstallColormap处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void uninstallColormap(ClientConnection client, UninstallColormap r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         // The default colormap of a screen is always reported as installed whether it is in this
@@ -1074,6 +1292,12 @@ public final class ResourceHandlers {
         installedColormaps.remove(colormap);
     }
 
+    /**
+     * 执行列表InstalledColormaps处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void listInstalledColormaps(ClientConnection client, ListInstalledColormaps r) {
         XWindow window = requireWindow(client, r.getWindow());
         List<Integer> cmaps = new ArrayList<>();
@@ -1100,6 +1324,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行alloc颜色处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void allocColor(ClientConnection client, AllocColor r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         int red = to8(Short.toUnsignedInt(r.getRed()));
@@ -1115,6 +1345,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行allocNamed颜色处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void allocNamedColor(ClientConnection client, AllocNamedColor r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         Color8 color = lookupColorName(ascii(r.getName()));
@@ -1136,6 +1372,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行alloc颜色Cells处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void allocColorCells(ClientConnection client, AllocColorCells r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         int colors = Short.toUnsignedInt(r.getColors());
@@ -1158,6 +1400,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行alloc颜色Planes处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void allocColorPlanes(ClientConnection client, AllocColorPlanes r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         int colors = Short.toUnsignedInt(r.getColors());
@@ -1193,11 +1441,23 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行freeColors处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void freeColors(ClientConnection client, FreeColors r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         colormap.freeColors(r.getPixels());
     }
 
+    /**
+     * 执行storeColors处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void storeColors(ClientConnection client, StoreColors r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         for (Coloritem item : r.getItems()) {
@@ -1223,6 +1483,12 @@ public final class ResourceHandlers {
         }
     }
 
+    /**
+     * 执行storeNamed颜色处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void storeNamedColor(ClientConnection client, StoreNamedColor r) {
         int flags = r.getFlags() & 0xFF;
         checkColorFlags(flags);
@@ -1242,6 +1508,12 @@ public final class ResourceHandlers {
         colormap.storeColor(r.getPixel(), 0xFF000000 | (red << 16) | (green << 8) | blue);
     }
 
+    /**
+     * 查询Colors
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryColors(ClientConnection client, QueryColors r) {
         XColormap colormap = requireColormap(client, r.getCmap());
         List<Rgb> colors = new ArrayList<>();
@@ -1259,6 +1531,12 @@ public final class ResourceHandlers {
                 .build());
     }
 
+    /**
+     * 执行lookup颜色处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void lookupColor(ClientConnection client, LookupColor r) {
         // The colormap does not take part in the lookup: the name database is the same for every
         // colormap, and it is only named in the request so the reply is ordered with the rest.
@@ -1289,6 +1567,7 @@ public final class ResourceHandlers {
      * Anything else, including the {@code rgb:} syntax that clients normally expand themselves, is
      * reported to the client as {@code BadName}.
      *
+     * @param name 名称
      * @return the colour, or null when the name is not known
      */
     private static Color8 lookupColorName(String name) {
@@ -1307,6 +1586,8 @@ public final class ResourceHandlers {
      * The form a colour name is stored under: case folded with whitespace removed, because X's
      * lookup ignores case and spaces ({@code "ghost white"} and {@code "GhostWhite"} are one name,
      * and so are {@code "gray 50"} and {@code "gray50"}).
+     *
+     * @param name 名称
      */
     private static String colorKey(String name) {
         StringBuilder key = new StringBuilder(name.length());
@@ -1319,14 +1600,22 @@ public final class ResourceHandlers {
         return key.toString();
     }
 
-    /** The colour a name resolves to, as {@code 0xRRGGBB}, or null - for tests and diagnostics. */
+    /**
+     * The colour a name resolves to, as {@code 0xRRGGBB}, or null - for tests and diagnostics.
+     *
+     * @param name 名称
+     */
     static Integer colorForName(String name) {
         Color8 color = lookupColorName(name);
         return color == null ? null
                 : ((color.red() << 16) | (color.green() << 8) | color.blue());
     }
 
-    /** The {@code #rgb} forms, with each channel scaled from 1, 2, 3 or 4 hex digits to 8 bits. */
+    /**
+     * The {@code #rgb} forms, with each channel scaled from 1, 2, 3 or 4 hex digits to 8 bits.
+     *
+     * @param text 文本
+     */
     private static Color8 parseHexColor(String text) {
         String digits = text.substring(1);
         int perChannel = switch (digits.length()) {
@@ -1350,6 +1639,11 @@ public final class ResourceHandlers {
         return new Color8(channels[0], channels[1], channels[2]);
     }
 
+    /**
+     * 构建颜色Names
+     *
+     * @return 结果字符串
+     */
     private static Map<String, Integer> buildColorNames() {
         Map<String, Integer> names = new HashMap<>();
         loadRgbDatabase(names);
@@ -1444,6 +1738,8 @@ public final class ResourceHandlers {
      * Reads the bundled {@code rgb.txt}: lines of three decimal channels and a name, {@code !}
      * comments, blank lines. A malformed line is skipped rather than failing the server - a colour
      * table is not a reason to refuse to start.
+     *
+     * @param names 参数
      */
     private static void loadRgbDatabase(Map<String, Integer> names) {
         try (java.io.InputStream in = ResourceHandlers.class.getResourceAsStream(
@@ -1487,14 +1783,29 @@ public final class ResourceHandlers {
 
     /** An 8 bit per channel colour; the requests carry 16 bit channels. */
     private record Color8(int red, int green, int blue) {
+        /**
+         * 获取red16
+         *
+         * @return 处理结果
+         */
         int red16() {
             return red * 0x101;
         }
 
+        /**
+         * 获取green16
+         *
+         * @return 处理结果
+         */
         int green16() {
             return green * 0x101;
         }
 
+        /**
+         * 获取blue16
+         *
+         * @return 处理结果
+         */
         int blue16() {
             return blue * 0x101;
         }
@@ -1507,11 +1818,19 @@ public final class ResourceHandlers {
      * component into a sixteen bit one by repeating it, so {@code #ff0000} arrives as {@code 0xff00}
      * and must come back out as {@code 0xff}. Rounding - which is what a scale would do - gives
      * {@code 0xfe} instead, and every named colour a client allocates is then a shade too dark.
+     *
+     * @param value16 参数
      */
     private static int to8(int value16) {
         return (value16 >> 8) & 0xFF;
     }
 
+    /**
+     * 获取to16
+     *
+     * @param value8 参数
+     * @return 处理结果
+     */
     private static int to16(int value8) {
         return value8 * 0x101;
     }
@@ -1519,12 +1838,23 @@ public final class ResourceHandlers {
     /**
      * A 16 bit per channel request colour packed into 0xAARRGGBB, for cursor colours. The channels
      * arrive as shorts, so they are widened unsigned: 0xFFFF is full intensity, not -1.
+     *
+     * @param red 参数
+     * @param green 参数
+     * @param blue 参数
      */
     private static int argb(short red, short green, short blue) {
         return 0xFF000000 | (to8(Short.toUnsignedInt(red)) << 16)
                 | (to8(Short.toUnsignedInt(green)) << 8) | to8(Short.toUnsignedInt(blue));
     }
 
+    /**
+     * 获取planeMask
+     *
+     * @param offset 偏移量
+     * @param planes 参数
+     * @return 处理结果
+     */
     private static int planeMask(int offset, int planes) {
         return ((1 << planes) - 1) << offset;
     }
@@ -1536,6 +1866,9 @@ public final class ResourceHandlers {
     /**
      * Clients choose their own resource ids, so a new resource has to be given an id inside the
      * client's range that nothing is using yet.
+     *
+     * @param client 客户端
+     * @param id 标识
      */
     private void checkNewId(ClientConnection client, int id) {
         if (!client.ownsIdRange(id)) {
@@ -1546,36 +1879,91 @@ public final class ResourceHandlers {
         }
     }
 
+    /**
+     * 校验Gc
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XGC requireGc(ClientConnection client, int id) {
         return (XGC) server.resources().require(client, id, XResource.CLASS_GC, false);
     }
 
+    /**
+     * 校验Pixmap
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @param allowNone allowNone
+     * @return 处理结果
+     */
     private XPixmap requirePixmap(ClientConnection client, int id, boolean allowNone) {
         return (XPixmap) server.resources().require(client, id, XResource.CLASS_PIXMAP, allowNone);
     }
 
+    /**
+     * 校验字体
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XFont requireFont(ClientConnection client, int id) {
         return (XFont) server.resources().require(client, id, XResource.CLASS_FONT, false);
     }
 
+    /**
+     * 校验Cursor
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XCursor requireCursor(ClientConnection client, int id) {
         return (XCursor) server.resources().require(client, id, XResource.CLASS_CURSOR, false);
     }
 
+    /**
+     * 校验Colormap
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XColormap requireColormap(ClientConnection client, int id) {
         return (XColormap) server.resources().require(client, id, XResource.CLASS_COLORMAP, false);
     }
 
+    /**
+     * 校验窗口
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow requireWindow(ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
 
+    /**
+     * 检查范围
+     *
+     * @param value 值
+     * @param min 最小值
+     * @param max 最大值
+     */
     private static void checkRange(int value, int min, int max) {
         if (value < min || value > max) {
             throw ProtocolException.badValue(value);
         }
     }
 
+    /**
+     * 检查颜色Flags
+     *
+     * @param flags 参数
+     */
     private static void checkColorFlags(int flags) {
         if ((flags & ~COLOR_VALID_FLAGS) != 0) {
             throw ProtocolException.badValue(flags);
@@ -1587,6 +1975,9 @@ public final class ResourceHandlers {
      * than a cell index, so any value in the visual's range is valid and is decomposed through the
      * visual's channel masks - which is what clients such as {@code xwd} rely on when they read
      * back a screenshot. On an indexed visual it really is an index and must be in range.
+     *
+     * @param colormap 参数
+     * @param pixel 参数
      */
     private static int colorForPixel(XColormap colormap, int pixel) {
         VisualInfo visual = colormap.visual();
@@ -1597,12 +1988,24 @@ public final class ResourceHandlers {
         return colormap.colorAt(pixel);
     }
 
+    /**
+     * 检查Pixel
+     *
+     * @param colormap 参数
+     * @param pixel 参数
+     */
     private static void checkPixel(XColormap colormap, int pixel) {
         if (pixel < 0 || pixel >= colormap.size()) {
             throw ProtocolException.badValue(pixel);
         }
     }
 
+    /**
+     * 获取screen
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static Screen screenOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             return window.screen();
@@ -1613,7 +2016,11 @@ public final class ResourceHandlers {
         throw ProtocolException.badDrawable(drawable.id());
     }
 
-    /** The visual of a drawable, which is what a GC created on it converts colours in (B5). */
+    /**
+     * The visual of a drawable, which is what a GC created on it converts colours in (B5).
+     *
+     * @param drawable 参数
+     */
     private static VisualInfo visualOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             return window.visual();
@@ -1624,6 +2031,12 @@ public final class ResourceHandlers {
         return null;
     }
 
+    /**
+     * 获取depth
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static int depthOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             return window.depth();
@@ -1634,12 +2047,24 @@ public final class ResourceHandlers {
         return -1;
     }
 
+    /**
+     * 获取字符串
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Str str(String name) {
         return Str.builder()
                 .name(bytes(name.getBytes(StandardCharsets.ISO_8859_1)))
                 .build();
     }
 
+    /**
+     * 获取ascii
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String ascii(byte[] bytes) {
         return new String(bytes, StandardCharsets.ISO_8859_1);
     }

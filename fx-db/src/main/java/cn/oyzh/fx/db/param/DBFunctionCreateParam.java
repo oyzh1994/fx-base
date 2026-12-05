@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 函数创建参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBFunctionCreateParam<T extends DBFunction> extends DBScopeBase {
 
@@ -16,6 +16,12 @@ public class DBFunctionCreateParam<T extends DBFunction> extends DBScopeBase {
      */
     private T function;
 
+    /**
+     * 构造DBFunctionCreateParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBFunctionCreateParam(String dbName, String schema) {
         super(dbName, schema);
     }
@@ -29,6 +35,12 @@ public class DBFunctionCreateParam<T extends DBFunction> extends DBScopeBase {
         return this.function;
     }
 
+    /**
+     * 获取function
+     *
+     * @param <F> 泛型类型
+     * @return 处理结果
+     */
     public <F extends DBFunction > F function(){
         return (F) this.function;
     }

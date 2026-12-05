@@ -225,6 +225,13 @@ public abstract class DBSqlQueryTokenAnalyzer<E extends DBQueryPromptItem, T ext
                 .collect(Collectors.toList());
     }
 
+    /**
+     * 判断是否matchesQualifier
+     *
+     * @param token 令牌
+     * @param qualifier 参数
+     * @return 是否满足条件
+     */
     private boolean matchesQualifier(T token, String qualifier) {
         if (!token.hasQualifier()) {
             return true;
@@ -232,6 +239,13 @@ public abstract class DBSqlQueryTokenAnalyzer<E extends DBQueryPromptItem, T ext
         return qualifier != null && qualifier.equalsIgnoreCase(token.getQualifier());
     }
 
+    /**
+     * 判断是否为WordBoundary
+     *
+     * @param content 参数
+     * @param index 索引
+     * @return 是否满足条件
+     */
     private boolean isWordBoundary(String content, int index) {
         if (index <= 0) {
             return true;
@@ -240,6 +254,13 @@ public abstract class DBSqlQueryTokenAnalyzer<E extends DBQueryPromptItem, T ext
         return previous == '_' || previous == '$' || previous == '#' || previous == '.';
     }
 
+    /**
+     * 获取commonSubsequence长度
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private int commonSubsequenceLength(String left, String right) {
         int[] lengths = new int[right.length() + 1];
         for (int i = 0; i < left.length(); i++) {

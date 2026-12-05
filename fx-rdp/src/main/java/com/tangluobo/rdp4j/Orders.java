@@ -77,6 +77,11 @@ public class Orders {
 	private int rect_colour;
 	private com.tangluobo.rdp4j.State state;
 
+	/**
+	 * 构造Orders实例
+	 *
+	 * @param state 状态
+	 */
 	public Orders(State state) {
 		this.state = state;
 		os = new com.tangluobo.rdp4j.OrderState();
@@ -206,6 +211,9 @@ public class Orders {
 		}
 	}
 
+	/**
+	 * 重置Order状态
+	 */
 	public void resetOrderState() {
 		this.os.reset();
 		os.setOrderType(RDP_ORDER_PATBLT);
@@ -361,6 +369,14 @@ public class Orders {
 		}
 	}
 
+	/**
+	 * 获取inPresent
+	 *
+	 * @param data 数据
+	 * @param flags 参数
+	 * @param size 大小
+	 * @return 处理结果
+	 */
 	private int inPresent(com.tangluobo.rdp4j.Packet data, int flags, int size) {
 		int present = 0;
 		int bits = 0;
@@ -540,6 +556,7 @@ public class Orders {
 	 * Process a compressed bitmap and store in the bitmap cache
 	 * 
 	 * @param data Packet containing compressed bitmap
+	 * @param flags 参数
 	 * @throws com.tangluobo.rdp4j.RdesktopException
 	 */
 	private void processBitmapCache(com.tangluobo.rdp4j.Packet data, int flags) throws com.tangluobo.rdp4j.RdesktopException {
@@ -636,6 +653,8 @@ public class Orders {
 	 * Cache an 8x8 monochrome brush sent by a Cache Brush secondary order.
 	 * The brush data is stored bottom row first; the BrushHatch field of a
 	 * later PatBlt order contains the cache index.
+	 *
+	 * @param data 数据
 	 */
 	private void processBrushCache(com.tangluobo.rdp4j.Packet data) throws com.tangluobo.rdp4j.RdesktopException {
 		if (data.getEnd() - data.getPosition() < 6) {
@@ -1201,10 +1220,22 @@ public class Orders {
 		state.getCanvas().drawTriBltOrder(triblt);
 	}
 
+	/**
+	 * 获取ROP2P
+	 *
+	 * @param rop3 参数
+	 * @return 处理结果
+	 */
 	private int ROP2_P(int rop3) {
 		return ((rop3 & 0x3) | ((rop3 & 0x30) >> 2));
 	}
 
+	/**
+	 * 获取ROP2S
+	 *
+	 * @param rop3 参数
+	 * @return 处理结果
+	 */
 	private int ROP2_S(int rop3) {
 		return (rop3 & 0x0f);
 	}

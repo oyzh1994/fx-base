@@ -41,10 +41,20 @@ public final class DeviceTable {
     public record Device(int id, int type, int attachment, boolean enabled, String name,
                          int classSource) {
 
+        /**
+         * 判断是否为Master
+         *
+         * @return 是否满足条件
+         */
         public boolean isMaster() {
             return type == XInputMasks.MASTER_POINTER || type == XInputMasks.MASTER_KEYBOARD;
         }
 
+        /**
+         * 判断是否为Pointer
+         *
+         * @return 是否满足条件
+         */
         public boolean isPointer() {
             return type == XInputMasks.MASTER_POINTER || type == XInputMasks.SLAVE_POINTER;
         }
@@ -59,6 +69,9 @@ public final class DeviceTable {
      */
     private int nextId = XInputMasks.HOST_KEYBOARD_DEVICE + 1;
 
+    /**
+     * 构造DeviceTable实例
+     */
     public DeviceTable() {
         // The four a reference leads with: the two masters and the two XTEST slaves (A48's first
         // half, measured with `XiProbe device 0`). A master's class records name the slave the class
@@ -87,11 +100,19 @@ public final class DeviceTable {
                 XInputMasks.HOST_KEYBOARD_DEVICE));
     }
 
-    /** Every device, in id order. */
+    /**
+     * Every device, in id order.
+     */
     public List<Device> all() {
         return List.copyOf(devices);
     }
 
+    /**
+     * 获取by标识
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public Device byId(int id) {
         for (Device device : devices) {
             if (device.id() == id) {
@@ -101,12 +122,20 @@ public final class DeviceTable {
         return null;
     }
 
-    /** Whether this id is one of the devices, as opposed to a selector or a nonsense number. */
+    /**
+     * Whether this id is one of the devices, as opposed to a selector or a nonsense number.
+     *
+     * @param id 标识
+     */
     public boolean isDevice(int id) {
         return byId(id) != null;
     }
 
-    /** The devices a selector names: everything, or the masters alone. */
+    /**
+     * The devices a selector names: everything, or the masters alone.
+     *
+     * @param selector 参数
+     */
     public List<Device> forSelector(int selector) {
         if (selector == XInputMasks.ALL_DEVICES) {
             return all();
@@ -123,6 +152,7 @@ public final class DeviceTable {
     /**
      * {@code XIAddMaster}: the four devices a reference creates, with its names.
      *
+     * @param name 名称
      * @return the two masters' ids, the pointer first
      */
     public int[] addMaster(String name) {
@@ -147,6 +177,8 @@ public final class DeviceTable {
      * <p>The slaves a client had attached elsewhere are its own business: this server's own input
      * comes from the core pair's XTEST slaves, and those are not removable (the core masters are not
      * either - see {@link #isRemovable}).
+     *
+     * @param id 标识
      */
     public void removeMaster(int id) {
         Device master = byId(id);
@@ -161,14 +193,23 @@ public final class DeviceTable {
                         && (device.attachment() == id || device.attachment() == pair)));
     }
 
-    /** Whether a master may be removed: the core pair may not, as a reference refuses it. */
+    /**
+     * Whether a master may be removed: the core pair may not, as a reference refuses it.
+     *
+     * @param id 标识
+     */
     public boolean isRemovable(int id) {
         Device device = byId(id);
         return device != null && device.isMaster()
                 && id != XInputMasks.POINTER_DEVICE && id != XInputMasks.KEYBOARD_DEVICE;
     }
 
-    /** {@code XIAttachSlave}: a slave belongs to another master of the same kind. */
+    /**
+     * {@code XIAttachSlave}: a slave belongs to another master of the same kind.
+     *
+     * @param slaveId slave标识
+     * @param masterId master标识
+     */
     public void attachSlave(int slaveId, int masterId) {
         Device slave = byId(slaveId);
         if (slave == null || slave.isMaster()) {
@@ -178,7 +219,11 @@ public final class DeviceTable {
                 slave.classSource()));
     }
 
-    /** {@code XIDetachSlave}: the slave becomes floating, which is attachment {@code 0}. */
+    /**
+     * {@code XIDetachSlave}: the slave becomes floating, which is attachment {@code 0}.
+     *
+     * @param slaveId slave标识
+     */
     public void detachSlave(int slaveId) {
         Device slave = byId(slaveId);
         if (slave == null || slave.isMaster()) {
@@ -188,6 +233,12 @@ public final class DeviceTable {
                 slave.classSource()));
     }
 
+    /**
+     * 替换
+     *
+     * @param was 参数
+     * @param now 参数
+     */
     private void replace(Device was, Device now) {
         devices.set(devices.indexOf(was), now);
     }

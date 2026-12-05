@@ -37,6 +37,11 @@ class PerClientWindowTest {
     private static final int RED = 0xFFCC2222;
     private static final int BLUE = 0xFF2233CC;
 
+    /**
+     * 执行each连接GetsItsOwnScreenItsOwn窗口处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void eachConnectionGetsItsOwnScreenAndItsOwnWindow() throws Exception {
         Server server = new Server(DISPLAY);
@@ -133,6 +138,11 @@ class PerClientWindowTest {
         }
     }
 
+    /**
+     * 执行窗口FollowsWhat客户端Draws处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theWindowFollowsWhatTheClientDraws() throws Exception {
         Server server = new Server(DISPLAY);
@@ -161,6 +171,11 @@ class PerClientWindowTest {
         }
     }
 
+    /**
+     * 执行movingPointerPresents帧EvenWhen客户端DrawsNothing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void movingThePointerPresentsAFrameEvenWhenTheClientDrawsNothing() throws Exception {
         Server server = new Server(DISPLAY);
@@ -195,6 +210,11 @@ class PerClientWindowTest {
         }
     }
 
+    /**
+     * 执行one连接Ending叶子节点OthersAlone处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void oneConnectionEndingLeavesTheOthersAlone() throws Exception {
         Server server = new Server(DISPLAY);
@@ -234,6 +254,12 @@ class PerClientWindowTest {
         final XServer xserver;
         final List<TestBackend> windows = new CopyOnWriteArrayList<>();
 
+        /**
+         * 构造Server实例
+         *
+         * @param display 参数
+         * @throws Exception 异常
+         */
         Server(int display) throws Exception {
             this.xserver = new XServer(ServerOptions.parse(new String[]{"--display", ":" + display,
                     "--backend", "headless", "--no-unix"}));
@@ -246,6 +272,9 @@ class PerClientWindowTest {
             xserver.startEventLoop();
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             xserver.stop();
         }
@@ -299,7 +328,11 @@ class PerClientWindowTest {
     // Helpers
     // ------------------------------------------------------------------
 
-    /** The root's children as the client sees them, which is how a screen stays private. */
+    /**
+     * The root's children as the client sees them, which is how a screen stays private.
+     *
+     * @param client 客户端
+     */
     private static Integer[] childrenOf(RawXClient client) throws Exception {
         int[] children = client.queryTree(client.root());
         Integer[] boxed = new Integer[children.length];
@@ -309,13 +342,24 @@ class PerClientWindowTest {
         return boxed;
     }
 
-    /** The window the root points at as its window manager, which the display publishes itself. */
+    /**
+     * The window the root points at as its window manager, which the display publishes itself.
+     *
+     * @param client 客户端
+     */
     private static int wmCheckWindow(RawXClient client) throws Exception {
         int atom = client.internAtom("_NET_SUPPORTING_WM_CHECK");
         return RawXClient.readInt(client.getProperty(client.root(), atom, 0, false), 32);
     }
 
-    /** The colour of a pixel of a client's own screen, read back as ZPixmap bytes (BGRA). */
+    /**
+     * The colour of a pixel of a client's own screen, read back as ZPixmap bytes (BGRA).
+     *
+     * @param client 客户端
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private static int pixelAt(RawXClient client, int drawable, int x, int y) throws Exception {
         byte[] reply = client.getImage(drawable, x, y, 1, 1);
         int offset = 32;
@@ -323,6 +367,13 @@ class PerClientWindowTest {
                 | (reply[offset] & 0xFF);
     }
 
+    /**
+     * 等待Until
+     *
+     * @param condition 条件
+     * @param message 消息
+     * @throws InterruptedException 异常
+     */
     private static void waitUntil(BooleanSupplier condition, String message) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {

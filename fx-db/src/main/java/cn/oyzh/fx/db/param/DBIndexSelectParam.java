@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * <p>各数据库统一使用此参数查询索引列表，库名称与模式名称同时保留，由各数据库按需取用。
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBIndexSelectParam extends DBScopeBase {
 
@@ -30,6 +30,8 @@ public class DBIndexSelectParam extends DBScopeBase {
      * 构造索引查询参数
      *
      * @param indexName 索引名称，为空表示查询全部
+     * @param dbName 数据库名称
+     * @param schema 参数
      */
     public DBIndexSelectParam(String dbName, String schema, String indexName) {
         super(dbName,schema);
@@ -72,10 +74,20 @@ public class DBIndexSelectParam extends DBScopeBase {
         this.indexName = indexName;
     }
 
+    /**
+     * 判断是否为Full
+     *
+     * @return 是否满足条件
+     */
     public boolean isFull() {
         return full;
     }
 
+    /**
+     * 设置Full
+     *
+     * @param full 参数
+     */
     public void setFull(boolean full) {
         this.full = full;
     }

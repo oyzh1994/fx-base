@@ -56,6 +56,9 @@ public class SslTunnel implements TunnelHandler {
     private static final String PROTOCOL = "TLSv1.1";
     private static final String SSL_TRANSPORT = "com.glavsoft.transport.SslTransport";
 
+    /**
+     * 构造SslTunnel实例
+     */
     public SslTunnel() {
     }
 
@@ -93,15 +96,37 @@ public class SslTunnel implements TunnelHandler {
 
     }
 
+    /**
+     * 获取TrustAllCertsManager
+     *
+     * @return 获取到的TrustAllCertsManager
+     */
     private TrustManager[] getTrustAllCertsManager() {
         return new TrustManager[]{
             new X509TrustManager() {
+                /**
+                 * 获取AcceptedIssuers
+                 *
+                 * @return 获取到的AcceptedIssuers
+                 */
                 public java.security.cert.X509Certificate[] getAcceptedIssuers() {
                     return null;
                 }
+                /**
+                 * 检查客户端Trusted
+                 *
+                 * @param certs 参数
+                 * @param authType auth类型
+                 */
                 public void checkClientTrusted(
                     java.security.cert.X509Certificate[] certs, String authType) {
                 }
+                /**
+                 * 检查服务端Trusted
+                 *
+                 * @param certs 参数
+                 * @param authType auth类型
+                 */
                 public void checkServerTrusted(
                     java.security.cert.X509Certificate[] certs, String authType) {
                 }
@@ -110,6 +135,11 @@ public class SslTunnel implements TunnelHandler {
     }
 
 
+    /**
+     * 判断是否为TransportAvailable
+     *
+     * @return 是否满足条件
+     */
     public static boolean isTransportAvailable() {
         try {
             Class.forName("com.glavsoft.transport.SslTransport");

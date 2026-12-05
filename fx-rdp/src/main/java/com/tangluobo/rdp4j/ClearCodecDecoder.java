@@ -29,10 +29,27 @@ final class ClearCodecDecoder {
     private int vbarCursor;
     private int shortVbarCursor;
 
+    /**
+     * 重置Sequence
+     */
     void resetSequence() {
         expectedSequence = -1;
     }
 
+    /**
+     * 解码
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     void decode(byte[] data, int offset, int length, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -117,6 +134,18 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码Residual
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void decodeResidual(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -142,6 +171,18 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码Bands
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private void decodeBands(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -221,6 +262,15 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 获取composeBar
+     *
+     * @param background 参数
+     * @param height 高度
+     * @param yOn yOn
+     * @param shortBar shortBar
+     * @return 结果集合
+     */
     private static int[] composeBar(int background, int height, int yOn, int[] shortBar) {
         int[] bar = new int[height];
         Arrays.fill(bar, background);
@@ -235,6 +285,18 @@ final class ClearCodecDecoder {
         return bar;
     }
 
+    /**
+     * 解码Subcodecs
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void decodeSubcodecs(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -271,6 +333,18 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码Raw
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void decodeRaw(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -287,6 +361,18 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码Rlex
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void decodeRlex(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -337,6 +423,18 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码Nsc
+     *
+     * @param input 输入
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void decodeNsc(Cursor input, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY)
             throws com.tangluobo.rdp4j.RdesktopException {
@@ -405,6 +503,15 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 解码NscPlane
+     *
+     * @param input 输入
+     * @param encodedLength encoded长度
+     * @param originalLength 原始值长度
+     * @return 结果集合
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static byte[] decodeNscPlane(Cursor input, int encodedLength, int originalLength)
             throws com.tangluobo.rdp4j.RdesktopException {
         byte[] output = new byte[originalLength];
@@ -455,10 +562,27 @@ final class ClearCodecDecoder {
         return output;
     }
 
+    /**
+     * 获取clamp8
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int clamp8(int value) {
         return Math.max(0, Math.min(255, value));
     }
 
+    /**
+     * 写入Linear
+     *
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @param width 宽度
+     * @param index 索引
+     * @param color 颜色
+     */
     private static void writeLinear(int[] destination, int destinationWidth,
             int destinationX, int destinationY, int width, int index, int color) {
         int x = index % width;
@@ -466,6 +590,17 @@ final class ClearCodecDecoder {
         destination[(destinationY + y) * destinationWidth + destinationX + x] = color;
     }
 
+    /**
+     * 校验Destination
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static void validateDestination(int width, int height, int[] destination,
             int destinationWidth, int destinationX, int destinationY) throws com.tangluobo.rdp4j.RdesktopException {
         int pixelCount = checkedPixels(width, height, "ClearCodec目标");
@@ -482,6 +617,15 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 获取checkedPixels
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param name 名称
+     * @return 处理结果
+     * @throws com.tangluobo.rdp4j.RdesktopException 异常
+     */
     private static int checkedPixels(int width, int height, String name) throws com.tangluobo.rdp4j.RdesktopException {
         long count = (long) width * height;
         if (width <= 0 || height <= 0 || count > Integer.MAX_VALUE) {
@@ -490,6 +634,17 @@ final class ClearCodecDecoder {
         return (int) count;
     }
 
+    /**
+     * 获取快照Rectangle
+     *
+     * @param source 来源
+     * @param sourceWidth 来源宽度
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @return 结果集合
+     */
     private static int[] snapshotRectangle(int[] source, int sourceWidth,
             int x, int y, int width, int height) {
         int[] result = new int[width * height];
@@ -500,6 +655,17 @@ final class ClearCodecDecoder {
         return result;
     }
 
+    /**
+     * 写入Rectangle
+     *
+     * @param source 来源
+     * @param width 宽度
+     * @param height 高度
+     * @param destination 参数
+     * @param destinationWidth destination宽度
+     * @param destinationX destinationX
+     * @param destinationY destinationY
+     */
     private static void writeRectangle(int[] source, int width, int height,
             int[] destination, int destinationWidth, int destinationX, int destinationY) {
         for (int row = 0; row < height; row++) {
@@ -508,6 +674,12 @@ final class ClearCodecDecoder {
         }
     }
 
+    /**
+     * 获取opaqueBlack
+     *
+     * @param length 长度
+     * @return 结果集合
+     */
     private static int[] opaqueBlack(int length) {
         int[] result = new int[length];
         Arrays.fill(result, 0xFF000000);
@@ -520,6 +692,15 @@ final class ClearCodecDecoder {
         private final String name;
         private int position;
 
+        /**
+         * 构造Cursor实例
+         *
+         * @param data 数据
+         * @param offset 偏移量
+         * @param length 长度
+         * @param name 名称
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         Cursor(byte[] data, int offset, int length, String name) throws com.tangluobo.rdp4j.RdesktopException {
             if (data == null || offset < 0 || length < 0 || offset > data.length - length) {
                 throw new com.tangluobo.rdp4j.RdesktopException(name + "数据不完整");
@@ -530,20 +711,43 @@ final class ClearCodecDecoder {
             this.name = name;
         }
 
+        /**
+         * 获取remaining
+         *
+         * @return 处理结果
+         */
         int remaining() {
             return end - position;
         }
 
+        /**
+         * 获取u8
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         int u8() throws com.tangluobo.rdp4j.RdesktopException {
             require(1);
             return data[position++] & 0xFF;
         }
 
+        /**
+         * 查看U8
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         int peekU8() throws com.tangluobo.rdp4j.RdesktopException {
             require(1);
             return data[position] & 0xFF;
         }
 
+        /**
+         * 获取u16
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         int u16() throws com.tangluobo.rdp4j.RdesktopException {
             require(2);
             int value = (data[position] & 0xFF) | ((data[position + 1] & 0xFF) << 8);
@@ -551,6 +755,12 @@ final class ClearCodecDecoder {
             return value;
         }
 
+        /**
+         * 获取u32
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         long u32() throws com.tangluobo.rdp4j.RdesktopException {
             require(4);
             long value = (data[position] & 0xFFL)
@@ -561,6 +771,12 @@ final class ClearCodecDecoder {
             return value;
         }
 
+        /**
+         * 获取bgr
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         int bgr() throws com.tangluobo.rdp4j.RdesktopException {
             int blue = u8();
             int green = u8();
@@ -568,6 +784,12 @@ final class ClearCodecDecoder {
             return 0xFF000000 | (red << 16) | (green << 8) | blue;
         }
 
+        /**
+         * 运行长度
+         *
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         long runLength() throws com.tangluobo.rdp4j.RdesktopException {
             long run = u8();
             if (run == 0xFF) {
@@ -579,6 +801,13 @@ final class ClearCodecDecoder {
             return run;
         }
 
+        /**
+         * 获取length32
+         *
+         * @param field 字段
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         int length32(String field) throws com.tangluobo.rdp4j.RdesktopException {
             long value = u32();
             if (value > Integer.MAX_VALUE) {
@@ -587,6 +816,14 @@ final class ClearCodecDecoder {
             return (int) value;
         }
 
+        /**
+         * 获取section
+         *
+         * @param length 长度
+         * @param sectionName section名称
+         * @return 处理结果
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         Cursor section(int length, String sectionName) throws com.tangluobo.rdp4j.RdesktopException {
             require(length);
             Cursor section = new Cursor(data, position, length, sectionName);
@@ -594,12 +831,23 @@ final class ClearCodecDecoder {
             return section;
         }
 
+        /**
+         * 校验Finished
+         *
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         void requireFinished() throws com.tangluobo.rdp4j.RdesktopException {
             if (position != end) {
                 throw new com.tangluobo.rdp4j.RdesktopException(name + "含有未解析数据: " + remaining() + "字节");
             }
         }
 
+        /**
+         * 校验
+         *
+         * @param length 长度
+         * @throws com.tangluobo.rdp4j.RdesktopException 异常
+         */
         private void require(int length) throws com.tangluobo.rdp4j.RdesktopException {
             if (length < 0 || position > end - length) {
                 throw new RdesktopException(name + "数据不完整");

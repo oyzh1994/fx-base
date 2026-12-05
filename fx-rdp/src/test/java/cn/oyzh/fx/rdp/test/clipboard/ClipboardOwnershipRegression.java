@@ -26,6 +26,12 @@ import java.util.concurrent.TimeUnit;
  */
 public final class ClipboardOwnershipRegression {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         CountDownLatch started = new CountDownLatch(1);
         new Thread(() -> Platform.startup(started::countDown), "clipboard-test-fx").start();
@@ -71,6 +77,11 @@ public final class ClipboardOwnershipRegression {
         System.exit(0);
     }
 
+    /**
+     * 执行fail处理
+     *
+     * @param message 消息
+     */
     private static void fail(String message) {
         System.out.println("RESULT=FAIL: " + message);
         System.exit(1);

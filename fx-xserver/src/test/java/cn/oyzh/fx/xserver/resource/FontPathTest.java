@@ -22,11 +22,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class FontPathTest {
 
+    /**
+     * 获取路径
+     *
+     * @return 处理结果
+     */
     private static FontPath path() {
         return new FontPath(Path.of("src/test/resources/fonts").toAbsolutePath().toString());
     }
 
-    /** A full name in the directory's table is found, and read. */
+    /**
+     * A full name in the directory's table is found, and read.
+     */
     @Test
     void aFullNameResolvesThroughTheDirectoryTable() {
         FontPath path = path();
@@ -40,7 +47,9 @@ class FontPathTest {
                 "the name it says it has is the one it was found by");
     }
 
-    /** A name nothing on the path holds is a miss, and remembered as one. */
+    /**
+     * A name nothing on the path holds is a miss, and remembered as one.
+     */
     @Test
     void aNameNobodyHasIsNotInvented() {
         FontPath path = path();

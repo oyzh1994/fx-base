@@ -24,13 +24,26 @@ public class BerObjectIdentifier implements Serializable, BerType {
 
     public int[] value;
 
+    /**
+     * 构造BerObjectIdentifier实例
+     */
     public BerObjectIdentifier() {
     }
 
+    /**
+     * 构造BerObjectIdentifier实例
+     *
+     * @param code 代码
+     */
     public BerObjectIdentifier(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 构造BerObjectIdentifier实例
+     *
+     * @param value 值
+     */
     public BerObjectIdentifier(int[] value) {
         if ((value.length < 2) || ((value[0] == 0 || value[0] == 1) && (value[1] > 39)) || value[0] > 2) {
             throw new IllegalArgumentException("invalid object identifier components");
@@ -199,6 +212,12 @@ public class BerObjectIdentifier implements Serializable, BerType {
         return objIDString;
     }
 
+    /**
+     * 追加
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     public BerObjectIdentifier append(int value) {
         if (this.value == null) {
             return new BerObjectIdentifier(new int[] { value });

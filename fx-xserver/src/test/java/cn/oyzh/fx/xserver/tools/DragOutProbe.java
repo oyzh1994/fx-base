@@ -29,6 +29,12 @@ public final class DragOutProbe {
     private static final String XDND_SELECTION = "XdndSelection";
     private static final String URI_LIST = "text/uri-list";
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: DragOutProbe <host> <port> [path ...]");
@@ -90,6 +96,9 @@ public final class DragOutProbe {
         }
     }
 
+    /**
+     * 构造DragOutProbe实例
+     */
     private DragOutProbe() {
     }
 }

@@ -25,6 +25,11 @@ public class RdpHostTest extends FXApplication {
     private static final String USERNAME = System.getProperty("rdp.username", "oyzh");
     private static final String PASSWORD = System.getProperty("rdp.password", "123456");
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     static void main(String[] args) {
         launch(args);
     }
@@ -50,6 +55,11 @@ public class RdpHostTest extends FXApplication {
     }
 
     public static class RdpHostStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         static void main(String[] args) {
             RdpHostTest.main(args);
         }

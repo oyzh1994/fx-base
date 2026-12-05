@@ -21,7 +21,7 @@ import java.util.Objects;
  * {@code xxxProperty().set(...)} 与 {@code setXxx(...)} 具有相同效果。</p>
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2026-12-02
  */
 public final class DBObjectUtil {
 
@@ -30,6 +30,9 @@ public final class DBObjectUtil {
      */
     public static final String PROPERTY_DATA_PREFIX = "$property.";
 
+    /**
+     * 构造DBObjectUtil实例
+     */
     private DBObjectUtil() {
     }
 

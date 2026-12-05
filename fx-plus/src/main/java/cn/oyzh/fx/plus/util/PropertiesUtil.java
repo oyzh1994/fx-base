@@ -14,6 +14,11 @@ import javafx.stage.Window;
  * @since 2025-08-20
  */
 public class PropertiesUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private PropertiesUtil() {
+    }
 
     /**
      * 属性是否存在

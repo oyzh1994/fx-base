@@ -11,6 +11,11 @@ import javafx.stage.Window;
  * @since 2023-10-09
  */
 public class CursorUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private CursorUtil() {
+    }
 
     /**
      * 等待鼠标样式

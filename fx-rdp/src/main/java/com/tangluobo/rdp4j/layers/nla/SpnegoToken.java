@@ -24,9 +24,18 @@ final class SpnegoToken {
 	};
 	private static final byte[] NTLM_MECH_TYPES = tlv(0x30, NTLM_OID);
 
+	/**
+	 * 构造SpnegoToken实例
+	 */
 	private SpnegoToken() {
 	}
 
+	/**
+	 * 获取initial
+	 *
+	 * @param ntlmNegotiate ntlmNegotiate
+	 * @return 结果集合
+	 */
 	static byte[] initial(byte[] ntlmNegotiate) {
 		byte[] mechTypes = tlv(0xa0, NTLM_MECH_TYPES);
 		byte[] mechToken = tlv(0xa2, tlv(0x04, ntlmNegotiate));
@@ -34,6 +43,13 @@ final class SpnegoToken {
 		return tlv(0x60, concat(SPNEGO_OID, negTokenInit));
 	}
 
+	/**
+	 * 获取响应
+	 *
+	 * @param ntlmAuthenticate ntlmAuthenticate
+	 * @param mechListMic mech列表Mic
+	 * @return 结果集合
+	 */
 	static byte[] response(byte[] ntlmAuthenticate, byte[] mechListMic) {
 		// Windows emits accept-incomplete while sending the final NTLM token;
 		// the acceptor completes the context after verifying this message.
@@ -44,10 +60,22 @@ final class SpnegoToken {
 		return tlv(0xa1, tlv(0x30, concat(state, responseToken, mic)));
 	}
 
+	/**
+	 * 获取mechTypes
+	 *
+	 * @return 结果集合
+	 */
 	static byte[] mechTypes() {
 		return NTLM_MECH_TYPES.clone();
 	}
 
+	/**
+	 * 解析
+	 *
+	 * @param token 令牌
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 */
 	static Parsed parse(byte[] token) throws IOException {
 		if (startsWith(token, NTLM_SIGNATURE)) {
 			return new Parsed(false, token, null);
@@ -64,6 +92,15 @@ final class SpnegoToken {
 		return new Parsed(true, fields.responseToken, fields.mechListMic);
 	}
 
+	/**
+	 * 收集
+	 *
+	 * @param data 数据
+	 * @param offset 偏移量
+	 * @param end 参数
+	 * @param fields 参数
+	 * @throws IOException 异常
+	 */
 	private static void collect(byte[] data, int offset, int end, Fields fields) throws IOException {
 		int position = offset;
 		while (position < end) {
@@ -88,6 +125,14 @@ final class SpnegoToken {
 			throw new IOException("Invalid SPNEGO DER length.");
 	}
 
+	/**
+	 * 读取
+	 *
+	 * @param data 数据
+	 * @param offset 偏移量
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 */
 	private static DerElement read(byte[] data, int offset) throws IOException {
 		if (data == null || offset < 0 || offset >= data.length)
 			throw new IOException("Truncated SPNEGO token.");
@@ -113,6 +158,13 @@ final class SpnegoToken {
 		return new DerElement(tag, position, (int) end);
 	}
 
+	/**
+	 * 获取tlv
+	 *
+	 * @param tag 参数
+	 * @param value 值
+	 * @return 结果集合
+	 */
 	private static byte[] tlv(int tag, byte[] value) {
 		ByteArrayOutputStream out = new ByteArrayOutputStream(value.length + 6);
 		out.write(tag);
@@ -121,6 +173,12 @@ final class SpnegoToken {
 		return out.toByteArray();
 	}
 
+	/**
+	 * 写入长度
+	 *
+	 * @param out 参数
+	 * @param length 长度
+	 */
 	private static void writeLength(ByteArrayOutputStream out, int length) {
 		if (length < 0x80) {
 			out.write(length);
@@ -139,6 +197,12 @@ final class SpnegoToken {
 		}
 	}
 
+	/**
+	 * 获取concat
+	 *
+	 * @param values 值列表
+	 * @return 结果集合
+	 */
 	private static byte[] concat(byte[]... values) {
 		int length = 0;
 		for (byte[] value : values)
@@ -152,6 +216,13 @@ final class SpnegoToken {
 		return result;
 	}
 
+	/**
+	 * 判断是否starts
+	 *
+	 * @param value 值
+	 * @param prefix 前缀
+	 * @return 是否满足条件
+	 */
 	private static boolean startsWith(byte[] value, byte[] prefix) {
 		if (value == null || value.length < prefix.length)
 			return false;
@@ -167,20 +238,42 @@ final class SpnegoToken {
 		private final byte[] responseToken;
 		private final byte[] mechListMic;
 
+		/**
+		 * 构造Parsed实例
+		 *
+		 * @param wrapped 参数
+		 * @param responseToken 响应令牌
+		 * @param mechListMic mech列表Mic
+		 */
 		Parsed(boolean wrapped, byte[] responseToken, byte[] mechListMic) {
 			this.wrapped = wrapped;
 			this.responseToken = responseToken;
 			this.mechListMic = mechListMic;
 		}
 
+		/**
+		 * 判断是否为Wrapped
+		 *
+		 * @return 是否满足条件
+		 */
 		boolean isWrapped() {
 			return wrapped;
 		}
 
+		/**
+		 * 获取响应令牌
+		 *
+		 * @return 获取到的响应令牌
+		 */
 		byte[] getResponseToken() {
 			return responseToken;
 		}
 
+		/**
+		 * 获取Mech列表Mic
+		 *
+		 * @return 获取到的Mech列表Mic
+		 */
 		byte[] getMechListMic() {
 			return mechListMic;
 		}

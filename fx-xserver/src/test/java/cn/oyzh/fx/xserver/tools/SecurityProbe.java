@@ -57,6 +57,12 @@ public final class SecurityProbe {
             "Atom", "Cursor", "Font", "Match", "Drawable", "Access", "Alloc", "Colormap", "GContext",
             "IDChoice", "Name", "Length", "Implementation"};
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: SecurityProbe <host> <port>");
@@ -188,6 +194,7 @@ public final class SecurityProbe {
      * What an untrusted connection may still do, which is what it is for: draw its own window, ask
      * the questions every client asks, and read its own properties.
      *
+     * @param client 客户端
      * @return the window it made, so the refused half can aim a kill at it
      */
     private static int allowed(RawXClient client) throws Exception {
@@ -225,6 +232,11 @@ public final class SecurityProbe {
      * connection too, because an error that appears on both sides is a request this probe got wrong
      * and only a difference between the two is the trust level. The first version of this battery
      * could not tell them apart, which is how a malformed request reads as a security rule.
+     *
+     * @param trusted 参数
+     * @param untrusted 参数
+     * @param info 信息
+     * @param otherWindow other窗口
      */
     private static void refused(RawXClient trusted, RawXClient untrusted, int[] info,
                                 int otherWindow) throws Exception {
@@ -277,12 +289,25 @@ public final class SecurityProbe {
                 new byte[]{(byte) xtest, 4, 2, 0, 1, 0, 0, 0});
     }
 
-    /** A request only the untrusted connection can make, because it names its own resources. */
+    /**
+     * A request only the untrusted connection can make, because it names its own resources.
+     *
+     * @param untrusted 参数
+     * @param name 名称
+     * @param request 请求
+     */
     private static void solo(RawXClient untrusted, String name, byte[] request) throws Exception {
         System.out.println("    " + name + " -> untrusted: " + outcome(untrusted, request));
     }
 
-    /** One request from both connections, and what each was told. */
+    /**
+     * One request from both connections, and what each was told.
+     *
+     * @param trusted 参数
+     * @param untrusted 参数
+     * @param name 名称
+     * @param request 请求
+     */
     private static void pair(RawXClient trusted, RawXClient untrusted, String name, byte[] request)
             throws Exception {
         String asTrusted = outcome(trusted, request);
@@ -297,6 +322,8 @@ public final class SecurityProbe {
      * The names an untrusted client's {@code ListExtensions} answers with, which is where a server
      * hides an extension from a client it does not trust: the extension is not merely refused, it is
      * not mentioned.
+     *
+     * @param client 客户端
      */
     private static String extensionNames(RawXClient client) throws Exception {
         client.sendRequest(new byte[]{99, 0, 1, 0});
@@ -315,6 +342,12 @@ public final class SecurityProbe {
         return names.toString().trim();
     }
 
+    /**
+     * 获取change属性
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] changeAttributes(int window) {
         byte[] request = new byte[12];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -324,6 +357,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取configure窗口
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] configureWindow(int window) {
         byte[] request = new byte[12];
         request[0] = 12;                            // ConfigureWindow
@@ -333,7 +372,12 @@ public final class SecurityProbe {
         return request;
     }
 
-    /** A pixmap of the client's own: another thing an untrusted client is allowed to make. */
+    /**
+     * A pixmap of the client's own: another thing an untrusted client is allowed to make.
+     *
+     * @param pixmap 参数
+     * @param drawable 参数
+     */
     private static byte[] createPixmap(int pixmap, int drawable) {
         byte[] request = new byte[16];
         request[0] = 53;                            // CreatePixmap
@@ -350,6 +394,14 @@ public final class SecurityProbe {
     // Requests
     // ------------------------------------------------------------------
 
+    /**
+     * 查询版本
+     *
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     */
     private static byte[] queryVersion(int opcode, int major, int minor) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -360,6 +412,15 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取generate字节数组
+     *
+     * @param opcode 参数
+     * @param mask 参数
+     * @param values 值列表
+     * @param valueList 值列表
+     * @return 结果集合
+     */
     private static byte[] generateBytes(int opcode, int mask, int values, int[] valueList) {
         byte[] name = COOKIE_PROTOCOL.getBytes(StandardCharsets.ISO_8859_1);
         byte[] data = new byte[16];
@@ -381,6 +442,17 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取generate
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param mask 参数
+     * @param values 值列表
+     * @param valueList 值列表
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] generate(RawXClient client, int opcode, int mask, int values,
                                    int[] valueList) throws Exception {
         client.sendRequest(generateBytes(opcode, mask, values, valueList));
@@ -394,6 +466,12 @@ public final class SecurityProbe {
         }
     }
 
+    /**
+     * 获取describe
+     *
+     * @param reply 参数
+     * @return 结果字符串
+     */
     private static String describe(byte[] reply) {
         if (reply == null) {
             return "refused";
@@ -403,7 +481,11 @@ public final class SecurityProbe {
         return "authId=" + authId + " data=" + length + " bytes";
     }
 
-    /** The token's data, which is the reply's variable part: the data the client offers back. */
+    /**
+     * The token's data, which is the reply's variable part: the data the client offers back.
+     *
+     * @param reply 参数
+     */
     private static byte[] tokenData(byte[] reply) {
         int length = RawXClient.readShort(reply, 12);
         byte[] data = new byte[length];
@@ -411,6 +493,13 @@ public final class SecurityProbe {
         return data;
     }
 
+    /**
+     * 获取revoke
+     *
+     * @param opcode 参数
+     * @param authId auth标识
+     * @return 结果集合
+     */
     private static byte[] revoke(int opcode, int authId) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -420,6 +509,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取请求
+     *
+     * @param opcode 参数
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] request(int opcode, int value) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -428,6 +524,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 创建窗口
+     *
+     * @param window 窗口
+     * @param root 根
+     * @return 结果集合
+     */
     private static byte[] createWindow(int window, int root) {
         byte[] request = new byte[32];
         request[0] = 1;                             // CreateWindow
@@ -445,6 +548,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 创建Gc
+     *
+     * @param gc 参数
+     * @param drawable 参数
+     * @return 结果集合
+     */
     private static byte[] createGc(int gc, int drawable) {
         byte[] request = new byte[16];
         request[0] = 55;                            // CreateGC
@@ -455,6 +565,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取fillRectangle
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @return 结果集合
+     */
     private static byte[] fillRectangle(int window, int gc) {
         byte[] request = new byte[20];
         request[0] = 70;                            // PolyFillRectangle
@@ -466,12 +583,19 @@ public final class SecurityProbe {
         return request;
     }
 
-    /** GetKeyboardMapping with a sane argument: two keycodes from the first real one. */
+    /**
+     * GetKeyboardMapping with a sane argument: two keycodes from the first real one.
+     */
     private static byte[] getKeyboardMapping() {
         return new byte[]{101, 0, 2, 0, 8, 2, 0, 0};
     }
 
-    /** XTestFakeInput's body is a whole event, so a truncated one is not a smaller request. */
+    /**
+     * XTestFakeInput's body is a whole event, so a truncated one is not a smaller request.
+     *
+     * @param xtest 参数
+     * @param root 根
+     */
     private static byte[] fakeMotion(int xtest, int root) {
         byte[] request = new byte[36];
         request[0] = (byte) xtest;
@@ -485,6 +609,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取图片
+     *
+     * @param drawable 参数
+     * @return 获取到的图片
+     */
     private static byte[] getImage(int drawable) {
         byte[] request = new byte[20];
         request[0] = 73;                            // GetImage
@@ -497,6 +627,14 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 复制区域
+     *
+     * @param source 来源
+     * @param destination 参数
+     * @param gc 参数
+     * @return 结果集合
+     */
     private static byte[] copyArea(int source, int destination, int gc) {
         byte[] request = new byte[28];
         request[0] = 62;                            // CopyArea
@@ -507,6 +645,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取motionEvents
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] motionEvents(int window) {
         byte[] request = new byte[16];
         request[0] = 39;                            // GetMotionEvents
@@ -517,6 +661,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @return 获取到的属性
+     */
     private static byte[] getProperty(int window, int property) {
         byte[] request = new byte[24];
         request[0] = 20;                            // GetProperty
@@ -530,6 +681,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取change属性
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @return 结果集合
+     */
     private static byte[] changeProperty(int window, int property) {
         byte[] value = "probe".getBytes(StandardCharsets.ISO_8859_1);
         byte[] request = new byte[24 + ((value.length + 3) & ~3)];
@@ -545,6 +703,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取internAtom
+     *
+     * @param text 文本
+     * @return 结果集合
+     */
     private static byte[] internAtom(String text) {
         byte[] name = text.getBytes(StandardCharsets.ISO_8859_1);
         byte[] request = new byte[8 + ((name.length + 3) & ~3)];
@@ -555,6 +719,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] setInputFocus(int window) {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -565,6 +735,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 发送事件
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] sendEvent(int window) {
         byte[] request = new byte[44];
         request[0] = 25;                            // SendEvent
@@ -581,6 +757,13 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 设置SelectionOwner
+     *
+     * @param window 窗口
+     * @param selection 参数
+     * @return 结果集合
+     */
     private static byte[] setSelectionOwner(int window, int selection) {
         byte[] request = new byte[16];
         request[0] = 22;                            // SetSelectionOwner
@@ -591,6 +774,12 @@ public final class SecurityProbe {
         return request;
     }
 
+    /**
+     * 获取hex
+     *
+     * @param text 文本
+     * @return 结果集合
+     */
     private static byte[] hex(String text) {
         byte[] bytes = new byte[text.length() / 2];
         for (int i = 0; i < bytes.length; i++) {
@@ -621,6 +810,9 @@ public final class SecurityProbe {
      * Sends one request and says what came back: {@code accepted} when the stream stays quiet (or a
      * reply arrives, whose extra data is read whole so the stream stays framed), and the error that
      * was raised when one was.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private static String outcome(RawXClient client, byte[] request) throws Exception {
         client.sendRequest(request);
@@ -651,6 +843,14 @@ public final class SecurityProbe {
     /** The last reply an {@link #outcome} read, for the few requests whose answer is the point. */
     private static byte[] lastReply;
 
+    /**
+     * 执行尝试处理
+     *
+     * @param client 客户端
+     * @param name 名称
+     * @param request 请求
+     * @throws Exception 异常
+     */
     private static void attempt(RawXClient client, String name, byte[] request) throws Exception {
         System.out.println("    " + name + " -> " + outcome(client, request));
     }

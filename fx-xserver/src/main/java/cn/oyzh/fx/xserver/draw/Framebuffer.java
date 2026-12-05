@@ -51,14 +51,24 @@ public final class Framebuffer implements PixelStore {
      */
     private final boolean alpha;
 
-    /** A screen's pixels: opaque, because a screen composites everything onto an opaque root. */
+    /**
+     * A screen's pixels: opaque, because a screen composites everything onto an opaque root.
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param fillArgb fillArgb
+     */
     public Framebuffer(int width, int height, int fillArgb) {
         this(width, height, fillArgb, false);
     }
 
     /**
+     *
      * @param alpha true for a window's own store, which keeps the alpha a client drew with, and
      *     false for a screen, which has none
+     * @param width 宽度
+     * @param height 高度
+     * @param fillArgb fillArgb
      */
     public Framebuffer(int width, int height, int fillArgb, boolean alpha) {
         this.width = width;
@@ -70,17 +80,23 @@ public final class Framebuffer implements PixelStore {
         markDirty(0, 0, width, height);
     }
 
-    /** Whether this store keeps the alpha channel, which only a window's own store does. */
+    /**
+     * Whether this store keeps the alpha channel, which only a window's own store does.
+     */
     public boolean keepsAlpha() {
         return alpha;
     }
 
-    /** Whether the pixels have been allocated, which is what the lazy allocation turns on. */
+    /**
+     * Whether the pixels have been allocated, which is what the lazy allocation turns on.
+     */
     public boolean allocated() {
         return pixels != null;
     }
 
-    /** The pixels, allocated on the first ask and filled with the screen's background if new. */
+    /**
+     * The pixels, allocated on the first ask and filled with the screen's background if new.
+     */
     private int[] allocate() {
         if (pixels == null) {
             pixels = new int[width * height];
@@ -105,6 +121,8 @@ public final class Framebuffer implements PixelStore {
      * @param fillArgb what the area the old screen did not cover is painted with, which is the
      *     screen's own background: a client that had a window there is told about the change and
      *     draws into it, and until then it is the desktop
+     * @param width 宽度
+     * @param height 高度
      */
     public void resize(int width, int height, int fillArgb) {
         if (width == this.width && height == this.height) {
@@ -171,6 +189,8 @@ public final class Framebuffer implements PixelStore {
      * {@code GXinvert} turns white into transparent black. A display backend that honours alpha
      * (JavaFX uploads premultiplied) then draws those pixels as holes, so a client that paints
      * perfectly correct black on white sees nothing. The screen stores colour only.
+     *
+     * @param argb 参数
      */
     private int opaque(int argb) {
         return alpha ? argb : 0xFF000000 | (argb & 0x00FFFFFF);
@@ -287,12 +307,23 @@ public final class Framebuffer implements PixelStore {
      */
     private volatile Runnable damageListener;
 
-    /** Sets the listener above; see it for what it is for. */
+    /**
+     * Sets the listener above; see it for what it is for.
+     *
+     * @param listener 监听器
+     */
     public void setDamageListener(Runnable listener) {
         damageListener = listener;
     }
 
-    /** Marks a rectangle as needing to reach the screen. */
+    /**
+     * Marks a rectangle as needing to reach the screen.
+     *
+     * @param x0 参数
+     * @param y0 参数
+     * @param x1 参数
+     * @param y1 参数
+     */
     public void markDirty(int x0, int y0, int x1, int y1) {
         if (!dirty) {
             dirty = true;
@@ -312,10 +343,18 @@ public final class Framebuffer implements PixelStore {
         dirtyY1 = Math.max(dirtyY1, y1);
     }
 
+    /**
+     * 执行markDirty处理
+     *
+     * @param rect 参数
+     */
     public void markDirty(Rectangle rect) {
         markDirty(rect.x, rect.y, rect.x + rect.width, rect.y + rect.height);
     }
 
+    /**
+     * 执行markAllDirty处理
+     */
     public void markAllDirty() {
         markDirty(0, 0, width, height);
     }

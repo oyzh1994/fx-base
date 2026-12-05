@@ -57,6 +57,11 @@ class RequestLogTest {
     private static Handler logLines;
     private static final List<String> logMessages = new CopyOnWriteArrayList<>();
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -81,6 +86,9 @@ class RequestLogTest {
         JulLog.getLogger().addHandler(logLines);
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         JulLog.getLogger().removeHandler(logLines);
@@ -119,14 +127,22 @@ class RequestLogTest {
         }
     }
 
-    /** The log lines that contain a marker, so a failure prints what was written. */
+    /**
+     * The log lines that contain a marker, so a failure prints what was written.
+     *
+     * @param marker 参数
+     */
     private static List<String> lines(String marker) {
         return logMessages.stream()
                 .filter(message -> message.contains(marker))
                 .toList();
     }
 
-    /** {@code GetProviderInfo} for provider 0, which this server does not have. */
+    /**
+     * {@code GetProviderInfo} for provider 0, which this server does not have.
+     *
+     * @param randr 参数
+     */
     private static byte[] getProviderInfo(int randr) {
         byte[] request = new byte[12];
         request[0] = (byte) randr;

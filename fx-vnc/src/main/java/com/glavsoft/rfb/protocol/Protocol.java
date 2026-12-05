@@ -87,6 +87,13 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
     private BaudrateMeter baudrateMeter;
     private IRequestString connectionIdRetriever;
 
+    /**
+     * 构造Protocol实例
+     *
+     * @param transport 参数
+     * @param passwordRetriever 密码Retriever
+     * @param settings 参数
+     */
     public Protocol(Transport transport, IRequestString passwordRetriever, ProtocolSettings settings) {
         context = new ProtocolContext();
         context.transport = transport;
@@ -96,12 +103,26 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         decoders.put(EncodingType.RAW_ENCODING, RawDecoder.getInstance());
     }
 
+    /**
+     * 执行handshake处理
+     *
+     * @throws UnsupportedProtocolVersionException 异常
+     * @throws UnsupportedSecurityTypeException 异常
+     * @throws AuthenticationFailedException 异常
+     * @throws TransportException 异常
+     * @throws FatalException 异常
+     */
     public void handshake() throws UnsupportedProtocolVersionException, UnsupportedSecurityTypeException,
             AuthenticationFailedException, TransportException, FatalException {
         context.transport = new Handshaker(this).handshake(getTransport());
         messageQueue = new MessageQueue(); // TODO Why here?
     }
 
+    /**
+     * 获取密码Retriever
+     *
+     * @return 获取到的密码Retriever
+     */
     public IRequestString getPasswordRetriever() {
         return passwordRetriever;
     }
@@ -117,6 +138,10 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
      * finished processing one FramebufferUpdate and is ready to process another.
      * With a fast client, the rate at which FramebufferUpdateRequests are sent
      * should be regulated to avoid hogging the network.
+     *
+     * @param rfbSessionListener rfb会话监听器
+     * @param repaintController repaintController
+     * @param clipboardController clipboardController
      */
     public void startNormalHandling(IRfbSessionListener rfbSessionListener,
                                     IRepaintController repaintController, ClipboardController clipboardController) {
@@ -147,6 +172,9 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         receiverThread.start();
     }
 
+    /**
+     * 执行correct服务端Pixel格式处理
+     */
     private void correctServerPixelFormat() {
         // correct true color flag
         if (0 == serverPixelFormat.trueColourFlag) {
@@ -183,10 +211,20 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 发送消息
+     *
+     * @param message 消息
+     */
     public void sendMessage(ClientToServerMessage message) {
         messageQueue.put(message);
     }
 
+    /**
+     * 发送SupportedEncodings消息
+     *
+     * @param settings 参数
+     */
     public void sendSupportedEncodingsMessage(ProtocolSettings settings) {
         final LinkedHashSet<EncodingType> encodings = new LinkedHashSet<EncodingType>();
         final EncodingType preferredEncoding = settings.getPreferredEncoding();
@@ -243,6 +281,8 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
 
     /**
      * create pixel format by bpp
+     *
+     * @param settings 参数
      */
     private PixelFormat createPixelFormat(ProtocolSettings settings) {
         int serverBigEndianFlag = serverPixelFormat.bigEndianFlag;
@@ -265,6 +305,12 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 获取hackForMacOsXScreenSharing服务端
+     *
+     * @param pixelFormat pixel格式
+     * @return 处理结果
+     */
     private PixelFormat hackForMacOsXScreenSharingServer(PixelFormat pixelFormat) {
         if (isMac) {
             pixelFormat.bitsPerPixel = pixelFormat.depth = 16;
@@ -283,20 +329,34 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 发送Refresh消息
+     */
     public void sendRefreshMessage() {
         sendMessage(new FramebufferUpdateRequestMessage(0, 0, context.fbWidth, context.fbHeight, false));
         JulLog.debug("sent: full FB Refresh");
     }
 
+    /**
+     * 发送Fb更新消息
+     */
     public void sendFbUpdateMessage() {
         sendMessage(receiverTask.fullscreenFbUpdateIncrementalRequest);
     }
 
+    /**
+     * 执行cleanUp会话处理
+     *
+     * @param message 消息
+     */
     public void cleanUpSession(String message) {
         cleanUpSession();
         rfbSessionListener.rfbSessionStopped(message);
     }
 
+    /**
+     * 执行cleanUp会话处理
+     */
     public void cleanUpSession() {
         synchronized (this) {
             if (inCleanUp) {
@@ -332,38 +392,83 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         ByteBuffer.removeInstance();
     }
 
+    /**
+     * 设置服务端Pixel格式
+     *
+     * @param serverPixelFormat 服务端Pixel格式
+     */
     public void setServerPixelFormat(PixelFormat serverPixelFormat) {
         this.serverPixelFormat = serverPixelFormat;
     }
 
+    /**
+     * 获取Settings
+     *
+     * @return 获取到的Settings
+     */
     public ProtocolSettings getSettings() {
         return context.getSettings();
     }
 
+    /**
+     * 获取Transport
+     *
+     * @return 获取到的Transport
+     */
     public Transport getTransport() {
         return context.getTransport();
     }
 
+    /**
+     * 获取Fb宽度
+     *
+     * @return 获取到的Fb宽度
+     */
     public int getFbWidth() {
         return context.getFbWidth();
     }
 
+    /**
+     * 设置Fb宽度
+     *
+     * @param frameBufferWidth 帧缓冲区宽度
+     */
     public void setFbWidth(int frameBufferWidth) {
         context.setFbWidth(frameBufferWidth);
     }
 
+    /**
+     * 获取Fb高度
+     *
+     * @return 获取到的Fb高度
+     */
     public int getFbHeight() {
         return context.getFbHeight();
     }
 
+    /**
+     * 设置Fb高度
+     *
+     * @param frameBufferHeight 帧缓冲区高度
+     */
     public void setFbHeight(int frameBufferHeight) {
         context.setFbHeight(frameBufferHeight);
     }
 
+    /**
+     * 获取Pixel格式
+     *
+     * @return 获取到的Pixel格式
+     */
     public PixelFormat getPixelFormat() {
         return context.getPixelFormat();
     }
 
+    /**
+     * 设置Pixel格式
+     *
+     * @param pixelFormat pixel格式
+     */
     public void setPixelFormat(PixelFormat pixelFormat) {
         context.setPixelFormat(pixelFormat);
         if (repaintController != null) {
@@ -371,30 +476,63 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 设置RemoteDesktop名称
+     *
+     * @param name 名称
+     */
     public void setRemoteDesktopName(String name) {
         context.setRemoteDesktopName(name);
     }
 
+    /**
+     * 获取RemoteDesktop名称
+     *
+     * @return 获取到的RemoteDesktop名称
+     */
     public String getRemoteDesktopName() {
         return context.getRemoteDesktopName();
     }
 
+    /**
+     * 设置Tight
+     *
+     * @param isTight isTight
+     */
     public void setTight(boolean isTight) {
         context.setTight(isTight);
     }
 
+    /**
+     * 判断是否为Tight
+     *
+     * @return 是否满足条件
+     */
     public boolean isTight() {
         return context.isTight();
     }
 
+    /**
+     * 设置Protocol版本
+     *
+     * @param protocolVersion protocol版本
+     */
     public void setProtocolVersion(Handshaker.ProtocolVersion protocolVersion) {
         context.setProtocolVersion(protocolVersion);
     }
 
+    /**
+     * 获取Protocol版本
+     *
+     * @return 获取到的Protocol版本
+     */
     public Handshaker.ProtocolVersion getProtocolVersion() {
         return context.getProtocolVersion();
     }
 
+    /**
+     * 注册RfbEncodings
+     */
     public void registerRfbEncodings() {
         decoders.put(EncodingType.TIGHT, new TightDecoder());
         decoders.put(EncodingType.HEXTILE, new HextileDecoder());
@@ -408,6 +546,9 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         decoders.put(EncodingType.CURSOR_POS, new CursorPosDecoder());
     }
 
+    /**
+     * 重置Decoders
+     */
     public void resetDecoders() {
         for (Decoder decoder : decoders.values()) {
             if (decoder != null) {
@@ -416,10 +557,21 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 获取DecoderBy类型
+     *
+     * @param type 类型
+     * @return 获取到的DecoderBy类型
+     */
     public Decoder getDecoderByType(EncodingType type) {
         return decoders.get(type);
     }
 
+    /**
+     * 注册编码
+     *
+     * @param capInfo cap信息
+     */
     public void registerEncoding(RfbCapabilityInfo capInfo) {
         try {
             final EncodingType encodingType = EncodingType.ofId(capInfo.getCode());
@@ -439,6 +591,11 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         }
     }
 
+    /**
+     * 注册客户端消息类型
+     *
+     * @param capInfo cap信息
+     */
     public void registerClientMessageType(RfbCapabilityInfo capInfo) {
         try {
             final ClientMessageType clientMessageType = ClientMessageType.byId(capInfo.getCode());
@@ -459,34 +616,74 @@ public class Protocol implements IChangeSettingsListener, Destroyable {
         return clientMessageTypes.contains(type) || ClientMessageType.isStandardType(type);
     }
 
+    /**
+     * 设置Tunnel类型
+     *
+     * @param tunnelType tunnel类型
+     */
     public void setTunnelType(TunnelType tunnelType) {
         context.setTunnelType(tunnelType);
     }
 
+    /**
+     * 获取Tunnel类型
+     *
+     * @return 获取到的Tunnel类型
+     */
     public TunnelType getTunnelType() {
         return context.getTunnelType();
     }
 
+    /**
+     * 设置Mac
+     *
+     * @param isMac isMac
+     */
     public void setMac(boolean isMac) {
         this.isMac = isMac;
     }
 
+    /**
+     * 设置BaudrateMeter
+     *
+     * @param baudrateMeter baudrateMeter
+     */
     public void setBaudrateMeter(BaudrateMeter baudrateMeter) {
         this.baudrateMeter = baudrateMeter;
     }
 
+    /**
+     * 获取kBPS
+     *
+     * @return 处理结果
+     */
     public int kBPS() {
         return baudrateMeter == null ? -1 : baudrateMeter.kBPS();
     }
 
+    /**
+     * 判断是否为Mac
+     *
+     * @return 是否满足条件
+     */
     public boolean isMac() {
         return isMac;
     }
 
+    /**
+     * 设置连接标识Retriever
+     *
+     * @param connectionIdRetriever 连接标识Retriever
+     */
     public void setConnectionIdRetriever(IRequestString connectionIdRetriever) {
         this.connectionIdRetriever = connectionIdRetriever;
     }
 
+    /**
+     * 获取连接标识Retriever
+     *
+     * @return 获取到的连接标识Retriever
+     */
     public IRequestString getConnectionIdRetriever() {
         return connectionIdRetriever;
     }

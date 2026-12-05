@@ -22,6 +22,11 @@ public class SvgTest5 extends Application {
         this.test2(primaryStage);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         SVGPath svgPath = new SVGPath();
         svgPath.setContent("M12 4.435c-1.989-5.399-12-4.597-12 3.568 0 4.068 3.06 9.481 12 14.997 8.94-5.516 12-10.929 12-14.997 0-8.165-10.011-8.967-12-3.568z");
@@ -41,6 +46,11 @@ public class SvgTest5 extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         SVGGlyph svgGlyph = new SVGGlyph("/fx-svg/export.svg");
         svgGlyph.setSize(15);
@@ -48,6 +58,11 @@ public class SvgTest5 extends Application {
         stage.show();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -55,6 +70,11 @@ public class SvgTest5 extends Application {
 
 class SvgTest5Main {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         SvgTest5.main(args);
     }

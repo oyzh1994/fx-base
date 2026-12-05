@@ -22,11 +22,22 @@ public class FXTerminalAction extends TerminalAction {
 
     private KeyCode myMnemonicKeyCode = null;
 
+    /**
+     * 构造FXTerminalAction实例
+     *
+     * @param presentation 参数
+     * @param runnable 参数
+     */
     public FXTerminalAction(@NotNull FXTerminalActionPresentation presentation, @NotNull Predicate<KeyEvent> runnable) {
         super(presentation, keyEvent -> true);
         myRunnable = runnable;
     }
 
+    /**
+     * 获取FXMnemonic键代码
+     *
+     * @return 获取到的FXMnemonic键代码
+     */
     public @Nullable KeyCode getFXMnemonicKeyCode() {
         return myMnemonicKeyCode;
     }
@@ -36,6 +47,12 @@ public class FXTerminalAction extends TerminalAction {
         return (FXTerminalActionPresentation) super.getPresentation();
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean matches(KeyEvent e) {
         for (KeyCombination kc : this.getPresentation().getKeyCombinations()) {
             if (kc.match(e)) {
@@ -45,14 +62,33 @@ public class FXTerminalAction extends TerminalAction {
         return false;
     }
 
+    /**
+     * 判断是否为Enabled
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean isEnabled(@Nullable KeyEvent e) {
         return super.isEnabled(null);
     }
 
+    /**
+     * 判断是否actionPerformed
+     *
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public boolean actionPerformed(@Nullable KeyEvent e) {
         return myRunnable.test(e);
     }
 
+    /**
+     * 处理事件
+     *
+     * @param actionProvider actionProvider
+     * @param e 参数
+     * @return 是否满足条件
+     */
     public static boolean processEvent(@NotNull TerminalActionProvider actionProvider, @NotNull KeyEvent e) {
         for (TerminalAction a : actionProvider.getActions()) {
             if (a instanceof FXTerminalAction action && action.matches(e)) {
@@ -67,11 +103,22 @@ public class FXTerminalAction extends TerminalAction {
         return false;
     }
 
+    /**
+     * 获取Mnemonic键
+     *
+     * @param keyCode 键代码
+     * @return 处理结果
+     */
     public FXTerminalAction withMnemonicKey(KeyCode keyCode) {
         myMnemonicKeyCode = keyCode;
         return this;
     }
 
+    /**
+     * 转换为MenuItem
+     *
+     * @return 处理结果
+     */
     private @NotNull MenuItem toMenuItem() {
         var itemText = this.getName();
 
@@ -92,6 +139,12 @@ public class FXTerminalAction extends TerminalAction {
         return menuItem;
     }
 
+    /**
+     * 执行fillMenu处理
+     *
+     * @param menu 参数
+     * @param actionProvider actionProvider
+     */
     public static void fillMenu(@NotNull ContextMenu menu, @NotNull TerminalActionProvider actionProvider) {
         buildMenu(actionProvider, new TerminalActionMenuBuilder() {
             @Override
@@ -108,6 +161,12 @@ public class FXTerminalAction extends TerminalAction {
         });
     }
 
+    /**
+     * 构建Menu
+     *
+     * @param provider 参数
+     * @param builder 构建器
+     */
     public static void buildMenu(@NotNull TerminalActionProvider provider, @NotNull TerminalActionMenuBuilder builder) {
         List<TerminalActionProvider> actionProviders = listActionProviders(provider);
         boolean emptyGroup = true;
@@ -126,6 +185,12 @@ public class FXTerminalAction extends TerminalAction {
         }
     }
 
+    /**
+     * 获取列表ActionProviders
+     *
+     * @param provider 参数
+     * @return 结果集合
+     */
     private static @NotNull List<TerminalActionProvider> listActionProviders(@NotNull TerminalActionProvider provider) {
         var providers = new ArrayList<TerminalActionProvider>();
         for (var p = provider; p != null; p = p.getNextProvider()) {

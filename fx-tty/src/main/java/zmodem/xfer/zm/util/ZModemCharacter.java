@@ -36,23 +36,49 @@ public enum ZModemCharacter {
 
     private byte value;
 
+    /**
+     * 构造ZModemCharacter实例
+     *
+     * @param b 参数
+     */
     private ZModemCharacter(char b) {
         value = (byte) b;
     }
 
+    /**
+     * 构造ZModemCharacter实例
+     *
+     * @param b 参数
+     */
     private ZModemCharacter(int b) {
         value = (byte) b;
     }
 
+    /**
+     * 构造ZModemCharacter实例
+     *
+     * @param b 参数
+     */
     private ZModemCharacter(byte b) {
         value = b;
     }
 
 
+    /**
+     * 获取值
+     *
+     * @return 处理结果
+     */
     public byte value() {
         return value;
     }
 
+    /**
+     * 获取forbyte
+     *
+     * @param b 参数
+     * @return 处理结果
+     */
     public static ZModemCharacter forbyte(byte b) {
         for (ZModemCharacter zb : values()) {
             if (zb.value() == b)

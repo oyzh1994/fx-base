@@ -33,6 +33,11 @@ public class VideoFreezeMessage implements ClientToServerMessage {
 
     private boolean freeze;
 
+    /**
+     * 构造VideoFreezeMessage实例
+     *
+     * @param freeze 参数
+     */
     public VideoFreezeMessage(boolean freeze) {
         this.freeze = freeze;
     }

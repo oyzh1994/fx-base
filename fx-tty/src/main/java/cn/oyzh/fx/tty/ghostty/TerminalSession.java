@@ -219,6 +219,21 @@ final class TerminalSession implements AutoCloseable {
     private boolean renderHeld;
     private double scrollOffsetRows;
 
+    /**
+     * 构造TerminalSession实例
+     *
+     * @param initialColumns initialColumns
+     * @param initialRows initialRows
+     * @param initialFontMetrics initial字体指标
+     * @param terminalInput 终端输入
+     * @param titleChanged titleChanged
+     * @param pwdChanged pwdChanged
+     * @param notification 参数
+     * @param progress 参数
+     * @param shellStateChanged Shell状态Changed
+     * @param bell 参数
+     * @param renderHold renderHold
+     */
     TerminalSession(
             int initialColumns,
             int initialRows,
@@ -396,10 +411,18 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 判断是否renderHeld
+     *
+     * @return 是否满足条件
+     */
     boolean renderHeld() {
         return renderHeld;
     }
 
+    /**
+     * 释放RenderHold
+     */
     void releaseRenderHold() {
         if (!renderHeld) {
             return;
@@ -416,6 +439,13 @@ final class TerminalSession implements AutoCloseable {
         reportRenderHold(terminal, MemorySegment.NULL, false);
     }
 
+    /**
+     * 报告RenderHold
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param held 参数
+     */
     private void reportRenderHold(MemorySegment terminal, MemorySegment userdata, boolean held) {
         try {
             renderHeld = false;
@@ -432,6 +462,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 应用Theme
+     *
+     * @param theme 参数
+     */
     void applyTheme(TerminalTheme theme) {
         try (var arena = Arena.ofConfined()) {
             var background = toNativeColor(theme.background(), arena);
@@ -465,6 +500,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 设置CursorBlinking
+     *
+     * @param value 值
+     */
     void setCursorBlinking(boolean value) {
         try (var arena = Arena.ofConfined()) {
             var blink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
@@ -479,6 +519,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 设置默认值CursorStyle
+     *
+     * @param shellStyle ShellStyle
+     */
     void setDefaultCursorStyle(int shellStyle) {
         var nativeStyle = switch (shellStyle) {
             case 1 -> ghostty_vt_h.GHOSTTY_TERMINAL_CURSOR_STYLE_UNDERLINE();
@@ -498,6 +543,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 设置Scrollback最大值字节数组
+     *
+     * @param bytes 字节数组
+     */
     void setScrollbackMaxBytes(long bytes) {
         try (var arena = Arena.ofConfined()) {
             var scrollbackLimit = arena.allocate(ValueLayout.JAVA_LONG);
@@ -511,14 +561,29 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 设置HyperlinksEnabled
+     *
+     * @param value 值
+     */
     void setHyperlinksEnabled(boolean value) {
         this.hyperlinksEnabled = value;
     }
 
+    /**
+     * 设置BackgroundTransparent
+     *
+     * @param value 值
+     */
     void setBackgroundTransparent(boolean value) {
         this.backgroundTransparent = value;
     }
 
+    /**
+     * 执行configureKittyGraphics处理
+     *
+     * @param arena 参数
+     */
     private void configureKittyGraphics(Arena arena) {
         var storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
         storageLimit.set(ValueLayout.JAVA_LONG, 0, KITTY_IMAGE_STORAGE_LIMIT);
@@ -560,6 +625,9 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_terminal_set(apc_max_bytes_kitty)");
     }
 
+    /**
+     * 恢复Kitty图片Storage限制
+     */
     private void restoreKittyImageStorageLimit() {
         try (var arena = Arena.ofConfined()) {
             var storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
@@ -573,6 +641,14 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 写入Pty
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param data 数据
+     * @param length 长度
+     */
     private void writePty(MemorySegment terminal, MemorySegment userdata, MemorySegment data, long length) {
         if (length == 0) {
             return;
@@ -580,6 +656,14 @@ final class TerminalSession implements AutoCloseable {
         terminalInput.accept(data.reinterpret(length).toArray(ValueLayout.JAVA_BYTE));
     }
 
+    /**
+     * 报告大小
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param outSize out大小
+     * @return 是否满足条件
+     */
     private boolean reportSize(MemorySegment terminal, MemorySegment userdata, MemorySegment outSize) {
         var sizeReport = outSize.reinterpret(GhosttySizeReportSize.sizeof());
         var currentSize = size;
@@ -590,6 +674,14 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 报告Device属性
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param outAttributes out属性
+     * @return 是否满足条件
+     */
     private boolean reportDeviceAttributes(MemorySegment terminal, MemorySegment userdata, MemorySegment outAttributes) {
         var attributes = outAttributes.reinterpret(GhosttyDeviceAttributes.sizeof());
         var primary = GhosttyDeviceAttributes.primary(attributes);
@@ -609,6 +701,14 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 报告颜色Scheme
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param outScheme outScheme
+     * @return 是否满足条件
+     */
     private boolean reportColorScheme(MemorySegment terminal, MemorySegment userdata, MemorySegment outScheme) {
         var scheme = Platform.getPreferences().getColorScheme();
         if (scheme == null) {
@@ -624,10 +724,23 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 报告Xtversion
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @return 处理结果
+     */
     private MemorySegment reportXtversion(MemorySegment terminal, MemorySegment userdata) {
         return xtversionString;
     }
 
+    /**
+     * 报告TitleChanged
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     */
     private void reportTitleChanged(MemorySegment terminal, MemorySegment userdata) {
         try (var arena = Arena.ofConfined()) {
             var title = GhosttyString.allocate(arena);
@@ -640,6 +753,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 报告PwdChanged
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     */
     private void reportPwdChanged(MemorySegment terminal, MemorySegment userdata) {
         try (var arena = Arena.ofConfined()) {
             var pwd = GhosttyString.allocate(arena);
@@ -652,6 +771,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 报告Notification
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param notification 参数
+     */
     private void reportNotification(MemorySegment terminal, MemorySegment userdata, MemorySegment notification) {
         var value = notification.reinterpret(GhosttyTerminalDesktopNotification.sizeof());
         this.notification.accept(new Notification(
@@ -659,6 +785,13 @@ final class TerminalSession implements AutoCloseable {
                 toJavaString(GhosttyTerminalDesktopNotification.body(value))));
     }
 
+    /**
+     * 报告Progress
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param report 参数
+     */
     private void reportProgress(MemorySegment terminal, MemorySegment userdata, MemorySegment report) {
         try {
             var value = report.reinterpret(GhosttyTerminalProgressReport.sizeof());
@@ -699,6 +832,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 报告Shell状态
+     *
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param event 事件
+     */
     private void reportShellState(MemorySegment terminal, MemorySegment userdata, MemorySegment event) {
         try {
             var value = event.reinterpret(GhosttyTerminalSemanticPrompt.sizeof());
@@ -723,6 +863,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 转换为Java字符串
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String toJavaString(MemorySegment value) {
         var length = GhosttyString.len(value);
         if (length == 0) {
@@ -759,6 +905,17 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取resize
+     *
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param scaleX scaleX
+     * @param scaleY scaleY
+     * @return 处理结果
+     */
     Size resize(
             double widthPx,
             double heightPx,
@@ -797,6 +954,11 @@ final class TerminalSession implements AutoCloseable {
         return size;
     }
 
+    /**
+     * 写入To终端
+     *
+     * @param bytes 字节数组
+     */
     void writeToTerminal(byte[] bytes) {
         try (var arena = Arena.ofConfined()) {
             var nativeBytes = arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes);
@@ -810,6 +972,12 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 编码Focus
+     *
+     * @param focused 参数
+     * @return 结果集合
+     */
     byte[] encodeFocus(boolean focused) {
         try (var arena = Arena.ofConfined()) {
             var buffer = arena.allocate(8);
@@ -828,6 +996,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行scrollViewportBy处理
+     *
+     * @param deltaRows deltaRows
+     */
     void scrollViewportBy(long deltaRows) {
         scrollOffsetRows = 0;
         if (deltaRows == 0) {
@@ -843,6 +1016,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 执行scrollViewportTo处理
+     *
+     * @param row 行
+     */
     void scrollViewportTo(long row) {
         scrollOffsetRows = 0;
         try (var arena = Arena.ofConfined()) {
@@ -854,6 +1032,9 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 将scrollViewport转换为Bottom
+     */
     void scrollViewportToBottom() {
         scrollOffsetRows = 0;
         try (var arena = Arena.ofConfined()) {
@@ -864,6 +1045,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 判断是否鼠标TrackingEnabled
+     *
+     * @return 是否满足条件
+     */
     boolean mouseTrackingEnabled() {
         try (var arena = Arena.ofConfined()) {
             var mouseTracking = arena.allocate(ValueLayout.JAVA_BOOLEAN);
@@ -874,6 +1060,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取鼠标Cursor
+     *
+     * @return 处理结果
+     */
     Cursor mouseCursor() {
         try (var arena = Arena.ofConfined()) {
             var shape = arena.allocate(ValueLayout.JAVA_INT);
@@ -884,6 +1075,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行scrollViewportSmoothlyBy处理
+     *
+     * @param deltaRows deltaRows
+     */
     void scrollViewportSmoothlyBy(double deltaRows) {
         if (!Double.isFinite(deltaRows) || deltaRows == 0) {
             return;
@@ -908,6 +1104,11 @@ final class TerminalSession implements AutoCloseable {
         updateRenderState();
     }
 
+    /**
+     * 判断是否alternateScreenActive
+     *
+     * @return 是否满足条件
+     */
     boolean alternateScreenActive() {
         try (var arena = Arena.ofConfined()) {
             var activeScreen = arena.allocate(ValueLayout.JAVA_INT);
@@ -919,6 +1120,20 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 编码鼠标Press
+     *
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     * @param mods 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param anyButtonPressed anyButtonPressed
+     * @return 结果集合
+     */
     byte[] encodeMousePress(
             MouseButton button,
             double x,
@@ -933,6 +1148,20 @@ final class TerminalSession implements AutoCloseable {
         return encodeMouseButton(ghostty_vt_h.GHOSTTY_MOUSE_ACTION_PRESS(), button.ghosttyButton(), x, y + scrollOffsetRows * metrics.cellHeightPx(), mods);
     }
 
+    /**
+     * 编码鼠标Release
+     *
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     * @param mods 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param anyButtonPressed anyButtonPressed
+     * @return 结果集合
+     */
     byte[] encodeMouseRelease(
             MouseButton button,
             double x,
@@ -947,6 +1176,20 @@ final class TerminalSession implements AutoCloseable {
         return encodeMouseButton(ghostty_vt_h.GHOSTTY_MOUSE_ACTION_RELEASE(), button.ghosttyButton(), x, y + scrollOffsetRows * metrics.cellHeightPx(), mods);
     }
 
+    /**
+     * 编码鼠标Motion
+     *
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     * @param mods 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param anyButtonPressed anyButtonPressed
+     * @return 结果集合
+     */
     byte[] encodeMouseMotion(
             MouseButton button,
             double x,
@@ -961,6 +1204,19 @@ final class TerminalSession implements AutoCloseable {
         return encodeMouseButton(ghostty_vt_h.GHOSTTY_MOUSE_ACTION_MOTION(), button.ghosttyButton(), x, y + scrollOffsetRows * metrics.cellHeightPx(), mods);
     }
 
+    /**
+     * 编码鼠标Scroll
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param lineDelta 行Delta
+     * @param mods 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @return 结果集合
+     */
     byte[] encodeMouseScroll(
             double x,
             double y,
@@ -1016,6 +1272,14 @@ final class TerminalSession implements AutoCloseable {
         return bytes;
     }
 
+    /**
+     * 获取viewport行数量
+     *
+     * @param fallback 参数
+     * @param cellHeightPx 单元格高度Px
+     * @param heightPx 高度Px
+     * @return 处理结果
+     */
     int viewportRowCount(int fallback, int cellHeightPx, double heightPx) {
         try (var arena = Arena.ofConfined()) {
             var rows = arena.allocate(ValueLayout.JAVA_SHORT);
@@ -1029,6 +1293,15 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取scrollbar信息
+     *
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param minScrollbarHeightPx 最小值Scrollbar高度Px
+     * @return 处理结果
+     */
     ScrollbarInfo scrollbarInfo(double widthPx, double heightPx, double scrollbarReservedWidthPx, double minScrollbarHeightPx) {
         try (var arena = Arena.ofConfined()) {
             var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
@@ -1063,6 +1336,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取prompt行Before
+     *
+     * @param row 行
+     * @return 处理结果
+     */
     int promptRowBefore(long row) {
         var rows = totalRowCount();
         if (rows <= 0 || row <= 0) {
@@ -1079,6 +1358,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取prompt行After
+     *
+     * @param row 行
+     * @return 处理结果
+     */
     int promptRowAfter(long row) {
         var rows = totalRowCount();
         if (rows <= 0 || row >= rows - 1L) {
@@ -1095,6 +1380,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否为Prompt行
+     *
+     * @param row 行
+     * @return 是否满足条件
+     */
     boolean isPromptRow(long row) {
         var rows = totalRowCount();
         if (row < 0 || row >= rows) {
@@ -1106,12 +1397,22 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否包含Selection
+     *
+     * @return 是否满足条件
+     */
     boolean hasSelection() {
         try (var arena = Arena.ofConfined()) {
             return !activeSelection(arena).equals(MemorySegment.NULL);
         }
     }
 
+    /**
+     * 清空Selection
+     *
+     * @return 是否满足条件
+     */
     boolean clearSelection() {
         if (!hasSelection()) {
             return false;
@@ -1122,6 +1423,11 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 查询All
+     *
+     * @return 是否满足条件
+     */
     boolean selectAll() {
         try (var arena = Arena.ofConfined()) {
             var selection = GhosttySelection.allocate(arena);
@@ -1140,6 +1446,12 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 判断是否adjustSelection
+     *
+     * @param adjustment 参数
+     * @return 是否满足条件
+     */
     boolean adjustSelection(int adjustment) {
         try (var arena = Arena.ofConfined()) {
             var selection = activeSelection(arena);
@@ -1156,6 +1468,11 @@ final class TerminalSession implements AutoCloseable {
         return true;
     }
 
+    /**
+     * 获取selectionFocus
+     *
+     * @return 处理结果
+     */
     Selection.ScreenPoint selectionFocus() {
         try (var arena = Arena.ofConfined()) {
             var selection = activeSelection(arena);
@@ -1167,6 +1484,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取selected文本
+     *
+     * @return 结果字符串
+     */
     String selectedText() {
         try (var arena = Arena.ofConfined()) {
             var options = GhosttyTerminalSelectionFormatOptions.allocate(arena);
@@ -1203,6 +1525,15 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否selectionGesturePress
+     *
+     * @param hit 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @return 是否满足条件
+     */
     boolean selectionGesturePress(
             CellHit hit,
             double x,
@@ -1228,6 +1559,17 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否selectionGestureDrag
+     *
+     * @param hit 参数
+     * @param x 参数
+     * @param y 参数
+     * @param rectangle 参数
+     * @param metrics 指标
+     * @param heightPx 高度Px
+     * @return 是否满足条件
+     */
     boolean selectionGestureDrag(
             CellHit hit,
             double x,
@@ -1254,6 +1596,17 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 判断是否selectionGestureAutoscrollTick
+     *
+     * @param hit 参数
+     * @param x 参数
+     * @param y 参数
+     * @param rectangle 参数
+     * @param metrics 指标
+     * @param heightPx 高度Px
+     * @return 是否满足条件
+     */
     boolean selectionGestureAutoscrollTick(
             CellHit hit,
             double x,
@@ -1302,6 +1655,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行selectionGestureRelease处理
+     *
+     * @param hit 参数
+     */
     void selectionGestureRelease(CellHit hit) {
         try (var arena = Arena.ofConfined()) {
             var event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_RELEASE());
@@ -1319,10 +1677,18 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 重置SelectionGesture
+     */
     void resetSelectionGesture() {
         ghostty_vt_h.ghostty_selection_gesture_reset(selectionGesture, terminal);
     }
 
+    /**
+     * 判断是否selectionGestureDragged
+     *
+     * @return 是否满足条件
+     */
     boolean selectionGestureDragged() {
         try (var arena = Arena.ofConfined()) {
             var dragged = arena.allocate(ValueLayout.JAVA_BOOLEAN);
@@ -1337,6 +1703,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取selectionGestureClick数量
+     *
+     * @return 处理结果
+     */
     int selectionGestureClickCount() {
         try (var arena = Arena.ofConfined()) {
             var clickCount = arena.allocate(ValueLayout.JAVA_BYTE);
@@ -1351,6 +1722,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取selectionGestureAutoscroll
+     *
+     * @return 处理结果
+     */
     SelectionAutoscroll selectionGestureAutoscroll() {
         try (var arena = Arena.ofConfined()) {
             var autoscroll = arena.allocate(ValueLayout.JAVA_INT);
@@ -1372,6 +1748,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 设置SearchNeedle
+     *
+     * @param query 查询
+     */
     void setSearchNeedle(String query) {
         try (var arena = Arena.ofConfined()) {
             var bytes = query.getBytes(StandardCharsets.UTF_8);
@@ -1382,6 +1763,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行advanceSearch处理
+     *
+     * @param budgetNs budgetNs
+     */
     void advanceSearch(long budgetNs) {
         try (var arena = Arena.ofConfined()) {
             var status = arena.allocate(ValueLayout.JAVA_INT);
@@ -1399,6 +1785,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 查询SearchMatch
+     *
+     * @param next 下一个
+     * @return 是否满足条件
+     */
     boolean selectSearchMatch(boolean next) {
         try (var arena = Arena.ofConfined()) {
             var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
@@ -1420,6 +1812,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 搜索快照
+     *
+     * @return 处理结果
+     */
     SearchSnapshot searchSnapshot() {
         requireGhosttySuccess(ghostty_vt_h.ghostty_search_feed(search), "ghostty_search_feed");
         try (var arena = Arena.ofConfined()) {
@@ -1461,6 +1858,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 搜索Matches
+     *
+     * @param data 数据
+     * @param arena 参数
+     * @return 结果集合
+     */
     private ArrayList<Selection> searchMatches(int data, Arena arena) {
         var buffer = GhosttySelectionBuffer.allocate(arena);
         var capacityResult = ghostty_vt_h.ghostty_search_get(search, data, buffer);
@@ -1482,6 +1886,13 @@ final class TerminalSession implements AutoCloseable {
         return matches;
     }
 
+    /**
+     * 搜索Selection
+     *
+     * @param match 参数
+     * @param arena 参数
+     * @return 处理结果
+     */
     private Selection searchSelection(MemorySegment match, Arena arena) {
         var from = screenPoint(GhosttySelection.start(match), arena);
         var to = screenPoint(GhosttySelection.end(match), arena);
@@ -1489,11 +1900,23 @@ final class TerminalSession implements AutoCloseable {
     }
 
     record SearchSnapshot(SearchResult result, int highlightedMatch, int selectedIndex, int totalMatches, boolean complete) {
+        /**
+         * 获取empty
+         *
+         * @return 处理结果
+         */
         static SearchSnapshot empty() {
             return new SearchSnapshot(SearchResult.empty(), -1, -1, 0, true);
         }
     }
 
+    /**
+     * 获取linkMatcher位置
+     *
+     * @param point 点
+     * @param linkMatchers linkMatchers
+     * @return 处理结果
+     */
     MatchedLinkMatcher linkMatcherAt(Selection.ScreenPoint point, List<TerminalLinkMatcher> linkMatchers) {
         if (linkMatchers.isEmpty()) {
             return null;
@@ -1517,6 +1940,15 @@ final class TerminalSession implements AutoCloseable {
         return null;
     }
 
+    /**
+     * 获取linkMatcherSelections
+     *
+     * @param linkMatchers linkMatchers
+     * @param startRow start行
+     * @param endRow end行
+     * @param arena 参数
+     * @return 结果集合
+     */
     private List<Selection> linkMatcherSelections(
             List<TerminalLinkMatcher> linkMatchers,
             int startRow,
@@ -1553,6 +1985,14 @@ final class TerminalSession implements AutoCloseable {
         return selections;
     }
 
+    /**
+     * 获取render状态LogicalLines
+     *
+     * @param viewportTop viewportTop
+     * @param endRow end行
+     * @param arena 参数
+     * @return 结果集合
+     */
     private List<LogicalLine> renderStateLogicalLines(int viewportTop, int endRow, Arena arena) {
         var rowCellsPointer = arena.allocate(ValueLayout.ADDRESS);
         rowCellsPointer.set(ValueLayout.ADDRESS, 0, linkRowCells);
@@ -1705,6 +2145,14 @@ final class TerminalSession implements AutoCloseable {
         return lines;
     }
 
+    /**
+     * 获取linkMatcher结果
+     *
+     * @param linkMatchers linkMatchers
+     * @param viewportTop viewportTop
+     * @param viewportBottom viewportBottom
+     * @return 处理结果
+     */
     private SearchResult linkMatcherResult(
             List<TerminalLinkMatcher> linkMatchers,
             int viewportTop,
@@ -1723,6 +2171,14 @@ final class TerminalSession implements AutoCloseable {
         return rebuildLinkMatcherResult(linkMatchers, viewportTop, viewportBottom);
     }
 
+    /**
+     * 获取rebuildLinkMatcher结果
+     *
+     * @param linkMatchers linkMatchers
+     * @param viewportTop viewportTop
+     * @param viewportBottom viewportBottom
+     * @return 处理结果
+     */
     private SearchResult rebuildLinkMatcherResult(
             List<TerminalLinkMatcher> linkMatchers,
             int viewportTop,
@@ -1765,10 +2221,18 @@ final class TerminalSession implements AutoCloseable {
         return result.result();
     }
 
+    /**
+     * 清空Link缓存
+     */
     void clearLinkCache() {
         cachedLinks = null;
     }
 
+    /**
+     * 获取列数量
+     *
+     * @return 处理结果
+     */
     int columnCount() {
         try (var arena = Arena.ofConfined()) {
             var cols = arena.allocate(ValueLayout.JAVA_SHORT);
@@ -1779,6 +2243,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取总数行数量
+     *
+     * @return 处理结果
+     */
     int totalRowCount() {
         try (var arena = Arena.ofConfined()) {
             var rows = arena.allocate(ValueLayout.JAVA_LONG);
@@ -1789,6 +2258,17 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取hitTest
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @return 处理结果
+     */
     CellHit hitTest(
             double x,
             double y,
@@ -1799,6 +2279,17 @@ final class TerminalSession implements AutoCloseable {
         return hitTest(x, y, widthPx, heightPx, metrics, scrollbarReservedWidthPx, false);
     }
 
+    /**
+     * 获取clampedHitTest
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @return 处理结果
+     */
     CellHit clampedHitTest(
             double x,
             double y,
@@ -1809,6 +2300,18 @@ final class TerminalSession implements AutoCloseable {
         return hitTest(x, y, widthPx, heightPx, metrics, scrollbarReservedWidthPx, true);
     }
 
+    /**
+     * 获取hitTest
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param clamp 参数
+     * @return 处理结果
+     */
     private CellHit hitTest(
             double x,
             double y,
@@ -1883,6 +2386,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取logical行
+     *
+     * @param point 点
+     * @return 处理结果
+     */
     LogicalLine logicalLine(Selection.ScreenPoint point) {
         var columns = columnCount();
         var rows = totalRowCount();
@@ -1911,6 +2420,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取hyperlinkSelection
+     *
+     * @param point 点
+     * @param uri URI
+     * @return 处理结果
+     */
     Selection hyperlinkSelection(Selection.ScreenPoint point, String uri) {
         if (uri.isEmpty()) {
             return Selection.empty();
@@ -1948,6 +2464,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 读取模式
+     *
+     * @param mode 模式
+     * @return 是否满足条件
+     */
     boolean readMode(short mode) {
         try (var arena = Arena.ofConfined()) {
             var config = GhosttyTerminalModeConfig.allocate(arena);
@@ -1960,6 +2482,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 编码
+     *
+     * @param output 输出
+     * @param macOptionAsAlt mac选项AsAlt
+     * @return 结果集合
+     */
     byte[] encode(KeyInput.EncodeOutput output, boolean macOptionAsAlt) {
         refreshKeyEncoder(macOptionAsAlt);
         try (var arena = Arena.ofConfined()) {
@@ -2011,6 +2540,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 编码Paste
+     *
+     * @param text 文本
+     * @param bracketed 参数
+     * @return 结果集合
+     */
     byte[] encodePaste(String text, boolean bracketed) {
         var input = text.getBytes(StandardCharsets.UTF_8);
         try (var arena = Arena.ofConfined()) {
@@ -2042,6 +2578,15 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取kittyPlacements
+     *
+     * @param arena 参数
+     * @param canvasWidth canvas宽度
+     * @param canvasHeight canvas高度
+     * @param metrics 指标
+     * @return 结果集合
+     */
     private ArrayList<KittyPlacement> kittyPlacements(
             Arena arena,
             double canvasWidth,
@@ -2234,6 +2779,16 @@ final class TerminalSession implements AutoCloseable {
         return placements;
     }
 
+    /**
+     * 复制Kitty图片
+     *
+     * @param widthValue 宽度值
+     * @param heightValue 高度值
+     * @param format 格式
+     * @param data 数据
+     * @param dataLength 数据长度
+     * @return 处理结果
+     */
     private static Image copyKittyImage(int widthValue, int heightValue, int format, MemorySegment data, long dataLength) {
         var width = Integer.toUnsignedLong(widthValue);
         var height = Integer.toUnsignedLong(heightValue);
@@ -2296,6 +2851,14 @@ final class TerminalSession implements AutoCloseable {
         return image;
     }
 
+    /**
+     * 执行drawKittyPlacements处理
+     *
+     * @param graphics 参数
+     * @param placements 参数
+     * @param minimumZ minimumZ
+     * @param maximumZ maximumZ
+     */
     private static void drawKittyPlacements(
             GraphicsContext graphics,
             List<KittyPlacement> placements,
@@ -2318,6 +2881,28 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取render
+     *
+     * @param graphics 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param metrics 指标
+     * @param preedit 参数
+     * @param hoveredLink hoveredLink
+     * @param linkMatchers linkMatchers
+     * @param searchResult search结果
+     * @param selectedSearchMatch selectedSearchMatch
+     * @param focused 参数
+     * @param theme 参数
+     * @param cursorBlinkVisible cursorBlinkVisible
+     * @param textBlinkVisible 文本BlinkVisible
+     * @param scrollbarActive scrollbarActive
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     * @param minScrollbarHeightPx 最小值Scrollbar高度Px
+     * @param promptNavigationHighlightRow promptNavigationHighlight行
+     * @return 处理结果
+     */
     BlinkState render(
             GraphicsContext graphics,
             double width,
@@ -2717,6 +3302,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取当前CursorLocation
+     *
+     * @param metrics 指标
+     * @param height 高度
+     * @return 处理结果
+     */
     TerminalView.CursorLocation currentCursorLocation(TerminalView.FontMetrics metrics, double height) {
         var cursor = renderStateCursor(metrics, height);
         if (cursor == null) {
@@ -2732,6 +3324,16 @@ final class TerminalSession implements AutoCloseable {
                 (cellY - scrollOffsetRows) * metrics.cellHeightPx());
     }
 
+    /**
+     * 编码鼠标Button
+     *
+     * @param action 参数
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     * @param mods 参数
+     * @return 结果集合
+     */
     private byte[] encodeMouseButton(int action, int button, double x, double y, short mods) {
         try (var arena = Arena.ofConfined()) {
             ghostty_vt_h.ghostty_mouse_event_set_action(mouseEvent, action);
@@ -2773,6 +3375,15 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 刷新鼠标Encoder
+     *
+     * @param anyButtonPressed anyButtonPressed
+     * @param widthPx 宽度Px
+     * @param heightPx 高度Px
+     * @param metrics 指标
+     * @param scrollbarReservedWidthPx scrollbarReserved宽度Px
+     */
     private void refreshMouseEncoder(
             boolean anyButtonPressed,
             double widthPx,
@@ -2805,6 +3416,11 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 刷新键Encoder
+     *
+     * @param macOptionAsAlt mac选项AsAlt
+     */
     private void refreshKeyEncoder(boolean macOptionAsAlt) {
         ghostty_vt_h.ghostty_key_encoder_setopt_from_terminal(keyEncoder, terminal);
         try (var arena = Arena.ofConfined()) {
@@ -2822,6 +3438,12 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取activeSelection
+     *
+     * @param arena 参数
+     * @return 处理结果
+     */
     private MemorySegment activeSelection(Arena arena) {
         var selection = GhosttySelection.allocate(arena);
         GhosttySelection.size(selection, GhosttySelection.sizeof());
@@ -2837,6 +3459,11 @@ final class TerminalSession implements AutoCloseable {
         return selection;
     }
 
+    /**
+     * 设置ActiveSelection
+     *
+     * @param selection 参数
+     */
     private void setActiveSelection(MemorySegment selection) {
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_terminal_set(
@@ -2846,6 +3473,13 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_terminal_set(selection)");
     }
 
+    /**
+     * 获取selectionGesture事件
+     *
+     * @param arena 参数
+     * @param type 类型
+     * @return 处理结果
+     */
     private MemorySegment selectionGestureEvent(Arena arena, int type) {
         var eventPointer = arena.allocate(ValueLayout.ADDRESS);
         requireGhosttySuccess(
@@ -2854,6 +3488,14 @@ final class TerminalSession implements AutoCloseable {
         return eventPointer.get(ValueLayout.ADDRESS, 0);
     }
 
+    /**
+     * 应用SelectionGesture事件
+     *
+     * @param arena 参数
+     * @param event 事件
+     * @param clearOnNoSelection 清空OnNoSelection
+     * @return 是否满足条件
+     */
     private boolean applySelectionGestureEvent(Arena arena, MemorySegment event, boolean clearOnNoSelection) {
         var selection = GhosttySelection.allocate(arena);
         GhosttySelection.size(selection, GhosttySelection.sizeof());
@@ -2876,6 +3518,12 @@ final class TerminalSession implements AutoCloseable {
         return false;
     }
 
+    /**
+     * 设置SelectionGestureRef
+     *
+     * @param event 事件
+     * @param ref 参数
+     */
     private void setSelectionGestureRef(MemorySegment event, MemorySegment ref) {
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_selection_gesture_event_set(
@@ -2885,6 +3533,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(ref)");
     }
 
+    /**
+     * 设置SelectionGesture位置
+     *
+     * @param event 事件
+     * @param arena 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private static void setSelectionGesturePosition(MemorySegment event, Arena arena, double x, double y) {
         var position = GhosttySurfacePosition.allocate(arena);
         GhosttySurfacePosition.x(position, x);
@@ -2897,6 +3553,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(position)");
     }
 
+    /**
+     * 设置SelectionGestureDouble
+     *
+     * @param event 事件
+     * @param arena 参数
+     * @param option 选项
+     * @param value 值
+     */
     private static void setSelectionGestureDouble(MemorySegment event, Arena arena, int option, double value) {
         var nativeValue = arena.allocate(ValueLayout.JAVA_DOUBLE);
         nativeValue.set(ValueLayout.JAVA_DOUBLE, 0, value);
@@ -2905,6 +3569,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(double)");
     }
 
+    /**
+     * 设置SelectionGestureLong
+     *
+     * @param event 事件
+     * @param arena 参数
+     * @param option 选项
+     * @param value 值
+     */
     private static void setSelectionGestureLong(MemorySegment event, Arena arena, int option, long value) {
         var nativeValue = arena.allocate(ValueLayout.JAVA_LONG);
         nativeValue.set(ValueLayout.JAVA_LONG, 0, value);
@@ -2913,6 +3585,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(long)");
     }
 
+    /**
+     * 设置SelectionGestureBoolean
+     *
+     * @param event 事件
+     * @param arena 参数
+     * @param option 选项
+     * @param value 值
+     */
     private static void setSelectionGestureBoolean(MemorySegment event, Arena arena, int option, boolean value) {
         var nativeValue = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         nativeValue.set(ValueLayout.JAVA_BOOLEAN, 0, value);
@@ -2921,6 +3601,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(boolean)");
     }
 
+    /**
+     * 设置SelectionGestureGeometry
+     *
+     * @param event 事件
+     * @param arena 参数
+     * @param metrics 指标
+     * @param heightPx 高度Px
+     */
     private void setSelectionGestureGeometry(
             MemorySegment event,
             Arena arena,
@@ -2939,6 +3627,14 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_selection_gesture_event_set(geometry)");
     }
 
+    /**
+     * 写入GridRef
+     *
+     * @param arena 参数
+     * @param point 点
+     * @param outGridRef outGridRef
+     * @return 是否满足条件
+     */
     private boolean writeGridRef(Arena arena, Selection.ScreenPoint point, MemorySegment outGridRef) {
         var coordinate = GhosttyPointCoordinate.allocate(arena);
         GhosttyPointCoordinate.x(coordinate, (short) point.x());
@@ -2949,6 +3645,13 @@ final class TerminalSession implements AutoCloseable {
         return ghostty_vt_h.ghostty_terminal_grid_ref(terminal, ghosttyPoint, outGridRef) == GHOSTTY_SUCCESS;
     }
 
+    /**
+     * 获取screen点
+     *
+     * @param gridRef gridRef
+     * @param arena 参数
+     * @return 处理结果
+     */
     private Selection.ScreenPoint screenPoint(MemorySegment gridRef, Arena arena) {
         var coordinate = GhosttyPointCoordinate.allocate(arena);
         if (ghostty_vt_h.ghostty_terminal_point_from_grid_ref(
@@ -2964,6 +3667,15 @@ final class TerminalSession implements AutoCloseable {
                 GhosttyPointCoordinate.y(coordinate));
     }
 
+    /**
+     * 追加Logical行行
+     *
+     * @param text 文本
+     * @param points 参数
+     * @param row 行
+     * @param columns 参数
+     * @param arena 参数
+     */
     private void appendLogicalLineRow(
             StringBuilder text,
             ArrayList<Selection.ScreenPoint> points,
@@ -2990,6 +3702,14 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取last文本列
+     *
+     * @param row 行
+     * @param columns 参数
+     * @param arena 参数
+     * @return 处理结果
+     */
     private int lastTextColumn(int row, int columns, Arena arena) {
         for (var column = columns - 1; column >= 0; column--) {
             if (cellCodePoint(new Selection.ScreenPoint(column, row), arena) != null) {
@@ -2999,6 +3719,13 @@ final class TerminalSession implements AutoCloseable {
         return -1;
     }
 
+    /**
+     * 获取单元格代码点
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 处理结果
+     */
     private Integer cellCodePoint(Selection.ScreenPoint point, Arena arena) {
         var gridRef = gridRef(point, arena);
         if (gridRef == null) {
@@ -3025,6 +3752,13 @@ final class TerminalSession implements AutoCloseable {
         return codePoint.get(ValueLayout.JAVA_INT, 0);
     }
 
+    /**
+     * 获取单元格Grapheme
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 处理结果
+     */
     private CellGrapheme cellGrapheme(Selection.ScreenPoint point, Arena arena) {
         var gridRef = gridRef(point, arena);
         if (gridRef == null) {
@@ -3070,11 +3804,25 @@ final class TerminalSession implements AutoCloseable {
         return new CellGrapheme(text.toString(), false);
     }
 
+    /**
+     * 获取单元格Hyperlink
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 结果字符串
+     */
     private String cellHyperlink(Selection.ScreenPoint point, Arena arena) {
         var gridRef = gridRef(point, arena);
         return gridRef == null ? null : hyperlinkUri(gridRef, arena);
     }
 
+    /**
+     * 获取行SemanticPrompt
+     *
+     * @param row 行
+     * @param arena 参数
+     * @return 处理结果
+     */
     private int rowSemanticPrompt(int row, Arena arena) {
         var gridRef = gridRef(new Selection.ScreenPoint(0, row), arena);
         if (gridRef == null) {
@@ -3096,14 +3844,36 @@ final class TerminalSession implements AutoCloseable {
         return semanticPrompt.get(ValueLayout.JAVA_INT, 0);
     }
 
+    /**
+     * 判断是否行Wrap
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 是否满足条件
+     */
     private boolean rowWrap(Selection.ScreenPoint point, Arena arena) {
         return rowFlag(point, ghostty_vt_h.GHOSTTY_ROW_DATA_WRAP(), arena);
     }
 
+    /**
+     * 判断是否行WrapContinuation
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 是否满足条件
+     */
     private boolean rowWrapContinuation(Selection.ScreenPoint point, Arena arena) {
         return rowFlag(point, ghostty_vt_h.GHOSTTY_ROW_DATA_WRAP_CONTINUATION(), arena);
     }
 
+    /**
+     * 判断是否行标志
+     *
+     * @param point 点
+     * @param flag 标志
+     * @param arena 参数
+     * @return 是否满足条件
+     */
     private boolean rowFlag(Selection.ScreenPoint point, int flag, Arena arena) {
         var gridRef = gridRef(point, arena);
         if (gridRef == null) {
@@ -3120,6 +3890,13 @@ final class TerminalSession implements AutoCloseable {
         return out.get(ValueLayout.JAVA_BOOLEAN, 0);
     }
 
+    /**
+     * 获取hyperlinkURI
+     *
+     * @param gridRef gridRef
+     * @param arena 参数
+     * @return 结果字符串
+     */
     private String hyperlinkUri(MemorySegment gridRef, Arena arena) {
         var length = arena.allocate(ValueLayout.JAVA_LONG);
         var result = ghostty_vt_h.ghostty_grid_ref_hyperlink_uri(gridRef, MemorySegment.NULL, 0, length);
@@ -3142,12 +3919,28 @@ final class TerminalSession implements AutoCloseable {
         return new String(buffer.asSlice(0, byteLength).toArray(ValueLayout.JAVA_BYTE), StandardCharsets.UTF_8);
     }
 
+    /**
+     * 获取gridRef
+     *
+     * @param point 点
+     * @param arena 参数
+     * @return 处理结果
+     */
     private MemorySegment gridRef(Selection.ScreenPoint point, Arena arena) {
         var gridRef = GhosttyGridRef.allocate(arena);
         GhosttyGridRef.size(gridRef, GhosttyGridRef.sizeof());
         return writeGridRef(arena, point, gridRef) ? gridRef : null;
     }
 
+    /**
+     * 判断是否为SoftWrappedBoundary
+     *
+     * @param left 参数
+     * @param right 参数
+     * @param columns 参数
+     * @param arena 参数
+     * @return 是否满足条件
+     */
     private boolean isSoftWrappedBoundary(
             Selection.ScreenPoint left,
             Selection.ScreenPoint right,
@@ -3165,6 +3958,14 @@ final class TerminalSession implements AutoCloseable {
         return false;
     }
 
+    /**
+     * 获取nearestMapped点
+     *
+     * @param points 参数
+     * @param index 索引
+     * @param direction 参数
+     * @return 处理结果
+     */
     private static Selection.ScreenPoint nearestMappedPoint(List<Selection.ScreenPoint> points, int index, int direction) {
         for (var i = Math.clamp(index, 0, Math.max(0, points.size() - 1)); i >= 0 && i < points.size(); i += direction) {
             var point = points.get(i);
@@ -3175,12 +3976,26 @@ final class TerminalSession implements AutoCloseable {
         return null;
     }
 
+    /**
+     * 获取下一个
+     *
+     * @param point 点
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static Selection.ScreenPoint next(Selection.ScreenPoint point, int columns) {
         return point.x() + 1 < columns
                 ? new Selection.ScreenPoint(point.x() + 1, point.y())
                 : new Selection.ScreenPoint(0, point.y() + 1);
     }
 
+    /**
+     * 获取前一个
+     *
+     * @param point 点
+     * @param columns 参数
+     * @return 处理结果
+     */
     private static Selection.ScreenPoint previous(Selection.ScreenPoint point, int columns) {
         if (point.x() > 0) {
             return new Selection.ScreenPoint(point.x() - 1, point.y());
@@ -3190,6 +4005,13 @@ final class TerminalSession implements AutoCloseable {
                 : point;
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param selection 参数
+     * @param point 点
+     * @return 是否满足条件
+     */
     private static boolean contains(Selection selection, Selection.ScreenPoint point) {
         var normalized = selection.normalized();
         if (normalized.isEmpty()) {
@@ -3243,6 +4065,16 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行drawSearchHighlightBackground处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param theme 参数
+     * @param selected 参数
+     */
     private static void drawSearchHighlightBackground(
             GraphicsContext graphics,
             double x,
@@ -3255,6 +4087,17 @@ final class TerminalSession implements AutoCloseable {
         graphics.fillRect(x, y, width, metrics.cellHeightPx());
     }
 
+    /**
+     * 执行drawSearchHighlightBorders处理
+     *
+     * @param graphics 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param theme 参数
+     * @param searchResult search结果
+     * @param selectedSearchMatch selectedSearchMatch
+     * @param row 行
+     */
     private static void drawSearchHighlightBorders(
             GraphicsContext graphics,
             double y,
@@ -3277,6 +4120,16 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行drawBlock元素处理
+     *
+     * @param graphics 参数
+     * @param codePoint 代码点
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param color 颜色
+     */
     private static void drawBlockElement(
             GraphicsContext graphics,
             int codePoint,
@@ -3354,28 +4207,82 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行drawUpperBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param fraction 参数
+     */
     private static void drawUpperBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
         graphics.fillRect(x, y, metrics.cellWidthPx(), blockSize(metrics.cellHeightPx(), fraction));
     }
 
+    /**
+     * 执行drawLowerBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param fraction 参数
+     */
     private static void drawLowerBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
         var height = blockSize(metrics.cellHeightPx(), fraction);
         graphics.fillRect(x, y + metrics.cellHeightPx() - height, metrics.cellWidthPx(), height);
     }
 
+    /**
+     * 执行drawLeftBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param fraction 参数
+     */
     private static void drawLeftBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
         graphics.fillRect(x, y, blockSize(metrics.cellWidthPx(), fraction), metrics.cellHeightPx());
     }
 
+    /**
+     * 执行drawRightBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param fraction 参数
+     */
     private static void drawRightBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
         var width = blockSize(metrics.cellWidthPx(), fraction);
         graphics.fillRect(x + metrics.cellWidthPx() - width, y, width, metrics.cellHeightPx());
     }
 
+    /**
+     * 执行drawFullBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     */
     private static void drawFullBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics) {
         graphics.fillRect(x, y, metrics.cellWidthPx(), metrics.cellHeightPx());
     }
 
+    /**
+     * 执行drawShadeBlock处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param color 颜色
+     * @param opacity 参数
+     */
     private static void drawShadeBlock(
             GraphicsContext graphics,
             double x,
@@ -3387,6 +4294,18 @@ final class TerminalSession implements AutoCloseable {
         graphics.fillRect(x, y, metrics.cellWidthPx(), metrics.cellHeightPx());
     }
 
+    /**
+     * 执行drawQuadrants处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param bottomLeft bottomLeft
+     * @param bottomRight bottomRight
+     * @param topLeft topLeft
+     * @param topRight topRight
+     */
     private static void drawQuadrants(
             GraphicsContext graphics,
             double x,
@@ -3416,10 +4335,31 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取block大小
+     *
+     * @param cellSize 单元格大小
+     * @param fraction 参数
+     * @return 处理结果
+     */
     private static int blockSize(int cellSize, double fraction) {
         return Math.max(1, (int) Math.round(cellSize * fraction));
     }
 
+    /**
+     * 执行draw文本Decorations处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param metrics 指标
+     * @param style 参数
+     * @param selected 参数
+     * @param baseTextColor base文本颜色
+     * @param textColor 文本颜色
+     * @param theme 参数
+     * @param faintFactor faint因子
+     */
     private void drawTextDecorations(
             GraphicsContext graphics,
             double x,
@@ -3459,6 +4399,15 @@ final class TerminalSession implements AutoCloseable {
         graphics.setLineDashes(null);
     }
 
+    /**
+     * 执行drawUnderline处理
+     *
+     * @param graphics 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param underline 参数
+     */
     private static void drawUnderline(GraphicsContext graphics, double x, double y, double width, int underline) {
         if (underline == ghostty_vt_h.GHOSTTY_SGR_UNDERLINE_DOUBLE()) {
             graphics.strokeLine(x, y, x + width, y);
@@ -3497,6 +4446,13 @@ final class TerminalSession implements AutoCloseable {
         graphics.strokeLine(x, y, x + width, y);
     }
 
+    /**
+     * 应用Opacity
+     *
+     * @param color 颜色
+     * @param factor 因子
+     * @return 处理结果
+     */
     private static Color applyOpacity(Color color, double factor) {
         if (factor >= 1.0) {
             return color;
@@ -3513,10 +4469,22 @@ final class TerminalSession implements AutoCloseable {
 
         private static final LogicalLine EMPTY = new LogicalLine("", List.of());
 
+        /**
+         * 获取empty
+         *
+         * @return 处理结果
+         */
         static LogicalLine empty() {
             return EMPTY;
         }
 
+        /**
+         * 获取selection
+         *
+         * @param start 参数
+         * @param end 参数
+         * @return 处理结果
+         */
         Selection selection(int start, int end) {
             if (start >= end || points.isEmpty()) {
                 return Selection.empty();
@@ -3532,14 +4500,36 @@ final class TerminalSession implements AutoCloseable {
 
         private static final SearchResult EMPTY = new SearchResult(List.of(), Map.of(), List.of());
 
+        /**
+         * 获取empty
+         *
+         * @return 处理结果
+         */
         static SearchResult empty() {
             return EMPTY;
         }
 
+        /**
+         * 追加
+         *
+         * @param result 结果
+         * @param matches 参数
+         * @param columns 参数
+         * @return 处理结果
+         */
         static SearchResult append(SearchResult result, List<Selection> matches, int columns) {
             return append(result, matches, columns, List.of());
         }
 
+        /**
+         * 追加
+         *
+         * @param result 结果
+         * @param matches 参数
+         * @param columns 参数
+         * @param markerRows markerRows
+         * @return 处理结果
+         */
         static SearchResult append(SearchResult result, List<Selection> matches, int columns,
                                    List<Integer> markerRows) {
             if (matches.isEmpty() && markerRows.isEmpty()) {
@@ -3558,6 +4548,14 @@ final class TerminalSession implements AutoCloseable {
             return new SearchResult(allMatches, rows, List.copyOf(markerRows));
         }
 
+        /**
+         * 追加Rows
+         *
+         * @param rows 参数
+         * @param matches 参数
+         * @param firstMatchIndex firstMatch索引
+         * @param columns 参数
+         */
         private static void appendRows(
                 Map<Integer, List<SearchSpan>> rows,
                 List<Selection> matches,
@@ -3574,6 +4572,12 @@ final class TerminalSession implements AutoCloseable {
             }
         }
 
+        /**
+         * 匹配索引
+         *
+         * @param point 点
+         * @return 处理结果
+         */
         private int matchIndex(Selection.ScreenPoint point) {
             var spans = rows.get(point.y());
             if (spans == null) {
@@ -3599,16 +4603,34 @@ final class TerminalSession implements AutoCloseable {
 
     private record CellGrapheme(String text, boolean spacerCell) {
 
+        /**
+         * 获取empty
+         *
+         * @return 处理结果
+         */
         private static CellGrapheme empty() {
             return new CellGrapheme("", false);
         }
 
+        /**
+         * 获取spacer
+         *
+         * @return 处理结果
+         */
         private static CellGrapheme spacer() {
             return new CellGrapheme("", true);
         }
 
     }
 
+    /**
+     * 获取decoration颜色
+     *
+     * @param color 颜色
+     * @param fallback 参数
+     * @param theme 参数
+     * @return 处理结果
+     */
     private Color decorationColor(MemorySegment color, Color fallback, TerminalTheme theme) {
         var tag = GhosttyStyleColor.tag(color);
         if (tag == ghostty_vt_h.GHOSTTY_STYLE_COLOR_RGB()) {
@@ -3622,6 +4644,15 @@ final class TerminalSession implements AutoCloseable {
         return fallback;
     }
 
+    /**
+     * 执行renderPreedit处理
+     *
+     * @param graphics 参数
+     * @param metrics 指标
+     * @param preedit 参数
+     * @param cursor 参数
+     * @param theme 参数
+     */
     private void renderPreedit(
             GraphicsContext graphics,
             TerminalView.FontMetrics metrics,
@@ -3653,6 +4684,20 @@ final class TerminalSession implements AutoCloseable {
         graphics.strokeLine(caretX, y + 2, caretX, y + metrics.cellHeightPx() - 2);
     }
 
+    /**
+     * 执行renderCursor处理
+     *
+     * @param graphics 参数
+     * @param metrics 指标
+     * @param colors 参数
+     * @param focused 参数
+     * @param theme 参数
+     * @param blinkVisible blinkVisible
+     * @param cursor 参数
+     * @param cursorText cursor文本
+     * @param cursorBold cursorBold
+     * @param cursorItalic cursorItalic
+     */
     private void renderCursor(
             GraphicsContext graphics,
             TerminalView.FontMetrics metrics,
@@ -3716,6 +4761,9 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 更新Render状态
+     */
     private void updateRenderState() {
         if (renderHeld) {
             return;
@@ -3765,6 +4813,13 @@ final class TerminalSession implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取render状态Cursor
+     *
+     * @param metrics 指标
+     * @param height 高度
+     * @return 处理结果
+     */
     private MemorySegment renderStateCursor(TerminalView.FontMetrics metrics, double height) {
         if (!GhosttyRenderStateCursor.visible(cursorSnapshot)
                 || !GhosttyRenderStateCursor.viewport_has_value(cursorSnapshot)
@@ -3775,12 +4830,26 @@ final class TerminalSession implements AutoCloseable {
         return cursorSnapshot;
     }
 
+    /**
+     * 创建地址
+     *
+     * @param arena 参数
+     * @param operation 参数
+     * @param allocator 参数
+     * @return 处理结果
+     */
     private static MemorySegment newAddress(Arena arena, String operation, Allocator allocator) {
         var pointer = arena.allocate(ValueLayout.ADDRESS);
         requireGhosttySuccess(allocator.allocate(MemorySegment.NULL, pointer), operation);
         return pointer.get(ValueLayout.ADDRESS, 0);
     }
 
+    /**
+     * 转换为Fx颜色
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     private static Color toFxColor(MemorySegment color) {
         return Color.rgb(
                 Byte.toUnsignedInt(GhosttyColorRgb.r(color)),
@@ -3788,6 +4857,13 @@ final class TerminalSession implements AutoCloseable {
                 Byte.toUnsignedInt(GhosttyColorRgb.b(color)));
     }
 
+    /**
+     * 转换为Native颜色
+     *
+     * @param color 颜色
+     * @param allocator 参数
+     * @return 处理结果
+     */
     private static MemorySegment toNativeColor(Color color, SegmentAllocator allocator) {
         var result = GhosttyColorRgb.allocate(allocator);
         GhosttyColorRgb.r(result, toNativeColorChannel(color.getRed()));
@@ -3796,6 +4872,13 @@ final class TerminalSession implements AutoCloseable {
         return result;
     }
 
+    /**
+     * 获取nativePalette
+     *
+     * @param theme 参数
+     * @param arena 参数
+     * @return 处理结果
+     */
     private MemorySegment nativePalette(TerminalTheme theme, Arena arena) {
         var result = GhosttyColorRgb.allocateArray(PALETTE_SIZE, arena);
         var palette = theme.palette();
@@ -3811,10 +4894,22 @@ final class TerminalSession implements AutoCloseable {
         return result;
     }
 
+    /**
+     * 转换为Native颜色通道
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static byte toNativeColorChannel(double value) {
         return (byte) Math.clamp((int) Math.round(value * 255), 0, 255);
     }
 
+    /**
+     * 校验GhosttySuccess
+     *
+     * @param result 结果
+     * @param operation 参数
+     */
     private static void requireGhosttySuccess(int result, String operation) {
         if (result != GHOSTTY_SUCCESS) {
             throw new IllegalStateException(operation + " failed with result=" + result);
@@ -3823,9 +4918,17 @@ final class TerminalSession implements AutoCloseable {
 
     private static final class SelectionGestureClock {
 
+        /**
+         * 构造SelectionGestureClock实例
+         */
         private SelectionGestureClock() {
         }
 
+        /**
+         * 获取now
+         *
+         * @return 处理结果
+         */
         private static long now() {
             return HostPlatform.CURRENT.os() == HostPlatform.OS.WINDOWS
                     ? WindowsPerformanceCounter.now()
@@ -3839,9 +4942,17 @@ final class TerminalSession implements AutoCloseable {
                 SymbolLookup.libraryLookup("kernel32", Arena.global()).findOrThrow("QueryPerformanceCounter"),
                 FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.ADDRESS));
 
+        /**
+         * 构造WindowsPerformanceCounter实例
+         */
         private WindowsPerformanceCounter() {
         }
 
+        /**
+         * 获取now
+         *
+         * @return 处理结果
+         */
         private static long now() {
             try (var arena = Arena.ofConfined()) {
                 var counter = arena.allocate(ValueLayout.JAVA_LONG);
@@ -3861,6 +4972,13 @@ final class TerminalSession implements AutoCloseable {
     @FunctionalInterface
     private interface Allocator {
 
+        /**
+         * 分配
+         *
+         * @param allocator 参数
+         * @param out 参数
+         * @return 处理结果
+         */
         int allocate(MemorySegment allocator, MemorySegment out);
     }
 
@@ -3873,22 +4991,49 @@ final class TerminalSession implements AutoCloseable {
             double thumbY,
             double thumbHeight) {
 
+        /**
+         * 判断是否scrollable
+         *
+         * @return 是否满足条件
+         */
         boolean scrollable() {
             return total > visible && visible > 0 && height > 0;
         }
 
+        /**
+         * 获取scrollableRows
+         *
+         * @return 处理结果
+         */
         long scrollableRows() {
             return Math.max(0, total - visible);
         }
 
+        /**
+         * 获取movable高度
+         *
+         * @return 处理结果
+         */
         double movableHeight() {
             return Math.max(0, height - thumbHeight);
         }
 
+        /**
+         * 判断是否包含Thumb
+         *
+         * @param y 参数
+         * @return 是否满足条件
+         */
         boolean containsThumb(double y) {
             return thumbHeight > 0 && y >= thumbY && y <= thumbY + thumbHeight;
         }
 
+        /**
+         * 获取thumbGrab比率
+         *
+         * @param y 参数
+         * @return 处理结果
+         */
         double thumbGrabRatio(double y) {
             if (thumbHeight <= 0) {
                 return 0;
@@ -3896,6 +5041,12 @@ final class TerminalSession implements AutoCloseable {
             return Math.clamp((y - thumbY) / thumbHeight, 0.0, 1.0);
         }
 
+        /**
+         * 获取目标偏移量ForTrackPress
+         *
+         * @param y 参数
+         * @return 处理结果
+         */
         long targetOffsetForTrackPress(double y) {
             if (!scrollable()) {
                 return offset;
@@ -3910,6 +5061,13 @@ final class TerminalSession implements AutoCloseable {
             return (long) ((thumbTop / movableHeight) * scrollableRows());
         }
 
+        /**
+         * 获取目标偏移量ForDrag
+         *
+         * @param y 参数
+         * @param thumbGrabRatio thumbGrab比率
+         * @return 处理结果
+         */
         long targetOffsetForDrag(double y, double thumbGrabRatio) {
             if (!scrollable()) {
                 return offset;
@@ -3925,6 +5083,11 @@ final class TerminalSession implements AutoCloseable {
             return (long) ((thumbTop / movableHeight) * scrollableRows());
         }
 
+        /**
+         * 获取thumbX
+         *
+         * @return 处理结果
+         */
         double thumbX() {
             return gutterLeft + TerminalView.SCROLLBAR_MARGIN_PX;
         }
@@ -3938,10 +5101,20 @@ final class TerminalSession implements AutoCloseable {
 
         private final int ghosttyButton;
 
+        /**
+         * 构造MouseButton实例
+         *
+         * @param ghosttyButton ghosttyButton
+         */
         MouseButton(int ghosttyButton) {
             this.ghosttyButton = ghosttyButton;
         }
 
+        /**
+         * 获取ghosttyButton
+         *
+         * @return 处理结果
+         */
         int ghosttyButton() {
             return ghosttyButton;
         }
@@ -3955,6 +5128,11 @@ final class TerminalSession implements AutoCloseable {
 
     record BlinkState(boolean cursor, boolean text) {
 
+        /**
+         * 获取none
+         *
+         * @return 处理结果
+         */
         static BlinkState none() {
             return new BlinkState(false, false);
         }

@@ -185,70 +185,155 @@ public class JdbcDriver {
      */
     private transient String error;
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public String getId() {
         return id;
     }
 
+    /**
+     * 设置标识
+     *
+     * @param id 标识
+     */
     public void setId(String id) {
         this.id = id;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(String name) {
         this.name = name;
     }
 
+    /**
+     * 获取类型
+     *
+     * @return 获取到的类型
+     */
     public String getType() {
         return type;
     }
 
+    /**
+     * 设置类型
+     *
+     * @param type 类型
+     */
     public void setType(String type) {
         this.type = type;
     }
 
+    /**
+     * 获取Protocol
+     *
+     * @return 获取到的Protocol
+     */
     public String getProtocol() {
         return protocol;
     }
 
+    /**
+     * 设置Protocol
+     *
+     * @param protocol 参数
+     */
     public void setProtocol(String protocol) {
         this.protocol = protocol;
     }
 
+    /**
+     * 获取Jdk目标
+     *
+     * @return 获取到的Jdk目标
+     */
     public String getJdkTarget() {
         return jdkTarget;
     }
 
+    /**
+     * 设置Jdk目标
+     *
+     * @param jdkTarget jdk目标
+     */
     public void setJdkTarget(String jdkTarget) {
         this.jdkTarget = jdkTarget;
     }
 
+    /**
+     * 获取Maven
+     *
+     * @return 获取到的Maven
+     */
     public String getMaven() {
         return maven;
     }
 
+    /**
+     * 设置Maven
+     *
+     * @param maven 参数
+     */
     public void setMaven(String maven) {
         this.maven = maven;
     }
 
+    /**
+     * 获取DependencyPom
+     *
+     * @return 获取到的DependencyPom
+     */
     public String getDependencyPom() {
         return dependencyPom;
     }
 
+    /**
+     * 设置DependencyPom
+     *
+     * @param dependencyPom dependencyPom
+     */
     public void setDependencyPom(String dependencyPom) {
         this.dependencyPom = dependencyPom;
     }
 
+    /**
+     * 获取Dependency模式
+     *
+     * @return 获取到的Dependency模式
+     */
     public String getDependencyMode() {
         return dependencyMode;
     }
 
+    /**
+     * 设置Dependency模式
+     *
+     * @param dependencyMode dependency模式
+     */
     public void setDependencyMode(String dependencyMode) {
         this.dependencyMode = dependencyMode;
     }
 
+    /**
+     * 获取Artifacts
+     *
+     * @return 获取到的Artifacts
+     */
     public List<JdbcDriverArtifact> getArtifacts() {
         if (this.artifacts == null) {
             this.artifacts = new ArrayList<>();
@@ -256,35 +341,75 @@ public class JdbcDriver {
         return this.artifacts;
     }
 
+    /**
+     * 设置Artifacts
+     *
+     * @param artifacts 参数
+     */
     public void setArtifacts(List<JdbcDriverArtifact> artifacts) {
         this.artifacts = artifacts == null
                 ? new ArrayList<>() : new ArrayList<>(artifacts);
     }
 
+    /**
+     * 获取Jar文件
+     *
+     * @return 获取到的Jar文件
+     */
     public String getJarFile() {
         return jarFile;
     }
 
+    /**
+     * 设置Jar文件
+     *
+     * @param jarFile jar文件
+     */
     public void setJarFile(String jarFile) {
         this.jarFile = jarFile;
     }
 
+    /**
+     * 获取Jar目录
+     *
+     * @return 获取到的Jar目录
+     */
     public String getJarDir() {
         return jarDir;
     }
 
+    /**
+     * 设置Jar目录
+     *
+     * @param jarDir jar目录
+     */
     public void setJarDir(String jarDir) {
         this.jarDir = jarDir;
     }
 
+    /**
+     * 获取Driver类
+     *
+     * @return 获取到的Driver类
+     */
     public String getDriverClass() {
         return driverClass;
     }
 
+    /**
+     * 设置Driver类
+     *
+     * @param driverClass driver类
+     */
     public void setDriverClass(String driverClass) {
         this.driverClass = driverClass;
     }
 
+    /**
+     * 获取URLPatterns
+     *
+     * @return 获取到的URLPatterns
+     */
     public List<String> getUrlPatterns() {
         if (this.urlPatterns == null) {
             this.urlPatterns = new ArrayList<>();
@@ -292,10 +417,20 @@ public class JdbcDriver {
         return this.urlPatterns;
     }
 
+    /**
+     * 设置URLPatterns
+     *
+     * @param urlPatterns URLPatterns
+     */
     public void setUrlPatterns(List<String> urlPatterns) {
         this.urlPatterns = urlPatterns == null ? new ArrayList<>() : new ArrayList<>(urlPatterns);
     }
 
+    /**
+     * 获取Aliases
+     *
+     * @return 获取到的Aliases
+     */
     public List<String> getAliases() {
         if (this.aliases == null) {
             this.aliases = new ArrayList<>();
@@ -303,74 +438,164 @@ public class JdbcDriver {
         return this.aliases;
     }
 
+    /**
+     * 设置Aliases
+     *
+     * @param aliases 参数
+     */
     public void setAliases(List<String> aliases) {
         this.aliases = aliases == null ? new ArrayList<>() : new ArrayList<>(aliases);
     }
 
+    /**
+     * 判断是否为默认值
+     *
+     * @return 是否满足条件
+     */
     public boolean isDefault() {
         return defaultDriver;
     }
 
+    /**
+     * 设置默认值
+     *
+     * @param defaultDriver 默认值Driver
+     */
     public void setDefault(boolean defaultDriver) {
         this.defaultDriver = defaultDriver;
     }
 
+    /**
+     * 获取服务端版本最小值
+     *
+     * @return 获取到的服务端版本最小值
+     */
     public String getServerVersionMin() {
         return serverVersionMin;
     }
 
+    /**
+     * 设置服务端版本最小值
+     *
+     * @param serverVersionMin 服务端版本最小值
+     */
     public void setServerVersionMin(String serverVersionMin) {
         this.serverVersionMin = serverVersionMin;
     }
 
+    /**
+     * 获取服务端版本最大值Exclusive
+     *
+     * @return 获取到的服务端版本最大值Exclusive
+     */
     public String getServerVersionMaxExclusive() {
         return serverVersionMaxExclusive;
     }
 
+    /**
+     * 设置服务端版本最大值Exclusive
+     *
+     * @param serverVersionMaxExclusive 服务端版本最大值Exclusive
+     */
     public void setServerVersionMaxExclusive(String serverVersionMaxExclusive) {
         this.serverVersionMaxExclusive = serverVersionMaxExclusive;
     }
 
+    /**
+     * 获取默认值端口
+     *
+     * @return 获取到的默认值端口
+     */
     public Integer getDefaultPort() {
         return defaultPort;
     }
 
+    /**
+     * 设置默认值端口
+     *
+     * @param defaultPort 默认值端口
+     */
     public void setDefaultPort(Integer defaultPort) {
         this.defaultPort = defaultPort;
     }
 
+    /**
+     * 获取License
+     *
+     * @return 获取到的License
+     */
     public String getLicense() {
         return license;
     }
 
+    /**
+     * 设置License
+     *
+     * @param license 参数
+     */
     public void setLicense(String license) {
         this.license = license;
     }
 
+    /**
+     * 判断是否为Auto下载
+     *
+     * @return 是否满足条件
+     */
     public boolean isAutoDownload() {
         return autoDownload;
     }
 
+    /**
+     * 设置Auto下载
+     *
+     * @param autoDownload auto下载
+     */
     public void setAutoDownload(boolean autoDownload) {
         this.autoDownload = autoDownload;
     }
 
+    /**
+     * 判断是否为版本Verified
+     *
+     * @return 是否满足条件
+     */
     public boolean isVersionVerified() {
         return versionVerified;
     }
 
+    /**
+     * 设置版本Verified
+     *
+     * @param versionVerified 版本Verified
+     */
     public void setVersionVerified(boolean versionVerified) {
         this.versionVerified = versionVerified;
     }
 
+    /**
+     * 判断是否为Custom
+     *
+     * @return 是否满足条件
+     */
     public boolean isCustom() {
         return custom;
     }
 
+    /**
+     * 设置Custom
+     *
+     * @param custom 参数
+     */
     public void setCustom(boolean custom) {
         this.custom = custom;
     }
 
+    /**
+     * 获取Versions
+     *
+     * @return 获取到的Versions
+     */
     public List<JdbcDriverVersion> getVersions() {
         if (this.versions == null) {
             this.versions = new ArrayList<>();
@@ -378,6 +603,11 @@ public class JdbcDriver {
         return this.versions;
     }
 
+    /**
+     * 设置Versions
+     *
+     * @param versions 参数
+     */
     public void setVersions(List<JdbcDriverVersion> versions) {
         this.versions = versions == null ? new ArrayList<>() : new ArrayList<>(versions);
     }
@@ -424,66 +654,146 @@ public class JdbcDriver {
         return null;
     }
 
+    /**
+     * 获取Latest版本
+     *
+     * @return 获取到的Latest版本
+     */
     public String getLatestVersion() {
         return latestVersion;
     }
 
+    /**
+     * 设置Latest版本
+     *
+     * @param latestVersion latest版本
+     */
     public void setLatestVersion(String latestVersion) {
         this.latestVersion = latestVersion;
     }
 
+    /**
+     * 获取版本前缀
+     *
+     * @return 获取到的版本前缀
+     */
     public String getVersionPrefix() {
         return versionPrefix;
     }
 
+    /**
+     * 设置版本前缀
+     *
+     * @param versionPrefix 版本前缀
+     */
     public void setVersionPrefix(String versionPrefix) {
         this.versionPrefix = versionPrefix;
     }
 
+    /**
+     * 获取最小值版本
+     *
+     * @return 获取到的最小值版本
+     */
     public String getMinVersion() {
         return minVersion;
     }
 
+    /**
+     * 设置最小值版本
+     *
+     * @param minVersion 最小值版本
+     */
     public void setMinVersion(String minVersion) {
         this.minVersion = minVersion;
     }
 
+    /**
+     * 获取最大值版本Exclusive
+     *
+     * @return 获取到的最大值版本Exclusive
+     */
     public String getMaxVersionExclusive() {
         return maxVersionExclusive;
     }
 
+    /**
+     * 设置最大值版本Exclusive
+     *
+     * @param maxVersionExclusive 最大值版本Exclusive
+     */
     public void setMaxVersionExclusive(String maxVersionExclusive) {
         this.maxVersionExclusive = maxVersionExclusive;
     }
 
+    /**
+     * 获取Notes
+     *
+     * @return 获取到的Notes
+     */
     public String getNotes() {
         return notes;
     }
 
+    /**
+     * 设置Notes
+     *
+     * @param notes 参数
+     */
     public void setNotes(String notes) {
         this.notes = notes;
     }
 
+    /**
+     * 判断是否为Installed
+     *
+     * @return 是否满足条件
+     */
     public boolean isInstalled() {
         return installed;
     }
 
+    /**
+     * 设置Installed
+     *
+     * @param installed 参数
+     */
     public void setInstalled(boolean installed) {
         this.installed = installed;
     }
 
+    /**
+     * 获取当前版本
+     *
+     * @return 获取到的当前版本
+     */
     public String getCurrentVersion() {
         return currentVersion;
     }
 
+    /**
+     * 设置当前版本
+     *
+     * @param currentVersion 当前版本
+     */
     public void setCurrentVersion(String currentVersion) {
         this.currentVersion = currentVersion;
     }
 
+    /**
+     * 获取错误
+     *
+     * @return 获取到的错误
+     */
     public String getError() {
         return error;
     }
 
+    /**
+     * 设置错误
+     *
+     * @param error 错误
+     */
     public void setError(String error) {
         this.error = error;
     }

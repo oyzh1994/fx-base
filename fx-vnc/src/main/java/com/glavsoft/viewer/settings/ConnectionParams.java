@@ -54,6 +54,16 @@ public class ConnectionParams {
 
 	private boolean useSsh;
 
+	/**
+	 * 构造ConnectionParams实例
+	 *
+	 * @param hostName 主机名称
+	 * @param portNumber 端口数值
+	 * @param useSsh useSsh
+	 * @param sshHostName ssh主机名称
+	 * @param sshPortNumber ssh端口数值
+	 * @param sshUserName ssh用户名称
+	 */
 	public ConnectionParams(String hostName, int portNumber, boolean useSsh, String sshHostName, int sshPortNumber, String sshUserName) {
 		this.hostName = hostName;
 		this.portNumber = portNumber;
@@ -63,6 +73,11 @@ public class ConnectionParams {
 		this.useSsh = useSsh;
 	}
 
+	/**
+	 * 构造ConnectionParams实例
+	 *
+	 * @param cp 参数
+	 */
 	public ConnectionParams(ConnectionParams cp) {
 		this.hostName = cp.hostName != null? cp.hostName: "";
 		this.portNumber = cp.portNumber;
@@ -72,12 +87,21 @@ public class ConnectionParams {
 		this.useSsh = cp.useSsh;
 	}
 
+	/**
+	 * 构造ConnectionParams实例
+	 */
 	public ConnectionParams() {
 		hostName = "";
         sshUserName = "";
         sshHostName = "";
 	}
 
+    /**
+     * 构造ConnectionParams实例
+     *
+     * @param hostName 主机名称
+     * @param portNumber 端口数值
+     */
     public ConnectionParams(String hostName, String portNumber) {
         this.hostName = hostName;
         try {
@@ -90,6 +114,7 @@ public class ConnectionParams {
 
     /**
      * Check host name empty
+     *
      * @return true if host name is empty
      */
 	public boolean isHostNameEmpty() {
@@ -121,9 +146,19 @@ public class ConnectionParams {
         return  portNumber;
 	}
 
+    /**
+     * 设置主机名称
+     *
+     * @param hostName 主机名称
+     */
     public void setHostName(String hostName) {
         this.hostName = hostName;
     }
+    /**
+     * 获取主机名称
+     *
+     * @return 获取到的主机名称
+     */
     public String getHostName() {
         return this.hostName;
     }
@@ -140,14 +175,30 @@ public class ConnectionParams {
         portNumber = this.parsePortNumber(port);
     }
 
+    /**
+     * 设置端口数值
+     *
+     * @param port 端口
+     */
     public void setPortNumber(int port) {
         this.portNumber = port;
     }
 
+    /**
+     * 获取端口数值
+     *
+     * @return 获取到的端口数值
+     */
     public int getPortNumber() {
         return 0 == portNumber ? DEFAULT_RFB_PORT : portNumber;
     }
 
+    /**
+     * 设置Ssh端口数值
+     *
+     * @param port 端口
+     * @throws WrongParameterException 异常
+     */
     public void setSshPortNumber(String port) throws WrongParameterException {
         try {
             sshPortNumber = this.parsePortNumber(port);
@@ -156,17 +207,28 @@ public class ConnectionParams {
         }
     }
 
+    /**
+     * 设置Ssh端口数值
+     *
+     * @param port 端口
+     */
     public void setSshPortNumber(int port) {
         this.sshPortNumber = port;
     }
 
+    /**
+     * 获取Ssh端口数值
+     *
+     * @return 获取到的Ssh端口数值
+     */
     public int getSshPortNumber() {
         return 0 == sshPortNumber ? DEFAULT_SSH_PORT: sshPortNumber;
     }
 
     /**
      * Set flag to use SSH port forwarding when connect to host
-     * @param useSsh
+     *
+     * @param useSsh useSsh
      */
     public void setUseSsh(boolean useSsh) {
         this.useSsh = useSsh;
@@ -174,28 +236,54 @@ public class ConnectionParams {
 
     /**
      * Check to use SSH port forwarding when connect to host
+     *
      * @return true if user wants to use SSH
      */
     public boolean useSsh() {
         return useSsh && ! Strings.isTrimmedEmpty(sshHostName);
     }
 
+    /**
+     * 获取UseSsh
+     *
+     * @return 是否满足条件
+     */
     public boolean getUseSsh() {
         return this.useSsh();
     }
 
+    /**
+     * 获取Ssh用户名称
+     *
+     * @return 获取到的Ssh用户名称
+     */
     public String getSshUserName() {
         return this.sshUserName;
     }
 
+    /**
+     * 设置Ssh用户名称
+     *
+     * @param sshUserName ssh用户名称
+     */
     public void setSshUserName(String sshUserName) {
         this.sshUserName = sshUserName;
     }
 
+    /**
+     * 获取Ssh主机名称
+     *
+     * @return 获取到的Ssh主机名称
+     */
     public String getSshHostName() {
         return this.sshHostName;
     }
 
+    /**
+     * 设置Ssh主机名称
+     *
+     * @param sshHostName ssh主机名称
+     */
     public void setSshHostName(String sshHostName) {
         this.sshHostName = sshHostName;
     }
@@ -257,6 +345,13 @@ public class ConnectionParams {
                 getSshPortNumber() == o.getSshPortNumber() && isEqualsNullable(sshUserName, o.sshUserName);
     }
 
+    /**
+     * 判断是否为EqualsNullable
+     *
+     * @param one 参数
+     * @param another 参数
+     * @return 是否满足条件
+     */
     private boolean isEqualsNullable(String one, String another) {
         return (null == one? "" : one).equals(null == another? "" : another);
     }
@@ -272,6 +367,9 @@ public class ConnectionParams {
         return (int)hash;
     }
 
+    /**
+     * 清空Fields
+     */
     public void clearFields() {
         hostName = "";
         portNumber = 0;

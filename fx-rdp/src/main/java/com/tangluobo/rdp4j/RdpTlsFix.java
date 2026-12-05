@@ -123,6 +123,13 @@ public class RdpTlsFix {
 
         private final String hostname;
 
+        /**
+         * 构造RdpTransport实例
+         *
+         * @param state 状态
+         * @param iso 参数
+         * @param hostname 参数
+         */
         public RdpTransport(State state, ISO iso, String hostname) {
             super(state, iso);
             this.hostname = hostname;
@@ -132,8 +139,23 @@ public class RdpTlsFix {
         private static final AtomicInteger sendPktCount = new AtomicInteger(0);
         private static volatile InputStream bcInputStream = null;
 
+        /**
+         * 获取RecvPkt数量
+         *
+         * @return 获取到的RecvPkt数量
+         */
         public static int getRecvPktCount() { return recvPktCount.get(); }
+        /**
+         * 获取SendPkt数量
+         *
+         * @return 获取到的SendPkt数量
+         */
         public static int getSendPktCount() { return sendPktCount.get(); }
+        /**
+         * 获取BcInAvailable
+         *
+         * @return 获取到的BcInAvailable
+         */
         public static int getBcInAvailable() {
             try { return bcInputStream != null ? bcInputStream.available() : -1; }
             catch (Exception e) { return -2; }
@@ -391,6 +413,8 @@ public class RdpTlsFix {
          * Bouncy Castle does not expose a public switch for this private
          * field, so use its documented field name and fall back cleanly if a
          * future version changes it.
+         *
+         * @param protocol 参数
          */
         private void disableLegacyAppDataSplitting(org.bouncycastle.tls.TlsClientProtocol protocol) {
             try {
@@ -407,6 +431,8 @@ public class RdpTlsFix {
         /**
          * 判断字符串是否为IP地址（IPv4或IPv6）。
          * SNI不适用于IP地址连接。
+         *
+         * @param host 主机
          */
         private static boolean isIpAddress(String host) {
             return host.chars().allMatch(c -> Character.isDigit(c) || c == '.')
@@ -445,6 +471,8 @@ public class RdpTlsFix {
 
     /**
      * 应用RDP TLS兼容性修复。只需调用一次。
+     *
+     * @param trustManager trustManager
      */
     public static synchronized void apply(X509TrustManager trustManager) {
         if (applied) return;
@@ -573,6 +601,8 @@ public class RdpTlsFix {
 
     /**
      * 设置JVM默认SSLContext使用宽松TrustManager，接受RDP服务器自签名证书。
+     *
+     * @param trustManager trustManager
      */
     private static void fixDefaultSslContext(X509TrustManager trustManager) {
         try {

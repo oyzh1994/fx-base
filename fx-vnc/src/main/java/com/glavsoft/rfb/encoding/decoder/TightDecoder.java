@@ -55,6 +55,9 @@ public class TightDecoder extends Decoder {
     private int decoderId;
     private int[] palette;
 
+    /**
+     * 构造TightDecoder实例
+     */
     public TightDecoder() {
 		reset();
 	}
@@ -95,6 +98,15 @@ public class TightDecoder extends Decoder {
 		}
 	}
 
+	/**
+	 * 处理Basic类型
+	 *
+	 * @param compControl comp控件
+	 * @param transport 参数
+	 * @param renderer 渲染器
+	 * @param rect 参数
+	 * @throws TransportException 异常
+	 */
 	private void processBasicType(int compControl, Transport transport,
 			Renderer renderer, FramebufferUpdateRectangle rect) throws TransportException {
 		decoderId = (compControl & STREAM_ID_MASK) >> 4;
@@ -174,6 +186,10 @@ public class TightDecoder extends Decoder {
 
 	/**
 	 * Complete palette from transport
+	 *
+	 * @param paletteSize palette大小
+	 * @param transport 参数
+	 * @param renderer 渲染器
 	 */
 	private void completePalette(int paletteSize, Transport transport, Renderer renderer) throws TransportException {
 		/**
@@ -238,6 +254,14 @@ public class TightDecoder extends Decoder {
 		return buffer;
 	}
 
+	/**
+	 * 处理Jpeg类型
+	 *
+	 * @param transport 参数
+	 * @param renderer 渲染器
+	 * @param rect 参数
+	 * @throws TransportException 异常
+	 */
 	private void processJpegType(Transport transport, Renderer renderer,
 			FramebufferUpdateRectangle rect) throws TransportException {
 		int jpegBufferLength = readCompactSize(transport);
@@ -271,6 +295,7 @@ public class TightDecoder extends Decoder {
 
 	/**
 	 * Flush (reset) zlib decoders when bits 3, 2, 1, 0 of compControl is set
+	 *
 	 * @param compControl control flags
 	 */
 	private void resetDecoders(int compControl) {

@@ -43,6 +43,11 @@ class AutoRepeatTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -53,6 +58,9 @@ class AutoRepeatTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -60,6 +68,11 @@ class AutoRepeatTest {
         }
     }
 
+    /**
+     * 执行Held键RepeatsAfter延迟ThenOn间隔处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aHeldKeyRepeatsAfterTheDelayAndThenOnTheInterval() throws IOException {
         try (RawXClient client = focusedWindow()) {
@@ -94,6 +107,11 @@ class AutoRepeatTest {
         }
     }
 
+    /**
+     * 执行ModifierDoesNotRepeat处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aModifierDoesNotRepeat() throws IOException {
         try (RawXClient client = focusedWindow()) {
@@ -107,6 +125,11 @@ class AutoRepeatTest {
         }
     }
 
+    /**
+     * 执行键ThatWasTurnedOffDoesNotRepeat处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aKeyThatWasTurnedOffDoesNotRepeat() throws IOException {
         try (RawXClient client = focusedWindow()) {
@@ -131,6 +154,11 @@ class AutoRepeatTest {
         }
     }
 
+    /**
+     * 执行every键位置OnceIsSameAsNamingNone处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void everyKeyAtOnceIsTheSameAsNamingNone() throws IOException {
         try (RawXClient client = focusedWindow()) {
@@ -145,6 +173,11 @@ class AutoRepeatTest {
         }
     }
 
+    /**
+     * 执行DisplayTickIsWhatDeliversThem处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theDisplayTickIsWhatDeliversThem() throws IOException {
         // No call into the server: the repeats have to arrive on their own, from the tick, within
@@ -184,13 +217,24 @@ class AutoRepeatTest {
         return client;
     }
 
-    /** Nothing arrived within the socket's timeout, which is the assertion. */
+    /**
+     * Nothing arrived within the socket's timeout, which is the assertion.
+     *
+     * @param client 客户端
+     * @param message 消息
+     */
     private static void assertNoEvent(RawXClient client, String message) throws IOException {
         byte[] event = client.readEvent();
         assertNull(event, message + " (got event type " + (event == null ? 0 : event[0] & 0xFF) + ")");
     }
 
-    /** One event of the wanted type, which is what a repeat has to arrive as. */
+    /**
+     * One event of the wanted type, which is what a repeat has to arrive as.
+     *
+     * @param client 客户端
+     * @param type 类型
+     * @param message 消息
+     */
     private static void assertEvent(RawXClient client, int type, String message) throws IOException {
         byte[] event = client.readEvent();
         assertNotNull(event, message + ": nothing arrived");

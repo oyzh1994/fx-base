@@ -33,6 +33,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyStyle {
 
+    /**
+     * 构造GhosttyStyle实例
+     */
     GhosttyStyle() {
         // Should not be called directly
     }
@@ -90,6 +93,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -100,6 +105,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -134,6 +142,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor fg_color
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment fg_color(MemorySegment struct) {
         return struct.asSlice(fg_color$OFFSET, fg_color$LAYOUT.byteSize());
@@ -144,6 +154,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor fg_color
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void fg_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, fg_color$OFFSET, fg_color$LAYOUT.byteSize());
@@ -178,6 +191,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor bg_color
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment bg_color(MemorySegment struct) {
         return struct.asSlice(bg_color$OFFSET, bg_color$LAYOUT.byteSize());
@@ -188,6 +203,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor bg_color
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void bg_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, bg_color$OFFSET, bg_color$LAYOUT.byteSize());
@@ -222,6 +240,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor underline_color
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment underline_color(MemorySegment struct) {
         return struct.asSlice(underline_color$OFFSET, underline_color$LAYOUT.byteSize());
@@ -232,6 +252,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor underline_color
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void underline_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, underline_color$OFFSET, underline_color$LAYOUT.byteSize());
@@ -266,6 +289,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool bold
      * }
+     *
+     * @param struct 参数
      */
     public static boolean bold(MemorySegment struct) {
         return struct.get(bold$LAYOUT, bold$OFFSET);
@@ -276,6 +301,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool bold
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void bold(MemorySegment struct, boolean fieldValue) {
         struct.set(bold$LAYOUT, bold$OFFSET, fieldValue);
@@ -310,6 +338,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool italic
      * }
+     *
+     * @param struct 参数
      */
     public static boolean italic(MemorySegment struct) {
         return struct.get(italic$LAYOUT, italic$OFFSET);
@@ -320,6 +350,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool italic
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void italic(MemorySegment struct, boolean fieldValue) {
         struct.set(italic$LAYOUT, italic$OFFSET, fieldValue);
@@ -354,6 +387,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool faint
      * }
+     *
+     * @param struct 参数
      */
     public static boolean faint(MemorySegment struct) {
         return struct.get(faint$LAYOUT, faint$OFFSET);
@@ -364,6 +399,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool faint
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void faint(MemorySegment struct, boolean fieldValue) {
         struct.set(faint$LAYOUT, faint$OFFSET, fieldValue);
@@ -398,6 +436,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool blink
      * }
+     *
+     * @param struct 参数
      */
     public static boolean blink(MemorySegment struct) {
         return struct.get(blink$LAYOUT, blink$OFFSET);
@@ -408,6 +448,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool blink
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void blink(MemorySegment struct, boolean fieldValue) {
         struct.set(blink$LAYOUT, blink$OFFSET, fieldValue);
@@ -442,6 +485,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool inverse
      * }
+     *
+     * @param struct 参数
      */
     public static boolean inverse(MemorySegment struct) {
         return struct.get(inverse$LAYOUT, inverse$OFFSET);
@@ -452,6 +497,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool inverse
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void inverse(MemorySegment struct, boolean fieldValue) {
         struct.set(inverse$LAYOUT, inverse$OFFSET, fieldValue);
@@ -486,6 +534,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool invisible
      * }
+     *
+     * @param struct 参数
      */
     public static boolean invisible(MemorySegment struct) {
         return struct.get(invisible$LAYOUT, invisible$OFFSET);
@@ -496,6 +546,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool invisible
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void invisible(MemorySegment struct, boolean fieldValue) {
         struct.set(invisible$LAYOUT, invisible$OFFSET, fieldValue);
@@ -530,6 +583,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool strikethrough
      * }
+     *
+     * @param struct 参数
      */
     public static boolean strikethrough(MemorySegment struct) {
         return struct.get(strikethrough$LAYOUT, strikethrough$OFFSET);
@@ -540,6 +595,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool strikethrough
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void strikethrough(MemorySegment struct, boolean fieldValue) {
         struct.set(strikethrough$LAYOUT, strikethrough$OFFSET, fieldValue);
@@ -574,6 +632,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool overline
      * }
+     *
+     * @param struct 参数
      */
     public static boolean overline(MemorySegment struct) {
         return struct.get(overline$LAYOUT, overline$OFFSET);
@@ -584,6 +644,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * _Bool overline
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void overline(MemorySegment struct, boolean fieldValue) {
         struct.set(overline$LAYOUT, overline$OFFSET, fieldValue);
@@ -618,6 +681,8 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * int underline
      * }
+     *
+     * @param struct 参数
      */
     public static int underline(MemorySegment struct) {
         return struct.get(underline$LAYOUT, underline$OFFSET);
@@ -628,6 +693,9 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * int underline
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void underline(MemorySegment struct, int fieldValue) {
         struct.set(underline$LAYOUT, underline$OFFSET, fieldValue);
@@ -636,6 +704,9 @@ public class GhosttyStyle {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -648,6 +719,8 @@ public class GhosttyStyle {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -656,6 +729,9 @@ public class GhosttyStyle {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -664,6 +740,10 @@ public class GhosttyStyle {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -672,6 +752,11 @@ public class GhosttyStyle {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

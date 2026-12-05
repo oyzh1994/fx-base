@@ -8,6 +8,11 @@ package cn.oyzh.fx.plus.test.headerbar;// package cn.oyzh.fx.plus.test.treeview;
  */
 public class HeaderBarTestBootstrap {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         HeaderBarTestApp.main(args);
     }

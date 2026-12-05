@@ -30,11 +30,34 @@ public final class XPixmap extends XResource implements PixelStore {
      */
     private final java.util.function.Supplier<PixelStore> view;
 
+    /**
+     * 构造XPixmap实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param depth 参数
+     * @param visual 参数
+     */
     public XPixmap(int id, ClientConnection owner, Screen screen, int width, int height, int depth,
                    VisualInfo visual) {
         this(id, owner, screen, width, height, depth, visual, null);
     }
 
+    /**
+     * 构造XPixmap实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param depth 参数
+     * @param visual 参数
+     * @param view 视图
+     */
     private XPixmap(int id, ClientConnection owner, Screen screen, int width, int height, int depth,
                     VisualInfo visual, java.util.function.Supplier<PixelStore> view) {
         super(id, CLASS_PIXMAP, owner);
@@ -61,6 +84,13 @@ public final class XPixmap extends XResource implements PixelStore {
      * {@code tools/CompositeProbe} fills a named window pixmap on a reference and the fill lands
      * (the specification calls the contents the window's and leaves this undefined, so what a
      * reference *does* is the only honest answer).
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     * @param depth 参数
+     * @param visual 参数
+     * @param surface 参数
      */
     public static XPixmap view(int id, ClientConnection owner, Screen screen, int depth,
                                VisualInfo visual, java.util.function.Supplier<PixelStore> surface) {
@@ -68,19 +98,36 @@ public final class XPixmap extends XResource implements PixelStore {
         return new XPixmap(id, owner, screen, first.width(), first.height(), depth, visual, surface);
     }
 
-    /** The surface this pixmap reads and writes, or null when it owns its pixels. */
+    /**
+     * The surface this pixmap reads and writes, or null when it owns its pixels.
+     */
     private PixelStore surface() {
         return view == null ? null : view.get();
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
+    /**
+     * 获取depth
+     *
+     * @return 处理结果
+     */
     public int depth() {
         return depth;
     }
 
+    /**
+     * 获取visual
+     *
+     * @return 处理结果
+     */
     public VisualInfo visual() {
         return visual;
     }

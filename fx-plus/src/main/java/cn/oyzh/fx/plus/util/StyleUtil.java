@@ -19,6 +19,11 @@ import java.util.Objects;
  * @since 2023-10-09
  */
 public class StyleUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private StyleUtil() {
+    }
 
     /**
      * 连接样式字符串

@@ -63,6 +63,11 @@ class SecurityTest {
     private static XServer server;
     private static XServer openServer;
 
+    /**
+     * 启动Servers
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServers() throws IOException {
         File authority = File.createTempFile("xserver-security-test", ".Xauthority");
@@ -77,6 +82,9 @@ class SecurityTest {
         openServer.start();
     }
 
+    /**
+     * 停止Servers
+     */
     @AfterAll
     static void stopServers() {
         if (server != null) {
@@ -87,7 +95,9 @@ class SecurityTest {
         }
     }
 
-    /** The version is the server's own, and a token is a name, a cookie and an id to revoke by. */
+    /**
+     * The version is the server's own, and a token is a name, a cookie and an id to revoke by.
+     */
     @Test
     void aTokenIsANameACookieAndAnId() throws Exception {
         try (RawXClient client = trusted()) {
@@ -153,7 +163,9 @@ class SecurityTest {
         }
     }
 
-    /** An extension an untrusted client may not see is not there, and not merely refused. */
+    /**
+     * An extension an untrusted client may not see is not there, and not merely refused.
+     */
     @Test
     void theExtensionsAreHiddenFromAnUntrustedConnection() throws Exception {
         try (RawXClient client = trusted()) {
@@ -178,7 +190,9 @@ class SecurityTest {
         }
     }
 
-    /** The other half of the attribute: a token asked for as Trusted produces a trusted connection. */
+    /**
+     * The other half of the attribute: a token asked for as Trusted produces a trusted connection.
+     */
     @Test
     void aTrustedTokenProducesATrustedConnection() throws Exception {
         try (RawXClient client = trusted()) {
@@ -191,7 +205,9 @@ class SecurityTest {
         }
     }
 
-    /** Revoking: the token cannot be used again, and the connections using it are closed. */
+    /**
+     * Revoking: the token cannot be used again, and the connections using it are closed.
+     */
     @Test
     void revokingClosesTheConnectionAndTheToken() throws Exception {
         try (RawXClient client = trusted()) {
@@ -256,21 +272,41 @@ class SecurityTest {
     // Helpers
     // ------------------------------------------------------------------
 
-    /** A connection with this server's own cookie: the trusted one every test starts from. */
+    /**
+     * A connection with this server's own cookie: the trusted one every test starts from.
+     */
     private static RawXClient trusted() throws IOException {
         return RawXClient.connect("127.0.0.1", 6000 + DISPLAY, "MIT-MAGIC-COOKIE-1", COOKIE);
     }
 
-    /** A connection offering a token, which is what makes it untrusted. */
+    /**
+     * A connection offering a token, which is what makes it untrusted.
+     *
+     * @param token 令牌
+     */
     private static RawXClient untrusted(byte[] token) throws IOException {
         return untrusted(DISPLAY, token);
     }
 
+    /**
+     * 获取untrusted
+     *
+     * @param display 参数
+     * @param token 令牌
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static RawXClient untrusted(int display, byte[] token) throws IOException {
         return RawXClient.connect("127.0.0.1", 6000 + display, "MIT-MAGIC-COOKIE-1",
                 tokenData(token));
     }
 
+    /**
+     * 获取令牌数据
+     *
+     * @param reply 参数
+     * @return 结果集合
+     */
     private static byte[] tokenData(byte[] reply) {
         int length = RawXClient.readShort(reply, 12);
         byte[] data = new byte[length];
@@ -278,6 +314,14 @@ class SecurityTest {
         return data;
     }
 
+    /**
+     * 获取版本
+     *
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     */
     private static byte[] version(int opcode, int major, int minor) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -288,12 +332,30 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取generate
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param mask 参数
+     * @param values 值列表
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] generate(RawXClient client, int opcode, int mask, int[] values)
             throws Exception {
         client.sendRequest(generateRequest(opcode, mask, values));
         return client.readReply();
     }
 
+    /**
+     * 获取generate请求
+     *
+     * @param opcode 参数
+     * @param mask 参数
+     * @param values 值列表
+     * @return 结果集合
+     */
     private static byte[] generateRequest(int opcode, int mask, int[] values) {
         byte[] name = "MIT-MAGIC-COOKIE-1".getBytes(StandardCharsets.ISO_8859_1);
         byte[] data = new byte[16];
@@ -315,6 +377,13 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取revoke
+     *
+     * @param opcode 参数
+     * @param authId auth标识
+     * @return 结果集合
+     */
     private static byte[] revoke(int opcode, int authId) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -324,6 +393,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取图片
+     *
+     * @param drawable 参数
+     * @return 获取到的图片
+     */
     private static byte[] getImage(int drawable) {
         byte[] request = new byte[20];
         request[0] = 73;
@@ -336,6 +411,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param window 窗口
+     * @return 获取到的属性
+     */
     private static byte[] getProperty(int window) {
         byte[] request = new byte[24];
         request[0] = 20;
@@ -348,6 +429,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取change属性
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] changeProperty(int window) {
         byte[] request = new byte[24];
         request[0] = 18;
@@ -361,6 +448,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取configure窗口
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] configureWindow(int window) {
         byte[] request = new byte[12];
         request[0] = 12;
@@ -370,6 +463,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] setInputFocus(int window) {
         byte[] request = new byte[12];
         request[0] = 42;
@@ -380,6 +479,12 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 设置SelectionOwner
+     *
+     * @param window 窗口
+     * @return 结果集合
+     */
     private static byte[] setSelectionOwner(int window) {
         byte[] request = new byte[16];
         request[0] = 22;
@@ -390,6 +495,11 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 获取changeHosts
+     *
+     * @return 结果集合
+     */
     private static byte[] changeHosts() {
         byte[] request = new byte[8];
         request[0] = 109;
@@ -397,11 +507,22 @@ class SecurityTest {
         return request;
     }
 
+    /**
+     * 设置Access控件
+     *
+     * @return 结果集合
+     */
     private static byte[] setAccessControl() {
         return new byte[]{111, 1, 1, 0};
     }
 
-    /** Sends a request that must be <em>accepted</em>: nothing comes back within the timeout. */
+    /**
+     * Sends a request that must be <em>accepted</em>: nothing comes back within the timeout.
+     *
+     * @param client 客户端
+     * @param request 请求
+     * @param what 参数
+     */
     private static void accepted(RawXClient client, byte[] request, String what) throws IOException {
         client.sendRequest(request);
         client.flush();
@@ -413,6 +534,9 @@ class SecurityTest {
     /**
      * Sends a request and answers the error it was refused with, or zero when it was accepted. A null
      * request means the previous {@code sendRequest} already queued one.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private static int refusal(RawXClient client, byte[] request) throws IOException {
         if (request != null) {
@@ -424,7 +548,13 @@ class SecurityTest {
         return message[1] & 0xFF;
     }
 
-    /** The same, as an Xauthority file, so this server can require the cookie above. */
+    /**
+     * The same, as an Xauthority file, so this server can require the cookie above.
+     *
+     * @param file 文件
+     * @param display 参数
+     * @param cookie 参数
+     */
     private static void writeAuthority(File file, int display, byte[] cookie) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream out = new DataOutputStream(bytes);

@@ -23,6 +23,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyStyleColorValue {
 
+    /**
+     * 构造GhosttyStyleColorValue实例
+     */
     GhosttyStyleColorValue() {
         // Should not be called directly
     }
@@ -69,6 +72,8 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex palette
      * }
+     *
+     * @param union 参数
      */
     public static byte palette(MemorySegment union) {
         return union.get(palette$LAYOUT, palette$OFFSET);
@@ -79,6 +84,9 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex palette
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void palette(MemorySegment union, byte fieldValue) {
         union.set(palette$LAYOUT, palette$OFFSET, fieldValue);
@@ -113,6 +121,8 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * GhosttyColorRgb rgb
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment rgb(MemorySegment union) {
         return union.asSlice(rgb$OFFSET, rgb$LAYOUT.byteSize());
@@ -123,6 +133,9 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * GhosttyColorRgb rgb
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void rgb(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, rgb$OFFSET, rgb$LAYOUT.byteSize());
@@ -157,6 +170,8 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * uint64_t _padding
      * }
+     *
+     * @param union 参数
      */
     public static long _padding(MemorySegment union) {
         return union.get(_padding$LAYOUT, _padding$OFFSET);
@@ -167,6 +182,9 @@ public class GhosttyStyleColorValue {
      * {@snippet lang=c :
      * uint64_t _padding
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void _padding(MemorySegment union, long fieldValue) {
         union.set(_padding$LAYOUT, _padding$OFFSET, fieldValue);
@@ -175,6 +193,9 @@ public class GhosttyStyleColorValue {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -187,6 +208,8 @@ public class GhosttyStyleColorValue {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -195,6 +218,9 @@ public class GhosttyStyleColorValue {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -203,6 +229,10 @@ public class GhosttyStyleColorValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -211,6 +241,11 @@ public class GhosttyStyleColorValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

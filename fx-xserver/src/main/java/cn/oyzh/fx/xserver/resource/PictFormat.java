@@ -52,6 +52,19 @@ public final class PictFormat {
     /** The colormap indexed pixels resolve through, or null for direct formats. */
     private final XColormap colormap;
 
+    /**
+     * 构造PictFormat实例
+     *
+     * @param id 标识
+     * @param type 类型
+     * @param depth 参数
+     * @param visual 参数
+     * @param colormap 参数
+     * @param redMask redMask
+     * @param greenMask greenMask
+     * @param blueMask blueMask
+     * @param alphaMask alphaMask
+     */
     private PictFormat(int id, int type, int depth, VisualInfo visual, XColormap colormap,
                        int redMask, int greenMask, int blueMask, int alphaMask) {
         this.id = id;
@@ -76,6 +89,8 @@ public final class PictFormat {
      *                  carries no alpha of its own, so the caller decides: the depth 32 visual is
      *                  the one that must be given {@code 0xFF000000} or ARGB32 surfaces stop being
      *                  translucent.
+     * @param id 标识
+     * @param visual 参数
      */
     public static PictFormat direct(int id, VisualInfo visual, int alphaMask) {
         return new PictFormat(id, DIRECT, visual.depth(), visual, null, visual.redMask(),
@@ -88,6 +103,7 @@ public final class PictFormat {
      *
      * @param depth     bits per pixel, and therefore bits of alpha
      * @param alphaMask the alpha field, which for these formats is the whole value
+     * @param id 标识
      */
     public static PictFormat alphaOnly(int id, int depth, int alphaMask) {
         return new PictFormat(id, DIRECT, depth, null, null, 0, 0, 0, alphaMask);
@@ -96,84 +112,163 @@ public final class PictFormat {
     /**
      * An indexed format over a visual's colormap. Indexed formats have no alpha channel: a pixel
      * either names a colour or it does not.
+     *
+     * @param id 标识
+     * @param visual 参数
+     * @param colormap 参数
      */
     public static PictFormat indexed(int id, VisualInfo visual, XColormap colormap) {
         return new PictFormat(id, INDEXED, visual.depth(), visual, colormap, 0, 0, 0, 0);
     }
 
+    /**
+     * 获取标识
+     *
+     * @return 处理结果
+     */
     public int id() {
         return id;
     }
 
-    /** {@link #INDEXED} or {@link #DIRECT}. */
+    /**
+     * {@link #INDEXED} or {@link #DIRECT}.
+     */
     public int type() {
         return type;
     }
 
+    /**
+     * 获取depth
+     *
+     * @return 处理结果
+     */
     public int depth() {
         return depth;
     }
 
+    /**
+     * 判断是否为Direct
+     *
+     * @return 是否满足条件
+     */
     public boolean isDirect() {
         return type == DIRECT;
     }
 
+    /**
+     * 判断是否为Indexed
+     *
+     * @return 是否满足条件
+     */
     public boolean isIndexed() {
         return type == INDEXED;
     }
 
-    /** The visual this format describes, or null for the formats that exist without one. */
+    /**
+     * The visual this format describes, or null for the formats that exist without one.
+     */
     public VisualInfo visual() {
         return visual;
     }
 
+    /**
+     * 获取colormap
+     *
+     * @return 处理结果
+     */
     public XColormap colormap() {
         return colormap;
     }
 
+    /**
+     * 获取redShift
+     *
+     * @return 处理结果
+     */
     public int redShift() {
         return redShift;
     }
 
+    /**
+     * 获取redMask
+     *
+     * @return 处理结果
+     */
     public int redMask() {
         return redMask;
     }
 
+    /**
+     * 获取greenShift
+     *
+     * @return 处理结果
+     */
     public int greenShift() {
         return greenShift;
     }
 
+    /**
+     * 获取greenMask
+     *
+     * @return 处理结果
+     */
     public int greenMask() {
         return greenMask;
     }
 
+    /**
+     * 获取blueShift
+     *
+     * @return 处理结果
+     */
     public int blueShift() {
         return blueShift;
     }
 
+    /**
+     * 获取blueMask
+     *
+     * @return 处理结果
+     */
     public int blueMask() {
         return blueMask;
     }
 
+    /**
+     * 获取alphaShift
+     *
+     * @return 处理结果
+     */
     public int alphaShift() {
         return alphaShift;
     }
 
+    /**
+     * 获取alphaMask
+     *
+     * @return 处理结果
+     */
     public int alphaMask() {
         return alphaMask;
     }
 
-    /** True when pixels carry an alpha channel rather than being opaque by definition. */
+    /**
+     * True when pixels carry an alpha channel rather than being opaque by definition.
+     */
     public boolean hasAlpha() {
         return alphaMask != 0;
     }
 
-    /** True when the format has alpha and no colour at all, as A1/A4/A8 do. */
+    /**
+     * True when the format has alpha and no colour at all, as A1/A4/A8 do.
+     */
     public boolean isAlphaOnly() {
         return isDirect() && alphaMask != 0 && redMask == 0 && greenMask == 0 && blueMask == 0;
     }
 
-    /** True when the format has colour channels. Such a glyph set is component-alpha. */
+    /**
+     * True when the format has colour channels. Such a glyph set is component-alpha.
+     */
     public boolean hasColor() {
         return redMask != 0 || greenMask != 0 || blueMask != 0;
     }
@@ -182,6 +277,8 @@ public final class PictFormat {
      * Whether this format is the one a visual would be given, which is what {@code CreatePicture}
      * checks when the drawable is a window. Alpha is ignored: a picture over a window may or may
      * not use the visual's alpha channel.
+     *
+     * @param other 参数
      */
     public boolean matchesVisual(VisualInfo other) {
         if (other == null) {
@@ -194,7 +291,11 @@ public final class PictFormat {
                 && greenMask == other.greenMask() && blueMask == other.blueMask();
     }
 
-    /** Decodes a stored pixel into non-premultiplied {@code 0xAARRGGBB}. */
+    /**
+     * Decodes a stored pixel into non-premultiplied {@code 0xAARRGGBB}.
+     *
+     * @param pixel 参数
+     */
     public int toArgb(int pixel) {
         if (isIndexed()) {
             // Indexed pixels have no alpha, and the colour lives in the colormap.
@@ -208,7 +309,11 @@ public final class PictFormat {
         return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
-    /** Encodes non-premultiplied {@code 0xAARRGGBB} as a pixel of this format. */
+    /**
+     * Encodes non-premultiplied {@code 0xAARRGGBB} as a pixel of this format.
+     *
+     * @param argb 参数
+     */
     public int fromArgb(int argb) {
         if (isIndexed()) {
             if (colormap == null) {
@@ -228,7 +333,11 @@ public final class PictFormat {
         return pixel;
     }
 
-    /** The alpha of a stored pixel as 0..255, or 255 when the format has no alpha channel. */
+    /**
+     * The alpha of a stored pixel as 0..255, or 255 when the format has no alpha channel.
+     *
+     * @param pixel 参数
+     */
     public int alphaOf(int pixel) {
         if (isIndexed() || alphaMask == 0) {
             return 0xFF;
@@ -236,6 +345,12 @@ public final class PictFormat {
         return extract(pixel, alphaMask);
     }
 
+    /**
+     * 获取shift
+     *
+     * @param mask 参数
+     * @return 处理结果
+     */
     private static int shiftOf(int mask) {
         return mask == 0 ? 0 : Integer.numberOfTrailingZeros(mask);
     }
@@ -244,6 +359,9 @@ public final class PictFormat {
      * Scales one channel of a pixel up to 8 bits. The widening is rounded rather than truncated so
      * that the largest value of a narrow channel - 31 in a 5 bit green - maps to exactly 255, which
      * is what lets a 16 bit picture round trip through ARGB without drifting brighter.
+     *
+     * @param pixel 参数
+     * @param mask 参数
      */
     private static int extract(int pixel, int mask) {
         if (mask == 0) {
@@ -258,6 +376,14 @@ public final class PictFormat {
         return (raw * 255 + max / 2) / max;
     }
 
+    /**
+     * 获取pack
+     *
+     * @param value8 参数
+     * @param mask 参数
+     * @param shift 参数
+     * @return 处理结果
+     */
     private static int pack(int value8, int mask, int shift) {
         if (mask == 0) {
             return 0;

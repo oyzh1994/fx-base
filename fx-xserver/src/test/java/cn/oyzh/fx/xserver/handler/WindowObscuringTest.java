@@ -28,6 +28,19 @@ public class WindowObscuringTest {
     /** Where nothing is drawn the screen's own default shows: what a revealed area falls back to. */
     private static final int ROOT_COLOUR = Screen.DEFAULT_BACKGROUND_ARGB;
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @param colour 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h, int colour) {
         XWindow window = new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
@@ -37,6 +50,9 @@ public class WindowObscuringTest {
         return window;
     }
 
+    /**
+     * 执行窗口ThatNamesNoColoursItsOwnGets默认值Ones处理
+     */
     @Test
     void aWindowThatNamesNoColoursOfItsOwnGetsTheDefaultOnes() {
         XServer server = new XServer(ServerOptions.parse(
@@ -63,6 +79,9 @@ public class WindowObscuringTest {
                 "and its border the colour that gives it an edge");
     }
 
+    /**
+     * 执行窗口UnderneathDoesNotPaintOverOneOnTop处理
+     */
     @Test
     void aWindowUnderneathDoesNotPaintOverTheOneOnTop() {
         XServer server = new XServer(ServerOptions.parse(
@@ -86,6 +105,9 @@ public class WindowObscuringTest {
         assertEquals(LOWER, framebuffer.pixel(15, 15), "the visible part is the lower window's");
     }
 
+    /**
+     * 将unmapping窗口GivesIts区域Back转换为窗口Underneath
+     */
     @Test
     void unmappingAWindowGivesItsAreaBackToTheWindowUnderneath() {
         XServer server = new XServer(ServerOptions.parse(
@@ -141,6 +163,9 @@ public class WindowObscuringTest {
                 "the area the content window covered goes back to the window underneath");
     }
 
+    /**
+     * 执行New窗口OnTopKeepsWhatItWasDrawn处理
+     */
     @Test
     void aNewWindowOnTopKeepsWhatItWasDrawnWith() {
         XServer server = new XServer(ServerOptions.parse(

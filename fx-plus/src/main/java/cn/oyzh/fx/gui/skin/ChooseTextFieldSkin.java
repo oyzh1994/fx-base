@@ -32,7 +32,7 @@ public class ChooseTextFieldSkin extends ActionTextFieldSkin {
         // this.button.disappear();
         // this.button.setTipText(I18nHelper.choose());
     }
-    //
+
     @Override
     protected void updateButtonVisibility() {
         boolean visible = this.getSkinnable().isVisible();

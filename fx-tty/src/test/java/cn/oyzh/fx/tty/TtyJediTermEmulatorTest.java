@@ -18,6 +18,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 final class TtyJediTermEmulatorTest {
 
+    /**
+     * 执行appliesEveryParameterInPrivate模式SetSequence处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void appliesEveryParameterInPrivateModeSetSequence() throws Exception {
         var events = new ArrayList<String>();
@@ -29,6 +34,11 @@ final class TtyJediTermEmulatorTest {
                 "mode=" + MouseMode.MOUSE_REPORTING_NORMAL), events);
     }
 
+    /**
+     * 执行appliesHtop鼠标模式格式Sequence处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void appliesHtopMouseModeAndFormatSequence() throws Exception {
         var events = new ArrayList<String>();
@@ -40,6 +50,11 @@ final class TtyJediTermEmulatorTest {
                 "format=" + MouseFormat.MOUSE_FORMAT_SGR), events);
     }
 
+    /**
+     * 执行appliesEveryParameterInPrivate模式ResetSequence处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void appliesEveryParameterInPrivateModeResetSequence() throws Exception {
         var events = new ArrayList<String>();
@@ -51,6 +66,11 @@ final class TtyJediTermEmulatorTest {
                 "format=" + MouseFormat.MOUSE_FORMAT_XTERM), events);
     }
 
+    /**
+     * 执行appliesEveryParameterInAnsi模式SetSequence处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void appliesEveryParameterInAnsiModeSetSequence() throws Exception {
         var events = new ArrayList<String>();
@@ -62,6 +82,11 @@ final class TtyJediTermEmulatorTest {
                 "terminalMode=" + TerminalMode.AutoNewLine), events);
     }
 
+    /**
+     * 执行handles模式SequenceSplitAcross输入Reads处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void handlesModeSequenceSplitAcrossInputReads() throws Exception {
         var events = new ArrayList<String>();
@@ -74,17 +99,36 @@ final class TtyJediTermEmulatorTest {
                 "mode=" + MouseMode.MOUSE_REPORTING_NORMAL), events);
     }
 
+    /**
+     * 创建Emulator
+     *
+     * @param input 输入
+     * @param events 参数
+     * @return 处理结果
+     */
     private static TtyJediTermEmulator createEmulator(String input, List<String> events) {
         TerminalDataStream dataStream = new TtyBasedArrayDataStream(new FragmentedConnector(input));
         return new TtyJediTermEmulator(dataStream, recordingTerminal(events));
     }
 
+    /**
+     * 清空
+     *
+     * @param emulator 参数
+     * @throws Exception 异常
+     */
     private static void drain(TtyJediTermEmulator emulator) throws Exception {
         while (emulator.hasNext()) {
             emulator.next();
         }
     }
 
+    /**
+     * 获取recording终端
+     *
+     * @param events 参数
+     * @return 处理结果
+     */
     private static Terminal recordingTerminal(List<String> events) {
         return (Terminal) Proxy.newProxyInstance(
                 Terminal.class.getClassLoader(),
@@ -111,6 +155,11 @@ final class TtyJediTermEmulatorTest {
 
         private int offset;
 
+        /**
+         * 构造FragmentedConnector实例
+         *
+         * @param input 输入
+         */
         private FragmentedConnector(String input) {
             this.input = input;
         }

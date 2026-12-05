@@ -12,9 +12,18 @@ import java.time.Duration;
  */
 public final class RdpCancelDiagnostics {
 
+    /**
+     * 构造RdpCancelDiagnostics实例
+     */
     private RdpCancelDiagnostics() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String host = System.getProperty("rdp.host", "192.168.22.152");
         int port = Integer.getInteger("rdp.port", 3389);

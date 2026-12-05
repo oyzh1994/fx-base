@@ -30,12 +30,24 @@ public final class BlinkProbe {
      * every region reads as changing thousands of times a second, a still one included. That is what
      * the first version of this probe did: it reported sixteen thousand changes a second in an empty
      * corner of the root window.
+     *
+     * @param client 客户端
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
      */
     private static byte[] pixels(RawXClient client, int x, int y, int w, int h) throws Exception {
         byte[] reply = client.getImage(client.root(), x, y, w, h);
         return java.util.Arrays.copyOfRange(reply, 32, reply.length);
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 6) {
             System.out.println("usage: BlinkProbe <host> <port> x y w h [seconds]");

@@ -534,9 +534,6 @@ public interface DBIndex extends DBNameObject, DBDatabaseObject, DBSchemaObject,
         this.setColumns(columns == null ? null : new ArrayList<>(columns));
     }
 
-    /**
-     * 初始化公共索引属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

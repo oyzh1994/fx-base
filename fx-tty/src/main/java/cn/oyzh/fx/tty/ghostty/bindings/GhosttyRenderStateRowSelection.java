@@ -23,6 +23,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyRenderStateRowSelection {
 
+    /**
+     * 构造GhosttyRenderStateRowSelection实例
+     */
     GhosttyRenderStateRowSelection() {
         // Should not be called directly
     }
@@ -70,6 +73,8 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -80,6 +85,9 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -114,6 +122,8 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * uint16_t start_x
      * }
+     *
+     * @param struct 参数
      */
     public static short start_x(MemorySegment struct) {
         return struct.get(start_x$LAYOUT, start_x$OFFSET);
@@ -124,6 +134,9 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * uint16_t start_x
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void start_x(MemorySegment struct, short fieldValue) {
         struct.set(start_x$LAYOUT, start_x$OFFSET, fieldValue);
@@ -158,6 +171,8 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * uint16_t end_x
      * }
+     *
+     * @param struct 参数
      */
     public static short end_x(MemorySegment struct) {
         return struct.get(end_x$LAYOUT, end_x$OFFSET);
@@ -168,6 +183,9 @@ public class GhosttyRenderStateRowSelection {
      * {@snippet lang=c :
      * uint16_t end_x
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void end_x(MemorySegment struct, short fieldValue) {
         struct.set(end_x$LAYOUT, end_x$OFFSET, fieldValue);
@@ -176,6 +194,9 @@ public class GhosttyRenderStateRowSelection {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -188,6 +209,8 @@ public class GhosttyRenderStateRowSelection {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -196,6 +219,9 @@ public class GhosttyRenderStateRowSelection {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -204,6 +230,10 @@ public class GhosttyRenderStateRowSelection {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -212,6 +242,11 @@ public class GhosttyRenderStateRowSelection {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

@@ -51,6 +51,15 @@ public class KeyCode_FileBased {
 		}
 	}
 
+	/**
+	 * 构造KeyCode_FileBased实例
+	 *
+	 * @param options 参数
+	 * @param base 参数
+	 * @param fstream 参数
+	 * @throws IOException 异常
+	 * @throws com.tangluobo.rdp4j.keymapping.KeyMapException 异常
+	 */
 	public KeyCode_FileBased(Options options, URL base, InputStream fstream) throws IOException, com.tangluobo.rdp4j.keymapping.KeyMapException {
 		this.options = options;
 		readMapFile(base, fstream);

@@ -20,9 +20,17 @@ public class BerNull implements Serializable, BerType {
 
     public byte[] code = null;
 
+    /**
+     * 构造BerNull实例
+     */
     public BerNull() {
     }
 
+    /**
+     * 构造BerNull实例
+     *
+     * @param code 代码
+     */
     public BerNull(byte[] code) {
     }
 

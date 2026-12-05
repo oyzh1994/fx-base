@@ -37,6 +37,12 @@ import java.io.ByteArrayOutputStream;
  */
 public final class ResProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: ResProbe <host> <port>");
@@ -235,6 +241,8 @@ public final class ResProbe {
     /**
      * The diagnostic part of a refusal's message, without the sequence numbers - which differ
      * between two servers by construction and would make every comparison a difference.
+     *
+     * @param message 消息
      */
     private static String errorCode(String message) {
         int from = message.indexOf("error ");
@@ -245,13 +253,22 @@ public final class ResProbe {
         return " " + message.substring(from, to < 0 ? message.length() : to);
     }
 
-    /** The atom a window's resource type was reported under, or None if the reply had no entries. */
+    /**
+     * The atom a window's resource type was reported under, or None if the reply had no entries.
+     *
+     * @param resourcesReply resourcesReply
+     */
     private static int windowType(byte[] resourcesReply) {
         return RawXClient.readInt(resourcesReply, 8) > 0
                 ? RawXClient.readInt(resourcesReply, 32) : 0;
     }
 
-    /** Resolves a resource-type atom so the comparison is by name, not by a server's own numbering. */
+    /**
+     * Resolves a resource-type atom so the comparison is by name, not by a server's own numbering.
+     *
+     * @param client 客户端
+     * @param atom 参数
+     */
     private static String atomName(RawXClient client, int atom) {
         if (atom == 0) {
             return "None";
@@ -263,7 +280,13 @@ public final class ResProbe {
         }
     }
 
-    /** Serialises a generated request and sends it, so no field order is written down twice. */
+    /**
+     * Serialises a generated request and sends it, so no field order is written down twice.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param request 请求
+     */
     private static void send(RawXClient client, int opcode, XRequest request) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         X11LittleEndianOutputStream out = new X11LittleEndianOutputStream(bytes);
@@ -272,6 +295,9 @@ public final class ResProbe {
         client.sendRequest(bytes.toByteArray());
     }
 
+    /**
+     * 构造ResProbe实例
+     */
     private ResProbe() {
     }
 }

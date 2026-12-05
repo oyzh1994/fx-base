@@ -22,13 +22,26 @@ public class BerUtcTime extends BerVisibleString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.UTC_TIME_TAG);
 
+    /**
+     * 构造BerUtcTime实例
+     */
     public BerUtcTime() {
     }
 
+    /**
+     * 构造BerUtcTime实例
+     *
+     * @param value 值
+     */
     public BerUtcTime(byte[] value) {
         this.value = value;
     }
 
+    /**
+     * 构造BerUtcTime实例
+     *
+     * @param valueAsString 值As字符串
+     */
     public BerUtcTime(String valueAsString) {
         super(valueAsString);
     }
@@ -68,6 +81,12 @@ public class BerUtcTime extends BerVisibleString {
 
     private final static Pattern utcTimePattern = Pattern.compile(UTC_TIME_PATTERN);
 
+    /**
+     * 作为Calendar
+     *
+     * @return 处理结果
+     * @throws ParseException 异常
+     */
     @SuppressWarnings("WeakerAccess")
     Calendar asCalendar() throws ParseException {
 
@@ -103,6 +122,12 @@ public class BerUtcTime extends BerVisibleString {
         return calendar;
     }
 
+    /**
+     * 作为日期
+     *
+     * @return 处理结果
+     * @throws ParseException 异常
+     */
     Date asDate() throws ParseException {
         return asCalendar().getTime();
     }

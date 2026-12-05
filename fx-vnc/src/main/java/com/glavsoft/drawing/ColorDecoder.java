@@ -44,6 +44,11 @@ public class ColorDecoder {
 	private int addShiftItem;
 	private final boolean isTightSpecific;
 
+    /**
+     * 构造ColorDecoder实例
+     *
+     * @param pf 参数
+     */
     public ColorDecoder(PixelFormat pf) {
 		redShift = pf.redShift;
 		greenShift = pf.greenShift;
@@ -74,20 +79,42 @@ public class ColorDecoder {
 				255 == redMax && 255 == greenMax && 255 == blueMax;
 	}
 
+	/**
+	 * 读取颜色
+	 *
+	 * @param transport 参数
+	 * @return 处理结果
+	 * @throws TransportException 异常
+	 */
 	protected int readColor(Transport transport) throws TransportException {
 		return getColor(transport.readBytes(buff, 0, bytesPerPixel), 0);
 	}
 
+	/**
+	 * 读取Compact颜色
+	 *
+	 * @param transport 参数
+	 * @return 处理结果
+	 * @throws TransportException 异常
+	 */
 	protected int readCompactColor(Transport transport) throws TransportException {
 		return getCompactColor(transport.readBytes(buff, 0, bytesPerCPixel), 0);
 	}
 
+	/**
+	 * 读取Tight颜色
+	 *
+	 * @param transport 参数
+	 * @return 处理结果
+	 * @throws TransportException 异常
+	 */
 	protected int readTightColor(Transport transport) throws TransportException {
 		return getTightColor(transport.readBytes(buff, 0, bytesPerPixelTight), 0);
 	}
 
     /**
      * Convert rfb encoded pixel color into 0x00rrggbb int value.
+     *
      * @param rawColor - bytes are ordered in right sequence (little/big endian transformations already done
      * @return 0x00rrggbb
      */
@@ -98,6 +125,13 @@ public class ColorDecoder {
 				255 * (rawColor >> blueShift & blueMax) / blueMax;
 	}
 
+	/**
+	 * 执行fillRawComponents处理
+	 *
+	 * @param comp 参数
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 */
 	public void fillRawComponents(byte[] comp, byte[] bytes, int offset) {
 		int rawColor = getRawTightColor(bytes, offset);
 		comp[0] = (byte) (rawColor >> redShift & redMax);
@@ -105,10 +139,24 @@ public class ColorDecoder {
 		comp[2] = (byte) (rawColor >> blueShift & blueMax);
 	}
 
+	/**
+	 * 获取Tight颜色
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return 获取到的Tight颜色
+	 */
 	public int getTightColor(byte[] bytes, int offset) {
 		return convertColor(getRawTightColor(bytes, offset));
 	}
 
+	/**
+	 * 获取RawTight颜色
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return 获取到的RawTight颜色
+	 */
 	private int getRawTightColor(byte[] bytes, int offset) {
 		if (isTightSpecific)
 			return (bytes[offset++] & 0xff)<<16 |
@@ -118,10 +166,24 @@ public class ColorDecoder {
 			return getRawColor(bytes, offset);
 	}
 
+	/**
+	 * 获取颜色
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return 获取到的颜色
+	 */
 	protected int getColor(byte[] bytes, int offset) {
 		return convertColor(getRawColor(bytes, offset));
 	}
 
+	/**
+	 * 获取Raw颜色
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return 获取到的Raw颜色
+	 */
 	private int getRawColor(byte[] bytes, int offset) {
 		int shift = startShift;
 		int item = addShiftItem;
@@ -132,6 +194,13 @@ public class ColorDecoder {
 		return rawColor;
 	}
 
+	/**
+	 * 获取Compact颜色
+	 *
+	 * @param bytes 字节数组
+	 * @param offset 偏移量
+	 * @return 获取到的Compact颜色
+	 */
 	protected int getCompactColor(byte[] bytes, int offset) {
 		int shift = startShiftCompact;
 		int item = addShiftItem;

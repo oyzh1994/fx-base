@@ -18,6 +18,12 @@ public interface FXTerminalWidget extends TerminalWidget {
         return null;
     }
 
+    /**
+     * 创建终端会话FX
+     *
+     * @param ttyConnector ttyConnector
+     * @return 处理结果
+     */
     FXJediTermWidget createTerminalSessionFX(TtyConnector ttyConnector);
 
     @Override
@@ -25,8 +31,18 @@ public interface FXTerminalWidget extends TerminalWidget {
         return null;
     }
 
+    /**
+     * 获取ComponentFX
+     *
+     * @return 获取到的ComponentFX
+     */
     Pane getComponentFX();
 
+    /**
+     * 获取PreferredFocusableComponentFX
+     *
+     * @return 获取到的PreferredFocusableComponentFX
+     */
     default Pane getPreferredFocusableComponentFX() {
         return getComponentFX();
     }

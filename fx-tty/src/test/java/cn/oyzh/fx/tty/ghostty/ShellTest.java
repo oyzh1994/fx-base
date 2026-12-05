@@ -15,11 +15,17 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 final class ShellTest {
+    /**
+     * 执行rejectsEmpty命令处理
+     */
     @Test
     void rejectsEmptyCommand() {
         assertThrows(IllegalArgumentException.class, () -> Shell.integrate(List.of(), Map.of()));
     }
 
+    /**
+     * 执行prepares终端EnvironmentForUnknownShell处理
+     */
     @Test
     void preparesTerminalEnvironmentForUnknownShell() {
         var command = List.of("nu");
@@ -41,6 +47,9 @@ final class ShellTest {
         assertEquals("12345", environment.get("VTE_VERSION"));
     }
 
+    /**
+     * 执行supplies终端EnvironmentWhenMissing处理
+     */
     @Test
     void suppliesTerminalEnvironmentWhenMissing() {
         var launcher = Shell.integrate(List.of("nu"), Map.of());
@@ -49,6 +58,9 @@ final class ShellTest {
         assertEquals("truecolor", launcher.environment().get("COLORTERM"));
     }
 
+    /**
+     * 执行integratesBash处理
+     */
     @Test
     void integratesBash() {
         var environment = Map.of("A", "B");
@@ -62,6 +74,9 @@ final class ShellTest {
         assertTrue(Files.isRegularFile(Path.of(launcher.environment().get("ENV"))));
     }
 
+    /**
+     * 执行bashPreservesExistingEnvRcfile处理
+     */
     @Test
     void bashPreservesExistingEnvAndRcfile() {
         var launcher = Shell.integrate(
@@ -74,6 +89,9 @@ final class ShellTest {
         assertEquals("custom.bash", launcher.environment().get("GHOSTTY_BASH_RCFILE"));
     }
 
+    /**
+     * 执行bashUnsupported命令模式SkipsShellIntegration处理
+     */
     @Test
     void bashUnsupportedCommandModeSkipsShellIntegration() {
         var command = List.of("bash", "-ic", "echo hi");
@@ -87,6 +105,9 @@ final class ShellTest {
         assertFalse(launcher.environment().containsKey("GHOSTTY_BASH_INJECT"));
     }
 
+    /**
+     * 执行integrates命令Prompt处理
+     */
     @Test
     void integratesCmdPrompt() {
         var launcher = Shell.integrate(List.of("cmd.exe"), Map.of("PROMPT", "$P$G"));
@@ -96,6 +117,9 @@ final class ShellTest {
                 launcher.environment().get("PROMPT"));
     }
 
+    /**
+     * 执行integratesFish处理
+     */
     @Test
     void integratesFish() {
         var launcher = Shell.integrate(List.of("fish"), Map.of("XDG_DATA_DIRS", "/opt/share"));
@@ -107,6 +131,11 @@ final class ShellTest {
         assertTrue(Files.isRegularFile(integration.resolve("fish/vendor_conf.d/ghostty-shell-integration.fish")));
     }
 
+    /**
+     * 执行integratesPwsh处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void integratesPwsh() throws Exception {
         var environment = Map.of("A", "B");
@@ -122,6 +151,9 @@ final class ShellTest {
         }
     }
 
+    /**
+     * 执行integratesPwshExeByBasename处理
+     */
     @Test
     void integratesPwshExeByBasename() {
         var launcher = Shell.integrate(
@@ -136,6 +168,9 @@ final class ShellTest {
         assertEquals(5, launcher.command().size());
     }
 
+    /**
+     * 执行integratesPowershellExeByBasename处理
+     */
     @Test
     void integratesPowershellExeByBasename() {
         var launcher = Shell.integrate(
@@ -151,6 +186,9 @@ final class ShellTest {
         assertFalse(launcher.environment().containsKey("GHOSTTYFX_PWSH_INTEGRATION"));
     }
 
+    /**
+     * 执行integratesZsh处理
+     */
     @Test
     void integratesZsh() {
         var launcher = Shell.integrate(List.of("zsh"), Map.of("ZDOTDIR", "/home/me/.zsh"));
@@ -162,6 +200,11 @@ final class ShellTest {
         assertTrue(Files.isRegularFile(zdotdir.resolve("ghostty-integration")));
     }
 
+    /**
+     * 执行shipsOnlyExtractedShellIntegrationsAsZips处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void shipsOnlyExtractedShellIntegrationsAsZips() throws Exception {
         assertTrue(Shell.class.getResource("/ghostty/shell/bash.zip") != null);

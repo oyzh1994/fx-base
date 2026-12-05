@@ -28,6 +28,12 @@ public final class GravityProbe {
     private static final String[] GRAVITY_NAMES = {"Forget", "NorthWest", "North", "NorthEast", "West",
             "Center", "East", "SouthWest", "South", "SouthEast", "Static"};
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: GravityProbe <host> <port> [winGravity] [bitGravity]");
@@ -76,6 +82,8 @@ public final class GravityProbe {
      * What the child was told while the parent changed: its own {@code ConfigureNotify} (which is how
      * it learns it was moved by its gravity at all) and the expose rectangles, which say which part of
      * it the server expects it to redraw.
+     *
+     * @param client 客户端
      */
     private static List<int[]> exposes(RawXClient client) throws Exception {
         List<int[]> rectangles = new ArrayList<>();
@@ -101,15 +109,28 @@ public final class GravityProbe {
         return rectangles;
     }
 
-    /** Drops whatever the map produced, so the exposes printed are the resize's own. */
+    /**
+     * Drops whatever the map produced, so the exposes printed are the resize's own.
+     *
+     * @param client 客户端
+     */
     private static void drain(RawXClient client) throws Exception {
         exposes(client);
     }
 
+    /**
+     * 获取名称
+     *
+     * @param gravity 参数
+     * @return 结果字符串
+     */
     private static String name(int gravity) {
         return gravity >= 0 && gravity < GRAVITY_NAMES.length ? GRAVITY_NAMES[gravity] : "?" + gravity;
     }
 
+    /**
+     * 构造GravityProbe实例
+     */
     private GravityProbe() {
     }
 }

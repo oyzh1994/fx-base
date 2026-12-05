@@ -14,6 +14,12 @@ import java.net.SocketImpl;
 import java.net.SocketOptions;
 
 public class IOSocket extends Socket {
+	/**
+	 * 构造IOSocket实例
+	 *
+	 * @param io 参数
+	 * @throws IOException 异常
+	 */
 	public IOSocket(final IO io) throws IOException {
 		super(new SocketImpl() {
 			Boolean noDelay = Boolean.FALSE;

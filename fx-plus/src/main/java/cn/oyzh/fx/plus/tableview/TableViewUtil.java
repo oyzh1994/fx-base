@@ -34,11 +34,18 @@ import java.util.Set;
  * @since 2023-10-09
  */
 public class TableViewUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TableViewUtil() {
+    }
 
     /**
      * 创建单元格
      *
      * @param lineHeight 行高
+     * @param <S> 泛型类型
+     * @param <T> 泛型类型
      * @return 单元格
      */
     public <S, T> FXTableCell<S, T> newCell(double lineHeight) {
@@ -52,6 +59,8 @@ public class TableViewUtil {
      *
      * @param lineHeight 行高
      * @param pos        对齐方式
+     * @param <S> 泛型类型
+     * @param <T> 泛型类型
      * @return 单元格
      */
     public <S, T> FXTableCell<S, T> newCell(double lineHeight, Pos pos) {

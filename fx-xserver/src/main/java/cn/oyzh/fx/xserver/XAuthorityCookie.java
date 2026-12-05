@@ -21,22 +21,33 @@ public final class XAuthorityCookie {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /**
+     * 构造XAuthorityCookie实例
+     */
     private XAuthorityCookie() {
     }
 
-    /** Creates a cryptographically random sixteen byte cookie. */
+    /**
+     * Creates a cryptographically random sixteen byte cookie.
+     */
     public static byte[] generate() {
         byte[] cookie = new byte[LENGTH];
         RANDOM.nextBytes(cookie);
         return cookie;
     }
 
-    /** Creates a random cookie and returns its thirty two hexadecimal digits. */
+    /**
+     * Creates a random cookie and returns its thirty two hexadecimal digits.
+     */
     public static String generateHex() {
         return toHex(generate());
     }
 
-    /** Encodes cookie bytes as lower-case hexadecimal, matching {@code xauth list}. */
+    /**
+     * Encodes cookie bytes as lower-case hexadecimal, matching {@code xauth list}.
+     *
+     * @param cookie 参数
+     */
     public static String toHex(byte[] cookie) {
         Objects.requireNonNull(cookie, "cookie");
         return HexFormat.of().formatHex(cookie);
@@ -45,6 +56,8 @@ public final class XAuthorityCookie {
     /**
      * Decodes the standard thirty two digit hexadecimal cookie value. An optional {@code 0x}
      * prefix is accepted.
+     *
+     * @param value 值
      */
     public static byte[] parseHex(String value) {
         Objects.requireNonNull(value, "value");

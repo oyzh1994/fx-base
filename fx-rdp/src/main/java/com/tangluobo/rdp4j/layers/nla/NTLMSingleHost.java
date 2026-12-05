@@ -40,18 +40,38 @@ public class NTLMSingleHost implements com.tangluobo.rdp4j.layers.nla.PacketPayl
 		packet.incrementPosition(32);
 	}
 
+	/**
+	 * 获取Custom数据
+	 *
+	 * @return 获取到的Custom数据
+	 */
 	public byte[] getCustomData() {
 		return customData;
 	}
 
+	/**
+	 * 设置Custom数据
+	 *
+	 * @param customData custom数据
+	 */
 	public void setCustomData(byte[] customData) {
 		this.customData = customData;
 	}
 
+	/**
+	 * 获取Machine标识
+	 *
+	 * @return 获取到的Machine标识
+	 */
 	public byte[] getMachineId() {
 		return machineId;
 	}
 
+	/**
+	 * 设置Machine标识
+	 *
+	 * @param machineId machine标识
+	 */
 	public void setMachineId(byte[] machineId) {
 		this.machineId = machineId;
 	}

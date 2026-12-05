@@ -14,6 +14,9 @@ import static org.junit.Assert.assertNull;
  */
 public class DBDataUtilTest {
 
+    /**
+     * 执行normalizesEscapedJSON处理
+     */
     @Test
     public void normalizesEscapedJson() {
         assertEquals("{\"id\":1}", DBDataUtil.normalizeJson("  {\\\"id\\\":1}  "));
@@ -22,6 +25,9 @@ public class DBDataUtilTest {
         assertNull(DBDataUtil.normalizeJson(null));
     }
 
+    /**
+     * 执行keepsNonJSONEscaped文本Unchanged处理
+     */
     @Test
     public void keepsNonJsonEscapedTextUnchanged() {
         assertEquals("a\\nb", DBDataUtil.normalizeJson("a\\nb"));

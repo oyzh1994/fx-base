@@ -13,7 +13,7 @@ import java.util.Objects;
  * 数据库对象基类，维护对象的变更、新增、删除状态及原始数据
  *
  * @author oyzh
- * @since 2026-09-01
+ * @since 2026-11-30
  */
 public interface DBBaseObject {
 
@@ -26,6 +26,11 @@ public interface DBBaseObject {
      * 获取变更属性
      *
      * @return 变更属性
+     */
+    /**
+     * 获取changed属性
+     *
+     * @return 处理结果
      */
     default SimpleBooleanProperty changedProperty() {
         return null;

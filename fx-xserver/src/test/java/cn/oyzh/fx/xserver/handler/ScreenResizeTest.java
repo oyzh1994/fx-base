@@ -40,6 +40,9 @@ class ScreenResizeTest {
      */
     private Server server;
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -47,6 +50,11 @@ class ScreenResizeTest {
         }
     }
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     private void startServer() throws IOException {
         // A small screen and a low ceiling, so a test reaches the cap without allocating a desktop's
         // worth of pixels.
@@ -61,6 +69,11 @@ class ScreenResizeTest {
     private record Server(XServer xserver) {
     }
 
+    /**
+     * 执行ScreenGrows窗口DraggedPastIt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theScreenGrowsWithAWindowDraggedPastIt() throws IOException {
         startServer();
@@ -78,6 +91,11 @@ class ScreenResizeTest {
         }
     }
 
+    /**
+     * 执行whatWasDrawnIsStillThereAfterScreenGrows处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void whatWasDrawnIsStillThereAfterTheScreenGrows() throws IOException {
         startServer();
@@ -101,6 +119,11 @@ class ScreenResizeTest {
         }
     }
 
+    /**
+     * 执行ScreenStops位置最大值Screen处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theScreenStopsAtMaxScreen() throws IOException {
         startServer();
@@ -115,6 +138,11 @@ class ScreenResizeTest {
         }
     }
 
+    /**
+     * 执行客户端IsTold根Changed大小处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theClientIsToldTheRootChangedSize() throws IOException {
         startServer();
@@ -177,7 +205,9 @@ class ScreenResizeTest {
         }
     }
 
-    /** A window taller than the screen grows it downwards, the other half of the same rule. */
+    /**
+     * A window taller than the screen grows it downwards, the other half of the same rule.
+     */
     @Test
     void aWindowTallerThanTheScreenGrowsItToo() throws IOException {
         startServer();
@@ -189,7 +219,9 @@ class ScreenResizeTest {
         }
     }
 
-    /** Both halves stop where every other growth does, at {@code --max-screen}. */
+    /**
+     * Both halves stop where every other growth does, at {@code --max-screen}.
+     */
     @Test
     void aWindowBiggerThanMaxScreenIsStillPutOnTheScreen() throws IOException {
         startServer();
@@ -242,15 +274,37 @@ class ScreenResizeTest {
     // 辅助
     // ------------------------------------------------------------------
 
-    /** The screen's size as a client sees it, which is the root window's geometry. */
+    /**
+     * The screen's size as a client sees it, which is the root window's geometry.
+     *
+     * @param client 客户端
+     */
     private static int width(RawXClient client) throws IOException {
         return client.geometry(client.root())[2];
     }
 
+    /**
+     * 获取高度
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int height(RawXClient client) throws IOException {
         return client.geometry(client.root())[3];
     }
 
+    /**
+     * 获取映射窗口
+     *
+     * @param client 客户端
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int mapWindow(RawXClient client, int x, int y, int w, int h) throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), x, y, w, h, 0x00FF00);
@@ -263,11 +317,20 @@ class ScreenResizeTest {
      * The user dragging the host window's edge, which is what the backend reports. In single-window
      * mode every client shares the master screen, so that screen's input is the one the drag lands
      * on.
+     *
+     * @param width 宽度
+     * @param height 高度
      */
     private void drag(int width, int height) {
         server.xserver.inputFor(server.xserver.screen()).windowResized(width, height);
     }
 
+    /**
+     * 执行eventually处理
+     *
+     * @param what 参数
+     * @param condition 条件
+     */
     private static void eventually(String what, Check condition) {
         long deadline = System.currentTimeMillis() + 4000;
         while (System.currentTimeMillis() < deadline) {
@@ -289,6 +352,12 @@ class ScreenResizeTest {
     }
 
     private interface Check {
+        /**
+         * 判断是否ok
+         *
+         * @return 是否满足条件
+         * @throws IOException 异常
+         */
         boolean ok() throws IOException;
     }
 }

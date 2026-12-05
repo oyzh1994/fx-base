@@ -21,29 +21,60 @@ public class DestBltOrder implements Order {
 	private int x = 0;
 	private int y = 0;
 
+	/**
+	 * 构造DestBltOrder实例
+	 */
 	public DestBltOrder() {
 	}
 
+	/**
+	 * 获取CX
+	 *
+	 * @return 获取到的CX
+	 */
 	public int getCX() {
 		return this.cx;
 	}
 
+	/**
+	 * 获取CY
+	 *
+	 * @return 获取到的CY
+	 */
 	public int getCY() {
 		return this.cy;
 	}
 
+	/**
+	 * 获取Opcode
+	 *
+	 * @return 获取到的Opcode
+	 */
 	public int getOpcode() {
 		return this.opcode;
 	}
 
+	/**
+	 * 获取X
+	 *
+	 * @return 获取到的X
+	 */
 	public int getX() {
 		return this.x;
 	}
 
+	/**
+	 * 获取Y
+	 *
+	 * @return 获取到的Y
+	 */
 	public int getY() {
 		return this.y;
 	}
 
+	/**
+	 * 重置
+	 */
 	public void reset() {
 		x = 0;
 		y = 0;
@@ -52,22 +83,47 @@ public class DestBltOrder implements Order {
 		opcode = 0;
 	}
 
+	/**
+	 * 设置CX
+	 *
+	 * @param cx 参数
+	 */
 	public void setCX(int cx) {
 		this.cx = cx;
 	}
 
+	/**
+	 * 设置CY
+	 *
+	 * @param cy 参数
+	 */
 	public void setCY(int cy) {
 		this.cy = cy;
 	}
 
+	/**
+	 * 设置Opcode
+	 *
+	 * @param opcode 参数
+	 */
 	public void setOpcode(int opcode) {
 		this.opcode = opcode;
 	}
 
+	/**
+	 * 设置X
+	 *
+	 * @param x 参数
+	 */
 	public void setX(int x) {
 		this.x = x;
 	}
 
+	/**
+	 * 设置Y
+	 *
+	 * @param y 参数
+	 */
 	public void setY(int y) {
 		this.y = y;
 	}

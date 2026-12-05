@@ -18,17 +18,35 @@ public class LightweightHBox extends javafx.scene.layout.Region {
     private double spacing = 0;
     private Insets padding = Insets.EMPTY;
 
+    /**
+     * 构造LightweightHBox实例
+     */
     public LightweightHBox() {
     }
 
+    /**
+     * 构造LightweightHBox实例
+     *
+     * @param spacing 参数
+     */
     public LightweightHBox(double spacing) {
         this.spacing = spacing;
     }
 
+    /**
+     * 获取子级
+     *
+     * @return 获取到的子级
+     */
     public ObservableList<Node> getChildren() {
         return children;
     }
 
+    /**
+     * 设置Spacing
+     *
+     * @param spacing 参数
+     */
     public void setSpacing(double spacing) {
         this.spacing = spacing;
     }
@@ -126,6 +144,12 @@ public class LightweightHBox extends javafx.scene.layout.Region {
         HBox.setHgrow(child, value);
     }
 
+    /**
+     * 获取Hgrow
+     *
+     * @param child 子级
+     * @return 获取到的Hgrow
+     */
     public static Priority getHgrow(Node child) {
         Priority value = HBox.getHgrow(child);
         return value == null ? Priority.NEVER : value;

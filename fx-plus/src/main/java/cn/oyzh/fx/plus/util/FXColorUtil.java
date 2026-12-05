@@ -13,6 +13,11 @@ import java.util.List;
  * @since 2024-08-17
  */
 public class FXColorUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FXColorUtil() {
+    }
 
     /**
      * 获取颜色16进制值

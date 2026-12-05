@@ -6,7 +6,7 @@ import cn.oyzh.common.util.StringUtil;
  * 数据库对象所属表名称公共模型。
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2026-12-02
  */
 public interface DBTableNameObject extends DBBaseObject {
 

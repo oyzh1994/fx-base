@@ -8,7 +8,7 @@ import java.util.Objects;
  * Db2记录主键
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-12-02
  */
 public class DBRecordPrimaryKey<C extends DBColumn> {
 

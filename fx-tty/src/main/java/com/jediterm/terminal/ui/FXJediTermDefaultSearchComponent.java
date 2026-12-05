@@ -35,6 +35,11 @@ public final class FXJediTermDefaultSearchComponent extends FXHBox implements FX
     private final List<JediTermSearchComponentListener> myListeners = new CopyOnWriteArrayList<>();
     private final JediTermSearchComponentListener myMulticaster = createMulticaster();
 
+    /**
+     * 构造FXJediTermDefaultSearchComponent实例
+     *
+     * @param jediTermWidget jediTermWidget
+     */
     public FXJediTermDefaultSearchComponent(FXJediTermWidget jediTermWidget) {
         // Button next = createNextButton();
         // next.setOnAction(e -> this.myMulticaster.selectNextFindResult());
@@ -98,6 +103,9 @@ public final class FXJediTermDefaultSearchComponent extends FXHBox implements FX
         });
     }
 
+    /**
+     * 执行listenForChanges处理
+     */
     private void listenForChanges() {
         // Runnable settingsChanged = () -> {
         //     myMulticaster.searchSettingsChanged(myTextField.getText(), ignoreCaseCheckBox.isSelected());
@@ -123,18 +131,38 @@ public final class FXJediTermDefaultSearchComponent extends FXHBox implements FX
     //     return button;
     // }
 
+    /**
+     * 创建下一个Button
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createNextButton() {
         return new Down1SVGGlyph();
     }
 
+    /**
+     * 创建前一个Button
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createPrevButton() {
         return new Up1SVGGlyph();
     }
 
+    /**
+     * 创建CloseButton
+     *
+     * @return 处理结果
+     */
     private SVGGlyph createCloseButton() {
         return new CloseSVGGlyph();
     }
 
+    /**
+     * 更新Label
+     *
+     * @param result 结果
+     */
     private void updateLabel(@Nullable SubstringFinder.FindResult result) {
         if (result == null || result.getItems().isEmpty()) {
             label.clear();
@@ -170,6 +198,11 @@ public final class FXJediTermDefaultSearchComponent extends FXHBox implements FX
         this.myTextField.addEventFilter(KeyEvent.KEY_PRESSED, listener::keyPressed);
     }
 
+    /**
+     * 创建Multicaster
+     *
+     * @return 结果集合
+     */
     private @NotNull JediTermSearchComponentListener createMulticaster() {
         final Class<JediTermSearchComponentListener> listenerClass = JediTermSearchComponentListener.class;
         return (JediTermSearchComponentListener) Proxy.newProxyInstance(listenerClass.getClassLoader(), new Class[]{listenerClass}, (object, method, params) -> {

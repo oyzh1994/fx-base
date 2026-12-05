@@ -10,17 +10,32 @@ import java.util.List;
  * SQLite 字段列表。
  *
  * @author oyzh
- * @since 2026-11-02
+ * @since 2026-12-04
  */
 public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
 
+    /**
+     * 构造DBChecks实例
+     */
     public DBChecks() {
     }
 
+    /**
+     * 构造DBChecks实例
+     *
+     * @param columns 参数
+     */
     public DBChecks(List<E> columns) {
         super.addAll(columns);
     }
 
+    /**
+     * 获取
+     *
+     * @param <T> 泛型类型
+     * @param columns 参数
+     * @return 处理结果
+     */
     public static <T extends DBCheck> DBChecks<T> of(List<? extends DBCheck> columns) {
         DBChecks<T> dbColumns = new DBChecks<>();
         if (columns != null) {
@@ -31,10 +46,22 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         return dbColumns;
     }
 
+    /**
+     * 判断是否exists
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     public boolean exists(String name) {
         return this.column(name) != null;
     }
 
+    /**
+     * 获取列
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     public E column(String name) {
         if (!this.isEmpty()) {
             for (E column : this) {
@@ -46,6 +73,11 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取表名称
+     *
+     * @return 结果字符串
+     */
     public String tableName() {
         for (E column : this) {
             return column.getTableName();
@@ -53,6 +85,11 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取数据库名称
+     *
+     * @return 结果字符串
+     */
     public String dbName() {
         for (E column : this) {
             return column.getDbName();
@@ -60,6 +97,11 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取schema
+     *
+     * @return 结果字符串
+     */
     public String schema() {
         for (E column : this) {
             return column.getSchema();
@@ -67,6 +109,11 @@ public class DBChecks<E extends DBCheck> extends DBObjectList<E> {
         return null;
     }
 
+    /**
+     * 获取列Names
+     *
+     * @return 结果字符串
+     */
     public List<String> columnNames() {
         List<String> names = new ArrayList<>();
         for (E column : this) {

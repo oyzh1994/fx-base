@@ -27,6 +27,11 @@ package com.glavsoft.rfb;
  * Interface for handling clipboard texts
  */
 public interface ClipboardController extends IChangeSettingsListener {
+	/**
+	 * 更新SystemClipboard
+	 *
+	 * @param bytes 字节数组
+	 */
 	void updateSystemClipboard(byte[] bytes);
 
 	/**
@@ -51,7 +56,7 @@ public interface ClipboardController extends IChangeSettingsListener {
 	/**
 	 * Enable/disable clipboard transfer
 	 *
-	 * @param enable
+	 * @param enable 参数
 	 */
 	void setEnabled(boolean enable);
 

@@ -22,6 +22,11 @@ import javafx.stage.Stage;
  */
 public class EditorTest2 extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
 //        FXUtil.enablePreview();
         launch(EditorTest2.class, args);
@@ -35,6 +40,11 @@ public class EditorTest2 extends Application {
         stage.setTitle("editor");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         Button button = new Button("新页面");
         button.setOnAction(event -> {
@@ -52,6 +62,11 @@ public class EditorTest2 extends Application {
 
     public static class EditorTest1Starter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             EditorTest2.main(args);
         }

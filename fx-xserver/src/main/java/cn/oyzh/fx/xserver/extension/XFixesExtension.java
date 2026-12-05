@@ -260,7 +260,11 @@ public final class XFixesExtension implements Extension {
         cursorInput.remove(client);
     }
 
-    /** This extension as registered on a server, or null when it is not there at all. */
+    /**
+     * This extension as registered on a server, or null when it is not there at all.
+     *
+     * @param server 服务端
+     */
     public static XFixesExtension of(XServer server) {
         Extension extension = server.extensions().byName("XFIXES");
         return extension instanceof XFixesExtension xfixes ? xfixes : null;
@@ -281,6 +285,8 @@ public final class XFixesExtension implements Extension {
      *     because the selection has not changed hands - it has lost its holder
      * @param subtype one of {@link #SELECTION_SET_OWNER}, {@link #SELECTION_WINDOW_DESTROY},
      *     {@link #SELECTION_CLIENT_CLOSE}
+     * @param server 服务端
+     * @param selection 参数
      */
     public static void notifySelection(XServer server, int selection, int owner, int timestamp,
                                        int selectionTimestamp, byte subtype) {
@@ -296,6 +302,8 @@ public final class XFixesExtension implements Extension {
      * <p>Measured against a reference server: destroying the window a client subscribed on stops the
      * notifications, because the subscription is registered as a resource of that window. A client
      * that wants to go on hearing about the clipboard keeps its window alive.
+     *
+     * @param window 窗口
      */
     public void windowDestroyed(XWindow window) {
         int id = window.id();
@@ -314,6 +322,11 @@ public final class XFixesExtension implements Extension {
      * event names the window the subscription was made on - not the window the pointer is in - and
      * carries the cursor's own serial, so a client can tell a cursor it has seen before from a
      * different one.
+     *
+     * @param server 服务端
+     * @param screen 参数
+     * @param cursorSerial cursorSerial
+     * @param timestamp 参数
      */
     public static void notifyCursor(XServer server, Screen screen, int cursorSerial,
                                     int timestamp) {
@@ -323,6 +336,14 @@ public final class XFixesExtension implements Extension {
         }
     }
 
+    /**
+     * 执行cursorChanged处理
+     *
+     * @param server 服务端
+     * @param screen 参数
+     * @param cursorSerial cursorSerial
+     * @param timestamp 参数
+     */
     private void cursorChanged(XServer server, Screen screen, int cursorSerial, int timestamp) {
         List<Map.Entry<ClientConnection, Map<Integer, Integer>>> subscriptions =
                 new ArrayList<>(cursorInput.entrySet());
@@ -352,6 +373,16 @@ public final class XFixesExtension implements Extension {
         }
     }
 
+    /**
+     * 执行selectionChanged处理
+     *
+     * @param server 服务端
+     * @param selection 参数
+     * @param owner 参数
+     * @param timestamp 参数
+     * @param selectionTimestamp selectionTimestamp
+     * @param subtype 参数
+     */
     private void selectionChanged(XServer server, int selection, int owner, int timestamp,
                                   int selectionTimestamp, byte subtype) {
         int wantBit = 1 << subtype;
@@ -383,29 +414,6 @@ public final class XFixesExtension implements Extension {
         }
     }
 
-    /**
-     * {@code XFixesCreateRegion} and {@code XFixesSetRegion} are decoded here for the reason
-     * {@link cn.oyzh.fx.xserver.protocol.VariableLengthDecoders} gives for the sixteen core
-     * requests it covers, and {@code ShapeExtension} gives for {@code ShapeRectangles}: the
-     * generated reader sizes its rectangle list with {@code withInitialCapacity(length - javaStart)},
-     * where {@code length} is the request length in <em>four byte units</em> and {@code javaStart} a
-     * byte offset. This request's fixed part is eight bytes, so **zero, one or two rectangles** -
-     * a request of eight, twelve or sixteen bytes - come out negative and are refused with
-     * {@code BadRequest} before the handler sees them. Three rectangles (six units against a fixed
-     * part of eight) are accepted, which is what makes this look like a rule about region sizes
-     * rather than an arithmetic mistake.
-     *
-     * <p>A client reaches this the moment it builds a region for a shape, a clip or an input region
-     * of its own, so the refusal is the ordinary small case: {@code XFixesCreateRegion} with one
-     * rectangle. Nothing else here needs hand decoding - every other XFIXES request is a fixed size
-     * or carries no list ({@code SetCursorName} carries a string, which the generated reader sizes
-     * from its own length field and gets right).
-     *
-     * <p>As in {@code ShapeExtension}, the count can only be as good as the sixteen bit length field:
-     * an extension request over 64K cannot describe itself in it, and the extension path is not
-     * given the true byte count the way the core decoders are. A region of more than eight thousand
-     * rectangles would be read short.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
@@ -418,7 +426,11 @@ public final class XFixesExtension implements Extension {
         return null;
     }
 
-    /** {@code XFixesCreateRegion} as it arrives: the region, then as many rectangles as were sent. */
+    /**
+     * {@code XFixesCreateRegion} as it arrives: the region, then as many rectangles as were sent.
+     *
+     * @param in 参数
+     */
     private static CreateRegion readCreateRegion(com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
         Region region = readRegion(in);
@@ -435,6 +447,8 @@ public final class XFixesExtension implements Extension {
      * rectangles** are refused; measured against a live server 2026-09-26 (one and two refused with
      * {@code initial capacity cannot be less than 0}, three accepted and then refused by the handler
      * for the region id the probe invented, which is how the threshold shows).
+     *
+     * @param in 参数
      */
     private static SetRegion readSetRegion(com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
@@ -453,6 +467,8 @@ public final class XFixesExtension implements Extension {
      * The body both requests have: eight bytes of header and region behind the reader, then eight
      * bytes a rectangle. The count comes from the length that arrived - nothing inside the request
      * says how many rectangles there are, which is what the generated reader gets wrong.
+     *
+     * @param in 参数
      */
     private static Region readRegion(com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
@@ -475,6 +491,9 @@ public final class XFixesExtension implements Extension {
      * The reply is capped at the major version the client asked for, as X defines: a client that
      * only knows 2.0 would otherwise be told about a version it cannot speak. A client that asks
      * for more than we have is told what we have, which is the point of the request.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void queryVersion(ClientConnection client, QueryVersion request) {
         int major = MAJOR_VERSION;
@@ -490,6 +509,13 @@ public final class XFixesExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取Cursor图片
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getCursorImage(XServer server, ClientConnection client, GetCursorImage request) {
         XCursor cursor = displayedCursor(server, client);
         client.sendReply(GetCursorImageReply.builder()
@@ -505,6 +531,13 @@ public final class XFixesExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取Cursor图片名称
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getCursorImageAndName(XServer server, ClientConnection client,
                                        GetCursorImageAndName request) {
         XCursor cursor = displayedCursor(server, client);
@@ -535,6 +568,9 @@ public final class XFixesExtension implements Extension {
      * {@code displayedCursor()} and reports its serial - so this is the same reading, and the serial
      * travels with it: a cursor that has been shown before answers with the serial it had then, which
      * is the rule the notifications were measured to follow.
+     *
+     * @param server 服务端
+     * @param client 客户端
      */
     private static XCursor displayedCursor(XServer server, ClientConnection client) {
         XCursor displayed = server.inputFor(client).displayedCursor();
@@ -549,6 +585,10 @@ public final class XFixesExtension implements Extension {
      * The name a client gave this cursor, which is how one client tells another's cursors apart.
      * Measured against a reference: a name given is a name read back, and a cursor nobody named
      * answers {@code None} with nothing.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void getCursorName(XServer server, ClientConnection client, GetCursorName request) {
         XCursor cursor = requireCursor(server, client, request.getCursor());
@@ -559,7 +599,12 @@ public final class XFixesExtension implements Extension {
                 .build());
     }
 
-    /** A cursor's name as the bytes of a reply, or nothing when it has none. */
+    /**
+     * A cursor's name as the bytes of a reply, or nothing when it has none.
+     *
+     * @param cursor 参数
+     * @param server 服务端
+     */
     private byte[] name(XCursor cursor, XServer server) {
         if (cursor.name() == 0) {
             return bytes();
@@ -569,6 +614,13 @@ public final class XFixesExtension implements Extension {
                 : bytes(text.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1));
     }
 
+    /**
+     * 设置Cursor名称
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setCursorName(XServer server, ClientConnection client, SetCursorName request) {
         XCursor cursor = requireCursor(server, client, request.getCursor());
         // The name is an atom, so the client can look it up, and an empty name takes one back off -
@@ -581,6 +633,12 @@ public final class XFixesExtension implements Extension {
         server.markScreenDirty();
     }
 
+    /**
+     * 获取cursorPixels
+     *
+     * @param cursor 参数
+     * @return 结果集合
+     */
     private static int[] cursorPixels(XCursor cursor) {
         int width = cursor.width();
         int height = cursor.height();
@@ -600,6 +658,10 @@ public final class XFixesExtension implements Extension {
     /**
      * Records a selection subscription, replacing whatever this client had for the same window and
      * selection. A mask of zero is how a client unsubscribes, and it cancels rather than adds.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void selectSelectionInput(XServer server, ClientConnection client,
                                       SelectSelectionInput request) {
@@ -622,12 +684,26 @@ public final class XFixesExtension implements Extension {
         }
     }
 
+    /**
+     * 查询Cursor输入
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void selectCursorInput(XServer server, ClientConnection client,
                                    SelectCursorInput request) {
         XWindow window = requireWindow(server, client, request.getWindow());
         recordMask(cursorInput, client, window.id(), request.getEventMask());
     }
 
+    /**
+     * 执行hideCursor处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void hideCursor(XServer server, ClientConnection client, HideCursor request) {
         XWindow window = requireWindow(server, client, request.getWindow());
         window.hideCursor();
@@ -638,6 +714,13 @@ public final class XFixesExtension implements Extension {
         server.markScreenDirty(window);
     }
 
+    /**
+     * 执行showCursor处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void showCursor(XServer server, ClientConnection client, ShowCursor request) {
         XWindow window = requireWindow(server, client, request.getWindow());
         window.showCursor();
@@ -647,6 +730,11 @@ public final class XFixesExtension implements Extension {
     /**
      * Records a cursor subscription, dropping it when the mask is zero, which is how a client
      * unsubscribes.
+     *
+     * @param table 表
+     * @param client 客户端
+     * @param window 窗口
+     * @param mask 参数
      */
     private void recordMask(Map<ClientConnection, Map<Integer, Integer>> table,
                             ClientConnection client, int window, int mask) {
@@ -658,12 +746,22 @@ public final class XFixesExtension implements Extension {
         }
     }
 
+    /**
+     * 执行change保存Set处理
+     *
+     * @param request 请求
+     */
     private void changeSaveSet(ChangeSaveSet request) {
         // XFIXES extends the save set to windows owned by other clients. The core save set lives in
         // the window handlers and has no hook for that, so the request is accepted and ignored.
         JulLog.debug("XFIXES ChangeSaveSet ignored: only the core save set is tracked");
     }
 
+    /**
+     * 删除PointerBarrier
+     *
+     * @param request 请求
+     */
     private void deletePointerBarrier(DeletePointerBarrier request) {
         // No barrier can have been created, so there is nothing to delete.
         JulLog.debug("XFIXES DeletePointerBarrier ignored: barriers are not implemented");
@@ -682,6 +780,10 @@ public final class XFixesExtension implements Extension {
      * {@code ChangeCursor(source, destination)} the window showing the destination reports the
      * source's shape and the source's serial, and **no cursor notification is raised** - a rewrite is
      * not a cursor change, which is why nothing here announces one.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void changeCursor(XServer server, ClientConnection client, ChangeCursor request) {
         XCursor source = requireCursor(server, client, request.getSource());
@@ -693,15 +795,36 @@ public final class XFixesExtension implements Extension {
         server.markScreenDirty();
     }
 
+    /**
+     * 创建Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createRegion(XServer server, ClientConnection client, CreateRegion request) {
         create(server, client, request.getRegion(), toAwt(request.getRectangles()));
     }
 
+    /**
+     * 设置Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setRegion(XServer server, ClientConnection client, SetRegion request) {
         requireRegion(server, client, request.getRegion())
                 .setRectangles(toAwt(request.getRectangles()));
     }
 
+    /**
+     * 执行destroyRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void destroyRegion(XServer server, ClientConnection client, DestroyRegion request) {
         if (request.getRegion() == 0) {
             return;
@@ -710,11 +833,25 @@ public final class XFixesExtension implements Extension {
         server.resources().free(request.getRegion());
     }
 
+    /**
+     * 复制Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void copyRegion(XServer server, ClientConnection client, CopyRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         destination.setRectangles(requireRegion(server, client, request.getSource()).rectangles());
     }
 
+    /**
+     * 执行unionRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void unionRegion(XServer server, ClientConnection client, UnionRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         destination.setRectangles(ShapeState.union(
@@ -722,6 +859,13 @@ public final class XFixesExtension implements Extension {
                 requireRegion(server, client, request.getSource2()).rectangles()));
     }
 
+    /**
+     * 执行intersectRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void intersectRegion(XServer server, ClientConnection client, IntersectRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         destination.setRectangles(ShapeState.intersect(
@@ -729,6 +873,13 @@ public final class XFixesExtension implements Extension {
                 requireRegion(server, client, request.getSource2()).rectangles()));
     }
 
+    /**
+     * 执行subtractRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void subtractRegion(XServer server, ClientConnection client, SubtractRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         destination.setRectangles(ShapeState.subtract(
@@ -736,6 +887,13 @@ public final class XFixesExtension implements Extension {
                 requireRegion(server, client, request.getSource2()).rectangles()));
     }
 
+    /**
+     * 执行invertRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void invertRegion(XServer server, ClientConnection client, InvertRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         Rectangle bounds = toAwt(request.getBounds());
@@ -743,12 +901,26 @@ public final class XFixesExtension implements Extension {
                 requireRegion(server, client, request.getSource()).rectangles(), bounds));
     }
 
+    /**
+     * 执行translateRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void translateRegion(XServer server, ClientConnection client, TranslateRegion request) {
         RegionResource region = requireRegion(server, client, request.getRegion());
         region.setRectangles(ShapeState.translate(region.rectangles(), request.getDx(),
                 request.getDy()));
     }
 
+    /**
+     * 执行regionExtents处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void regionExtents(XServer server, ClientConnection client, RegionExtents request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         Rectangle extents = ShapeState.extents(
@@ -756,6 +928,13 @@ public final class XFixesExtension implements Extension {
         destination.setRectangles(extents == null ? List.of() : List.of(extents));
     }
 
+    /**
+     * 执行expandRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void expandRegion(XServer server, ClientConnection client, ExpandRegion request) {
         RegionResource destination = requireRegion(server, client, request.getDestination());
         destination.setRectangles(ShapeState.expand(
@@ -764,6 +943,13 @@ public final class XFixesExtension implements Extension {
                 Short.toUnsignedInt(request.getTop()), Short.toUnsignedInt(request.getBottom())));
     }
 
+    /**
+     * 执行fetchRegion处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void fetchRegion(XServer server, ClientConnection client, FetchRegion request) {
         List<Rectangle> rectangles = requireRegion(server, client, request.getRegion()).rectangles();
         Rectangle extents = ShapeState.extents(rectangles);
@@ -779,6 +965,13 @@ public final class XFixesExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 从Bitmap创建Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createRegionFromBitmap(XServer server, ClientConnection client,
                                         CreateRegionFromBitmap request) {
         XPixmap bitmap = (XPixmap) server.resources().require(client, request.getBitmap(),
@@ -789,6 +982,13 @@ public final class XFixesExtension implements Extension {
         create(server, client, request.getRegion(), ShapeState.maskRectangles(bitmap));
     }
 
+    /**
+     * 从窗口创建Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createRegionFromWindow(XServer server, ClientConnection client,
                                         CreateRegionFromWindow request) {
         XWindow window = requireWindow(server, client, request.getWindow());
@@ -801,6 +1001,13 @@ public final class XFixesExtension implements Extension {
         create(server, client, request.getRegion(), shape.shapeRectangles(window, kind));
     }
 
+    /**
+     * 从GC创建Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createRegionFromGC(XServer server, ClientConnection client,
                                     CreateRegionFromGC request) {
         XGC gc = (XGC) server.resources().require(client, request.getGc(), XResource.CLASS_GC, false);
@@ -822,6 +1029,13 @@ public final class XFixesExtension implements Extension {
         create(server, client, request.getRegion(), rectangles);
     }
 
+    /**
+     * 设置GCClipRegion
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setGCClipRegion(XServer server, ClientConnection client, SetGCClipRegion request) {
         XGC gc = (XGC) server.resources().require(client, request.getGc(), XResource.CLASS_GC, false);
         if (request.getRegion() == 0) {
@@ -841,6 +1055,13 @@ public final class XFixesExtension implements Extension {
         gc.setClipOriginY(request.getYOrigin());
     }
 
+    /**
+     * 设置窗口ShapeRegion
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setWindowShapeRegion(XServer server, ClientConnection client,
                                       SetWindowShapeRegion request) {
         XWindow window = requireWindow(server, client, request.getDest());
@@ -856,6 +1077,14 @@ public final class XFixesExtension implements Extension {
         shape.setShape(server, window, kind, rectangles, request.getXOffset(), request.getYOffset());
     }
 
+    /**
+     * 创建
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @param rectangles 参数
+     */
     private void create(XServer server, ClientConnection client, int id, List<Rectangle> rectangles) {
         if (!client.ownsIdRange(id) || server.resources().contains(id)) {
             throw ProtocolException.badIdChoice(id);
@@ -863,6 +1092,14 @@ public final class XFixesExtension implements Extension {
         server.resources().add(new RegionResource(id, client, rectangles));
     }
 
+    /**
+     * 校验Region
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private RegionResource requireRegion(XServer server, ClientConnection client, int id) {
         try {
             return (RegionResource) server.resources().require(client, id, RegionResource.CLASS, false);
@@ -876,11 +1113,25 @@ public final class XFixesExtension implements Extension {
         }
     }
 
+    /**
+     * 获取badRegion
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private ProtocolException badRegion(int id) {
         return new ProtocolException((byte) (plugin.getFirstError() & 0xFF), id,
                 "bad region 0x" + Integer.toHexString(id));
     }
 
+    /**
+     * 校验窗口
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private static XWindow requireWindow(XServer server, ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
@@ -893,18 +1144,33 @@ public final class XFixesExtension implements Extension {
         return RegionResource.CLASS;
     }
 
-    /** A cursor resource, which is a core resource rather than an extension one. */
+    /**
+     * A cursor resource, which is a core resource rather than an extension one.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     */
     private static XCursor requireCursor(XServer server, ClientConnection client, int id) {
         return (XCursor) server.resources().require(client, id, XResource.CLASS_CURSOR, false);
     }
 
+    /**
+     * 检查ShapeKind
+     *
+     * @param kind 参数
+     */
     private static void checkShapeKind(int kind) {
         if (kind < ShapeState.BOUNDING || kind > ShapeState.INPUT) {
             throw ProtocolException.badValue(kind);
         }
     }
 
-    /** Resolves the SHAPE extension, which is where regions used as window shapes end up. */
+    /**
+     * Resolves the SHAPE extension, which is where regions used as window shapes end up.
+     *
+     * @param server 服务端
+     */
     private ShapeExtension shape(XServer server) {
         if (shape == null) {
             shape = ShapeExtension.of(server);
@@ -916,6 +1182,12 @@ public final class XFixesExtension implements Extension {
     // Conversions
     // ------------------------------------------------------------------
 
+    /**
+     * 转换为Awt
+     *
+     * @param source 来源
+     * @return 结果集合
+     */
     private static List<Rectangle> toAwt(
             List<com.github.moaxcp.x11.protocol.xproto.Rectangle> source) {
         List<Rectangle> rectangles = new ArrayList<>(source.size());
@@ -925,12 +1197,24 @@ public final class XFixesExtension implements Extension {
         return rectangles;
     }
 
+    /**
+     * 转换为Awt
+     *
+     * @param rectangle 参数
+     * @return 处理结果
+     */
     private static Rectangle toAwt(com.github.moaxcp.x11.protocol.xproto.Rectangle rectangle) {
         return new Rectangle(rectangle.getX(), rectangle.getY(),
                 Short.toUnsignedInt(rectangle.getWidth()),
                 Short.toUnsignedInt(rectangle.getHeight()));
     }
 
+    /**
+     * 转换为Protocol
+     *
+     * @param rectangle 参数
+     * @return 处理结果
+     */
     private static com.github.moaxcp.x11.protocol.xproto.Rectangle toProtocol(Rectangle rectangle) {
         return com.github.moaxcp.x11.protocol.xproto.Rectangle.builder()
                 .x((short) rectangle.x)
@@ -940,6 +1224,11 @@ public final class XFixesExtension implements Extension {
                 .build();
     }
 
+    /**
+     * 获取emptyProtocolRectangle
+     *
+     * @return 处理结果
+     */
     private static com.github.moaxcp.x11.protocol.xproto.Rectangle emptyProtocolRectangle() {
         return com.github.moaxcp.x11.protocol.xproto.Rectangle.builder().build();
     }

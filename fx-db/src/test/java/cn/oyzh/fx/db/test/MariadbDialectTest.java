@@ -21,12 +21,18 @@ import static org.junit.Assert.assertTrue;
  */
 public class MariadbDialectTest {
 
+    /**
+     * 测试DistinctDialect
+     */
     @Test
     public void testDistinctDialect() {
         assertNotEquals(DBDialect.MYSQL, DBDialect.MARIADB);
         assertTrue(DBDialect.valueList().contains(DBDialect.MARIADB));
     }
 
+    /**
+     * 测试MariadbBusinessRules
+     */
     @Test
     public void testMariadbBusinessRules() {
         assertEquals("`order`", DBUtil.wrap("order", DBDialect.MARIADB));
@@ -34,6 +40,9 @@ public class MariadbDialectTest {
         assertEquals("'a''b'", DBUtil.wrapData("a'b", DBDialect.MARIADB));
     }
 
+    /**
+     * 测试MariadbSQLParsers
+     */
     @Test
     public void testMariadbSqlParsers() {
         DBBaseSqlParser baseParser = new DBBaseSqlParser("SELECT 1; SELECT 2", DBDialect.MARIADB);

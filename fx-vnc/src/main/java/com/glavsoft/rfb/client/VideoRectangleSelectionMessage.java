@@ -36,6 +36,14 @@ public class VideoRectangleSelectionMessage implements ClientToServerMessage {
     private final int width;
     private final int height;
 
+    /**
+     * 构造VideoRectangleSelectionMessage实例
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     public VideoRectangleSelectionMessage(int x, int y, int width, int height) {
         this.x = x;
         this.y = y;

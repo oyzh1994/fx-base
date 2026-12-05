@@ -17,6 +17,11 @@ import static org.junit.Assert.assertEquals;
  */
 public class ZMPacketInputStreamTest {
 
+    /**
+     * 执行reads数据数据包WhenEvery字节IsEscaped处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void readsDataPacketWhenEveryByteIsEscaped() throws Exception {
         byte[] content = new byte[8 * 1024];

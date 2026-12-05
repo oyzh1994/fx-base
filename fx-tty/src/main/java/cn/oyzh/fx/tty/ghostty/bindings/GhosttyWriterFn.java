@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyWriterFn {
 
+    /**
+     * 构造GhosttyWriterFn实例
+     */
     private GhosttyWriterFn() {
         // Should not be called directly
     }
@@ -27,6 +30,14 @@ public final class GhosttyWriterFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param userdata 参数
+         * @param data 数据
+         * @param len 参数
+         * @return 是否满足条件
+         */
         boolean apply(MemorySegment userdata, MemorySegment data, long len);
     }
 
@@ -49,6 +60,9 @@ public final class GhosttyWriterFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyWriterFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -58,6 +72,11 @@ public final class GhosttyWriterFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param userdata 参数
+     * @param data 数据
+     * @param len 参数
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment userdata, MemorySegment data, long len) {
         try {

@@ -51,7 +51,11 @@ public final class ShapeState {
 
     private final Shape[] shapes = {new Shape(), new Shape(), new Shape()};
 
-    /** The shape of one kind. Never null; an unset shape reports {@link Shape#isSet()} false. */
+    /**
+     * The shape of one kind. Never null; an unset shape reports {@link Shape#isSet()} false.
+     *
+     * @param kind 参数
+     */
     public Shape shape(int kind) {
         if (kind < BOUNDING || kind > INPUT) {
             throw new IllegalArgumentException("bad shape kind " + kind);
@@ -59,6 +63,12 @@ public final class ShapeState {
         return shapes[kind];
     }
 
+    /**
+     * 判断是否为Set
+     *
+     * @param kind 参数
+     * @return 是否满足条件
+     */
     public boolean isSet(int kind) {
         return shape(kind).isSet();
     }
@@ -67,6 +77,9 @@ public final class ShapeState {
      * Whether a window relative point falls inside the region that accepts pointer input: the
      * input shape when one is set, otherwise the bounding shape, which is how X defines the
      * default, and otherwise the whole window.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     public boolean contains(int x, int y) {
         if (shapes[INPUT].isSet()) {
@@ -78,6 +91,12 @@ public final class ShapeState {
         return true;
     }
 
+    /**
+     * 获取kind名称
+     *
+     * @param kind 参数
+     * @return 结果字符串
+     */
     public static String kindName(int kind) {
         return switch (kind) {
             case BOUNDING -> "bounding";
@@ -103,38 +122,78 @@ public final class ShapeState {
         private int originX;
         private int originY;
 
+        /**
+         * 获取模式
+         *
+         * @return 处理结果
+         */
         public int mode() {
             return mode;
         }
 
+        /**
+         * 判断是否为Set
+         *
+         * @return 是否满足条件
+         */
         public boolean isSet() {
             return mode != MODE_NONE;
         }
 
-        /** The rectangles, in shape local coordinates. Empty unless the mode is rectangles. */
+        /**
+         * The rectangles, in shape local coordinates. Empty unless the mode is rectangles.
+         */
         public List<Rectangle> rectangles() {
             return rectangles;
         }
 
-        /** The mask pixmap, or null unless the mode is mask. */
+        /**
+         * The mask pixmap, or null unless the mode is mask.
+         */
         public XPixmap mask() {
             return mask;
         }
 
+        /**
+         * 获取原始值X
+         *
+         * @return 处理结果
+         */
         public int originX() {
             return originX;
         }
 
+        /**
+         * 获取原始值Y
+         *
+         * @return 处理结果
+         */
         public int originY() {
             return originY;
         }
 
+        /**
+         * 获取Rectangles
+         *
+         * @param rectangles 参数
+         * @param originX 原始值X
+         * @param originY 原始值Y
+         * @return 处理结果
+         */
         public static Shape ofRectangles(List<Rectangle> rectangles, int originX, int originY) {
             Shape shape = new Shape();
             shape.setRectangles(rectangles, originX, originY);
             return shape;
         }
 
+        /**
+         * 获取Mask
+         *
+         * @param mask 参数
+         * @param originX 原始值X
+         * @param originY 原始值Y
+         * @return 处理结果
+         */
         public static Shape ofMask(XPixmap mask, int originX, int originY) {
             Shape shape = new Shape();
             shape.setMask(mask, originX, originY);
@@ -144,6 +203,10 @@ public final class ShapeState {
         /**
          * Sets the shape to a rectangle list. An empty list means "no shape", which is how the
          * protocol spells the removal of a shape.
+         *
+         * @param rectangles 参数
+         * @param originX 原始值X
+         * @param originY 原始值Y
          */
         public void setRectangles(List<Rectangle> rectangles, int originX, int originY) {
             if (rectangles.isEmpty()) {
@@ -157,6 +220,13 @@ public final class ShapeState {
             this.originY = originY;
         }
 
+        /**
+         * 设置Mask
+         *
+         * @param mask 参数
+         * @param originX 原始值X
+         * @param originY 原始值Y
+         */
         public void setMask(XPixmap mask, int originX, int originY) {
             this.mode = MODE_MASK;
             this.rectangles = List.of();
@@ -165,6 +235,9 @@ public final class ShapeState {
             this.originY = originY;
         }
 
+        /**
+         * 清空
+         */
         public void clear() {
             this.mode = MODE_NONE;
             this.rectangles = List.of();
@@ -173,12 +246,22 @@ public final class ShapeState {
             this.originY = 0;
         }
 
-        /** Moves the shape relative to the window origin, which is what {@code ShapeOffset} does. */
+        /**
+         * Moves the shape relative to the window origin, which is what {@code ShapeOffset} does.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public void setOrigin(int x, int y) {
             this.originX = x;
             this.originY = y;
         }
 
+        /**
+         * 复制From
+         *
+         * @param other 参数
+         */
         public void copyFrom(Shape other) {
             this.mode = other.mode;
             this.rectangles = other.rectangles;
@@ -187,13 +270,23 @@ public final class ShapeState {
             this.originY = other.originY;
         }
 
+        /**
+         * 复制
+         *
+         * @return 处理结果
+         */
         public Shape copy() {
             Shape shape = new Shape();
             shape.copyFrom(this);
             return shape;
         }
 
-        /** Whether a window relative point is inside this shape. */
+        /**
+         * Whether a window relative point is inside this shape.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public boolean contains(int x, int y) {
             int localX = x - originX;
             int localY = y - originY;
@@ -244,6 +337,14 @@ public final class ShapeState {
     // Rectilinear region algebra
     // ------------------------------------------------------------------
 
+    /**
+     * 判断是否包含点
+     *
+     * @param rectangles 参数
+     * @param x 参数
+     * @param y 参数
+     * @return 是否满足条件
+     */
     public static boolean containsPoint(List<Rectangle> rectangles, int x, int y) {
         for (int i = 0; i < rectangles.size(); i++) {
             if (rectangles.get(i).contains(x, y)) {
@@ -253,7 +354,11 @@ public final class ShapeState {
         return false;
     }
 
-    /** The bounding box of a rectangle list, or null when the list is empty. */
+    /**
+     * The bounding box of a rectangle list, or null when the list is empty.
+     *
+     * @param rectangles 参数
+     */
     public static Rectangle extents(List<Rectangle> rectangles) {
         if (rectangles.isEmpty()) {
             return null;
@@ -265,6 +370,14 @@ public final class ShapeState {
         return bounds;
     }
 
+    /**
+     * 获取translate
+     *
+     * @param rectangles 参数
+     * @param dx 参数
+     * @param dy 参数
+     * @return 结果集合
+     */
     public static List<Rectangle> translate(List<Rectangle> rectangles, int dx, int dy) {
         if (dx == 0 && dy == 0) {
             return List.copyOf(rectangles);
@@ -280,6 +393,12 @@ public final class ShapeState {
     /**
      * Expands every rectangle by the given margins. The Minkowski sum of a rectilinear region and
      * a rectangle is exactly the union of the expanded rectangles, so this is not an approximation.
+     *
+     * @param rectangles 参数
+     * @param left 参数
+     * @param right 参数
+     * @param top 参数
+     * @param bottom 参数
      */
     public static List<Rectangle> expand(List<Rectangle> rectangles, int left, int right, int top,
                                          int bottom) {
@@ -291,11 +410,23 @@ public final class ShapeState {
         return result;
     }
 
-    /** Everything inside {@code bounds} that is not in {@code rectangles}. */
+    /**
+     * Everything inside {@code bounds} that is not in {@code rectangles}.
+     *
+     * @param rectangles 参数
+     * @param bounds 参数
+     */
     public static List<Rectangle> invert(List<Rectangle> rectangles, Rectangle bounds) {
         return subtract(List.of(new Rectangle(bounds)), rectangles);
     }
 
+    /**
+     * 获取union
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     public static List<Rectangle> union(List<Rectangle> a, List<Rectangle> b) {
         if (a.isEmpty()) {
             return List.copyOf(b);
@@ -306,6 +437,13 @@ public final class ShapeState {
         return bandCombine(a, b, OP_UNION);
     }
 
+    /**
+     * 获取intersect
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     public static List<Rectangle> intersect(List<Rectangle> a, List<Rectangle> b) {
         if (a.isEmpty() || b.isEmpty()) {
             return List.of();
@@ -313,6 +451,13 @@ public final class ShapeState {
         return bandCombine(a, b, OP_INTERSECT);
     }
 
+    /**
+     * 获取subtract
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     public static List<Rectangle> subtract(List<Rectangle> a, List<Rectangle> b) {
         if (a.isEmpty()) {
             return List.of();
@@ -337,6 +482,10 @@ public final class ShapeState {
      * window carried about three and a half thousand one pixel tall rectangles, every region
      * operation over them cost millions of comparisons, and setting the shape stopped the server
      * for over half a minute.
+     *
+     * @param a 
+     * @param b 参数
+     * @param operation 参数
      */
     private static List<Rectangle> bandCombine(List<Rectangle> a, List<Rectangle> b, int operation) {
         TreeSet<Integer> cuts = new TreeSet<>();
@@ -392,6 +541,11 @@ public final class ShapeState {
         private final List<int[]> open = new ArrayList<>();
         private int next;
 
+        /**
+         * 构造Sweep实例
+         *
+         * @param rectangles 参数
+         */
         Sweep(List<Rectangle> rectangles) {
             for (Rectangle rectangle : rectangles) {
                 if (rectangle.width > 0 && rectangle.height > 0) {
@@ -401,7 +555,11 @@ public final class ShapeState {
             byTop.sort(Comparator.comparingInt((Rectangle rectangle) -> rectangle.y));
         }
 
-        /** Leaves out what ended at {@code top}, takes in what starts there, and returns the rest. */
+        /**
+         * Leaves out what ended at {@code top}, takes in what starts there, and returns the rest.
+         *
+         * @param top 参数
+         */
         List<int[]> openAt(int top) {
             open.removeIf(span -> span[2] <= top);
             while (next < byTop.size() && byTop.get(next).y <= top) {
@@ -413,6 +571,14 @@ public final class ShapeState {
         }
     }
 
+    /**
+     * 获取combineSpans
+     *
+     * @param a 
+     * @param b 参数
+     * @param operation 参数
+     * @return 结果集合
+     */
     private static List<int[]> combineSpans(List<int[]> a, List<int[]> b, int operation) {
         List<int[]> left = normalize(a);
         List<int[]> right = normalize(b);
@@ -423,6 +589,13 @@ public final class ShapeState {
         };
     }
 
+    /**
+     * 获取intersectSpans
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     private static List<int[]> intersectSpans(List<int[]> a, List<int[]> b) {
         List<int[]> result = new ArrayList<>();
         int i = 0;
@@ -444,6 +617,13 @@ public final class ShapeState {
         return result;
     }
 
+    /**
+     * 获取subtractSpans
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     private static List<int[]> subtractSpans(List<int[]> a, List<int[]> b) {
         List<int[]> result = new ArrayList<>();
         int j = 0;
@@ -470,6 +650,12 @@ public final class ShapeState {
         return result;
     }
 
+    /**
+     * 规范化
+     *
+     * @param spans 参数
+     * @return 结果集合
+     */
     private static List<int[]> normalize(List<int[]> spans) {
         if (spans.size() < 2) {
             return spans;
@@ -477,7 +663,11 @@ public final class ShapeState {
         return mergeSorted(new ArrayList<>(spans));
     }
 
-    /** Sorts, drops empty spans and coalesces overlapping or touching ones. */
+    /**
+     * Sorts, drops empty spans and coalesces overlapping or touching ones.
+     *
+     * @param spans 参数
+     */
     private static List<int[]> mergeSorted(List<int[]> spans) {
         spans.sort(BY_START);
         List<int[]> result = new ArrayList<>(spans.size());
@@ -495,6 +685,13 @@ public final class ShapeState {
         return result;
     }
 
+    /**
+     * 获取concat
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     private static List<int[]> concat(List<int[]> a, List<int[]> b) {
         List<int[]> result = new ArrayList<>(a.size() + b.size());
         result.addAll(a);
@@ -502,6 +699,13 @@ public final class ShapeState {
         return result;
     }
 
+    /**
+     * 判断是否sameSpans
+     *
+     * @param a 
+     * @param b 参数
+     * @return 是否满足条件
+     */
     private static boolean sameSpans(List<int[]> a, List<int[]> b) {
         if (a.size() != b.size()) {
             return false;
@@ -517,6 +721,8 @@ public final class ShapeState {
     /**
      * Converts a one bit mask to rectangles, one horizontal run per row. Only the bits that are
      * set become geometry, so a clear bit is outside the shape.
+     *
+     * @param mask 参数
      */
     public static List<Rectangle> maskRectangles(XPixmap mask) {
         if (mask == null) {
@@ -555,6 +761,8 @@ public final class ShapeState {
      * clipped away was painted, and the square corners stayed. The test is the one
      * {@code Rasterizer.bitSet} already applies to a clip mask or a stipple, which is what keeps the
      * two halves of "what is a set bit" in step.
+     *
+     * @param argb 参数
      */
     private static boolean maskBit(int argb) {
         return (argb & 0x00FFFFFF) != 0;

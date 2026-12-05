@@ -142,6 +142,13 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
     private static final int SELECTION_ORDER = 10;
     private static final int CARET_LINE_ORDER = 20;
 
+    /**
+     * 构造VFlow实例
+     *
+     * @param skin 参数
+     * @param vsb 参数
+     * @param hsb 参数
+     */
     public VFlow(RichTextAreaSkin skin, ScrollBar vsb, ScrollBar hsb) {
         this.skin = skin;
         this.control = skin.getSkinnable();
@@ -237,6 +244,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         handleOriginChange();
     }
 
+    /**
+     * 执行dispose处理
+     */
     public void dispose() {
         // TODO: 解决Richtext组件内存泄露的问题
         this.skin = null;
@@ -245,16 +255,29 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         caretPath.visibleProperty().unbind();
     }
 
+    /**
+     * 获取ContentPane
+     *
+     * @return 获取到的ContentPane
+     */
     public Pane getContentPane() {
         return content;
     }
 
+    /**
+     * 构造Measurer
+     *
+     * @return 处理结果
+     */
     private static Text makeMeasurer() {
         Text t = new Text("8");
         t.setManaged(false);
         return t;
     }
 
+    /**
+     * 处理模型Change
+     */
     public void handleModelChange() {
         setOrigin(new Origin(0, -contentPaddingTop));
         handleWrapText();
@@ -264,6 +287,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
 //        control.select(TextPos.ZERO);
     }
 
+    /**
+     * 处理Wrap文本
+     */
     public void handleWrapText() {
         if (control.isWrapText()) {
             double w = viewPortWidth;
@@ -279,6 +305,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         requestControlLayout(true);
     }
 
+    /**
+     * 处理DecoratorChange
+     */
     public void handleDecoratorChange() {
         leftCache = updateSideCache(control.getLeftDecorator(), leftCache);
         rightCache = updateSideCache(control.getRightDecorator(), rightCache);
@@ -286,6 +315,13 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         updateHorizontalScrollBar();
     }
 
+    /**
+     * 更新Side缓存
+     *
+     * @param decorator 参数
+     * @param cache 缓存
+     * @return 处理结果
+     */
     private FastCache<Node> updateSideCache(SideDecorator decorator, FastCache<Node> cache) {
         if (decorator == null) {
             if (cache != null) {
@@ -301,6 +337,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return cache;
     }
 
+    /**
+     * 执行invalidateLayout处理
+     */
     public void invalidateLayout() {
         cellCache.clear();
         requestLayout();
@@ -308,6 +347,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         updateVerticalScrollBar(); // defer?
     }
 
+    /**
+     * 处理ContentPadding
+     */
     public void handleContentPadding() {
         Insets m = control.getContentPadding();
         if (m == null) {
@@ -330,19 +372,36 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         updateVerticalScrollBar();
     }
 
+    /**
+     * 获取leftPadding
+     *
+     * @return 处理结果
+     */
     public double leftPadding() {
         return contentPaddingLeft;
     }
 
-    /** Location of the top left corner. */
+    /**
+     * Location of the top left corner.
+     */
     public final ReadOnlyProperty<Origin> originProperty() {
         return origin.getReadOnlyProperty();
     }
 
+    /**
+     * 获取原始值
+     *
+     * @return 获取到的原始值
+     */
     public final Origin getOrigin() {
         return origin.get();
     }
 
+    /**
+     * 设置原始值
+     *
+     * @param or 参数
+     */
     private void setOrigin(Origin or) {
         if (or == null) {
             throw new NullPointerException();
@@ -354,24 +413,47 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         origin.set(or);
     }
 
+    /**
+     * 判断是否inReflow
+     *
+     * @return 是否满足条件
+     */
     public boolean inReflow() {
         return inReflow;
     }
 
+    /**
+     * 处理原始值Change
+     */
     private void handleOriginChange() {
         if (!inReflow) {
             requestLayout();
         }
     }
 
+    /**
+     * 获取top单元格索引
+     *
+     * @return 处理结果
+     */
     public int topCellIndex() {
         return getOrigin().index();
     }
 
+    /**
+     * 获取偏移量X
+     *
+     * @return 获取到的偏移量X
+     */
     public final double getOffsetX() {
         return offsetX.get();
     }
 
+    /**
+     * 设置偏移量X
+     *
+     * @param x 参数
+     */
     private final void setOffsetX(double x) {
         // prevent scrolling
         if (control.isUseContentWidth()) {
@@ -383,6 +465,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         content.setTranslateX(-x);
     }
 
+    /**
+     * 设置UnwrappedContent宽度
+     *
+     * @param w 参数
+     */
     private void setUnwrappedContentWidth(double w) {
         double min = snapPositionX(Params.LAYOUT_MIN_WIDTH);
         if (w < min) {
@@ -391,20 +478,34 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         unwrappedContentWidth = w;
     }
 
-    /** returns the content width, including padding and horizontal guard, snapped */
+    /**
+     * returns the content width, including padding and horizontal guard, snapped
+     */
     private double contentWidth() {
         return unwrappedContentWidth + contentPaddingLeft + contentPaddingRight + snapPositionX(Params.HORIZONTAL_GUARD);
     }
 
+    /**
+     * 设置CaretVisible
+     *
+     * @param on 参数
+     */
     public void setCaretVisible(boolean on) {
         caretVisible.set(on);
     }
 
+    /**
+     * 判断是否为CaretVisible
+     *
+     * @return 是否满足条件
+     */
     public boolean isCaretVisible() {
         return caretVisible.get();
     }
 
-    /** reacts to width changes */
+    /**
+     * reacts to width changes
+     */
     void handleWidthChange() {
         if (!control.isWrapText()) {
             // scroll horizontally when expanding beyond right boundary
@@ -421,11 +522,16 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         requestLayout();
     }
 
-    /** reacts to height changes */
+    /**
+     * reacts to height changes
+     */
     void handleHeightChange() {
         requestLayout();
     }
 
+    /**
+     * 处理SelectionChange
+     */
     public void handleSelectionChange() {
         setSuppressBlink(true);
         updateCaretAndSelection();
@@ -433,6 +539,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         setSuppressBlink(false);
     }
 
+    /**
+     * 更新CaretSelection
+     */
     public void updateCaretAndSelection() {
         if (arrangement == null) {
             removeCaretAndSelection();
@@ -470,12 +579,21 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         caretPath.getElements().setAll(b.getPathElements());
     }
 
+    /**
+     * 删除CaretSelection
+     */
     protected void removeCaretAndSelection() {
         caretLineHighlight.getElements().clear();
         selectionHighlight.getElements().clear();
         caretPath.getElements().clear();
     }
 
+    /**
+     * 创建Caret路径
+     *
+     * @param b 参数
+     * @param p 参数
+     */
     protected void createCaretPath(FxPathBuilder b, TextPos p) {
         CaretInfo c = getCaretInfo(p);
         if (c != null) {
@@ -483,6 +601,13 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 创建SelectionHighlight
+     *
+     * @param b 参数
+     * @param start 参数
+     * @param end 参数
+     */
     protected void createSelectionHighlight(FxPathBuilder b, TextPos start, TextPos end) {
         // probably unnecessary
         if ((start == null) || (end == null)) {
@@ -541,6 +666,12 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         new SelectionHelper(b, left, right).generate(top, bottom, topLTR, bottomLTR, contentPaddingLeft, lineSpacing);
     }
 
+    /**
+     * 创建当前行Highlight
+     *
+     * @param b 参数
+     * @param caret 参数
+     */
     protected void createCurrentLineHighlight(FxPathBuilder b, TextPos caret) {
         int ix = caret.index();
         TextCell cell = arrangement().getVisibleCell(ix);
@@ -555,17 +686,28 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
-    /** uses vflow.content cooridinates */
+    /**
+     * uses vflow.content cooridinates
+     *
+     * @param localX localX
+     * @param localY localY
+     */
     public TextPos getTextPosLocal(double localX, double localY) {
         return arrangement().getTextPos(localX - contentPaddingLeft, localY);
     }
 
-    /** in vflow.content coordinates */
+    /**
+     * in vflow.content coordinates
+     *
+     * @param p 参数
+     */
     public CaretInfo getCaretInfo(TextPos p) {
         return arrangement().getCaretInfo(content, p);
     }
 
-    /** returns caret sizing info using vflow.content coordinates, or null */
+    /**
+     * returns caret sizing info using vflow.content coordinates, or null
+     */
     public CaretInfo getCaretInfo() {
         TextPos p = control.getCaretPosition();
         if (p == null) {
@@ -574,6 +716,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return getCaretInfo(p);
     }
 
+    /**
+     * 获取范围Top
+     *
+     * @return 获取到的范围Top
+     */
     protected PathElement[] getRangeTop() {
         double w = getWidth();
         return new PathElement[] {
@@ -585,6 +732,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         };
     }
 
+    /**
+     * 获取范围Bottom
+     *
+     * @return 获取到的范围Bottom
+     */
     protected PathElement[] getRangeBottom() {
         double w = getWidth();
         double h = getHeight();
@@ -599,7 +751,13 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         };
     }
 
-    /** returns the shape if both ends are at the same line, in VFlow coordinates */
+    /**
+     * returns the shape if both ends are at the same line, in VFlow coordinates
+     *
+     * @param line 行
+     * @param startOffset start偏移量
+     * @param endOffset end偏移量
+     */
     public PathElement[] getRangeShape(int line, int startOffset, int endOffset) {
         TextCell cell = arrangement().getVisibleCell(line);
         if (cell == null) {
@@ -621,6 +779,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return pe;
     }
 
+    /**
+     * 设置SuppressBlink
+     *
+     * @param on 参数
+     */
     public final void setSuppressBlink(boolean on) {
         suppressBlink.set(on);
         if (!on) {
@@ -628,6 +791,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 更新比率RestartBlink
+     */
     public final void updateRateRestartBlink() {
         Duration t2 = control.getCaretBlinkPeriod();
         Duration t1 = t2.divide(2.0);
@@ -641,12 +807,18 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         caretAnimation.play();
     }
 
+    /**
+     * 获取Paragraph数量
+     *
+     * @return 获取到的Paragraph数量
+     */
     public final int getParagraphCount() {
         return control.getParagraphCount();
     }
 
     /**
      * Returns control's content padding, always non-null.
+     *
      * @return the content padding
      */
     public final Insets contentPadding() {
@@ -654,6 +826,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return m == null ? Insets.EMPTY : m;
     }
 
+    /**
+     * 处理VScroll鼠标事件
+     *
+     * @param ev 参数
+     */
     private void handleVScrollMouseEvent(MouseEvent ev) {
         EventType<? extends MouseEvent> t = ev.getEventType();
         if (t == MouseEvent.MOUSE_PRESSED) {
@@ -664,7 +841,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
-    /** updates VSB in response to change in height, layout, or offsetY */
+    /**
+     * updates VSB in response to change in height, layout, or offsetY
+     */
     protected void updateVerticalScrollBar() {
         double visible;
         double val;
@@ -688,7 +867,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         handleScrollEvents = true;
     }
 
-    /** handles user moving the vertical scroll bar */
+    /**
+     * handles user moving the vertical scroll bar
+     */
     public void handleVerticalScroll() {
         if (handleScrollEvents) {
             if (getParagraphCount() == 0) {
@@ -743,7 +924,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
-    /** updates HSB in response to change in width, layout, or offsetX */
+    /**
+     * updates HSB in response to change in width, layout, or offsetX
+     */
     protected void updateHorizontalScrollBar() {
         if (control.isWrapText()) {
             return;
@@ -763,7 +946,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         handleScrollEvents = true;
     }
 
-    /** handles user moving the horizontal scroll bar */
+    /**
+     * handles user moving the horizontal scroll bar
+     */
     public void handleHorizontalScroll() {
         if (handleScrollEvents) {
             if ((arrangement == null) || control.isWrapText()) {
@@ -783,6 +968,10 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
      * javafx ScrollBar is weird in that the value has a range between [min,max] regardless of visible amount.
      * this method generates the value ScrollBar expects by renormalizing it to a [min,max-visible] range,
      * assuming min == 0.
+     *
+     * @param val 值
+     * @param visible 参数
+     * @param max 最大值
      */
     private static double toScrollBarValue(double val, double visible, double max) {
         if (Math.abs(max - visible) < 1e-10) {
@@ -792,15 +981,35 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
-    /** inverse of {@link #toScrollBarValue}, returns the scroll bar value that takes into account visible amount */
+    /**
+     * inverse of {@link #toScrollBarValue}, returns the scroll bar value that takes into account visible amount
+     *
+     * @param val 值
+     * @param visible 参数
+     * @param max 最大值
+     */
     private static double fromScrollBarValue(double val, double visible, double max) {
         return val * (max - visible);
     }
 
+    /**
+     * 获取单元格
+     *
+     * @param modelIndex 模型索引
+     * @return 获取到的单元格
+     */
     public TextCell getCell(int modelIndex) {
         return arrangement().getCell(modelIndex);
     }
 
+    /**
+     * 创建文本单元格
+     *
+     * @param index 索引
+     * @param par 参数
+     * @param defaultInterval 默认值间隔
+     * @return 处理结果
+     */
     private TextCell createTextCell(int index, RichParagraph par, double defaultInterval) {
         if (par == null) {
             return null;
@@ -889,6 +1098,14 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return cell;
     }
 
+    /**
+     * 创建文本节点
+     *
+     * @param cell 单元格
+     * @param text 文本
+     * @param attrs 参数
+     * @return 处理结果
+     */
     private Text createTextNode(TextCell cell, String text, StyleAttributeMap attrs) {
         Text t = new Text(text);
         context.reset(cell, t, attrs);
@@ -897,6 +1114,12 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return t;
     }
 
+    /**
+     * 计算Side宽度
+     *
+     * @param d 参数
+     * @return 处理结果
+     */
     private double computeSideWidth(SideDecorator d) {
         if (d != null) {
             double w = d.getPrefWidth(getWidth());
@@ -924,7 +1147,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return 0.0;
     }
 
-    /** returns a non-null layout, laying out cells if necessary */
+    /**
+     * returns a non-null layout, laying out cells if necessary
+     */
     protected CellArrangement arrangement() {
         if (!inReflow && dirty || (arrangement == null)) {
             layoutChildren();
@@ -932,6 +1157,12 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return arrangement;
     }
 
+    /**
+     * 获取行Spacing
+     *
+     * @param r 参数
+     * @return 获取到的行Spacing
+     */
     private double getLineSpacing(Region r) {
         if (r instanceof TextFlow f) {
             return f.getLineSpacing();
@@ -939,23 +1170,43 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return 0.0;
     }
 
+    /**
+     * 获取视图端口高度
+     *
+     * @return 获取到的视图端口高度
+     */
     public double getViewPortHeight() {
         return viewPortHeight;
     }
 
+    /**
+     * 执行pageUp处理
+     */
     public void pageUp() {
         scrollVerticalPixels(-getViewPortHeight());
     }
 
+    /**
+     * 执行pageDown处理
+     */
     public void pageDown() {
         scrollVerticalPixels(getViewPortHeight());
     }
 
+    /**
+     * 执行scrollVerticalFraction处理
+     *
+     * @param fractionOfHeight fraction高度
+     */
     public void scrollVerticalFraction(double fractionOfHeight) {
         scrollVerticalPixels(getViewPortHeight() * fractionOfHeight);
     }
 
-    /** scroll by a number of pixels, delta must not exceed the view height in absolute terms */
+    /**
+     * scroll by a number of pixels, delta must not exceed the view height in absolute terms
+     *
+     * @param delta 参数
+     */
     public void scrollVerticalPixels(double delta) {
         Origin or = arrangement().moveOrigin(delta);
         if (or != null) {
@@ -963,11 +1214,21 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 执行scrollHorizontalFraction处理
+     *
+     * @param delta 参数
+     */
     public void scrollHorizontalFraction(double delta) {
         double w = content.getWidth() + contentPaddingLeft + contentPaddingRight;
         scrollHorizontalPixels(delta * w);
     }
 
+    /**
+     * 执行scrollHorizontalPixels处理
+     *
+     * @param delta 参数
+     */
     public void scrollHorizontalPixels(double delta) {
         double x = getOffsetX() + delta;
         if ((x + vport.getWidth()) > contentWidth()) {
@@ -976,7 +1237,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         setOffsetX(x);
     }
 
-    /** x in vflow.content coordinate */
+    /**
+     * x in vflow.content coordinate
+     *
+     * @param x 参数
+     */
     private void scrollHorizontalToVisible(double x) {
         if (!control.isWrapText()) {
             double off;
@@ -992,7 +1257,12 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
-    /** scrolls to visible area, using vflow.content coordinates */
+    /**
+     * scrolls to visible area, using vflow.content coordinates
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void scrollToVisible(double x, double y) {
         if (y < snappedTopInset()) {
             // above viewport
@@ -1005,6 +1275,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         scrollHorizontalToVisible(x);
     }
 
+    /**
+     * 将scrollCaret转换为Visible
+     */
     public void scrollCaretToVisible() {
         TextPos caret = control.getCaretPosition();
         if (caret == null) {
@@ -1055,6 +1328,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 检查ForExcessiveWhitespace位置End
+     */
     protected void checkForExcessiveWhitespaceAtTheEnd() {
         double delta = arrangement().bottomHeight() - getViewPortHeight();
         if (delta < 0) {
@@ -1082,6 +1358,12 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         requestLayout();
     }
 
+    /**
+     * 计算New原始值
+     *
+     * @param ch 参数
+     * @return 处理结果
+     */
     private Origin computeNewOrigin(ContentChange ch) {
         int startIndex = ch.getStart().index();
         int endIndex = ch.getEnd().index();
@@ -1157,6 +1439,14 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 移动Horizontally
+     *
+     * @param start 参数
+     * @param caretIndex caret索引
+     * @param caretOffset caret偏移量
+     * @return 处理结果
+     */
     public TextPos moveHorizontally(boolean start, int caretIndex, int caretOffset) {
         TextCell cell = getCell(caretIndex);
         Integer off = cell.lineEdge(start, caretIndex, caretOffset);
@@ -1217,6 +1507,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return p;
     }
 
+    /**
+     * 处理UseContent高度
+     */
     public void handleUseContentHeight() {
         boolean on = control.isUseContentHeight();
         if (on) {
@@ -1227,6 +1520,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         requestControlLayout(false);
     }
 
+    /**
+     * 处理UseContent宽度
+     */
     public void handleUseContentWidth() {
         boolean on = control.isUseContentWidth();
         if (on) {
@@ -1245,6 +1541,7 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
 
     /**
      * Requests full layout with optional clearing of the cached cells.
+     *
      * @param clearCache if true, clears the cell cache
      */
     public void requestControlLayout(boolean clearCache) {
@@ -1255,6 +1552,9 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         requestLayout();
     }
 
+    /**
+     * 更新Pref宽度
+     */
     private void updatePrefWidth() {
         if (!control.prefWidthProperty().isBound()) {
             double w =
@@ -1362,6 +1662,8 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
      * Recomputes sliding window and lays out scrollbars, left/right sides, and viewport.
      * This process might be repeated if one of the scroll bars changes its visibility as a result.
      * (up to 4 times worst case)
+     *
+     * @param nestedLayout nestedLayout
      */
     protected void layoutCells(boolean nestedLayout) {
         if (arrangement != null) {
@@ -1717,6 +2019,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         RichTextAreaHelper.setDocumentArea(control, leftSide + padLeft, padTop, viewPortWidth, vportH);
     }
 
+    /**
+     * 获取文档区域
+     *
+     * @return 处理结果
+     */
     public Bounds documentArea() {
         double padLeft = snappedLeftInset();
         double padTop = snappedTopInset();
@@ -1724,9 +2031,25 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
     }
 
     interface ShapeGenerator {
+        /**
+         * 获取generate
+         *
+         * @param cell 单元格
+         * @param beginOffset begin偏移量
+         * @param endOffset end偏移量
+         * @return 结果集合
+         */
         public PathElement[] generate(TextCell cell,  int beginOffset, int endOffset);
     }
 
+    /**
+     * 获取Shapes
+     *
+     * @param start 参数
+     * @param end 参数
+     * @param gen 参数
+     * @return 获取到的Shapes
+     */
     private List<PathElement> getShapes(TextPos start, TextPos end, ShapeGenerator gen) {
         ArrayList<PathElement> ss = new ArrayList<>(16);
         int ix1 = start.index();
@@ -1746,26 +2069,57 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return ss;
     }
 
+    /**
+     * 获取范围Shape
+     *
+     * @param start 参数
+     * @param end 参数
+     * @return 获取到的范围Shape
+     */
     public List<PathElement> getRangeShape(TextPos start, TextPos end) {
         return getShapes(start, end, (cell, beginOffset, endOffset) -> {
             return cell.getRangeShape(content, beginOffset, endOffset);
         });
     }
 
+    /**
+     * 获取UnderlineShape
+     *
+     * @param start 参数
+     * @param end 参数
+     * @return 获取到的UnderlineShape
+     */
     public List<PathElement> getUnderlineShape(TextPos start, TextPos end) {
         return getShapes(start, end, (cell, beginOffset, endOffset) -> {
             return cell.getUnderlineShape(content, beginOffset, endOffset);
         });
     }
 
+    /**
+     * 添加ImeHighlights
+     *
+     * @param shapes 参数
+     * @param start 参数
+     */
     public void addImeHighlights(List<Shape> shapes, TextPos start) {
         content.getChildren().addAll(shapes);
     }
 
+    /**
+     * 删除ImHighlight
+     *
+     * @param shapes 参数
+     */
     public void removeImHighlight(List<Shape> shapes) {
         content.getChildren().removeAll(shapes);
     }
 
+    /**
+     * 获取ImeLocationOnScreen
+     *
+     * @param pos 参数
+     * @return 获取到的ImeLocationOnScreen
+     */
     public Point2D getImeLocationOnScreen(TextPos pos) {
         CaretInfo ci = getCaretInfo(pos);
         if (ci == null) {
@@ -1774,6 +2128,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return content.localToScreen(ci.getMinX(), ci.getMaxY());
     }
 
+    /**
+     * 获取默认值间隔
+     *
+     * @return 获取到的默认值间隔
+     */
     private double getDefaultInterval() {
         if (control.getModel() instanceof RichTextModel m) {
             return m.getDefaultTabStops();
@@ -1781,6 +2140,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         return 0.0;
     }
 
+    /**
+     * 处理Drop目标
+     *
+     * @param p 参数
+     */
     private void handleDropTarget(TextPos p) {
         CaretInfo c = getCaretInfo(p);
         if (c == null) {
@@ -1803,6 +2167,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         }
     }
 
+    /**
+     * 判断是否为Wrap文本
+     *
+     * @return 是否满足条件
+     */
     public boolean isWrapText() {
         return control.isWrapText();
     }

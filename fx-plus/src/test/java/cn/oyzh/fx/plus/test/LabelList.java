@@ -18,6 +18,12 @@ public class LabelList
     private int maxLabelCount;
     private boolean addToBottom;
 
+    /**
+     * 构造LabelList实例
+     *
+     * @param maxLabelCount 最大值Label数量
+     * @param addToBottom 添加ToBottom
+     */
     public LabelList(int maxLabelCount, boolean addToBottom)
     {
         listPane = new VBox ();
@@ -31,11 +37,22 @@ public class LabelList
         this.addToBottom = addToBottom;
     }
 
+    /**
+     * 获取控件
+     *
+     * @return 获取到的控件
+     */
     public Control getControl()
     {
         return scrollPane;
     }
 
+    /**
+     * 添加Label
+     *
+     * @param labelText label文本
+     * @return 处理结果
+     */
     public Label addLabel(String labelText)
     {
         if (listPane.getChildren ().size () >= maxLabelCount)

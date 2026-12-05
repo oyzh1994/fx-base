@@ -202,7 +202,7 @@ public final class RC4 { // must be final for security reasons
 	 * The method's only exceptions are when the user-key's contents are null,
 	 * or a byte array of zero length.
 	 * 
-	 * @param key the user-key object to use.
+	 * @param userkey 参数
 	 * @exception CryptoException if one of the following occurs:
 	 *                <ul>
 	 *                <li> key.getEncoded() == null; <li> The encoded byte array
@@ -272,18 +272,41 @@ public final class RC4 { // must be final for security reasons
 		return state;
 	}
 
+	/**
+	 * 获取crypt
+	 *
+	 * @param data 数据
+	 * @param position 位置
+	 * @param length 长度
+	 * @return 结果集合
+	 */
 	public final byte[] crypt(byte[] data, int position, int length) {
 		byte[] buffer = new byte[length];
 		engineUpdate(data, position, length, buffer, 0);
 		return buffer;
 	}
 
+	/**
+	 * 获取crypt
+	 *
+	 * @param data 数据
+	 * @return 结果集合
+	 */
 	public final byte[] crypt(byte[] data) {
 		byte[] buffer = new byte[data.length];
 		engineUpdate(data, 0, data.length, buffer, 0);
 		return buffer;
 	}
 
+	/**
+	 * 执行crypt处理
+	 *
+	 * @param in 参数
+	 * @param in_offset in偏移量
+	 * @param length 长度
+	 * @param out 参数
+	 * @param out_offset out偏移量
+	 */
 	public final void crypt(byte[] in, int in_offset, int length, byte[] out, int out_offset) {
 		engineUpdate(in, in_offset, length, out, out_offset);
 	}

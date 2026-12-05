@@ -30,6 +30,11 @@ import com.glavsoft.transport.Transport;
 public class SetPixelFormatMessage implements ClientToServerMessage {
 	private final PixelFormat pixelFormat;
 
+	/**
+	 * 构造SetPixelFormatMessage实例
+	 *
+	 * @param pixelFormat pixel格式
+	 */
 	public SetPixelFormatMessage(PixelFormat pixelFormat) {
 		this.pixelFormat = pixelFormat;
 	}

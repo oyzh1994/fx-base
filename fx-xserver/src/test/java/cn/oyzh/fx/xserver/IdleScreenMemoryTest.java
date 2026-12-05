@@ -38,6 +38,11 @@ class IdleScreenMemoryTest {
     private XServer server;
     private final List<RawXClient> clients = new ArrayList<>();
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -45,6 +50,11 @@ class IdleScreenMemoryTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         for (RawXClient client : clients) {
@@ -54,6 +64,11 @@ class IdleScreenMemoryTest {
         server.stop();
     }
 
+    /**
+     * 执行连接ThatNeverDrawsAllocatesNoFramebuffer处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aConnectionThatNeverDrawsAllocatesNoFramebuffer() throws Exception {
         for (int i = 0; i < 4; i++) {
@@ -66,6 +81,11 @@ class IdleScreenMemoryTest {
         }
     }
 
+    /**
+     * 执行客户端ThatDrawsAllocatesOnlyItsOwnScreen处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theClientThatDrawsAllocatesOnlyItsOwnScreen() throws Exception {
         RawXClient drawing = connect();
@@ -90,6 +110,11 @@ class IdleScreenMemoryTest {
                 + " that only connected are still holding nothing");
     }
 
+    /**
+     * 执行IdleConnectionsBarely移动Heap处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void andIdleConnectionsBarelyMoveTheHeap() throws Exception {
         connect();
@@ -111,13 +136,21 @@ class IdleScreenMemoryTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 连接
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private RawXClient connect() throws Exception {
         RawXClient client = RawXClient.connect(DISPLAY);
         clients.add(client);
         return client;
     }
 
-    /** How many client screens have allocated their pixels. */
+    /**
+     * How many client screens have allocated their pixels.
+     */
     private int allocatedScreens() {
         int allocated = 0;
         for (ScreenSession session : clientSessions()) {
@@ -128,7 +161,9 @@ class IdleScreenMemoryTest {
         return allocated;
     }
 
-    /** The sessions of the clients above - the master screen is not one of them. */
+    /**
+     * The sessions of the clients above - the master screen is not one of them.
+     */
     private List<ScreenSession> clientSessions() {
         List<ScreenSession> result = new ArrayList<>();
         for (ScreenSession session : server.sessions()) {
@@ -139,6 +174,11 @@ class IdleScreenMemoryTest {
         return result;
     }
 
+    /**
+     * 获取usedHeap
+     *
+     * @return 处理结果
+     */
     private static long usedHeap() {
         Runtime runtime = Runtime.getRuntime();
         return runtime.totalMemory() - runtime.freeMemory();

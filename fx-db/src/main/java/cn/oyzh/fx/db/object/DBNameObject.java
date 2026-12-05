@@ -13,7 +13,7 @@ import javafx.beans.property.SimpleStringProperty;
  * DBName 还被存储过程参数等无数据集合的对象使用。</p>
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2026-12-02
  */
 public interface DBNameObject extends DBName, DBBaseObject {
 

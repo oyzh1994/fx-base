@@ -17,13 +17,27 @@ public class BerDateTime extends BerTime {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.DATE_TIME_TAG);
 
+    /**
+     * 构造BerDateTime实例
+     */
     public BerDateTime() {
     }
 
+    /**
+     * 构造BerDateTime实例
+     *
+     * @param value 值
+     */
     public BerDateTime(byte[] value) {
         super(value);
     }
 
+    /**
+     * 构造BerDateTime实例
+     *
+     * @param valueAsString 值As字符串
+     * @throws UnsupportedEncodingException 异常
+     */
     public BerDateTime(String valueAsString) throws UnsupportedEncodingException {
         super(valueAsString);
     }

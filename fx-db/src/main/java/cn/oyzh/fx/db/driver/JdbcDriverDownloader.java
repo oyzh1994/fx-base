@@ -77,6 +77,9 @@ public final class JdbcDriverDownloader {
 
     private static final long VERSION_CACHE_TTL_MS = 30L * 60 * 1000;
 
+    /**
+     * 构造JdbcDriverDownloader实例
+     */
     private JdbcDriverDownloader() {
     }
 
@@ -343,6 +346,13 @@ public final class JdbcDriverDownloader {
         return List.of();
     }
 
+    /**
+     * 获取metadataBases
+     *
+     * @param preferredBase preferredBase
+     * @param mirrors 参数
+     * @return 结果字符串
+     */
     private static List<String> metadataBases(String preferredBase, List<JdbcDriverMirror> mirrors) {
         List<String> bases = new ArrayList<>();
         String preferred = JdbcDriverCoordinate.normalizeBase(preferredBase);
@@ -357,6 +367,12 @@ public final class JdbcDriverDownloader {
         return bases;
     }
 
+    /**
+     * 解析Versions
+     *
+     * @param xml XML
+     * @return 结果字符串
+     */
     private static List<String> parseVersions(String xml) {
         if (StringUtil.isBlank(xml)) {
             return List.of();
@@ -369,6 +385,16 @@ public final class JdbcDriverDownloader {
         return new ArrayList<>(versions);
     }
 
+    /**
+     * 获取latestRelease
+     *
+     * @param preferredBase preferredBase
+     * @param groupId 组标识
+     * @param artifactId artifact标识
+     * @param mirrors 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String latestRelease(String preferredBase, String groupId, String artifactId,
                                         List<JdbcDriverMirror> mirrors) throws Exception {
         String relative = groupId.replace('.', '/') + "/" + artifactId + "/maven-metadata.xml";
@@ -385,6 +411,13 @@ public final class JdbcDriverDownloader {
         return null;
     }
 
+    /**
+     * 获取orderedBases
+     *
+     * @param preferredBase preferredBase
+     * @param mirrors 参数
+     * @return 结果字符串
+     */
     private static List<String> orderedBases(String preferredBase, List<JdbcDriverMirror> mirrors) {
         String base = JdbcDriverCoordinate.normalizeBase(preferredBase);
         List<String> bases = new ArrayList<>();
@@ -399,6 +432,12 @@ public final class JdbcDriverDownloader {
         return bases;
     }
 
+    /**
+     * 清理Mirrors
+     *
+     * @param mirrors 参数
+     * @return 结果集合
+     */
     private static List<JdbcDriverMirror> sanitizeMirrors(List<JdbcDriverMirror> mirrors) {
         if (mirrors == null || mirrors.isEmpty()) {
             return List.of();
@@ -419,6 +458,12 @@ public final class JdbcDriverDownloader {
         return result;
     }
 
+    /**
+     * 获取mirrorSignature
+     *
+     * @param mirrors 参数
+     * @return 结果字符串
+     */
     private static String mirrorSignature(List<JdbcDriverMirror> mirrors) {
         StringBuilder signature = new StringBuilder();
         for (JdbcDriverMirror mirror : mirrors) {
@@ -429,6 +474,12 @@ public final class JdbcDriverDownloader {
         return signature.toString();
     }
 
+    /**
+     * 获取probeOne
+     *
+     * @param mirror 参数
+     * @return 处理结果
+     */
     private static MirrorProbe probeOne(JdbcDriverMirror mirror) {
         long start = System.nanoTime();
         try {
@@ -450,6 +501,15 @@ public final class JdbcDriverDownloader {
         }
     }
 
+    /**
+     * 下载FromBase
+     *
+     * @param base 参数
+     * @param coordinate 参数
+     * @param target 目标
+     * @param progress 参数
+     * @throws Exception 异常
+     */
     private static void downloadFromBase(String base, String coordinate, Path target,
                                          Consumer<String> progress) throws Exception {
         String url = JdbcDriverCoordinate.downloadUrl(base, coordinate);
@@ -513,14 +573,37 @@ public final class JdbcDriverDownloader {
         }
     }
 
+    /**
+     * 获取fetch文本
+     *
+     * @param base 参数
+     * @param relative 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String fetchText(String base, String relative) throws Exception {
         return fetchTextUrl(base + "/" + relative);
     }
 
+    /**
+     * 获取fetch文本URL
+     *
+     * @param url URL
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String fetchTextUrl(String url) throws Exception {
         return fetchTextUrl(url, Duration.ofSeconds(15));
     }
 
+    /**
+     * 获取fetch文本URL
+     *
+     * @param url URL
+     * @param timeout 超时时间
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String fetchTextUrl(String url, Duration timeout) throws Exception {
         URI uri = URI.create(url);
         if (!isHttps(uri)) {
@@ -538,10 +621,23 @@ public final class JdbcDriverDownloader {
         return response.body();
     }
 
+    /**
+     * 判断是否为Https
+     *
+     * @param uri URI
+     * @return 是否满足条件
+     */
     private static boolean isHttps(URI uri) {
         return uri != null && "https".equalsIgnoreCase(uri.getScheme());
     }
 
+    /**
+     * 移动
+     *
+     * @param source 来源
+     * @param target 目标
+     * @throws IOException 异常
+     */
     private static void move(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

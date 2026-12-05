@@ -30,6 +30,11 @@ public final class HostClipboard {
     /** Null when there is no clipboard to talk to: no display, or the platform refused. */
     private final Clipboard clipboard;
 
+    /**
+     * 构造HostClipboard实例
+     *
+     * @param clipboard 参数
+     */
     private HostClipboard(Clipboard clipboard) {
         this.clipboard = clipboard;
     }
@@ -37,6 +42,8 @@ public final class HostClipboard {
     /**
      * The bridge over a given clipboard, which is how a test supplies one it can control, and how an
      * embedder would bridge to a clipboard other than the system's.
+     *
+     * @param clipboard 参数
      */
     public static HostClipboard of(Clipboard clipboard) {
         return new HostClipboard(clipboard);
@@ -63,6 +70,11 @@ public final class HostClipboard {
         }
     }
 
+    /**
+     * 判断是否为Available
+     *
+     * @return 是否满足条件
+     */
     public boolean isAvailable() {
         return clipboard != null;
     }
@@ -92,7 +104,11 @@ public final class HostClipboard {
         }
     }
 
-    /** Replaces the clipboard with text, which the next {@link #readText()} reads back. */
+    /**
+     * Replaces the clipboard with text, which the next {@link #readText()} reads back.
+     *
+     * @param text 文本
+     */
     public void writeText(String text) {
         if (clipboard == null) {
             return;

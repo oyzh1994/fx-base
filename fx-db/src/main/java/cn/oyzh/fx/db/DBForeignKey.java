@@ -358,9 +358,6 @@ public interface DBForeignKey extends DBNameObject, DBDatabaseObject, DBSchemaOb
                 || StringUtil.isBlank(this.getReferencedDatabase());
     }
 
-    /**
-     * 初始化公共外键属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

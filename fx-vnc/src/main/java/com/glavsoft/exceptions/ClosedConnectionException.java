@@ -29,6 +29,11 @@ package com.glavsoft.exceptions;
 @SuppressWarnings("serial")
 public class ClosedConnectionException extends TransportException {
 
+	/**
+	 * 构造ClosedConnectionException实例
+	 *
+	 * @param exception 异常
+	 */
 	public ClosedConnectionException(Throwable exception) {
 		super(exception);
 	}

@@ -45,6 +45,13 @@ public final class TtyConnectorTerminal implements Terminal {
 
     private volatile boolean closed;
 
+    /**
+     * 构造TtyConnectorTerminal实例
+     *
+     * @param connector 参数
+     * @param columns 参数
+     * @param rows 参数
+     */
     public TtyConnectorTerminal(TtyConnector connector, int columns, int rows) {
         if (connector == null) {
             throw new IllegalArgumentException("connector must not be null");
@@ -171,6 +178,12 @@ public final class TtyConnectorTerminal implements Terminal {
             return this.pending.length - this.pendingOffset;
         }
 
+        /**
+         * 确保Pending
+         *
+         * @return 是否满足条件
+         * @throws IOException 异常
+         */
         private boolean ensurePending() throws IOException {
             while (this.pendingOffset >= this.pending.length) {
                 if (closed) {

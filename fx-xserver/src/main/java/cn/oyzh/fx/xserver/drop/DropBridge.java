@@ -93,6 +93,11 @@ public final class DropBridge {
     /** Where the host's paths are on the client's side, longest prefix first - see {@link #forClient}. */
     private final List<String[]> mounts;
 
+    /**
+     * 构造DropBridge实例
+     *
+     * @param server 服务端
+     */
     public DropBridge(XServer server) {
         this.server = server;
         this.mounts = new ArrayList<>(server.options().dropMounts());
@@ -130,14 +135,25 @@ public final class DropBridge {
         JulLog.info("host drags into forwarded applications are bridged to XDND");
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
     }
 
-    /** The window the bridge owns the drag's selection with. */
+    /**
+     * The window the bridge owns the drag's selection with.
+     */
     public int windowId() {
         return window.id();
     }
 
+    /**
+     * 判断是否owns窗口
+     *
+     * @param windowId 窗口标识
+     * @return 是否满足条件
+     */
     public boolean ownsWindow(int windowId) {
         return window.id() == windowId;
     }
@@ -152,6 +168,7 @@ public final class DropBridge {
      * @param paths the dropped files, as paths the host understands
      * @param x     where on the screen it happened, in framebuffer coordinates - the same ones
      *     {@code InputSink} reports, and what XDND wants as root coordinates
+     * @param y 参数
      */
     public void hostDropped(List<String> paths, int x, int y) {
         if (paths.isEmpty()) {
@@ -197,7 +214,13 @@ public final class DropBridge {
         send(dropAtom, 0, server.events().time());
     }
 
-    /** A client answered something the bridge sent it. */
+    /**
+     * A client answered something the bridge sent it.
+     *
+     * @param messageType 消息类型
+     * @param data 数据
+     * @param from 参数
+     */
     public void clientMessage(int messageType, int[] data, ClientConnection from) {
         if (!waitingForStatus || data.length == 0 || data[0] != window.id()) {
             return;
@@ -226,6 +249,12 @@ public final class DropBridge {
     /**
      * Answers a target's {@code ConvertSelection} for the drag's data - which is the only way the
      * files get to it. Lazy, like every X selection: the target asks when it is ready.
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
+     * @param time 时间
      */
     public void serve(XWindow requestor, int selection, int target, int property, int time) {
         if (selection != selectionAtom || property == 0) {
@@ -267,6 +296,9 @@ public final class DropBridge {
      *
      * <p>The bridge's own window owns the same selection during a host-to-X drag; that is the other
      * direction and is not a client's drag, so it is filtered out here.
+     *
+     * @param name 名称
+     * @param owner 参数
      */
     public void selectionOwnerChanged(String name, int owner) {
         if (!XDND_SELECTION.equals(name) || ownsWindow(owner)) {
@@ -285,7 +317,9 @@ public final class DropBridge {
         // C5 entry: the trigger that did this was reverted the same day).
     }
 
-    /** Whether a forwarded application is offering a drag right now. */
+    /**
+     * Whether a forwarded application is offering a drag right now.
+     */
     public boolean isDraggingOut() {
         return draggingOwner != 0;
     }
@@ -329,6 +363,8 @@ public final class DropBridge {
     /**
      * The dragging client answered the bridge's request: the property it named holds the file list,
      * or {@code None} when it refused this target.
+     *
+     * @param property 属性
      */
     public void selectionAnswered(int property) {
         if (!awaitingDragOut) {
@@ -351,7 +387,9 @@ public final class DropBridge {
         }
     }
 
-    /** What the drag offers, as paths on the host - what a platform drag's promise resolves to. */
+    /**
+     * What the drag offers, as paths on the host - what a platform drag's promise resolves to.
+     */
     public List<String> dragOutPaths() {
         List<String> paths = new ArrayList<>(dragOutUris.size());
         for (String uri : dragOutUris) {
@@ -363,6 +401,9 @@ public final class DropBridge {
         return paths;
     }
 
+    /**
+     * 清空DragOut
+     */
     private void clearDragOut() {
         draggingOwner = 0;
         dragOutUris = List.of();
@@ -378,6 +419,8 @@ public final class DropBridge {
      *
      * <p>Looked for up the tree, because a toolkit puts the property on the window that should
      * receive the drag and a child of it is usually what the pointer is actually over.
+     *
+     * @param window 窗口
      */
     private XWindow awareTarget(XWindow window) {
         for (XWindow candidate = window; candidate != null; candidate = candidate.parent()) {
@@ -389,7 +432,12 @@ public final class DropBridge {
         return null;
     }
 
-    /** A {@code ClientMessage} to the target, with no event mask - the only form XDND uses. */
+    /**
+     * A {@code ClientMessage} to the target, with no event mask - the only form XDND uses.
+     *
+     * @param messageType 消息类型
+     * @param data 数据
+     */
     private void send(int messageType, int... data) {
         if (target == 0) {
             return;
@@ -411,7 +459,11 @@ public final class DropBridge {
                 .build());
     }
 
-    /** The message's five data words, with the source window first as every XDND message has it. */
+    /**
+     * The message's five data words, with the source window first as every XDND message has it.
+     *
+     * @param data 数据
+     */
     private int[] pad(int[] data) {
         int[] words = new int[5];
         words[0] = window.id();
@@ -421,10 +473,27 @@ public final class DropBridge {
         return words;
     }
 
+    /**
+     * 执行refuse处理
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param time 时间
+     */
     private void refuse(XWindow requestor, int selection, int target, int time) {
         sendNotify(requestor, selection, target, 0, time);
     }
 
+    /**
+     * 发送Notify
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
+     * @param time 时间
+     */
     private void sendNotify(XWindow requestor, int selection, int target, int property, int time) {
         ClientConnection owner = requestor.owner();
         if (owner == null) {
@@ -445,6 +514,8 @@ public final class DropBridge {
     /**
      * A {@code text/uri-list} as URIs: one per line, {@code #} starts a comment, and CRLF is the
      * separator every file manager writes.
+     *
+     * @param value 值
      */
     private static List<String> parseUriList(byte[] value) {
         List<String> uris = new ArrayList<>();
@@ -457,7 +528,11 @@ public final class DropBridge {
         return uris;
     }
 
-    /** The path a {@code file:} URI names, or null for a URI that is not a local file. */
+    /**
+     * The path a {@code file:} URI names, or null for a URI that is not a local file.
+     *
+     * @param uri URI
+     */
     private static String toPath(String uri) {
         if (!uri.startsWith("file://")) {
             return null;
@@ -496,6 +571,8 @@ public final class DropBridge {
      * path that does not exist for it. The prefix is dropped when what is left still exists, which is
      * how this was found: a real drop reached a forwarded application and the file was, from its side,
      * nowhere.
+     *
+     * @param paths 参数
      */
     private List<String> toUris(List<String> paths) {
         List<String> uris = new ArrayList<>(paths.size());
@@ -516,6 +593,8 @@ public final class DropBridge {
      * across machines: the application opens the path it is handed, so the path has to exist where
      * the application runs. Without a mapping it is reported as it is, which is right for a client on
      * this machine and for one that mounts the same path.
+     *
+     * @param path 路径
      */
     private String forClient(String path) {
         for (String[] mount : mounts) {
@@ -527,7 +606,11 @@ public final class DropBridge {
         return path;
     }
 
-    /** The path without macOS's resolved-file prefix, when the remainder is the same file. */
+    /**
+     * The path without macOS's resolved-file prefix, when the remainder is the same file.
+     *
+     * @param path 路径
+     */
     private static String userFacing(String path) {
         if (path.startsWith("/private/") && new java.io.File(path.substring("/private".length()))
                 .exists()) {
@@ -536,7 +619,11 @@ public final class DropBridge {
         return path;
     }
 
-    /** A path as the URI form: everything but the unreserved set and the separator escaped, UTF-8. */
+    /**
+     * A path as the URI form: everything but the unreserved set and the separator escaped, UTF-8.
+     *
+     * @param path 路径
+     */
     private static String encode(String path) {
         StringBuilder out = new StringBuilder(path.length() + 8);
         for (byte b : path.getBytes(StandardCharsets.UTF_8)) {
@@ -552,7 +639,11 @@ public final class DropBridge {
         return out.toString();
     }
 
-    /** The inverse: every {@code %XX} decoded as the UTF-8 byte it stands for. */
+    /**
+     * The inverse: every {@code %XX} decoded as the UTF-8 byte it stands for.
+     *
+     * @param uri URI
+     */
     private static String decode(String uri) {
         java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream(uri.length());
         for (int i = 0; i < uri.length(); i++) {

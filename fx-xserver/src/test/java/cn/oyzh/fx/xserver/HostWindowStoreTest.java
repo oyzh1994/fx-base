@@ -23,6 +23,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  */
 class HostWindowStoreTest {
 
+    /**
+     * 执行位置SurvivesProcessItWasWrittenIn处理
+     *
+     * @param directory 目录
+     */
     @Test
     void aPositionSurvivesTheProcessItWasWrittenIn(@TempDir Path directory) {
         Path file = directory.resolve("host-windows.properties");
@@ -32,11 +37,21 @@ class HostWindowStoreTest {
                 "a second store over the same file is what a restart looks like");
     }
 
+    /**
+     * 执行客户端ThatHasNotBeenSeenBeforeHasNo位置处理
+     *
+     * @param directory 目录
+     */
     @Test
     void aClientThatHasNotBeenSeenBeforeHasNoPosition(@TempDir Path directory) {
         assertNull(HostWindowStore.at(directory.resolve("none.properties")).position("Termora"));
     }
 
+    /**
+     * 执行twoClientsRememberTheirOwnWindows处理
+     *
+     * @param directory 目录
+     */
     @Test
     void twoClientsRememberTheirOwnWindows(@TempDir Path directory) {
         HostWindowStore store = HostWindowStore.at(directory.resolve("two.properties"));
@@ -47,6 +62,12 @@ class HostWindowStoreTest {
         assertEquals(new Point(300, 400), store.position("EasyShell"));
     }
 
+    /**
+     * 执行文件This服务端Cannot读取IsNotFailure处理
+     *
+     * @param directory 目录
+     * @throws IOException 异常
+     */
     @Test
     void aFileThisServerCannotReadIsNotAFailure(@TempDir Path directory) throws IOException {
         Path file = directory.resolve("broken.properties");
@@ -59,6 +80,12 @@ class HostWindowStoreTest {
         assertEquals(new Point(5, 6), HostWindowStore.at(file).position("Termora"));
     }
 
+    /**
+     * 执行HandEdited位置ThatIsNot数值IsIgnored处理
+     *
+     * @param directory 目录
+     * @throws IOException 异常
+     */
     @Test
     void aHandEditedPositionThatIsNotANumberIsIgnored(@TempDir Path directory) throws IOException {
         Path file = directory.resolve("edited.properties");
@@ -67,6 +94,9 @@ class HostWindowStoreTest {
         assertNull(HostWindowStore.at(file).position("Termora"));
     }
 
+    /**
+     * 执行rememberedPositionsAreKeptWhereDisplayCanShowThem处理
+     */
     @Test
     void rememberedPositionsAreKeptWhereTheDisplayCanShowThem() {
         Rectangle usable = new Rectangle(0, 0, 1440, 900);

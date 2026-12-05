@@ -19,6 +19,11 @@ public class RichTextFlowTest extends Application {
         this.test1(primaryStage);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param primaryStage primary阶段
+     */
     private void test1(Stage primaryStage) {
         RichTextFlow richTextFlow = new RichTextFlow();
         richTextFlow.setText("1a2a3a");
@@ -30,6 +35,11 @@ public class RichTextFlowTest extends Application {
         primaryStage.show();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -37,6 +47,11 @@ public class RichTextFlowTest extends Application {
 
 class RichTextFlowTestMain {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         RichTextFlowTest.main(args);
     }

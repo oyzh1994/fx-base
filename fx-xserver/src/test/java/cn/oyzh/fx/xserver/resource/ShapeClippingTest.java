@@ -46,6 +46,11 @@ class ShapeClippingTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         // --single-window so the client's windows are on the screen this test reads pixels from: in
@@ -56,6 +61,9 @@ class ShapeClippingTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -71,12 +79,21 @@ class ShapeClippingTest {
      * ({@link #aShapeSetWithOneRectangleOverTheWireTakesEffect}): {@code ShapeRectangles} used to be
      * refused as a bad request, which was a bug in the generated reader rather than in this server's
      * shape handling, and that test is the one that would catch it coming back.
+     *
+     * @param windowId 窗口标识
+     * @param rectangle 参数
      */
     private static void shape(int windowId, Rectangle rectangle) {
         shape(windowId, KIND_BOUNDING, rectangle);
     }
 
-    /** The same for either kind of shape: the clip shape is a mask on what shows, not a move. */
+    /**
+     * The same for either kind of shape: the clip shape is a mask on what shows, not a move.
+     *
+     * @param windowId 窗口标识
+     * @param kind 参数
+     * @param rectangle 参数
+     */
     private static void shape(int windowId, int kind, Rectangle rectangle) {
         XWindow window = (XWindow) server.resources().get(windowId);
         new ShapeExtension().setShape(server, window, kind, List.of(rectangle), 0, 0);
@@ -211,11 +228,19 @@ class ShapeClippingTest {
     /**
      * Nothing is synchronous between this thread and the server's: a request that is answered proves
      * everything sent before it has been processed, which is what a framebuffer assertion needs.
+     *
+     * @param client 客户端
+     * @param window 窗口
      */
     private static void sync(RawXClient client, int window) throws IOException {
         client.queryTree(window);
     }
 
+    /**
+     * 执行drawingStaysInsideShape处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void drawingStaysInsideTheShape() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -240,6 +265,11 @@ class ShapeClippingTest {
         }
     }
 
+    /**
+     * 执行ShapeSetAfterMappingHands区域Back处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aShapeSetAfterMappingHandsTheAreaBack() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -269,6 +299,11 @@ class ShapeClippingTest {
         }
     }
 
+    /**
+     * 执行ClipShapeCuts窗口BackWithoutMovingIt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theClipShapeCutsTheWindowBackWithoutMovingIt() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -360,6 +395,11 @@ class ShapeClippingTest {
         }
     }
 
+    /**
+     * 执行子级OutsideItsParentsShapeIsNotOnScreen处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aChildOutsideItsParentsShapeIsNotOnScreen() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {

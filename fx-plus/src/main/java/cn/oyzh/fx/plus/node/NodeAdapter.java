@@ -578,6 +578,11 @@ public interface NodeAdapter extends EventTarget {
         }
     }
 
+    /**
+     * 获取窗口
+     *
+     * @return 获取到的窗口
+     */
     default Window getWindow() {
         if (this instanceof Node n) {
             if (n.getScene() == null) {

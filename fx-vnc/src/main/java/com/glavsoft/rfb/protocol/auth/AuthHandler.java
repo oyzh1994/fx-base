@@ -56,10 +56,25 @@ public abstract class AuthHandler {
 	 */
 	public abstract Transport authenticate(Transport transport, Protocol protocol)
 		throws TransportException, FatalException, UnsupportedSecurityTypeException;
+	/**
+	 * 获取类型
+	 *
+	 * @return 获取到的类型
+	 */
 	public abstract SecurityType getType();
+	/**
+	 * 获取标识
+	 *
+	 * @return 获取到的标识
+	 */
 	public int getId() {
 		return getType().getId();
 	}
+	/**
+	 * 获取名称
+	 *
+	 * @return 获取到的名称
+	 */
 	public String getName() {
 		return getType().name();
 	}
@@ -71,6 +86,8 @@ public abstract class AuthHandler {
      * * 1 - Failed
      *
      * Do not check on NoneAuthentication
+     *
+     * @param transport 参数
      */
     public void checkSecurityResult(Transport transport) throws TransportException,
             AuthenticationFailedException {
@@ -89,6 +106,13 @@ public abstract class AuthHandler {
         }
     }
 
+    /**
+     * 初始化Procedure
+     *
+     * @param transport 参数
+     * @param protocol 参数
+     * @throws TransportException 异常
+     */
     public void initProcedure(Transport transport, Protocol protocol) throws TransportException {
         sendClientInitMessage(transport, protocol.getSettings().getSharedFlag());
         ServerInitMessage serverInitMessage = readServerInitMessage(transport);
@@ -96,17 +120,37 @@ public abstract class AuthHandler {
         protocol.registerRfbEncodings();
     }
 
+    /**
+     * 读取服务端Init消息
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     protected ServerInitMessage readServerInitMessage(Transport transport) throws TransportException {
         final ServerInitMessage serverInitMessage = new ServerInitMessage().readFrom(transport);
         JulLog.debug("Read: " + serverInitMessage);
         return serverInitMessage;
 	}
 
+    /**
+     * 发送客户端Init消息
+     *
+     * @param transport 参数
+     * @param sharedFlag shared标志
+     * @throws TransportException 异常
+     */
     protected void sendClientInitMessage(Transport transport, byte sharedFlag) throws TransportException {
         JulLog.debug("Sent client-init-message: " + sharedFlag);
         transport.writeByte(sharedFlag).flush();
     }
 
+    /**
+     * 执行complete上下文数据处理
+     *
+     * @param serverInitMessage 服务端Init消息
+     * @param protocol 参数
+     */
     protected void completeContextData(ServerInitMessage serverInitMessage, Protocol protocol) {
 		protocol.setServerPixelFormat(serverInitMessage.getPixelFormat());
 		protocol.setFbWidth(serverInitMessage.getFramebufferWidth());

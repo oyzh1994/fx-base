@@ -66,6 +66,11 @@ class XkbTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -73,6 +78,9 @@ class XkbTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -80,6 +88,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行itIsOfferedAgrees版本客户端Speaks处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itIsOfferedAndAgreesTheVersionTheClientSpeaks() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -92,6 +105,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行its映射CarriesFourMandatoryTypes处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itsMapCarriesTheFourMandatoryTypes() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -109,6 +127,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行its映射SaysWhatEachKeycodeTypes处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itsMapSaysWhatEachKeycodeTypes() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -120,6 +143,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行its映射SaysWhichKeycodesAreModifiers处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itsMapSaysWhichKeycodesAreModifiers() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -137,6 +165,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行OneWayRequestsAreAcceptedOnesRepliesAnswer处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theOneWayRequestsAreAcceptedAndTheOnesWithRepliesAnswer() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -159,6 +192,11 @@ class XkbTest {
         }
     }
 
+    /**
+     * 执行客户端CanSetKeymapThroughXkbBothRailsAgree处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientCanSetTheKeymapThroughXkbAndBothRailsAgree() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -195,6 +233,10 @@ class XkbTest {
      * reader, and a mistake in it would be invisible; the wire format is pinned instead by the live
      * check in the backlog, where {@code xkbcomp} loads a real German keymap through this server and
      * keycode 52 comes back as {@code y Y} on both rails.
+     *
+     * @param opcode 参数
+     * @param keycode 参数
+     * @param keysyms 参数
      */
     private static byte[] setMap(int opcode, int keycode, int[] keysyms) {
         // Thirty-five bytes the server reads after the opcode, and the opcode itself.
@@ -325,6 +367,8 @@ class XkbTest {
     /**
      * The {@code GetKbdByName} a real {@code setxkbmap -layout de} sends, as bytes, and the reply to
      * it. The captured body carries the request's length field, so it is copied in from offset 2.
+     *
+     * @param client 客户端
      */
     private static byte[] loadGermanByName(RawXClient client) throws IOException {
         byte[] request = new byte[84];
@@ -336,7 +380,11 @@ class XkbTest {
         return client.readReply();
     }
 
-    /** The bytes of a hex string, for a request built from a captured one. */
+    /**
+     * The bytes of a hex string, for a request built from a captured one.
+     *
+     * @param text 文本
+     */
     private static byte[] hex(String text) {
         byte[] bytes = new byte[text.length() / 2];
         for (int i = 0; i < bytes.length; i++) {
@@ -349,6 +397,14 @@ class XkbTest {
     // The requests, in bytes, because the layout is positional
     // ------------------------------------------------------------------
 
+    /**
+     * 获取useExtension
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] useExtension(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -360,7 +416,12 @@ class XkbTest {
         return client.readReply();
     }
 
-    /** One of the requests that has no reply: four units, the device, everything else zero. */
+    /**
+     * One of the requests that has no reply: four units, the device, everything else zero.
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     */
     private static byte[] oneWay(int opcode, int minor) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -370,6 +431,14 @@ class XkbTest {
         return request;
     }
 
+    /**
+     * 获取状态
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] state(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -380,13 +449,27 @@ class XkbTest {
         return client.readReply();
     }
 
+    /**
+     * 获取映射
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param which 参数
+     * @return 获取到的映射
+     * @throws IOException 异常
+     */
     private static byte[] getMap(RawXClient client, int opcode, int which) throws IOException {
         byte[] request = mapRequest(opcode, which);
         client.sendRequest(request);
         return client.readReply();
     }
 
-    /** The bytes of the reply, for a caller that only wants to know it was a reply. */
+    /**
+     * The bytes of the reply, for a caller that only wants to know it was a reply.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     */
     private static byte[] getMapBytes(RawXClient client, int opcode) throws IOException {
         return getMap(client, opcode, ALL_CLIENT_INFO);
     }
@@ -394,6 +477,9 @@ class XkbTest {
     /**
      * {@code GetNames}: device, a pad word, and the mask of names wanted - three units, which is the
      * length a reference server's own {@code BadLength} check settles.
+     *
+     * @param client 客户端
+     * @param opcode 参数
      */
     private static byte[] getNames(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[12];
@@ -406,6 +492,13 @@ class XkbTest {
         return client.readReply();
     }
 
+    /**
+     * 获取映射请求
+     *
+     * @param opcode 参数
+     * @param which 参数
+     * @return 结果集合
+     */
     private static byte[] mapRequest(int opcode, int which) {
         byte[] request = new byte[28];
         request[0] = (byte) opcode;
@@ -421,7 +514,11 @@ class XkbTest {
     // Reading the reply, whose offsets are the protocol's own
     // ------------------------------------------------------------------
 
-    /** Where the modifier map starts: past the types, the sym maps and the keysyms they carry. */
+    /**
+     * Where the modifier map starts: past the types, the sym maps and the keysyms they carry.
+     *
+     * @param map 映射
+     */
     private static int arraysStart(byte[] map) {
         int at = 40;
         int types = map[15] & 0xFF;
@@ -437,7 +534,12 @@ class XkbTest {
         return at;
     }
 
-    /** The keysyms a keycode carries, read the way Xlib reads them: inline, after its own entry. */
+    /**
+     * The keysyms a keycode carries, read the way Xlib reads them: inline, after its own entry.
+     *
+     * @param map 映射
+     * @param keycode 参数
+     */
     private static int[] keysymsOf(byte[] map, int keycode) {
         int at = 40;
         int types = map[15] & 0xFF;
@@ -462,6 +564,12 @@ class XkbTest {
         return new int[0];
     }
 
+    /**
+     * 断言数组Equals
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertArrayEquals(int[] expected, int[] actual) {
         org.junit.jupiter.api.Assertions.assertArrayEquals(expected, actual);
     }

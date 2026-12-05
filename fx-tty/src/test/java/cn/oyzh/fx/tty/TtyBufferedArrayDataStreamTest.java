@@ -17,6 +17,11 @@ import static org.junit.Assert.fail;
  */
 public class TtyBufferedArrayDataStreamTest {
 
+    /**
+     * 执行readsFirstScreenInOne数据块HoldsRepaintUntilParsed处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void readsFirstScreenInOneChunkAndHoldsRepaintUntilParsed() throws Exception {
         String text = "x".repeat(1390) + "\r\n";
@@ -52,6 +57,11 @@ public class TtyBufferedArrayDataStreamTest {
 
         private int totalRead;
 
+        /**
+         * 构造FakeConnector实例
+         *
+         * @param text 文本
+         */
         private FakeConnector(String text) {
             this.text = text;
         }

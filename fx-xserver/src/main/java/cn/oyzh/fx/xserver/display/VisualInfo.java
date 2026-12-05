@@ -25,47 +25,93 @@ public record VisualInfo(
     public static final byte TRUE_COLOR = 4;
     public static final byte DIRECT_COLOR = 5;
 
-    /** Depth 24 TrueColor, the visual every modern toolkit expects to find. */
+    /**
+     * Depth 24 TrueColor, the visual every modern toolkit expects to find.
+     *
+     * @param id 标识
+     */
     public static VisualInfo trueColor24(int id) {
         return new VisualInfo(id, 24, TRUE_COLOR, (byte) 8, (short) 256, 0x00FF0000, 0x0000FF00, 0x000000FF);
     }
 
-    /** Depth 30 TrueColor (10 bits per channel), used by clients that ask for deep colour. */
+    /**
+     * Depth 30 TrueColor (10 bits per channel), used by clients that ask for deep colour.
+     *
+     * @param id 标识
+     */
     public static VisualInfo trueColor30(int id) {
         return new VisualInfo(id, 30, TRUE_COLOR, (byte) 10, (short) 1024, 0x3FF00000, 0x000FFC00, 0x000003FF);
     }
 
-    /** Depth 32 TrueColor with an alpha channel. RENDER and Composite build on this. */
+    /**
+     * Depth 32 TrueColor with an alpha channel. RENDER and Composite build on this.
+     *
+     * @param id 标识
+     */
     public static VisualInfo argb32(int id) {
         return new VisualInfo(id, 32, TRUE_COLOR, (byte) 8, (short) 256, 0x00FF0000, 0x0000FF00, 0x000000FF);
     }
 
+    /**
+     * 获取trueColor16
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static VisualInfo trueColor16(int id) {
         return new VisualInfo(id, 16, TRUE_COLOR, (byte) 5, (short) 32, 0xF800, 0x07E0, 0x001F);
     }
 
+    /**
+     * 获取trueColor8
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static VisualInfo trueColor8(int id) {
         return new VisualInfo(id, 8, TRUE_COLOR, (byte) 3, (short) 8, 0xE0, 0x1C, 0x03);
     }
 
+    /**
+     * 获取pseudoColor8
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static VisualInfo pseudoColor8(int id) {
         return new VisualInfo(id, 8, PSEUDO_COLOR, (byte) 8, (short) 256, 0, 0, 0);
     }
 
+    /**
+     * 获取staticGray1
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static VisualInfo staticGray1(int id) {
         return new VisualInfo(id, 1, STATIC_GRAY, (byte) 1, (short) 2, 0, 0, 0);
     }
 
+    /**
+     * 获取staticGray8
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static VisualInfo staticGray8(int id) {
         return new VisualInfo(id, 8, STATIC_GRAY, (byte) 8, (short) 256, 0, 0, 0);
     }
 
-    /** True when pixel values are composed of separate red/green/blue bit fields. */
+    /**
+     * True when pixel values are composed of separate red/green/blue bit fields.
+     */
     public boolean isTrueColor() {
         return visualClass == TRUE_COLOR || visualClass == DIRECT_COLOR;
     }
 
-    /** True when pixel values are colormap indices. */
+    /**
+     * True when pixel values are colormap indices.
+     */
     public boolean isIndexed() {
         return visualClass == PSEUDO_COLOR || visualClass == STATIC_COLOR
                 || visualClass == GRAY_SCALE || visualClass == STATIC_GRAY;
@@ -73,6 +119,8 @@ public record VisualInfo(
 
     /**
      * Converts a packed pixel value in this visual to 0xAARRGGBB.
+     *
+     * @param pixel 参数
      */
     public int toArgb(int pixel) {
         if (!isTrueColor()) {
@@ -102,6 +150,8 @@ public record VisualInfo(
      * translucent window - sends 0xAARRGGBB and expects the top byte to be kept. Forcing it opaque
      * is what turns a cursor's transparent surround into a solid black block, and it would make
      * every translucent surface opaque.
+     *
+     * @param pixel 参数
      */
     private int alphaOf(int pixel) {
         return hasAlpha() ? (pixel & 0xFF000000) : 0xFF000000;
@@ -109,6 +159,8 @@ public record VisualInfo(
 
     /**
      * Converts 0xAARRGGBB into a packed pixel value in this visual.
+     *
+     * @param argb 参数
      */
     public int fromArgb(int argb) {
         if (!isTrueColor()) {
@@ -121,6 +173,14 @@ public record VisualInfo(
         return (scale(r, bits, redMask) | scale(g, bits, greenMask) | scale(b, bits, blueMask));
     }
 
+    /**
+     * 提取
+     *
+     * @param pixel 参数
+     * @param mask 参数
+     * @param bits 参数
+     * @return 处理结果
+     */
     private static int extract(int pixel, int mask, int bits) {
         if (mask == 0) {
             return 0;
@@ -136,6 +196,14 @@ public record VisualInfo(
         return (raw * 255 + max / 2) / max;
     }
 
+    /**
+     * 获取scale
+     *
+     * @param value8 参数
+     * @param bits 参数
+     * @param mask 参数
+     * @return 处理结果
+     */
     private static int scale(int value8, int bits, int mask) {
         if (mask == 0) {
             return 0;
@@ -147,7 +215,9 @@ public record VisualInfo(
         return scaled << shift;
     }
 
-    /** Number of bits per pixel actually stored in an image of this visual. */
+    /**
+     * Number of bits per pixel actually stored in an image of this visual.
+     */
     public int bitsPerPixel() {
         return isTrueColor() ? bitsPerRgbValue * 3 : depth;
     }

@@ -27,6 +27,11 @@ import javafx.stage.Stage;
  */
 public class AppTestMain extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         //        FXUtil.enablePreview();
         launch(args);
@@ -45,6 +50,11 @@ public class AppTestMain extends Application {
         SystemUtil.gcInterval(3000);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         HBox hBox = new HBox();
         ToolBar toolBar = new ToolBar();
@@ -60,6 +70,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         // 创建一个轻量级HBox
         LightweightHBox hbox = new LightweightHBox(10);
@@ -90,6 +105,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @param stage 阶段
+     */
     private void test3(Stage stage) {
         // 创建一个轻量级HBox
         FXTextField field = new FXTextField();
@@ -109,6 +129,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @param stage 阶段
+     */
     private void test4(Stage stage) {
         //FXUtil.disablePreview();
         MessageBox.info("测试1", stage);
@@ -151,6 +176,11 @@ public class AppTestMain extends Application {
         MessageBox.none("测试4", stage);
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @param stage 阶段
+     */
     private void test5(Stage stage) {
         VBox vBox = new VBox();
         for (int i = 0; i < 20; i++) {
@@ -168,6 +198,11 @@ public class AppTestMain extends Application {
         stage.setTitle("Hello Javafx");
     }
 
+    /**
+     * 执行test6处理
+     *
+     * @param stage 阶段
+     */
     private void test6(Stage stage) {
         MenuBar menuBar = new MenuBar();
         menuBar.getMenus().add(new Menu("test1"));
@@ -186,6 +221,11 @@ public class AppTestMain extends Application {
 
     public static class AppTestMainApp {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             AppTestMain.main(args);
         }

@@ -16,9 +16,17 @@ public class BerVideotexString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.VIDEOTEX_STRING_TAG);
 
+    /**
+     * 构造BerVideotexString实例
+     */
     public BerVideotexString() {
     }
 
+    /**
+     * 构造BerVideotexString实例
+     *
+     * @param value 值
+     */
     public BerVideotexString(byte[] value) {
         this.value = value;
     }

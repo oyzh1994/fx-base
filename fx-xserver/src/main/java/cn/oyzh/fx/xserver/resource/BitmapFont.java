@@ -33,7 +33,9 @@ public final class BitmapFont {
                 Metric[] chars, byte[][] ink, String[] propertyNames,
                 int[] propertyValues, String[] propertyStrings) {
 
-        /** The properties whose value is a number, in the reference's own order. */
+        /**
+         * The properties whose value is a number, in the reference's own order.
+         */
         java.util.List<String> numericPropertyNames() {
             java.util.List<String> out = new java.util.ArrayList<>();
             for (int i = 0; i < propertyNames.length; i++) {
@@ -44,7 +46,9 @@ public final class BitmapFont {
             return out;
         }
 
-        /** The properties whose value is a string, in the reference's own order. */
+        /**
+         * The properties whose value is a string, in the reference's own order.
+         */
         java.util.List<String> stringPropertyNames() {
             java.util.List<String> out = new java.util.ArrayList<>();
             for (int i = 0; i < propertyNames.length; i++) {
@@ -55,6 +59,12 @@ public final class BitmapFont {
             return out;
         }
 
+        /**
+         * 获取numeric属性值
+         *
+         * @param name 名称
+         * @return 处理结果
+         */
         int numericPropertyValue(String name) {
             for (int i = 0; i < propertyNames.length; i++) {
                 if (propertyStrings[i] == null && propertyNames[i].equals(name)) {
@@ -64,6 +74,12 @@ public final class BitmapFont {
             return 0;
         }
 
+        /**
+         * 获取字符串属性值
+         *
+         * @param name 名称
+         * @return 结果字符串
+         */
         String stringPropertyValue(String name) {
             for (int i = 0; i < propertyNames.length; i++) {
                 if (propertyStrings[i] != null && propertyNames[i].equals(name)) {
@@ -81,12 +97,22 @@ public final class BitmapFont {
          * pixel the rasterizer draws from. Once per glyph: the rasterizer caches
          * what it has drawn, and a request repeats the same few dozen characters.
          */
-        /** A character's metrics, or null when the font has no such character. */
+        /**
+         * A character's metrics, or null when the font has no such character.
+         *
+         * @param ch 参数
+         */
         Metric metric(int ch) {
             int index = ch - minChar;
             return index < 0 || index >= chars.length ? null : chars[index];
         }
 
+        /**
+         * 获取glyph
+         *
+         * @param ch 参数
+         * @return 处理结果
+         */
         Glyph glyph(int ch) {
             // The table starts at the font's own first character, which is not
             // always zero: a font whose codes begin at one reports one as its
@@ -117,7 +143,11 @@ public final class BitmapFont {
 
     private static final Map<String, Font> BY_NAME = new HashMap<>();
 
-    /** A glyph's rows, packed, from the literal a table writes. */
+    /**
+     * A glyph's rows, packed, from the literal a table writes.
+     *
+     * @param values 值列表
+     */
     private static byte[] bytes(int... values) {
         byte[] out = new byte[values.length];
         for (int i = 0; i < values.length; i++) {
@@ -130,6 +160,11 @@ public final class BitmapFont {
     /** fixed - -Misc-Fixed-Medium-R-SemiCondensed--13-120-75-75-C-60-ISO8859-1, captured from a reference server. */
     private static final Font FIXED = fixedFont();
 
+    /**
+     * 获取fixed字体
+     *
+     * @return 处理结果
+     */
     private static Font fixedFont() {
         return new Font(
             "fixed",
@@ -469,6 +504,11 @@ public final class BitmapFont {
     /** 7x13 - -Misc-Fixed-Medium-R-Normal--13-120-75-75-C-70-ISO8859-1, captured from a reference server. */
     private static final Font FONT_7X13 = font_7x13Font();
 
+    /**
+     * 获取字体7x13字体
+     *
+     * @return 处理结果
+     */
     private static Font font_7x13Font() {
         return new Font(
             "7x13",
@@ -808,6 +848,11 @@ public final class BitmapFont {
     /** 9x15 - -Misc-Fixed-Medium-R-Normal--15-140-75-75-C-90-ISO8859-1, captured from a reference server. */
     private static final Font FONT_9X15 = font_9x15Font();
 
+    /**
+     * 获取字体9x15字体
+     *
+     * @return 处理结果
+     */
     private static Font font_9x15Font() {
         return new Font(
             "9x15",
@@ -1149,6 +1194,11 @@ public final class BitmapFont {
     /** 10x20 - -Misc-Fixed-Medium-R-Normal--20-200-75-75-C-100-ISO8859-1, captured from a reference server. */
     private static final Font FONT_10X20 = font_10x20Font();
 
+    /**
+     * 获取字体10x20字体
+     *
+     * @return 处理结果
+     */
     private static Font font_10x20Font() {
         return new Font(
             "10x20",
@@ -1496,6 +1546,11 @@ public final class BitmapFont {
     /** 12x24 - -Sony-Fixed-Medium-R-Normal--24-170-100-100-C-120-ISO8859-1, captured from a reference server. */
     private static final Font FONT_12X24 = font_12x24Font();
 
+    /**
+     * 获取字体12x24字体
+     *
+     * @return 处理结果
+     */
     private static Font font_12x24Font() {
         return new Font(
             "12x24",
@@ -2036,6 +2091,8 @@ public final class BitmapFont {
      * {@code -misc-fixed-*-iso8859-1} the reference answered {@code ISO8859}/{@code 1} and this
      * server answered neither, which is the second half of why no font set could be built here
      * (backlog C10; the first half was the alias name in {@code ListFontsWithInfo}).
+     *
+     * @param name 名称
      */
     static Font forName(String name) {
         if (name == null) {
@@ -2077,6 +2134,8 @@ public final class BitmapFont {
      * The table font whose XLFD differs from {@code name} only in its charset fields, or null. Both
      * names must be complete fourteen field XLFDs, which is what a client that opens a font by name
      * sends; a name that is not one has no charset to ignore.
+     *
+     * @param name 名称
      */
     private static Font withoutCharset(String name) {
         String bare = fieldsWithoutCharset(name);
@@ -2092,7 +2151,11 @@ public final class BitmapFont {
         return null;
     }
 
-    /** An XLFD without its last two fields (registry and encoding), or null when it is not one. */
+    /**
+     * An XLFD without its last two fields (registry and encoding), or null when it is not one.
+     *
+     * @param name 名称
+     */
     private static String fieldsWithoutCharset(String name) {
         if (!name.startsWith("-")) {
             return null;
@@ -2108,12 +2171,26 @@ public final class BitmapFont {
         return name.substring(0, secondLast);
     }
 
-    /** Whether a font name matches an X font pattern: {@code *} is any run, {@code ?} exactly one. */
+    /**
+     * Whether a font name matches an X font pattern: {@code *} is any run, {@code ?} exactly one.
+     *
+     * @param pattern 模式
+     * @param name 名称
+     */
     public static boolean matches(String pattern, String name) {
         return matches(pattern.toLowerCase(java.util.Locale.ROOT), 0,
                 name.toLowerCase(java.util.Locale.ROOT), 0);
     }
 
+    /**
+     * 判断是否matches
+     *
+     * @param pattern 模式
+     * @param p 参数
+     * @param name 名称
+     * @param n 参数
+     * @return 是否满足条件
+     */
     private static boolean matches(String pattern, int p, String name, int n) {
         while (p < pattern.length()) {
             char c = pattern.charAt(p);
@@ -2161,6 +2238,9 @@ public final class BitmapFont {
         return names;
     }
 
+    /**
+     * 构造BitmapFont实例
+     */
     private BitmapFont() {
     }
 }

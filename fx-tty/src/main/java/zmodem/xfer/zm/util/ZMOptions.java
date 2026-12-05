@@ -14,23 +14,49 @@ public enum ZMOptions {
 
     private byte value;
 
+    /**
+     * 构造ZMOptions实例
+     *
+     * @param b 参数
+     */
     private ZMOptions(char b) {
         value = (byte) b;
     }
 
+    /**
+     * 构造ZMOptions实例
+     *
+     * @param b 参数
+     */
     private ZMOptions(int b) {
         value = (byte) b;
     }
 
+    /**
+     * 构造ZMOptions实例
+     *
+     * @param b 参数
+     */
     private ZMOptions(byte b) {
         value = b;
     }
 
 
+    /**
+     * 获取值
+     *
+     * @return 处理结果
+     */
     public byte value() {
         return value;
     }
 
+    /**
+     * 获取
+     *
+     * @param oo 参数
+     * @return 处理结果
+     */
     public static byte with(ZMOptions... oo) {
         byte r = 0;
         for (ZMOptions o : oo)
@@ -38,6 +64,12 @@ public enum ZMOptions {
         return r;
     }
 
+    /**
+     * 获取forbyte
+     *
+     * @param b 参数
+     * @return 处理结果
+     */
     public static ZMOptions forbyte(byte b) {
         for (ZMOptions zb : values()) {
             if (zb.value() == b)

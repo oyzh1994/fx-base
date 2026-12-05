@@ -48,6 +48,11 @@ import java.util.function.UnaryOperator;
  */
 public class AppTestMain extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -63,6 +68,11 @@ public class AppTestMain extends Application {
         test7(stage);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -127,6 +137,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -143,6 +158,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test3处理
+     *
+     * @param stage 阶段
+     */
     private void test3(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -161,6 +181,11 @@ public class AppTestMain extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test4处理
+     *
+     * @param stage 阶段
+     */
     private void test4(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -222,6 +247,11 @@ public class AppTestMain extends Application {
 
     }
 
+    /**
+     * 执行test5处理
+     *
+     * @param stage 阶段
+     */
     private void test5(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -241,6 +271,11 @@ public class AppTestMain extends Application {
 
     }
 
+    /**
+     * 执行test6处理
+     *
+     * @param stage 阶段
+     */
     private void test6(Stage stage) {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
@@ -291,6 +326,11 @@ public class AppTestMain extends Application {
 
     }
 
+    /**
+     * 执行test7处理
+     *
+     * @param stage 阶段
+     */
     private void test7(Stage stage) {
 
         FXVBox vbox = new FXVBox();
@@ -311,6 +351,11 @@ public class AppTestMain extends Application {
 
     public static class AppTestMainApp {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             AppTestMain.main(args);
         }

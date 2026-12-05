@@ -27,6 +27,12 @@ public final class RandrProbe {
     private static final int GET_MONITORS = 42;
     private static final int GET_OUTPUT_PROPERTY = 15;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: RandrProbe <host> <port>");
@@ -120,6 +126,12 @@ public final class RandrProbe {
         }
     }
 
+    /**
+     * 获取hex
+     *
+     * @param values 值列表
+     * @return 结果字符串
+     */
     private static String hex(int[] values) {
         StringBuilder text = new StringBuilder();
         for (int value : values) {
@@ -135,6 +147,11 @@ public final class RandrProbe {
      * servers refuse it - Xvfb with {@code BadLength}, this one with {@code BadRequest} - so the
      * probe measured nothing at all, and the reference's answer to a property that is not there
      * (which is {@code BadName}) had never been seen. Measured 2026-09-26.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param output 输出
+     * @param property 属性
      */
     private static void outputProperty(Wire wire, int opcode, int output, int property)
             throws Exception {
@@ -167,7 +184,11 @@ public final class RandrProbe {
         }
     }
 
-    /** The bytes of a message, so a field in the wrong place can be seen rather than guessed at. */
+    /**
+     * The bytes of a message, so a field in the wrong place can be seen rather than guessed at.
+     *
+     * @param message 消息
+     */
     private static String hex(byte[] message) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < Math.min(message.length, 72); i++) {
@@ -177,7 +198,15 @@ public final class RandrProbe {
         return text.toString();
     }
 
-    /** A RandR request: the minor opcode, then however many four byte words the caller has. */
+    /**
+     * A RandR request: the minor opcode, then however many four byte words the caller has.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @param args 参数
+     */
     private static byte[] request(Wire wire, int opcode, int minor, int units, int... args)
             throws Exception {
         byte[] request = new byte[units * 4];
@@ -200,6 +229,14 @@ public final class RandrProbe {
         }
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -220,6 +257,9 @@ public final class RandrProbe {
         }
     }
 
+    /**
+     * 构造RandrProbe实例
+     */
     private RandrProbe() {
     }
 }

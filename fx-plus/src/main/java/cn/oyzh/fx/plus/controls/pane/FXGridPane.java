@@ -14,7 +14,7 @@ import javafx.scene.layout.GridPane;
 /**
  *
  * @author oyzh
- * @since 2026-11-13
+ * @since 2023-10-09
  */
 public class FXGridPane extends GridPane implements FlexAdapter, NodeGroup, ThemeAdapter, FontAdapter, TipAdapter, StateAdapter, NodeAdapter, LayoutAdapter {
 

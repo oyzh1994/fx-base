@@ -10,6 +10,9 @@ import java.lang.invoke.MethodHandle;
 /// Utilities for Unix pseudoterminal file descriptors.
 public final class UnixPtyFileDescriptor {
 
+    /**
+     * 构造UnixPtyFileDescriptor实例
+     */
     private UnixPtyFileDescriptor() {}
 
     /// Resizes a Unix pseudoterminal.
@@ -52,8 +55,20 @@ public final class UnixPtyFileDescriptor {
                         ValueLayout.ADDRESS),
                 Linker.Option.firstVariadicArg(2));
 
+        /**
+         * 构造Unix实例
+         */
         private Unix() {}
 
+        /**
+         * 执行resize处理
+         *
+         * @param fd 参数
+         * @param columns 参数
+         * @param rows 参数
+         * @param widthPx 宽度Px
+         * @param heightPx 高度Px
+         */
         private static void resize(int fd, int columns, int rows, int widthPx, int heightPx) {
             try (var arena = Arena.ofConfined()) {
                 var winsize = arena.allocate(WINSIZE_LAYOUT);

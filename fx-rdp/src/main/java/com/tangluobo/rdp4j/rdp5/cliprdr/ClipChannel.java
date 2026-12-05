@@ -43,6 +43,9 @@ public abstract class ClipChannel extends VChannel implements ClipInterface {
 	// TypeHandler for data currently being awaited
 	TypeHandler currentHandler = null;
 
+	/**
+	 * 构造ClipChannel实例
+	 */
 	protected ClipChannel() {
 		// initialise all clipboard format handlers
 		allHandlers = new TypeHandlerList();
@@ -106,6 +109,13 @@ public abstract class ClipChannel extends VChannel implements ClipInterface {
 		}
 	}
 
+	/**
+	 * 处理数据请求
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	void handle_data_request(Packet data) throws RdesktopException, IOException {
 		int format = data.getLittleEndian32();
 		TypeHandler outputHandler = allHandlers.getHandlerForFormat(format);
@@ -115,12 +125,25 @@ public abstract class ClipChannel extends VChannel implements ClipInterface {
 		// this.send_null(CLIPRDR_DATA_RESPONSE,CLIPRDR_ERROR);
 	}
 
+	/**
+	 * 处理数据响应
+	 *
+	 * @param data 数据
+	 * @param length 长度
+	 */
 	void handle_data_response(Packet data, int length) {
 		if (currentHandler != null)
 			currentHandler.handleData(data, length, this);
 		currentHandler = null;
 	}
 
+	/**
+	 * 执行请求clipboard数据处理
+	 *
+	 * @param formatcode 参数
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	void request_clipboard_data(int formatcode) throws RdesktopException, IOException {
 		Packet s = new Packet(8 + 4);
 		s.setLittleEndian16(CLIPRDR_DATA_REQUEST);

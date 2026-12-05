@@ -15,6 +15,11 @@ import javafx.scene.input.TransferMode;
  * @since 2023-10-09
  */
 public class DragUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DragUtil() {
+    }
 
     /**
      * 获取拖动节点

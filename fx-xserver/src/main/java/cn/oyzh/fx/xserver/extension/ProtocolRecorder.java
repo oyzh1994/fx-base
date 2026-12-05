@@ -62,6 +62,11 @@ public interface ProtocolRecorder {
      * That distinction is the recorded {@code clientResource} and {@code recordedSequenceNumber}, and
      * a reference decides it the same way: a reply carries the client that asked, an event with no
      * request behind it carries nothing.
+     *
+     * @param recipient 参数
+     * @param message 消息
+     * @param answeringClient answering客户端
+     * @param answeringSequence answeringSequence
      */
     void serverMessage(ClientConnection recipient, byte[] message, ClientConnection answeringClient,
                        short answeringSequence);
@@ -69,9 +74,16 @@ public interface ProtocolRecorder {
     /**
      * A connection's setup reply, which RECORD delivers as the client-started element: the bytes a
      * recorder needs to rebuild the client that produced the rest of the stream.
+     *
+     * @param client 客户端
+     * @param setupReply setupReply
      */
     void clientStarted(ClientConnection client, byte[] setupReply);
 
-    /** A connection ended. The client's last sequence number is {@link ClientConnection#sequenceNumber()}. */
+    /**
+     * A connection ended. The client's last sequence number is {@link ClientConnection#sequenceNumber()}.
+     *
+     * @param client 客户端
+     */
     void clientDied(ClientConnection client);
 }

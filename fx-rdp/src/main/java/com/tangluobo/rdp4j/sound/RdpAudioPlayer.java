@@ -53,6 +53,13 @@ public class RdpAudioPlayer {
         final AudioFormat format;
         final byte[] data;
 
+        /**
+         * 构造Chunk实例
+         *
+         * @param formatNo 格式No
+         * @param format 格式
+         * @param data 数据
+         */
         Chunk(int formatNo, AudioFormat format, byte[] data) {
             this.formatNo = formatNo;
             this.format = format;
@@ -77,6 +84,10 @@ public class RdpAudioPlayer {
     /**
      * 提交音频块（通道线程调用，非阻塞）。
      * 队列满时丢弃当前块（播放已落后太多，丢弃保持延迟有界）。
+     *
+     * @param formatNo 格式No
+     * @param format 格式
+     * @param data 数据
      */
     public void submit(int formatNo, AudioFormat format, byte[] data) {
         if (!running) {
@@ -89,6 +100,8 @@ public class RdpAudioPlayer {
 
     /**
      * 设置音量（0x0000-0xFFFF，0为静音）
+     *
+     * @param volume 参数
      */
     public void setVolume(int volume) {
         SourceDataLine l = line;
@@ -126,6 +139,9 @@ public class RdpAudioPlayer {
         JulLog.info("音频播放器已停止");
     }
 
+    /**
+     * 执行运行逻辑
+     */
     private void run() {
         while (running) {
             Chunk chunk;
@@ -152,6 +168,9 @@ public class RdpAudioPlayer {
 
     /**
      * 确保Line以指定格式打开（格式变化时重开）
+     *
+     * @param formatNo 格式No
+     * @param format 格式
      */
     private void ensureLine(int formatNo, AudioFormat format) {
         if (line != null && formatNo == lineFormatNo) {
@@ -179,6 +198,9 @@ public class RdpAudioPlayer {
         }
     }
 
+    /**
+     * 关闭行
+     */
     private void closeLine() {
         if (line != null) {
             try {

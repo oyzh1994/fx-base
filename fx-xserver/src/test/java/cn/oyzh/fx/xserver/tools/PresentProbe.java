@@ -35,6 +35,12 @@ public final class PresentProbe {
     private static final int WINDOW_COLOR = 0x00AA22;
     private static final int PIXMAP_COLOR = 0x0000FF;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: PresentProbe <host> <port>");
@@ -152,7 +158,13 @@ public final class PresentProbe {
         }
     }
 
-    /** Serialises a generated request and sends it, so no field order is written down twice. */
+    /**
+     * Serialises a generated request and sends it, so no field order is written down twice.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param request 请求
+     */
     private static void send(RawXClient client, int opcode, com.github.moaxcp.x11.protocol.XRequest
             request) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
@@ -162,6 +174,9 @@ public final class PresentProbe {
         client.sendRequest(bytes.toByteArray());
     }
 
+    /**
+     * 构造PresentProbe实例
+     */
     private PresentProbe() {
     }
 }

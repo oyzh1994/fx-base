@@ -29,6 +29,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyRenderStateCursor {
 
+    /**
+     * 构造GhosttyRenderStateCursor实例
+     */
     GhosttyRenderStateCursor() {
         // Should not be called directly
     }
@@ -83,6 +86,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -93,6 +98,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -127,6 +135,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool viewport_has_value
      * }
+     *
+     * @param struct 参数
      */
     public static boolean viewport_has_value(MemorySegment struct) {
         return struct.get(viewport_has_value$LAYOUT, viewport_has_value$OFFSET);
@@ -137,6 +147,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool viewport_has_value
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_has_value(MemorySegment struct, boolean fieldValue) {
         struct.set(viewport_has_value$LAYOUT, viewport_has_value$OFFSET, fieldValue);
@@ -171,6 +184,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * uint16_t viewport_x
      * }
+     *
+     * @param struct 参数
      */
     public static short viewport_x(MemorySegment struct) {
         return struct.get(viewport_x$LAYOUT, viewport_x$OFFSET);
@@ -181,6 +196,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * uint16_t viewport_x
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_x(MemorySegment struct, short fieldValue) {
         struct.set(viewport_x$LAYOUT, viewport_x$OFFSET, fieldValue);
@@ -215,6 +233,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * uint16_t viewport_y
      * }
+     *
+     * @param struct 参数
      */
     public static short viewport_y(MemorySegment struct) {
         return struct.get(viewport_y$LAYOUT, viewport_y$OFFSET);
@@ -225,6 +245,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * uint16_t viewport_y
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_y(MemorySegment struct, short fieldValue) {
         struct.set(viewport_y$LAYOUT, viewport_y$OFFSET, fieldValue);
@@ -259,6 +282,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool wide_tail
      * }
+     *
+     * @param struct 参数
      */
     public static boolean wide_tail(MemorySegment struct) {
         return struct.get(wide_tail$LAYOUT, wide_tail$OFFSET);
@@ -269,6 +294,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool wide_tail
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void wide_tail(MemorySegment struct, boolean fieldValue) {
         struct.set(wide_tail$LAYOUT, wide_tail$OFFSET, fieldValue);
@@ -303,6 +331,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool visible
      * }
+     *
+     * @param struct 参数
      */
     public static boolean visible(MemorySegment struct) {
         return struct.get(visible$LAYOUT, visible$OFFSET);
@@ -313,6 +343,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool visible
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void visible(MemorySegment struct, boolean fieldValue) {
         struct.set(visible$LAYOUT, visible$OFFSET, fieldValue);
@@ -347,6 +380,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool blinking
      * }
+     *
+     * @param struct 参数
      */
     public static boolean blinking(MemorySegment struct) {
         return struct.get(blinking$LAYOUT, blinking$OFFSET);
@@ -357,6 +392,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool blinking
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void blinking(MemorySegment struct, boolean fieldValue) {
         struct.set(blinking$LAYOUT, blinking$OFFSET, fieldValue);
@@ -391,6 +429,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool password_input
      * }
+     *
+     * @param struct 参数
      */
     public static boolean password_input(MemorySegment struct) {
         return struct.get(password_input$LAYOUT, password_input$OFFSET);
@@ -401,6 +441,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * _Bool password_input
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void password_input(MemorySegment struct, boolean fieldValue) {
         struct.set(password_input$LAYOUT, password_input$OFFSET, fieldValue);
@@ -435,6 +478,8 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * GhosttyRenderStateCursorVisualStyle visual_style
      * }
+     *
+     * @param struct 参数
      */
     public static int visual_style(MemorySegment struct) {
         return struct.get(visual_style$LAYOUT, visual_style$OFFSET);
@@ -445,6 +490,9 @@ public class GhosttyRenderStateCursor {
      * {@snippet lang=c :
      * GhosttyRenderStateCursorVisualStyle visual_style
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void visual_style(MemorySegment struct, int fieldValue) {
         struct.set(visual_style$LAYOUT, visual_style$OFFSET, fieldValue);
@@ -453,6 +501,9 @@ public class GhosttyRenderStateCursor {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -465,6 +516,8 @@ public class GhosttyRenderStateCursor {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -473,6 +526,9 @@ public class GhosttyRenderStateCursor {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -481,6 +537,10 @@ public class GhosttyRenderStateCursor {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -489,6 +549,11 @@ public class GhosttyRenderStateCursor {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

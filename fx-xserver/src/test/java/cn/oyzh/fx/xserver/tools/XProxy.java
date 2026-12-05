@@ -48,6 +48,12 @@ public final class XProxy {
      */
     static final AtomicLong connections = new AtomicLong();
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         int listenPort = Integer.parseInt(args[0]);
         String targetHost = args[1];
@@ -73,6 +79,14 @@ public final class XProxy {
         }
     }
 
+    /**
+     * 执行pump处理
+     *
+     * @param from 参数
+     * @param to 参数
+     * @param clientToServer 客户端To服务端
+     * @param id 标识
+     */
     static void pump(Socket from, Socket to, boolean clientToServer, String id) {
         try (InputStream in = from.getInputStream(); OutputStream out = to.getOutputStream()) {
             boolean first = true;
@@ -186,7 +200,13 @@ public final class XProxy {
         }
     }
 
-    /** Every message, whole, when the bytes are what is being hunted - a reply's shape, say. */
+    /**
+     * Every message, whole, when the bytes are what is being hunted - a reply's shape, say.
+     *
+     * @param message 消息
+     * @param clientToServer 客户端To服务端
+     * @param id 标识
+     */
     static synchronized void dump(byte[] message, boolean clientToServer, String id) {
         if (raw == null) {
             return;
@@ -205,6 +225,11 @@ public final class XProxy {
         }
     }
 
+    /**
+     * 记录Setup
+     *
+     * @param message 消息
+     */
     static synchronized void logSetup(byte[] message) {
         try {
             log.write(String.format("%6d C>S setup byteOrder=%c protocol=%d.%d%n",
@@ -216,6 +241,13 @@ public final class XProxy {
         }
     }
 
+    /**
+     * 执行describe处理
+     *
+     * @param message 消息
+     * @param clientToServer 客户端To服务端
+     * @param id 标识
+     */
     static synchronized void describe(byte[] message, boolean clientToServer, String id) {
         StringBuilder line = new StringBuilder();
         line.append(String.format("%6d %s %s ", System.currentTimeMillis() - started.get(),
@@ -293,7 +325,11 @@ public final class XProxy {
         }
     }
 
-    /** The names worth having in the log; anything else prints as {@code op-<n>}. */
+    /**
+     * The names worth having in the log; anything else prints as {@code op-<n>}.
+     *
+     * @param opcode 参数
+     */
     static String name(int opcode) {
         return switch (opcode) {
             case 1 -> "CreateWindow";
@@ -386,10 +422,24 @@ public final class XProxy {
         };
     }
 
+    /**
+     * 获取card16
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int card16(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取card32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int card32(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8)
                 | ((data[offset + 2] & 0xFF) << 16) | ((data[offset + 3] & 0xFF) << 24);
@@ -404,6 +454,8 @@ public final class XProxy {
      * `BIG-REQUESTS`' `Enable`, which libxcb sends on every connection, and assuming eight
      * desynchronised the whole stream and hung the client), and a length field of **zero means read
      * on**, not "empty".
+     *
+     * @param head 参数
      */
     static int requestLength(byte[] head) {
         int units = (head[2] & 0xFF) | ((head[3] & 0xFF) << 8);
@@ -419,12 +471,22 @@ public final class XProxy {
      * bytes of each left the rest in the stream, so the client desynchronised at its first device
      * event and stalled before drawing - recorded for months as "EasyShell hangs through `XProxy`,
      * the reason was never found".
+     *
+     * @param head 参数
      */
     static int serverMessageLength(byte[] head) {
         int type = head[0] & 0x7F;
         return type == 1 || type == 35 ? 32 + card32(head, 4) * 4 : 32;
     }
 
+    /**
+     * 读取Fully
+     *
+     * @param in 参数
+     * @param count 数量
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     static byte[] readFully(InputStream in, int count) throws Exception {
         byte[] data = new byte[count];
         int read = 0;
@@ -438,7 +500,13 @@ public final class XProxy {
         return data;
     }
 
-    /** Reads and hex-dumps, for the setup exchange a reader may want to see raw. */
+    /**
+     * Reads and hex-dumps, for the setup exchange a reader may want to see raw.
+     *
+     * @param in 参数
+     * @param count 数量
+     * @param tag 参数
+     */
     static byte[] readLogged(InputStream in, int count, String tag) throws Exception {
         byte[] data = readFully(in, count);
         if (data == null) {

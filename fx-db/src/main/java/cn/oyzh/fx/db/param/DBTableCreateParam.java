@@ -20,7 +20,7 @@ import java.util.List;
  * 表创建参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBTableCreateParam<T extends DBTable> extends DBScopeBase {
 
@@ -54,6 +54,11 @@ public class DBTableCreateParam<T extends DBTable> extends DBScopeBase {
      */
     private DBForeignKeys<? extends DBForeignKey> foreignKeys;
 
+    /**
+     * 构造DBTableCreateParam实例
+     *
+     * @param table 表
+     */
     public DBTableCreateParam(T table) {
         super(table.getDbName(), table.getSchema());
         this.table=table;
@@ -259,10 +264,20 @@ public class DBTableCreateParam<T extends DBTable> extends DBScopeBase {
 
     private boolean identitySupported;
 
+    /**
+     * 设置IdentitySupported
+     *
+     * @param identitySupported identitySupported
+     */
     public void setIdentitySupported(boolean identitySupported) {
         this.identitySupported = identitySupported;
     }
 
+    /**
+     * 判断是否为IdentitySupported
+     *
+     * @return 是否满足条件
+     */
     public boolean isIdentitySupported() {
         return identitySupported;
     }

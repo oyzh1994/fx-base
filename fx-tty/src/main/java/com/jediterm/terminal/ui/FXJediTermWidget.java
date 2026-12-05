@@ -94,10 +94,22 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
     private volatile TerminalExecutorServiceManager myExecutorServiceManager;
     private final TtyRepaintGate myRepaintGate = new TtyRepaintGate();
 
+    /**
+     * 构造FXJediTermWidget实例
+     *
+     * @param settingsProvider settingsProvider
+     */
     public FXJediTermWidget(@NotNull SettingsProvider settingsProvider) {
         this(80, 24, settingsProvider);
     }
 
+    /**
+     * 构造FXJediTermWidget实例
+     *
+     * @param columns 参数
+     * @param lines 参数
+     * @param settingsProvider settingsProvider
+     */
     public FXJediTermWidget(int columns, int lines, SettingsProvider settingsProvider) {
 
         mySettingsProvider = settingsProvider;
@@ -146,41 +158,88 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         return this.myTerminalPanel;
     }
 
+    /**
+     * 创建ScrollBar
+     *
+     * @return 处理结果
+     */
     protected ScrollBar createScrollBar() {
         ScrollBar scrollBar = new ScrollBar();
         return scrollBar;
     }
 
+    /**
+     * 创建默认值Style
+     *
+     * @return 处理结果
+     */
     protected StyleState createDefaultStyle() {
         StyleState styleState = new StyleState();
         styleState.setDefaultStyle(mySettingsProvider.getDefaultStyle());
         return styleState;
     }
 
+    /**
+     * 创建终端Panel
+     *
+     * @param settingsProvider settingsProvider
+     * @param styleState style状态
+     * @param terminalTextBuffer 终端文本缓冲区
+     * @return 处理结果
+     */
     protected FXTerminalPanel createTerminalPanel(@NotNull SettingsProvider settingsProvider, @NotNull StyleState styleState, @NotNull TerminalTextBuffer terminalTextBuffer) {
         return new FXTerminalPanel(settingsProvider, terminalTextBuffer, styleState);
     }
 
+    /**
+     * 创建终端
+     *
+     * @param display 参数
+     * @param textBuffer 文本缓冲区
+     * @param initialStyleState initialStyle状态
+     * @return 处理结果
+     */
     protected @NotNull JediTerminal createTerminal(@NotNull TerminalDisplay display,
                                                    @NotNull TerminalTextBuffer textBuffer,
                                                    @NotNull StyleState initialStyleState) {
         return new JediTerminal(display, textBuffer, initialStyleState);
     }
 
+    /**
+     * 创建PreConnect处理器
+     *
+     * @param terminal 终端
+     * @return 处理结果
+     */
     @SuppressWarnings({"removal", "DeprecatedIsStillUsed"})
     @Deprecated(forRemoval = true)
     private FXPreConnectHandler createPreConnectHandler(JediTerminal terminal) {
         return new FXPreConnectHandler(terminal);
     }
 
+    /**
+     * 获取终端Display
+     *
+     * @return 获取到的终端Display
+     */
     public TerminalDisplay getTerminalDisplay() {
         return getTerminalPanel();
     }
 
+    /**
+     * 获取终端Panel
+     *
+     * @return 获取到的终端Panel
+     */
     public FXTerminalPanel getTerminalPanel() {
         return myTerminalPanel;
     }
 
+    /**
+     * 获取执行器ServiceManager
+     *
+     * @return 获取到的执行器ServiceManager
+     */
     public final @NotNull TerminalExecutorServiceManager getExecutorServiceManager() {
         TerminalExecutorServiceManager manager = myExecutorServiceManager;
         if (manager != null) {
@@ -196,15 +255,30 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         }
     }
 
+    /**
+     * 创建执行器ServiceManager
+     *
+     * @return 处理结果
+     */
     protected @NotNull TerminalExecutorServiceManager createExecutorServiceManager() {
         return new JediTermExecutorServiceManager();
     }
 
+    /**
+     * 获取类型AheadManager
+     *
+     * @return 获取到的类型AheadManager
+     */
     @SuppressWarnings("unused")
     public TerminalTypeAheadManager getTypeAheadManager() {
         return myTypeAheadManager;
     }
 
+    /**
+     * 设置TtyConnector
+     *
+     * @param ttyConnector ttyConnector
+     */
     public void setTtyConnector(@NotNull TtyConnector ttyConnector) {
         myTtyConnector = ttyConnector;
 
@@ -221,6 +295,13 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         myTerminalPanel.setTerminalStarter(myTerminalStarter);
     }
 
+    /**
+     * 创建终端Starter
+     *
+     * @param terminal 终端
+     * @param connector 参数
+     * @return 处理结果
+     */
     protected TerminalStarter createTerminalStarter(@NotNull JediTerminal terminal, @NotNull TtyConnector connector) {
         if (!TtyTerminalUtil.isFirstScreenBufferEnabled()) {
             return this.createJediTermTerminalStarter(terminal, connector,
@@ -230,6 +311,14 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
                 new TtyBufferedArrayDataStream(connector, myTypeAheadManager::onTerminalStateChanged, myRepaintGate));
     }
 
+    /**
+     * 创建JediTerm终端Starter
+     *
+     * @param terminal 终端
+     * @param connector 参数
+     * @param dataStream 数据流
+     * @return 处理结果
+     */
     private TerminalStarter createJediTermTerminalStarter(@NotNull JediTerminal terminal,
                                                           @NotNull TtyConnector connector,
                                                           @NotNull TerminalDataStream dataStream) {
@@ -251,6 +340,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         return myTerminal;
     }
 
+    /**
+     * 启动
+     */
     public void start() {
         synchronized (myRunningSession) {
             if (myRunningSession.get() == null) {
@@ -268,6 +360,7 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
     }
 
     /**
+     *
      * @deprecated use {@link #close()} instead
      */
     @Deprecated
@@ -275,6 +368,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         stopRunningSession();
     }
 
+    /**
+     * 停止Running会话
+     */
     private void stopRunningSession() {
         Session session = myRunningSession.get();
         if (session != null) {
@@ -282,6 +378,11 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         }
     }
 
+    /**
+     * 判断是否为会话Running
+     *
+     * @return 是否满足条件
+     */
     public boolean isSessionRunning() {
         return myRunningSession.get() != null;
     }
@@ -302,6 +403,11 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         FXUtil.runWait(myTerminalPanel::requestFocus);
     }
 
+    /**
+     * 判断是否可以Open会话
+     *
+     * @return 是否满足条件
+     */
     public boolean canOpenSession() {
         return !isSessionRunning();
     }
@@ -370,6 +476,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         return List.of(findActionPresentation);
     }
 
+    /**
+     * 执行showFind文本处理
+     */
     private void showFindText() {
         if (myFindComponent == null) {
             myFindComponent = createSearchComponent();
@@ -437,10 +546,21 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         }
     }
 
+    /**
+     * 创建SearchComponent
+     *
+     * @return 处理结果
+     */
     protected @NotNull FXJediTermSearchComponent createSearchComponent() {
         return new FXJediTermDefaultSearchComponent(this);
     }
 
+    /**
+     * 查找文本
+     *
+     * @param text 文本
+     * @param ignoreCase ignoreCase
+     */
     private void findText(String text, boolean ignoreCase) {
         myFindText = text;
         myFindTextPresent = !text.isEmpty();
@@ -452,6 +572,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         updateFindResult();
     }
 
+    /**
+     * 执行installFind结果Updates处理
+     */
     private void installFindResultUpdates() {
         myFindActive.set(true);
         if (myFindRefreshDelay == null) {
@@ -468,6 +591,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         }
     }
 
+    /**
+     * 执行disposeFind结果Updates处理
+     */
     private void disposeFindResultUpdates() {
         myFindActive.set(false);
         myFindResultDirty.set(false);
@@ -483,6 +609,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         myFindTextPresent = false;
     }
 
+    /**
+     * 调度Find结果更新
+     */
     private void scheduleFindResultUpdate() {
         if (!myFindActive.get() || !myFindTextPresent) {
             return;
@@ -499,6 +628,9 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         });
     }
 
+    /**
+     * 更新Find结果
+     */
     private void updateFindResult() {
         if (!myFindActive.get() || myFindComponent == null) {
             myFindResultDirty.set(false);
@@ -528,6 +660,11 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         return myNextActionProvider;
     }
 
+    /**
+     * 设置下一个Provider
+     *
+     * @param actionProvider actionProvider
+     */
     public void setNextProvider(TerminalActionProvider actionProvider) {
         this.myNextActionProvider = actionProvider;
     }
@@ -536,11 +673,20 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         private final EmulatorTask myEmulatorTask;
         private final Future<?> mySessionFuture;
 
+        /**
+         * 构造Session实例
+         *
+         * @param emulatorTask emulator任务
+         * @param sessionFuture 会话Future
+         */
         public Session(@NotNull EmulatorTask emulatorTask, @NotNull Future<?> sessionFuture) {
             myEmulatorTask = emulatorTask;
             mySessionFuture = sessionFuture;
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             myEmulatorTask.requestStop();
             mySessionFuture.cancel(true);
@@ -551,11 +697,19 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         private final TerminalStarter myStarter;
         private final Runnable myOnDone;
 
+        /**
+         * 构造EmulatorTask实例
+         *
+         * @param onDone onDone
+         */
         public EmulatorTask(@NotNull Runnable onDone) {
             myStarter = Objects.requireNonNull(myTerminalStarter);
             myOnDone = onDone;
         }
 
+        /**
+         * 执行运行逻辑
+         */
         @SuppressWarnings("removal")
         public void run() {
             TtyConnector ttyConnector = myStarter.getTtyConnector();
@@ -587,12 +741,16 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
             }
         }
 
+        /**
+         * 执行请求Stop处理
+         */
         void requestStop() {
             myStarter.requestEmulatorStop();
         }
     }
 
     /**
+     *
      * @deprecated use {@link #getTtyConnector()} to figure out if session started
      */
     @Deprecated
@@ -600,14 +758,29 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         return myTerminalStarter;
     }
 
+    /**
+     * 执行终端Starter
+     *
+     * @param consumer 参数
+     */
     protected void doWithTerminalStarter(@NotNull Consumer<TerminalStarter> consumer) {
         myTerminalStarterFuture.thenAccept(consumer);
     }
 
+    /**
+     * 添加HyperlinkFilter
+     *
+     * @param filter 参数
+     */
     public void addHyperlinkFilter(HyperlinkFilter filter) {
         myTextProcessing.addHyperlinkFilter(filter);
     }
 
+    /**
+     * 添加AsyncHyperlinkFilter
+     *
+     * @param filter 参数
+     */
     public void addAsyncHyperlinkFilter(@NotNull AsyncHyperlinkFilter filter) {
         myTextProcessing.addAsyncHyperlinkFilter(filter);
     }
@@ -622,6 +795,11 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
         myListeners.remove(listener);
     }
 
+    /**
+     * 获取SettingsProvider
+     *
+     * @return 获取到的SettingsProvider
+     */
     public SettingsProvider getSettingsProvider() {
         return mySettingsProvider;
     }

@@ -206,6 +206,11 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
         }
     }
 
+    /**
+     * 判断是否为ShowDivider0
+     *
+     * @return 是否满足条件
+     */
     public boolean isShowDivider0() {
         return this.showDivider0 != null && this.showDivider0;
     }
@@ -237,6 +242,11 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
         }
     }
 
+    /**
+     * 判断是否为ShowDivider1
+     *
+     * @return 是否满足条件
+     */
     public boolean isShowDivider1() {
         return this.showDivider1 != null && this.showDivider1;
     }

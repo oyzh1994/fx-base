@@ -54,6 +54,11 @@ import java.util.stream.Collectors;
  * @since 2023-10-09
  */
 public class FXUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FXUtil() {
+    }
 
     /**
      * 机器人对象，用于模拟鼠标与键盘操作
@@ -660,6 +665,8 @@ public class FXUtil {
 
     /**
      * 预处理prism
+     *
+     * @param mode 模式
      */
     public static void prepareOrder(int mode) {
         String order = System.getProperty("prism.order");
@@ -813,6 +820,7 @@ public class FXUtil {
      *
      * @param value    值
      * @param callback 回调
+     * @param <T> 泛型类型
      */
     public static <T> void onValueReady(ObservableValue<T> value, Consumer<T> callback) {
         // 监听窗口就绪

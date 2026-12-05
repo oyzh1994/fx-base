@@ -38,12 +38,22 @@ class HostWindowRaiseTest {
     private Server server;
     private RawXClient client;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = Server.start();
         client = RawXClient.connect(DISPLAY);
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -52,6 +62,11 @@ class HostWindowRaiseTest {
         server.stop();
     }
 
+    /**
+     * 执行ClientsFirst窗口Brings主机窗口Forward处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aClientsFirstWindowBringsTheHostWindowForward() throws Exception {
         TestWindow frame = server.awaitWindow().awaitInput();
@@ -66,6 +81,11 @@ class HostWindowRaiseTest {
                         + " shows them nothing. Calls were " + calls);
     }
 
+    /**
+     * 执行OnlyOnceHoweverManyWindowsItMaps处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void andOnlyOnceHoweverManyWindowsItMaps() throws Exception {
         TestWindow frame = server.awaitWindow().awaitInput();
@@ -80,6 +100,11 @@ class HostWindowRaiseTest {
                 + " to take the front away from whatever the user is doing");
     }
 
+    /**
+     * 将PopupIsNotReason转换为ComeForward
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aPopupIsNotAReasonToComeForward() throws Exception {
         TestWindow frame = server.awaitWindow().awaitInput();
@@ -97,7 +122,12 @@ class HostWindowRaiseTest {
 
     // ------------------------------------------------------------------
 
-    /** Maps a plain top level window of the given size, which is what a client's application is. */
+    /**
+     * Maps a plain top level window of the given size, which is what a client's application is.
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     private void mapAWindow(int width, int height) throws Exception {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, width, height, 0x00FF00);
@@ -105,6 +135,12 @@ class HostWindowRaiseTest {
         client.flush();
     }
 
+    /**
+     * 等待Raise
+     *
+     * @param frame 帧
+     * @throws InterruptedException 异常
+     */
     private static void awaitRaise(TestWindow frame) throws InterruptedException {
         long deadline = System.currentTimeMillis() + 4000;
         while (System.currentTimeMillis() < deadline && frame.raises() == 0) {
@@ -116,6 +152,12 @@ class HostWindowRaiseTest {
     /** A server whose frame records what it was asked to do, and in which order. */
     private record Server(XServer xserver, List<TestWindow> windows) {
 
+        /**
+         * 启动
+         *
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         static Server start() throws Exception {
             XServer xserver = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
                     "--geometry", "400x300", "--backend", "headless", "--single-window", "--no-unix"}));
@@ -132,6 +174,12 @@ class HostWindowRaiseTest {
             return new Server(xserver, windows);
         }
 
+        /**
+         * 等待窗口
+         *
+         * @return 处理结果
+         * @throws InterruptedException 异常
+         */
         TestWindow awaitWindow() throws InterruptedException {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && windows.isEmpty()) {
@@ -141,6 +189,9 @@ class HostWindowRaiseTest {
             return windows.get(0);
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             xserver.stop();
         }
@@ -162,6 +213,11 @@ class HostWindowRaiseTest {
             this.input = input;
         }
 
+        /**
+         * 等待输入
+         *
+         * @return 处理结果
+         */
         TestWindow awaitInput() {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && input == null) {
@@ -175,6 +231,11 @@ class HostWindowRaiseTest {
             return this;
         }
 
+        /**
+         * 获取raises
+         *
+         * @return 处理结果
+         */
         int raises() {
             return (int) calls.stream().filter("raise"::equals).count();
         }

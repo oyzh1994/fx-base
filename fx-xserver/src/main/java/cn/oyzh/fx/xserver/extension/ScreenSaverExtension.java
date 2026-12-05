@@ -106,6 +106,13 @@ public final class ScreenSaverExtension implements Extension {
      * <p>Raised from the core {@code ForceScreenSaver}, which is the one way the state changes here.
      * The event's own {@code window} field is the drawable the client subscribed with, which is how a
      * client that watches one window tells its notifications from another client's.
+     *
+     * @param server 服务端
+     * @param subscriber 参数
+     * @param window 窗口
+     * @param state 状态
+     * @param kind 参数
+     * @param forced 参数
      */
     public void notifyState(XServer server, ClientConnection subscriber, int window, int state,
                             byte kind, boolean forced) {
@@ -123,12 +130,21 @@ public final class ScreenSaverExtension implements Extension {
                 .build());
     }
 
-    /** Whether a client asked to hear about state changes. */
+    /**
+     * Whether a client asked to hear about state changes.
+     *
+     * @param client 客户端
+     */
     public boolean wantsNotifications(ClientConnection client) {
         Integer mask = subscriptions.get(client);
         return mask != null && (mask & NOTIFY_MASK) != 0;
     }
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     */
     private void queryVersion(ClientConnection client) {
         client.sendReply(QueryVersionReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -143,6 +159,11 @@ public final class ScreenSaverExtension implements Extension {
      * <p>{@code saverWindow} is {@code None}: the honest answer for a server that does not paint a
      * saver window. The countdowns come from the timeout a client set and the time of the last input,
      * so they are numbers a client can plan around rather than constants.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param r 参数
+     * @param state 状态
      */
     private void queryInfo(XServer server, ClientConnection client, QueryInfo r,
                            ScreenSaverState state) {

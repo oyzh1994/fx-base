@@ -80,30 +80,65 @@ public class JdbcDriverVersion {
      */
     private transient boolean installed;
 
+    /**
+     * 获取版本
+     *
+     * @return 获取到的版本
+     */
     public String getVersion() {
         return version;
     }
 
+    /**
+     * 设置版本
+     *
+     * @param version 版本
+     */
     public void setVersion(String version) {
         this.version = version;
     }
 
+    /**
+     * 获取Coordinate
+     *
+     * @return 获取到的Coordinate
+     */
     public String getCoordinate() {
         return coordinate;
     }
 
+    /**
+     * 设置Coordinate
+     *
+     * @param coordinate 参数
+     */
     public void setCoordinate(String coordinate) {
         this.coordinate = coordinate;
     }
 
+    /**
+     * 获取Jar文件
+     *
+     * @return 获取到的Jar文件
+     */
     public String getJarFile() {
         return jarFile;
     }
 
+    /**
+     * 设置Jar文件
+     *
+     * @param jarFile jar文件
+     */
     public void setJarFile(String jarFile) {
         this.jarFile = jarFile;
     }
 
+    /**
+     * 获取DepFiles
+     *
+     * @return 获取到的DepFiles
+     */
     public List<String> getDepFiles() {
         if (this.depFiles == null) {
             this.depFiles = new ArrayList<>();
@@ -111,58 +146,128 @@ public class JdbcDriverVersion {
         return this.depFiles;
     }
 
+    /**
+     * 设置DepFiles
+     *
+     * @param depFiles depFiles
+     */
     public void setDepFiles(List<String> depFiles) {
         this.depFiles = depFiles == null ? new ArrayList<>() : new ArrayList<>(depFiles);
     }
 
+    /**
+     * 获取Jar目录
+     *
+     * @return 获取到的Jar目录
+     */
     public String getJarDir() {
         return jarDir;
     }
 
+    /**
+     * 设置Jar目录
+     *
+     * @param jarDir jar目录
+     */
     public void setJarDir(String jarDir) {
         this.jarDir = jarDir;
     }
 
+    /**
+     * 获取Driver类
+     *
+     * @return 获取到的Driver类
+     */
     public String getDriverClass() {
         return driverClass;
     }
 
+    /**
+     * 设置Driver类
+     *
+     * @param driverClass driver类
+     */
     public void setDriverClass(String driverClass) {
         this.driverClass = driverClass;
     }
 
+    /**
+     * 获取来源
+     *
+     * @return 获取到的来源
+     */
     public String getSource() {
         return source;
     }
 
+    /**
+     * 设置来源
+     *
+     * @param source 来源
+     */
     public void setSource(String source) {
         this.source = source;
     }
 
+    /**
+     * 获取Notes
+     *
+     * @return 获取到的Notes
+     */
     public String getNotes() {
         return notes;
     }
 
+    /**
+     * 设置Notes
+     *
+     * @param notes 参数
+     */
     public void setNotes(String notes) {
         this.notes = notes;
     }
 
+    /**
+     * 获取Installed位置
+     *
+     * @return 获取到的Installed位置
+     */
     public long getInstalledAt() {
         return installedAt;
     }
 
+    /**
+     * 设置Installed位置
+     *
+     * @param installedAt installed位置
+     */
     public void setInstalledAt(long installedAt) {
         this.installedAt = installedAt;
     }
 
+    /**
+     * 判断是否为Installed
+     *
+     * @return 是否满足条件
+     */
     public boolean isInstalled() {
         return installed;
     }
 
+    /**
+     * 设置Installed
+     *
+     * @param installed 参数
+     */
     public void setInstalled(boolean installed) {
         this.installed = installed;
     }
 
+    /**
+     * 判断是否为Local
+     *
+     * @return 是否满足条件
+     */
     public boolean isLocal() {
         return SOURCE_LOCAL.equals(this.source);
     }

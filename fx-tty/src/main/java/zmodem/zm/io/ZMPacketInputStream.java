@@ -28,14 +28,31 @@ public class ZMPacketInputStream extends ObjectInputStream<ZMPacket> {
     private boolean gotFIN = false;
     private boolean acceptsHeader = true;
 
+    /**
+     * 构造ZMPacketInputStream实例
+     *
+     * @param is 参数
+     */
     public ZMPacketInputStream(InputStream is) {
         netIs = new PushbackInputStream(is, 16);
     }
 
+    /**
+     * 判断是否ignored
+     *
+     * @param b 参数
+     * @return 是否满足条件
+     */
     private boolean ignored(int b) {
         return b == 0x11 || b == 0x13 || b == 0x91 || b == 0x93;
     }
 
+    /**
+     * 获取impl读取
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private byte implRead() throws IOException {
         int n;
         do {

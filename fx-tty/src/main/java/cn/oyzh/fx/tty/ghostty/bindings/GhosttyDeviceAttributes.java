@@ -23,6 +23,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyDeviceAttributes {
 
+    /**
+     * 构造GhosttyDeviceAttributes实例
+     */
     GhosttyDeviceAttributes() {
         // Should not be called directly
     }
@@ -71,6 +74,8 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesPrimary primary
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment primary(MemorySegment struct) {
         return struct.asSlice(primary$OFFSET, primary$LAYOUT.byteSize());
@@ -81,6 +86,9 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesPrimary primary
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void primary(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, primary$OFFSET, primary$LAYOUT.byteSize());
@@ -115,6 +123,8 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesSecondary secondary
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment secondary(MemorySegment struct) {
         return struct.asSlice(secondary$OFFSET, secondary$LAYOUT.byteSize());
@@ -125,6 +135,9 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesSecondary secondary
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void secondary(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, secondary$OFFSET, secondary$LAYOUT.byteSize());
@@ -159,6 +172,8 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesTertiary tertiary
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment tertiary(MemorySegment struct) {
         return struct.asSlice(tertiary$OFFSET, tertiary$LAYOUT.byteSize());
@@ -169,6 +184,9 @@ public class GhosttyDeviceAttributes {
      * {@snippet lang=c :
      * GhosttyDeviceAttributesTertiary tertiary
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void tertiary(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, tertiary$OFFSET, tertiary$LAYOUT.byteSize());
@@ -177,6 +195,9 @@ public class GhosttyDeviceAttributes {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -189,6 +210,8 @@ public class GhosttyDeviceAttributes {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -197,6 +220,9 @@ public class GhosttyDeviceAttributes {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -205,6 +231,10 @@ public class GhosttyDeviceAttributes {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -213,6 +243,11 @@ public class GhosttyDeviceAttributes {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

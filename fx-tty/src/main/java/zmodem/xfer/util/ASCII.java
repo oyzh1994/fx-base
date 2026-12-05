@@ -17,10 +17,20 @@ public enum ASCII {
 
     private byte value;
 
+    /**
+     * 构造ASCII实例
+     *
+     * @param b 参数
+     */
     private ASCII(byte b) {
         value = b;
     }
 
+    /**
+     * 获取值
+     *
+     * @return 处理结果
+     */
     public byte value() {
         return value;
     }

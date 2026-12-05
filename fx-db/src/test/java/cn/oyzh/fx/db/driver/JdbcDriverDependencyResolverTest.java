@@ -13,6 +13,11 @@ import static org.junit.Assert.assertTrue;
  */
 public class JdbcDriverDependencyResolverTest {
 
+    /**
+     * 执行nearestDependencyWinsBreadthFirstResolution处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void nearestDependencyWinsBreadthFirstResolution() throws Exception {
         JdbcDriver driver = driver("com.example:root:1.0");
@@ -59,6 +64,11 @@ public class JdbcDriverDependencyResolverTest {
         assertTrue(!dependencies.contains("com.example:shared:1.0"));
     }
 
+    /**
+     * 执行classifierActive性能分析CommonJarTypesAreResolved处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void classifierActiveProfileAndCommonJarTypesAreResolved() throws Exception {
         JdbcDriver driver = driver("com.example:root:1.0");
@@ -119,6 +129,11 @@ public class JdbcDriverDependencyResolverTest {
         ), dependencies);
     }
 
+    /**
+     * 执行importedBomProvidesManagedDependency版本处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void importedBomProvidesManagedDependencyVersion() throws Exception {
         JdbcDriver driver = driver("com.example:root:1.0");
@@ -158,6 +173,11 @@ public class JdbcDriverDependencyResolverTest {
                 JdbcDriverDependencyResolver.resolve(driver, "1.0", poms::get));
     }
 
+    /**
+     * 执行relocationIsFollowedMissingPomReportsDependency路径处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void relocationIsFollowedAndMissingPomReportsDependencyPath() throws Exception {
         JdbcDriver relocated = driver("com.example:old-root:1.0");
@@ -212,12 +232,24 @@ public class JdbcDriverDependencyResolverTest {
         }
     }
 
+    /**
+     * 获取driver
+     *
+     * @param maven 参数
+     * @return 处理结果
+     */
     private static JdbcDriver driver(String maven) {
         JdbcDriver driver = new JdbcDriver();
         driver.setMaven(maven);
         return driver;
     }
 
+    /**
+     * 获取pom
+     *
+     * @param body 内容
+     * @return 结果字符串
+     */
     private static String pom(String body) {
         return """
                 <?xml version="1.0" encoding="UTF-8"?>

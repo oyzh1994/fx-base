@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 不为空条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBNotEmptyCondition extends DBEmptyCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBNotEmptyCondition extends DBEmptyCondition {
         super(I18nHelper.notIsEmpty(), "!=''");
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBNotEmptyCondition of(DBDialect dialect) {
         return new DBNotEmptyCondition() {
             @Override

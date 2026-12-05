@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 以指定值开头条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBStartWithCondition extends DBCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBStartWithCondition extends DBCondition {
         super(I18nHelper.startWith(), "LIKE");
     }
 
+    /**
+     * 构造DBStartWithCondition实例
+     *
+     * @param name 名称
+     * @param value 值
+     */
     public DBStartWithCondition(String name, String value) {
         super(name, value);
     }
@@ -30,6 +36,12 @@ public abstract class DBStartWithCondition extends DBCondition {
         return null;
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBStartWithCondition of(DBDialect dialect) {
         return new DBStartWithCondition() {
             @Override

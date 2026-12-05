@@ -6,7 +6,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * 列表展开状态图标
  *
  * @author oyzh
- * @since 2025-09-01
+ * @since 2026-10-18
  */
 public class ExpandListSVGGlyph extends SVGGlyph {
 

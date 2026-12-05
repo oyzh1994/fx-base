@@ -61,6 +61,13 @@ public class Licence {
 	private Secure secure = null;
 	private com.tangluobo.rdp4j.State state;
 
+	/**
+	 * 构造Licence实例
+	 *
+	 * @param state 状态
+	 * @param context 上下文
+	 * @param s 参数
+	 */
 	public Licence(State state, IContext context, Secure s) {
 		this.state = state;
 		this.context = context;
@@ -69,6 +76,12 @@ public class Licence {
 		licence_sign_key = new byte[16];
 	}
 
+	/**
+	 * 获取generatehwid
+	 *
+	 * @return 结果集合
+	 * @throws UnsupportedEncodingException 异常
+	 */
 	public byte[] generate_hwid() throws UnsupportedEncodingException {
 		byte[] hwid = new byte[LICENCE_HWID_SIZE];
 		secure.setLittleEndian32(hwid, 2);
@@ -282,6 +295,11 @@ public class Licence {
 		}
 	}
 
+	/**
+	 * 创建Cipher
+	 *
+	 * @return 处理结果
+	 */
 	private Cipher createCipher() {
 		Cipher rc4_licence;
 		try {

@@ -551,6 +551,13 @@ public abstract class DBConnManager implements AutoCloseable {
         this.config.setConnectTimeout(connectTimeout);
     }
 
+    /**
+     * 解析Provider
+     *
+     * @param manager 参数
+     * @param url URL
+     * @return 处理结果
+     */
     private ProviderTarget resolveProvider(JdbcDriverManager manager, String url) {
         List<JdbcDriver> drivers = manager.list();
         String configuredId = this.config == null ? null : this.config.getDriverId();
@@ -594,6 +601,13 @@ public abstract class DBConnManager implements AutoCloseable {
         return candidates.isEmpty() ? new ProviderTarget(required, null) : candidates.get(0);
     }
 
+    /**
+     * 判断是否为PreferredDriver
+     *
+     * @param candidate 参数
+     * @param current 当前
+     * @return 是否满足条件
+     */
     private static boolean isPreferredDriver(JdbcDriver candidate, JdbcDriver current) {
         boolean candidateJdk = JdbcDriverUtil.isJdkCompatible(candidate);
         boolean currentJdk = JdbcDriverUtil.isJdkCompatible(current);
@@ -606,6 +620,12 @@ public abstract class DBConnManager implements AutoCloseable {
         return candidate.getId() != null && candidate.getId().compareTo(current.getId()) < 0;
     }
 
+    /**
+     * 查询版本
+     *
+     * @param driver 参数
+     * @return 处理结果
+     */
     private JdbcDriverVersion selectVersion(JdbcDriver driver) {
         String version = this.config.getDriverVersion();
         String source = this.config.getDriverSource();
@@ -619,6 +639,13 @@ public abstract class DBConnManager implements AutoCloseable {
         return selected != null && selected.isInstalled() ? selected : null;
     }
 
+    /**
+     * 获取active版本
+     *
+     * @param driver 参数
+     * @param source 来源
+     * @return 处理结果
+     */
     private JdbcDriverVersion activeVersion(JdbcDriver driver, String source) {
         if (source == null || source.isBlank()) {
             return driver.activeVersion();
@@ -636,10 +663,22 @@ public abstract class DBConnManager implements AutoCloseable {
         return active;
     }
 
+    /**
+     * 判断是否matchesURL
+     *
+     * @param driver 参数
+     * @param url URL
+     * @return 是否满足条件
+     */
     private static boolean matchesUrl(JdbcDriver driver, String url) {
         return JdbcDriverUtil.matchesUrl(driver, url);
     }
 
+    /**
+     * 通知MissingDriver
+     *
+     * @param exception 异常
+     */
     private void notifyMissingDriver(DBDriverNotFoundException exception) {
         String key = exception.getDriverId() + "|" + exception.getType() + "|" + exception.getUrl();
         long now = System.currentTimeMillis();

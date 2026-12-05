@@ -16,6 +16,11 @@ import static org.junit.Assert.assertNull;
  */
 public class DBDataXmlTypeFileReaderTest {
 
+    /**
+     * 执行appendsAllCharacterEventsForEntityEncoded值列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void appendsAllCharacterEventsForEntityEncodedValues() throws Exception {
         String xml = """

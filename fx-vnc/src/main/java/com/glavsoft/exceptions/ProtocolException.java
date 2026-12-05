@@ -25,6 +25,11 @@ package com.glavsoft.exceptions;
 
 @SuppressWarnings("serial")
 public class ProtocolException extends CommonException {
+	/**
+	 * 构造ProtocolException实例
+	 *
+	 * @param message 消息
+	 */
 	public ProtocolException(String message) {
 		super(message);
 	}

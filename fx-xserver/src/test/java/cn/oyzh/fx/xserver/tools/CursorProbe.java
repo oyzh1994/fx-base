@@ -23,6 +23,12 @@ public final class CursorProbe {
     private static final int LEFT_PTR = 68;
     private static final int HAND2 = 60;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String host = args.length > 0 ? args[0] : "127.0.0.1";
         int port = args.length > 1 ? Integer.parseInt(args[1]) : 6095;
@@ -98,6 +104,14 @@ public final class CursorProbe {
         }
     }
 
+    /**
+     * 读取Events
+     *
+     * @param client 客户端
+     * @param firstEvent first事件
+     * @param millis 参数
+     * @throws IOException 异常
+     */
     private static void readEvents(RawXClient client, int firstEvent, int millis)
             throws IOException {
         client.readTimeoutMillis(millis);
@@ -107,6 +121,12 @@ public final class CursorProbe {
         client.readTimeoutMillis(5000);
     }
 
+    /**
+     * 打印
+     *
+     * @param event 事件
+     * @param firstEvent first事件
+     */
     private static void print(byte[] event, int firstEvent) {
         int type = event[0] & 0x7F;
         if (type == firstEvent + 1) {
@@ -126,6 +146,9 @@ public final class CursorProbe {
         }
     }
 
+    /**
+     * 构造CursorProbe实例
+     */
     private CursorProbe() {
     }
 }

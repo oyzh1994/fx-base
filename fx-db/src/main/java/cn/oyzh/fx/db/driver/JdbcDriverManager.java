@@ -74,6 +74,11 @@ public class JdbcDriverManager {
      */
     private final Set<String> sharedWithParentClasses = ConcurrentHashMap.newKeySet();
 
+    /**
+     * 构造JdbcDriverManager实例
+     *
+     * @param registry 参数
+     */
     public JdbcDriverManager(JdbcDriverRegistry registry) {
         if (registry == null) {
             throw new IllegalArgumentException("registry is required");
@@ -340,6 +345,15 @@ public class JdbcDriverManager {
                 JdbcDriverUtil.readVersion(mainJar), mainJar);
     }
 
+    /**
+     * 查询MainJar
+     *
+     * @param jars 参数
+     * @param classesByJar classesByJar
+     * @param serviceJars serviceJars
+     * @param driverClass driver类
+     * @return 处理结果
+     */
     private Path selectMainJar(List<Path> jars, Map<Path, List<String>> classesByJar,
                                Set<Path> serviceJars, String driverClass) {
         if (StringUtil.isNotBlank(driverClass)) {
@@ -823,6 +837,15 @@ public class JdbcDriverManager {
         }
     }
 
+    /**
+     * 校验版本
+     *
+     * @param driver 参数
+     * @param version 版本
+     * @param source 来源
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private JdbcDriverVersion requireVersion(JdbcDriver driver, String version, String source) throws IOException {
         if (driver == null) {
             throw new IOException("driver is null");
@@ -844,6 +867,14 @@ public class JdbcDriverManager {
         return target;
     }
 
+    /**
+     * 获取inspect连接
+     *
+     * @param connection 连接
+     * @param driver 参数
+     * @param version 版本
+     * @return 处理结果
+     */
     private JdbcConnectionInfo inspectConnection(Connection connection,
                                                   JdbcDriver driver,
                                                   JdbcDriverVersion version) {
@@ -893,6 +924,12 @@ public class JdbcDriverManager {
                 compatible, warning);
     }
 
+    /**
+     * 获取comparable服务端版本
+     *
+     * @param version 版本
+     * @return 结果字符串
+     */
     private static String comparableServerVersion(String version) {
         if (StringUtil.isBlank(version)) {
             return "";
@@ -901,6 +938,11 @@ public class JdbcDriverManager {
         return matcher.find() ? matcher.group() : "";
     }
 
+    /**
+     * 执行acquireLease处理
+     *
+     * @param key 键
+     */
     private void acquireLease(String key) {
         this.activeConnections.compute(key,
                 (ignored, count) -> count == null
@@ -908,16 +950,32 @@ public class JdbcDriverManager {
                         : increment(count));
     }
 
+    /**
+     * 释放Lease
+     *
+     * @param key 键
+     */
     private void releaseLease(String key) {
         this.activeConnections.computeIfPresent(key, (ignored, count) ->
                 count.decrementAndGet() <= 0 ? null : count);
     }
 
+    /**
+     * 获取increment
+     *
+     * @param count 数量
+     * @return 处理结果
+     */
     private static AtomicInteger increment(AtomicInteger count) {
         count.incrementAndGet();
         return count;
     }
 
+    /**
+     * 关闭连接Quietly
+     *
+     * @param connection 连接
+     */
     private static void closeConnectionQuietly(Connection connection) {
         if (connection == null) {
             return;
@@ -929,6 +987,13 @@ public class JdbcDriverManager {
         }
     }
 
+    /**
+     * 解析目标版本
+     *
+     * @param driver 参数
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private String resolveTargetVersion(JdbcDriver driver) throws Exception {
         String target = driver.getLatestVersion();
         JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(driver.getMaven());
@@ -952,6 +1017,11 @@ public class JdbcDriverManager {
         return target;
     }
 
+    /**
+     * 关闭Loader
+     *
+     * @param driverId driver标识
+     */
     private void closeLoader(String driverId) {
         if (driverId == null) {
             return;
@@ -966,12 +1036,27 @@ public class JdbcDriverManager {
         }
     }
 
+    /**
+     * 关闭Loader
+     *
+     * @param driverId driver标识
+     * @param source 来源
+     * @param version 版本
+     */
     private void closeLoader(String driverId, String source, String version) {
         synchronized (this.lifecycleLock) {
             this.closeLoaderByKey(this.loaderKey(driverId, source, version));
         }
     }
 
+    /**
+     * 获取loader键
+     *
+     * @param driverId driver标识
+     * @param source 来源
+     * @param version 版本
+     * @return 结果字符串
+     */
     private String loaderKey(String driverId, String source, String version) {
         if (StringUtil.isBlank(driverId)) {
             return "unknown@" + source + "@" + (version == null ? "" : version);
@@ -979,6 +1064,11 @@ public class JdbcDriverManager {
         return driverId + "@" + source + "@" + (version == null ? "" : version);
     }
 
+    /**
+     * 关闭LoaderBy键
+     *
+     * @param key 键
+     */
     private void closeLoaderByKey(String key) {
         JdbcDriverClassLoader loader = key == null ? null : this.loaders.remove(key);
         if (loader == null) {
@@ -991,6 +1081,13 @@ public class JdbcDriverManager {
         }
     }
 
+    /**
+     * 创建Loader
+     *
+     * @param version 版本
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private JdbcDriverClassLoader newLoader(JdbcDriverVersion version) throws IOException {
         List<Path> paths = this.registry.jarPaths(version);
         if (paths.isEmpty()) {
@@ -1010,6 +1107,13 @@ public class JdbcDriverManager {
         return new JdbcDriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
     }
 
+    /**
+     * 获取missingJars
+     *
+     * @param driver 参数
+     * @param version 版本
+     * @return 结果字符串
+     */
     private String missingJars(JdbcDriver driver, JdbcDriverVersion version) {
         List<String> missing = new ArrayList<>();
         Path dir = this.registry.versionDir(driver, version);
@@ -1026,6 +1130,14 @@ public class JdbcDriverManager {
         return String.join(", ", missing);
     }
 
+    /**
+     * 报告OverallProgress
+     *
+     * @param progress 参数
+     * @param fileIndex 文件索引
+     * @param fileCount 文件数量
+     * @param fileProgressText 文件Progress文本
+     */
     private static void reportOverallProgress(Consumer<String> progress, int fileIndex,
                                               int fileCount, String fileProgressText) {
         if (progress == null) {
@@ -1038,6 +1150,12 @@ public class JdbcDriverManager {
         progress.accept(percent + "%");
     }
 
+    /**
+     * 解析Progress
+     *
+     * @param text 文本
+     * @return 处理结果
+     */
     private static double parseProgress(String text) {
         if (StringUtil.isBlank(text)) {
             return 0;
@@ -1053,6 +1171,12 @@ public class JdbcDriverManager {
         }
     }
 
+    /**
+     * 删除目录
+     *
+     * @param dir 目录
+     * @throws IOException 异常
+     */
     private static void deleteDirectory(Path dir) throws IOException {
         try (Stream<Path> walk = Files.walk(dir)) {
             List<Path> paths = walk.sorted(Comparator.reverseOrder()).toList();

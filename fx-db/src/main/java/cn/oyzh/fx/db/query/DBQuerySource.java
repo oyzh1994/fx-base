@@ -118,6 +118,11 @@ public record DBQuerySource(String schema, String name) {
 
     /**
      * 是否包含顶层关键字。
+     *
+     * @param content 参数
+     * @param keyword 参数
+     * @param start 参数
+     * @param end 参数
      */
     private static boolean hasTopLevelKeyword(String content, String keyword,
                                               int start, int end) {
@@ -126,6 +131,9 @@ public record DBQuerySource(String schema, String name) {
 
     /**
      * 查找 FROM 子句终点。
+     *
+     * @param content 参数
+     * @param start 参数
      */
     private static int findFromClauseEnd(String content, int start) {
         String[] keywords = {"WHERE", "GROUP", "HAVING", "ORDER", "RETURNING",
@@ -143,6 +151,10 @@ public record DBQuerySource(String schema, String name) {
 
     /**
      * FROM 子句是否包含多表、JOIN 或表函数。
+     *
+     * @param content 参数
+     * @param start 参数
+     * @param end 参数
      */
     private static boolean hasSourceSeparator(String content, int start, int end) {
         return findTopLevelChar(content, ',', start, end) >= 0
@@ -154,6 +166,11 @@ public record DBQuerySource(String schema, String name) {
 
     /**
      * 查找顶层字符。
+     *
+     * @param content 参数
+     * @param target 目标
+     * @param start 参数
+     * @param end 参数
      */
     private static int findTopLevelChar(String content, char target, int start, int end) {
         int depth = 0;
@@ -177,6 +194,10 @@ public record DBQuerySource(String schema, String name) {
 
     /**
      * 跳过字符串、引用标识符和注释。
+     *
+     * @param content 参数
+     * @param start 参数
+     * @param end 参数
      */
     private static int skipIgnored(String content, int start, int end) {
         char first = content.charAt(start);
@@ -226,6 +247,14 @@ public record DBQuerySource(String schema, String name) {
         return start;
     }
 
+    /**
+     * 判断是否startsKeyword
+     *
+     * @param content 参数
+     * @param start 参数
+     * @param keyword 参数
+     * @return 是否满足条件
+     */
     private static boolean startsWithKeyword(String content, int start, String keyword) {
         int end = start + keyword.length();
         if (end > content.length()
@@ -236,10 +265,23 @@ public record DBQuerySource(String schema, String name) {
                 && (end == content.length() || !isIdentifierPart(content.charAt(end)));
     }
 
+    /**
+     * 判断是否为IdentifierPart
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean isIdentifierPart(char value) {
         return Character.isLetterOrDigit(value) || value == '_' || value == '$' || value == '#';
     }
 
+    /**
+     * 获取skipSpaces
+     *
+     * @param content 参数
+     * @param start 参数
+     * @return 处理结果
+     */
     private static int skipSpaces(String content, int start) {
         int index = start;
         while (index < content.length() && Character.isWhitespace(content.charAt(index))) {
@@ -248,6 +290,12 @@ public record DBQuerySource(String schema, String name) {
         return index;
     }
 
+    /**
+     * 获取skipLeadingIgnored
+     *
+     * @param content 参数
+     * @return 处理结果
+     */
     private static int skipLeadingIgnored(String content) {
         int index = 0;
         while (index < content.length()) {

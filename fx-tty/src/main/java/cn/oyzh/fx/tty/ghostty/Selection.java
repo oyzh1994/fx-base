@@ -10,18 +10,40 @@ record Selection(ScreenPoint from, ScreenPoint to, boolean rectangle) {
         }
     }
 
+    /**
+     * 获取empty
+     *
+     * @return 处理结果
+     */
     static Selection empty() {
         return new Selection(null, null, false);
     }
 
+    /**
+     * 获取linear
+     *
+     * @param from 参数
+     * @param to 参数
+     * @return 处理结果
+     */
     static Selection linear(ScreenPoint from, ScreenPoint to) {
         return new Selection(from, to, false);
     }
 
+    /**
+     * 判断是否为空
+     *
+     * @return 是否满足条件
+     */
     boolean isEmpty() {
         return from == null;
     }
 
+    /**
+     * 获取normalized
+     *
+     * @return 处理结果
+     */
     Selection normalized() {
         if (isEmpty()) {
             return this;
@@ -35,6 +57,13 @@ record Selection(ScreenPoint from, ScreenPoint to, boolean rectangle) {
         return compare(from, to) <= 0 ? this : new Selection(to, from, false);
     }
 
+    /**
+     * 比较大小
+     *
+     * @param left 参数
+     * @param right 参数
+     * @return 处理结果
+     */
     private static int compare(ScreenPoint left, ScreenPoint right) {
         var byY = Integer.compare(left.y(), right.y());
         return byY != 0 ? byY : Integer.compare(left.x(), right.x());

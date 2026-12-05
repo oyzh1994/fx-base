@@ -71,6 +71,13 @@ final class Rdp8BulkDecompressor {
     private int historyIndex;
     private int historyValid;
 
+    /**
+     * 解压
+     *
+     * @param input 输入
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     byte[] decompress(byte[] input) throws RdesktopException {
         if (input == null || input.length < 2) {
             throw new RdesktopException("RDP8批量数据过短");
@@ -121,6 +128,15 @@ final class Rdp8BulkDecompressor {
         return output.toByteArray();
     }
 
+    /**
+     * 获取输出片段
+     *
+     * @param input 输入
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     private byte[] outputSegment(byte[] input, int offset, int length) throws RdesktopException {
         require(input, offset, 1, "RDP8数据段头");
         if (length < 1 || length > input.length - offset) {
@@ -143,6 +159,15 @@ final class Rdp8BulkDecompressor {
         return outputCompressed(input, offset + 1, length - 1);
     }
 
+    /**
+     * 获取输出Raw
+     *
+     * @param input 输入
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     private byte[] outputRaw(byte[] input, int offset, int length) throws RdesktopException {
         if (length > MAX_SEGMENT_OUTPUT) {
             throw new RdesktopException("RDP8未压缩数据段过大: " + length);
@@ -155,6 +180,15 @@ final class Rdp8BulkDecompressor {
         return output;
     }
 
+    /**
+     * 获取输出Compressed
+     *
+     * @param input 输入
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果集合
+     * @throws RdesktopException 异常
+     */
     private byte[] outputCompressed(byte[] input, int offset, int length) throws RdesktopException {
         if (length < 1) {
             throw new RdesktopException("RDP8压缩数据段缺少尾部位计数");
@@ -211,6 +245,13 @@ final class Rdp8BulkDecompressor {
         return output.toByteArray();
     }
 
+    /**
+     * 读取令牌
+     *
+     * @param bits 参数
+     * @return 处理结果
+     * @throws RdesktopException 异常
+     */
     private static Token readToken(BitReader bits) throws RdesktopException {
         int prefix = 0;
         int haveBits = 0;
@@ -226,6 +267,13 @@ final class Rdp8BulkDecompressor {
         throw new RdesktopException("RDP8压缩流包含未知Huffman令牌");
     }
 
+    /**
+     * 追加输出
+     *
+     * @param output 输出
+     * @param value 值
+     * @throws RdesktopException 异常
+     */
     private void appendOutput(ByteArrayOutputStream output, byte value) throws RdesktopException {
         if (output.size() >= MAX_SEGMENT_OUTPUT) {
             throw new RdesktopException("RDP8单段解压数据超过65535字节");
@@ -234,16 +282,35 @@ final class Rdp8BulkDecompressor {
         appendHistory(value);
     }
 
+    /**
+     * 追加History
+     *
+     * @param value 值
+     */
     private void appendHistory(byte value) {
         history[historyIndex] = value;
         if (++historyIndex == HISTORY_SIZE) historyIndex = 0;
         if (historyValid < HISTORY_SIZE) historyValid++;
     }
 
+    /**
+     * 获取u16
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static int u16(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取u32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long u32(byte[] data, int offset) {
         return (data[offset] & 0xFFL)
                 | ((data[offset + 1] & 0xFFL) << 8)
@@ -251,6 +318,15 @@ final class Rdp8BulkDecompressor {
                 | ((data[offset + 3] & 0xFFL) << 24);
     }
 
+    /**
+     * 校验
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param length 长度
+     * @param field 字段
+     * @throws RdesktopException 异常
+     */
     private static void require(byte[] data, int offset, int length, String field) throws RdesktopException {
         if (offset < 0 || length < 0 || offset > data.length - length) {
             throw new RdesktopException(field + "数据不完整");
@@ -264,6 +340,15 @@ final class Rdp8BulkDecompressor {
         final boolean match;
         final int valueBase;
 
+        /**
+         * 构造Token实例
+         *
+         * @param prefixLength 前缀长度
+         * @param prefixCode 前缀代码
+         * @param valueBits 值Bits
+         * @param match 参数
+         * @param valueBase 值Base
+         */
         Token(int prefixLength, int prefixCode, int valueBits, boolean match, int valueBase) {
             this.prefixLength = prefixLength;
             this.prefixCode = prefixCode;
@@ -278,6 +363,15 @@ final class Rdp8BulkDecompressor {
         private final int endBit;
         private int bitPosition;
 
+        /**
+         * 构造BitReader实例
+         *
+         * @param data 数据
+         * @param offset 偏移量
+         * @param encodedBytes encoded字节数组
+         * @param paddingBits paddingBits
+         * @throws RdesktopException 异常
+         */
         BitReader(byte[] data, int offset, int encodedBytes, int paddingBits) throws RdesktopException {
             this.data = data;
             this.bitPosition = offset * 8;
@@ -288,10 +382,22 @@ final class Rdp8BulkDecompressor {
             this.endBit = this.bitPosition + (int) bitCount;
         }
 
+        /**
+         * 获取remaining
+         *
+         * @return 处理结果
+         */
         int remaining() {
             return endBit - bitPosition;
         }
 
+        /**
+         * 读取Bits
+         *
+         * @param count 数量
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         int readBits(int count) throws RdesktopException {
             if (count < 0 || count > 24 || count > remaining()) {
                 throw new RdesktopException("RDP8压缩位流提前结束，需要" + count
@@ -306,6 +412,11 @@ final class Rdp8BulkDecompressor {
             return value;
         }
 
+        /**
+         * 将align转换为字节
+         *
+         * @throws RdesktopException 异常
+         */
         void alignToByte() throws RdesktopException {
             int bufferedBits = bitPosition & 7;
             if (bufferedBits != 0) {
@@ -317,6 +428,12 @@ final class Rdp8BulkDecompressor {
             }
         }
 
+        /**
+         * 读取Aligned字节
+         *
+         * @return 处理结果
+         * @throws RdesktopException 异常
+         */
         int readAlignedByte() throws RdesktopException {
             if ((bitPosition & 7) != 0 || remaining() < 8) {
                 throw new RdesktopException("RDP8未编码块数据不完整");

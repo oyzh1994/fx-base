@@ -15,6 +15,12 @@ public final class DBRawQueryResults implements AutoCloseable {
 
     private final List<ResultSet> resultSets = new ArrayList<>();
 
+    /**
+     * 添加
+     *
+     * @param statement 参数
+     * @param resultSet 结果Set
+     */
     public void add(Statement statement, ResultSet resultSet) {
         if (statement != null) {
             this.statements.add(statement);
@@ -24,6 +30,11 @@ public final class DBRawQueryResults implements AutoCloseable {
         }
     }
 
+    /**
+     * 获取结果Sets
+     *
+     * @return 获取到的结果Sets
+     */
     public List<ResultSet> getResultSets() {
         return Collections.unmodifiableList(this.resultSets);
     }

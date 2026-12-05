@@ -72,6 +72,12 @@ public final class XiProbe {
     /** The barrier a {@code barrier} run names when the caller does not: one that cannot exist. */
     private static int barrierId = 0x1234;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: XiProbe <host> <port> [device <id>] [select <mask> [deviceid]"
@@ -213,6 +219,11 @@ public final class XiProbe {
      * first). A device with none is the case this server can answer, and a reference's reply for a
      * device *with* properties is what fixes the layout: a bare header with the count at 8 and the
      * atoms after it.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param device 参数
+     * @param dump 参数
      */
     private static void listProperties(Wire wire, int opcode, int device, boolean dump)
             throws Exception {
@@ -232,6 +243,16 @@ public final class XiProbe {
         hex("XIListProperties", reply);
     }
 
+    /**
+     * 获取属性
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param device 参数
+     * @param name 名称
+     * @param dump 参数
+     * @throws Exception 异常
+     */
     private static void getProperty(Wire wire, int opcode, int device, String name, boolean dump)
             throws Exception {
         int property = internAtom(wire, name);
@@ -270,6 +291,9 @@ public final class XiProbe {
      * decides for itself), and a major below 2 is <b>BadValue</b> with the requested major as its bad
      * value. A second call on the same connection is answered with the version that connection
      * already latched, which is why this opens a connection per ask.
+     *
+     * @param host 主机
+     * @param port 端口
      */
     private static void versions(String host, int port) throws Exception {
         int[][] wanted = {{2, 0}, {2, 1}, {2, 2}, {2, 3}, {2, 4}, {2, 5}, {2, 9}, {3, 0}, {1, 0}};
@@ -308,6 +332,9 @@ public final class XiProbe {
      * {@code evtype} 17, the master as the device, the XTEST slave as the source, two words of
      * valuator mask with both axes set, and the raw and processed values as four {@code FP3232}s -
      * a button and a key as 40 bytes with an empty mask, and <b>a warp as nothing at all</b>.
+     *
+     * @param wire 参数
+     * @param opcode 参数
      */
     private static void rawEvents(Wire wire, int opcode) throws Exception {
         int xtest = queryExtensionNamed(wire, "XTEST");
@@ -344,7 +371,17 @@ public final class XiProbe {
         drainRaw(wire, "warp");
     }
 
-    /** One XTEST event and everything it makes the server send back. */
+    /**
+     * One XTEST event and everything it makes the server send back.
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @param what 参数
+     */
     private static void drive(Wire wire, int xtest, int type, int detail, int x, int y, String what)
             throws Exception {
         byte[] request = new byte[36];
@@ -360,6 +397,13 @@ public final class XiProbe {
         drainRaw(wire, what);
     }
 
+    /**
+     * 清空Raw
+     *
+     * @param wire 参数
+     * @param what 参数
+     * @throws Exception 异常
+     */
     private static void drainRaw(Wire wire, String what) throws Exception {
         wire.readTimeoutMillis(200);
         try {
@@ -388,6 +432,10 @@ public final class XiProbe {
      * answer this server can give and the one a reference gives too: <b>the extension's own error,
      * code 12</b>, with the barrier as the bad value (measured 2026-10-04: error 141 of a base of
      * 129, value 0x1234, minor 61).
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param barrier 参数
      */
     private static void barrierRelease(Wire wire, int opcode, int barrier) throws Exception {
         byte[] request = new byte[20];
@@ -412,7 +460,11 @@ public final class XiProbe {
         }
     }
 
-    /** {@code {present, majorOpcode, firstEvent, firstError}} for the extension, in one request. */
+    /**
+     * {@code {present, majorOpcode, firstEvent, firstError}} for the extension, in one request.
+     *
+     * @param wire 参数
+     */
     private static int[] queryExtensionInfo(Wire wire) throws Exception {
         byte[] request = new byte[(8 + EXTENSION.length() + 3) & ~3];
         request[0] = 98;                                   // QueryExtension
@@ -426,7 +478,12 @@ public final class XiProbe {
         return new int[] {reply[8] & 0xFF, reply[9] & 0xFF, reply[10] & 0xFF, reply[11] & 0xFF};
     }
 
-    /** {@code InternAtom}, for naming a property in a request built here. */
+    /**
+     * {@code InternAtom}, for naming a property in a request built here.
+     *
+     * @param wire 参数
+     * @param name 名称
+     */
     private static int internAtom(Wire wire, String name) throws Exception {
         // The core InternAtom: header, the onlyIfExists byte, a two byte name length, two bytes of
         // padding, then the name at eight. (The length is at 4 and not at 8 - writing it at 8 puts
@@ -454,6 +511,10 @@ public final class XiProbe {
      * a client did not survive was the whole bug. The reply's layout is read off a reference here
      * rather than from the protocol XML, because the XML puts the reply's own type byte among the
      * fields after the header where the wire keeps it in the header's second byte.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param dump 参数
      */
     private static void legacyVersion(Wire wire, int opcode, boolean dump) throws Exception {
         byte[] request = new byte[(8 + EXTENSION.length() + 3) & ~3];
@@ -483,6 +544,10 @@ public final class XiProbe {
      *
      * <p>The reply is printed as bytes: its device records, their class lists and their names are
      * three separate lists in one reply, and the devices' class count is what sizes the second.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param dump 参数
      */
     private static void listInputDevices(Wire wire, int opcode, boolean dump) throws Exception {
         byte[] request = new byte[4];
@@ -531,7 +596,11 @@ public final class XiProbe {
         System.out.println("  names " + names);
     }
 
-    /** {@code QueryExtension XInputExtension}, answering the extension's major opcode or 0. */
+    /**
+     * {@code QueryExtension XInputExtension}, answering the extension's major opcode or 0.
+     *
+     * @param wire 参数
+     */
     private static int queryExtension(Wire wire) throws Exception {
         byte[] request = new byte[(8 + EXTENSION.length() + 3) & ~3];
         request[0] = 98;
@@ -558,6 +627,14 @@ public final class XiProbe {
         }
     }
 
+    /**
+     * 查询版本
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param dump 参数
+     * @throws Exception 异常
+     */
     private static void queryVersion(Wire wire, int opcode, boolean dump) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -581,6 +658,11 @@ public final class XiProbe {
      * with bad value {@code 0x1ff} - so the tool asks about a window it created rather than about the
      * root, which is what a client asks about anyway. Asking about the root here and reading the
      * error as "this server has no XInput2" is a wrong answer with a plausible shape.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param window 窗口
+     * @param dump 参数
      */
     private static void getClientPointer(Wire wire, int opcode, int window, boolean dump)
             throws Exception {
@@ -598,6 +680,15 @@ public final class XiProbe {
         }
     }
 
+    /**
+     * 查询Device
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param deviceId device标识
+     * @param dump 参数
+     * @throws Exception 异常
+     */
     private static void queryDevice(Wire wire, int opcode, int deviceId, boolean dump)
             throws Exception {
         byte[] request = new byte[8];
@@ -626,6 +717,9 @@ public final class XiProbe {
      * <p>The record is twelve bytes of fixed fields, the name, padding to a four byte boundary, then
      * its classes; each class is four bytes of its own followed by a body whose length the class
      * states.
+     *
+     * @param reply 参数
+     * @param at 位置
      */
     private static int deviceInfo(byte[] reply, int at) {
         int id = Wire.readShort(reply, at);
@@ -678,6 +772,12 @@ public final class XiProbe {
         return Math.max(body, classAt);
     }
 
+    /**
+     * 获取device类型
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static String deviceType(int type) {
         return switch (type) {
             case 1 -> "master pointer";
@@ -689,7 +789,11 @@ public final class XiProbe {
         };
     }
 
-    /** The XI2 event names, numbered as the extension numbers them. */
+    /**
+     * The XI2 event names, numbered as the extension numbers them.
+     *
+     * @param evtype 参数
+     */
     private static String xiEventName(int evtype) {
         return switch (evtype) {
             case 1 -> "DeviceChanged";
@@ -713,12 +817,20 @@ public final class XiProbe {
         };
     }
 
-    /** An {@code FP1616} fixed point value, which is how an XI2 event carries a coordinate. */
+    /**
+     * An {@code FP1616} fixed point value, which is how an XI2 event carries a coordinate.
+     *
+     * @param value 值
+     */
     private static String fixed(int value) {
         return (value >> 16) + "." + String.format("%04d", ((value & 0xFFFF) * 10000) >> 16);
     }
 
-    /** One XI2 event as a line, read with the offsets the header is known to use. */
+    /**
+     * One XI2 event as a line, read with the offsets the header is known to use.
+     *
+     * @param message 消息
+     */
     private static String describeXi2(byte[] message) {
         return "GenericEvent ext " + (message[1] & 0xFF)
                 + " evtype " + Wire.readShort(message, 8) + " (" + xiEventName(
@@ -749,6 +861,12 @@ public final class XiProbe {
                 + " bytes " + message.length;
     }
 
+    /**
+     * 获取类名称
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static String className(int type) {
         return switch (type) {
             case 0 -> "key";
@@ -774,6 +892,13 @@ public final class XiProbe {
      * the way they look ({@code 1<<3} selects nothing where {@code 1<<4} is {@code ButtonPress}); a
      * {@code GenericEvent} is read whole or not at all; and the pointer has to be warped to the window
      * the events are selected on, not to the root near it.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param mask 参数
+     * @param device 参数
+     * @param onRoot on根
+     * @param driveKey drive键
      */
     private static void selectEvents(Wire wire, int opcode, int mask, int device, boolean onRoot,
                                      boolean driveKey) throws Exception {
@@ -905,6 +1030,11 @@ public final class XiProbe {
      * extension major opcode, which reads as "XTEST is not working" - and the {@code type} field is
      * a **core event type number** (4 for ButtonPress, 5 for ButtonRelease, 6 for MotionNotify),
      * not a numbering of XTEST's own.
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param button 参数
+     * @param pressed 参数
      */
     private static void fakeButton(Wire wire, int xtest, int button, boolean pressed)
             throws Exception {
@@ -917,7 +1047,11 @@ public final class XiProbe {
         wire.send(request);
     }
 
-    /** Creates and maps a 200x200 window at 100,100 and answers its id. */
+    /**
+     * Creates and maps a 200x200 window at 100,100 and answers its id.
+     *
+     * @param wire 参数
+     */
     private static int createWindow(Wire wire) throws Exception {
         int window = wire.allocateId();
         byte[] create = new byte[32];
@@ -939,7 +1073,12 @@ public final class XiProbe {
         return window;
     }
 
-    /** {@code SetInputFocus} on a window, so that key events have somewhere to be delivered. */
+    /**
+     * {@code SetInputFocus} on a window, so that key events have somewhere to be delivered.
+     *
+     * @param wire 参数
+     * @param window 窗口
+     */
     private static void setFocus(Wire wire, int window) throws Exception {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -949,7 +1088,14 @@ public final class XiProbe {
         wire.send(request);
     }
 
-    /** XTEST FakeInput for a key: the type is the core event type, and the detail a keycode. */
+    /**
+     * XTEST FakeInput for a key: the type is the core event type, and the detail a keycode.
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     private static void fakeKey(Wire wire, int xtest, int keycode, boolean pressed)
             throws Exception {
         byte[] request = new byte[36];
@@ -961,6 +1107,14 @@ public final class XiProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询ExtensionNamed
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtensionNamed(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;
@@ -990,6 +1144,9 @@ public final class XiProbe {
      * garbage. Measured - with a motion mask selected, the warp generates an XI2 {@code Motion}, and
      * the {@code QueryPointer} reply behind it decoded as {@code error 0, bad value 0x640000}, which
      * is the event's own {@code root_x}.
+     *
+     * @param wire 参数
+     * @param what 参数
      */
     private static byte[] replyTo(Wire wire, String what) throws Exception {
         while (true) {
@@ -1025,6 +1182,12 @@ public final class XiProbe {
         }
     }
 
+    /**
+     * 执行hex处理
+     *
+     * @param what 参数
+     * @param bytes 字节数组
+     */
     private static void hex(String what, byte[] bytes) {
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < bytes.length; i++) {

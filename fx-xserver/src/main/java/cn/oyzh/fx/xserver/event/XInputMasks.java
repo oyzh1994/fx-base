@@ -29,6 +29,9 @@ package cn.oyzh.fx.xserver.event;
  */
 public final class XInputMasks {
 
+    /**
+     * 构造XInputMasks实例
+     */
     private XInputMasks() {
     }
 
@@ -81,14 +84,22 @@ public final class XInputMasks {
     public static final String HOST_POINTER_NAME = "xserver mouse";
     public static final String HOST_KEYBOARD_NAME = "xserver keyboard";
 
-    /** Whether a device is one this server has, for the requests that name one. */
+    /**
+     * Whether a device is one this server has, for the requests that name one.
+     *
+     * @param deviceId device标识
+     */
     public static boolean isDevice(int deviceId) {
         return deviceId == POINTER_DEVICE || deviceId == KEYBOARD_DEVICE
                 || deviceId == XTEST_POINTER_DEVICE || deviceId == XTEST_KEYBOARD_DEVICE
                 || deviceId == HOST_POINTER_DEVICE || deviceId == HOST_KEYBOARD_DEVICE;
     }
 
-    /** The device the host's own input arrives on, which is what a master's events name. */
+    /**
+     * The device the host's own input arrives on, which is what a master's events name.
+     *
+     * @param deviceId device标识
+     */
     public static int hostDeviceFor(int deviceId) {
         return deviceId == KEYBOARD_DEVICE ? HOST_KEYBOARD_DEVICE : HOST_POINTER_DEVICE;
     }
@@ -108,12 +119,18 @@ public final class XInputMasks {
      *
      * <p>XTEST input arrives on the XTEST pair (4/5) and everything else on the master, which is
      * this server's own device - see {@link #XTEST_POINTER_DEVICE}.
+     *
+     * @param deviceId device标识
      */
     public static int slaveOf(int deviceId) {
         return deviceId == POINTER_DEVICE ? XTEST_POINTER_DEVICE : XTEST_KEYBOARD_DEVICE;
     }
 
-    /** The master a slave belongs to, which is what a barrier and a pointer event are about. */
+    /**
+     * The master a slave belongs to, which is what a barrier and a pointer event are about.
+     *
+     * @param deviceId device标识
+     */
     public static int masterOf(int deviceId) {
         return deviceId == XTEST_POINTER_DEVICE ? POINTER_DEVICE : KEYBOARD_DEVICE;
     }
@@ -155,7 +172,11 @@ public final class XInputMasks {
     public static final int HIERARCHY_CHANGED = 11;
     public static final int PROPERTY_EVENT = 12;
 
-    /** The mask bit a client selects for an event: measured to be {@code 1 << eventNumber}. */
+    /**
+     * The mask bit a client selects for an event: measured to be {@code 1 << eventNumber}.
+     *
+     * @param eventNumber 事件数值
+     */
     public static int bit(int eventNumber) {
         return 1 << eventNumber;
     }
@@ -166,6 +187,8 @@ public final class XInputMasks {
      * <p>The pointer's events and the keyboard's are what a client subscribes to separately - a
      * selection that names {@code XIAllMasterDevices} covers both, which is what a toolkit that
      * wants "the input" asks for.
+     *
+     * @param eventNumber 事件数值
      */
     public static int deviceOf(int eventNumber) {
         return switch (eventNumber) {
@@ -175,7 +198,11 @@ public final class XInputMasks {
         };
     }
 
-    /** Whether an event number is one of the raw family, which is delivered on the root alone. */
+    /**
+     * Whether an event number is one of the raw family, which is delivered on the root alone.
+     *
+     * @param eventNumber 事件数值
+     */
     public static boolean isRaw(int eventNumber) {
         return eventNumber >= RAW_KEY_PRESS && eventNumber <= RAW_MOTION;
     }
@@ -188,6 +215,8 @@ public final class XInputMasks {
      * for the focus, where one core mask covers both the arriving and the leaving event - so
      * {@code FOCUS_CHANGE} maps to {@code XI_FocusIn} here and the caller asks for the leaving one
      * by name.
+     *
+     * @param coreMask coreMask
      */
     public static int eventForCoreMask(int coreMask) {
         if (coreMask == EventMasks.KEY_PRESS) {
@@ -217,13 +246,23 @@ public final class XInputMasks {
         return 0;
     }
 
-    /** Whether a client's selection of {@code device} covers an event from {@code eventDevice}. */
+    /**
+     * Whether a client's selection of {@code device} covers an event from {@code eventDevice}.
+     *
+     * @param selectedDevice selectedDevice
+     * @param eventDevice 事件Device
+     */
     public static boolean selectionCovers(int selectedDevice, int eventDevice) {
         return selectedDevice == ALL_DEVICES || selectedDevice == ALL_MASTER_DEVICES
                 || selectedDevice == eventDevice;
     }
 
-    /** Whether a selection's mask words have {@code bit} set. */
+    /**
+     * Whether a selection's mask words have {@code bit} set.
+     *
+     * @param mask 参数
+     * @param bit 参数
+     */
     public static boolean hasBit(int[] mask, int bit) {
         int word = bit >>> 5;
         return word < mask.length && (mask[word] & (1 << (bit & 31))) != 0;
@@ -236,6 +275,8 @@ public final class XInputMasks {
      * delivery path here - and the grab table a core {@code GrabKey} uses - works in the core masks.
      * A grab is therefore translated when it is armed; the events the owner then receives are the
      * ones it named, in the rail its own selection on that window chooses.
+     *
+     * @param eventNumber 事件数值
      */
     public static int coreMaskFor(int eventNumber) {
         return switch (eventNumber) {

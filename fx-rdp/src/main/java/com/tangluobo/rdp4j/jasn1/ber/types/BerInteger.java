@@ -24,17 +24,35 @@ public class BerInteger implements Serializable, BerType {
 
     public BigInteger value;
 
+    /**
+     * 构造BerInteger实例
+     */
     public BerInteger() {
     }
 
+    /**
+     * 构造BerInteger实例
+     *
+     * @param code 代码
+     */
     public BerInteger(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 构造BerInteger实例
+     *
+     * @param val 值
+     */
     public BerInteger(BigInteger val) {
         this.value = val;
     }
 
+    /**
+     * 构造BerInteger实例
+     *
+     * @param val 值
+     */
     public BerInteger(long val) {
         this.value = BigInteger.valueOf(val);
     }
@@ -101,6 +119,12 @@ public class BerInteger implements Serializable, BerType {
         return codeLength;
     }
 
+    /**
+     * 编码保存
+     *
+     * @param encodingSizeGuess 编码大小Guess
+     * @throws IOException 异常
+     */
     public void encodeAndSave(int encodingSizeGuess) throws IOException {
         BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
         encode(os, false);
@@ -112,18 +136,38 @@ public class BerInteger implements Serializable, BerType {
         return "" + value;
     }
 
+    /**
+     * 获取字节值
+     *
+     * @return 处理结果
+     */
     public byte byteValue() {
         return value.byteValue();
     }
 
+    /**
+     * 获取short值
+     *
+     * @return 处理结果
+     */
     public short shortValue() {
         return value.shortValue();
     }
 
+    /**
+     * 获取int值
+     *
+     * @return 处理结果
+     */
     public int intValue() {
         return value.intValue();
     }
 
+    /**
+     * 获取long值
+     *
+     * @return 处理结果
+     */
     public long longValue() {
         return value.longValue();
     }

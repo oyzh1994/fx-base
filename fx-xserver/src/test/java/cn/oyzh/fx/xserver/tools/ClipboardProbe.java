@@ -27,6 +27,12 @@ public final class ClipboardProbe {
     private static final int SELECTION_REQUEST = 30;
     private static final int SELECTION_NOTIFY = 31;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: ClipboardProbe <host> <port> read|write <text>|owner");
@@ -50,7 +56,12 @@ public final class ClipboardProbe {
         }
     }
 
-    /** What a client gets if it pastes right now. */
+    /**
+     * What a client gets if it pastes right now.
+     *
+     * @param client 客户端
+     * @param clipboard 参数
+     */
     private static String read(RawXClient client, int clipboard) throws IOException {
         int property = client.internAtom("XSERVER_PROBE_DATA");
         int window = client.allocateId();
@@ -72,7 +83,13 @@ public final class ClipboardProbe {
         return new String(reply, 32, length, StandardCharsets.UTF_8);
     }
 
-    /** Takes the selection and answers requests for it, until the process is killed. */
+    /**
+     * Takes the selection and answers requests for it, until the process is killed.
+     *
+     * @param client 客户端
+     * @param clipboard 参数
+     * @param text 文本
+     */
     private static void serve(RawXClient client, int clipboard, String text) throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 100, 100);
@@ -121,6 +138,9 @@ public final class ClipboardProbe {
         }
     }
 
+    /**
+     * 构造ClipboardProbe实例
+     */
     private ClipboardProbe() {
     }
 }

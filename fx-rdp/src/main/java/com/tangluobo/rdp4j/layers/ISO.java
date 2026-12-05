@@ -124,6 +124,11 @@ public class ISO implements Layer<MCS> {
 		}
 	}
 
+	/**
+	 * 获取Transport
+	 *
+	 * @return 获取到的Transport
+	 */
 	public Transport getTransport() {
 		return transport;
 	}
@@ -263,6 +268,14 @@ public class ISO implements Layer<MCS> {
 		transport.sendPacket(buffer);
 	}
 
+	/**
+	 * 接收消息
+	 *
+	 * @param type 类型
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 * @throws RdesktopException 异常
+	 */
 	private Packet receiveMessage(int[] type) throws IOException, RdesktopException {
 		int[] rdpver = new int[1];
 		return receiveMessageex(type, rdpver);
@@ -272,6 +285,7 @@ public class ISO implements Layer<MCS> {
 	 * Receive a message from the server
 	 * 
 	 * @param type Array containing message type, stored in type[0]
+	 * @param rdpver 参数
 	 * @return Packet object containing data of message
 	 * @throws IOException
 	 * @throws RdesktopException

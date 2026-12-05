@@ -30,6 +30,12 @@ import java.net.Socket;
  */
 public class Drive {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);
@@ -63,6 +69,17 @@ public class Drive {
         System.out.println("done");
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param out 参数
+     * @param opcode 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeInput(DataOutputStream out, int opcode, int type, int detail, int x,
                                   int y) throws Exception {
         byte[] request = new byte[36];
@@ -81,6 +98,13 @@ public class Drive {
         Thread.sleep(60);
     }
 
+    /**
+     * 执行handshake处理
+     *
+     * @param out 参数
+     * @param in 参数
+     * @throws Exception 异常
+     */
     private static void handshake(DataOutputStream out, DataInputStream in) throws Exception {
         byte[] setup = new byte[12];
         setup[0] = 'l';
@@ -96,6 +120,15 @@ public class Drive {
         in.readFully(new byte[length * 4]);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param out 参数
+     * @param in 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(DataOutputStream out, DataInputStream in, String name)
             throws Exception {
         byte[] request = new byte[8 + name.length() + 3 & ~3];

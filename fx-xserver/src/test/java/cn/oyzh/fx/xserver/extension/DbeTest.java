@@ -60,6 +60,11 @@ class DbeTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -67,6 +72,9 @@ class DbeTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -74,7 +82,9 @@ class DbeTest {
         }
     }
 
-    /** The version is the server's own, and DBE defines one error and no events. */
+    /**
+     * The version is the server's own, and DBE defines one error and no events.
+     */
     @Test
     void theVersionIsTheServersOwn() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -173,7 +183,9 @@ class DbeTest {
         }
     }
 
-    /** A buffer follows its window: a resize reallocates it and fills it with the background. */
+    /**
+     * A buffer follows its window: a resize reallocates it and fills it with the background.
+     */
     @Test
     void aBufferFollowsItsWindow() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -205,7 +217,9 @@ class DbeTest {
         }
     }
 
-    /** Every refusal the extension has, each named by the error a client can act on. */
+    /**
+     * Every refusal the extension has, each named by the error a client can act on.
+     */
     @Test
     void theRefusalsAreTheProtocols() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -290,7 +304,9 @@ class DbeTest {
         }
     }
 
-    /** The visuals a client can double buffer on, in the reply shape a client actually parses. */
+    /**
+     * The visuals a client can double buffer on, in the reply shape a client actually parses.
+     */
     @Test
     void visualInfoDescribesTheScreen() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -318,7 +334,9 @@ class DbeTest {
         }
     }
 
-    /** A minor opcode the extension does not have is refused, not ignored. */
+    /**
+     * A minor opcode the extension does not have is refused, not ignored.
+     */
     @Test
     void anUnknownRequestIsRefused() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -328,7 +346,9 @@ class DbeTest {
         }
     }
 
-    /** The idioms are hints that cost nothing: a reference accepts them and does not act on them. */
+    /**
+     * The idioms are hints that cost nothing: a reference accepts them and does not act on them.
+     */
     @Test
     void theIdiomsAreAccepted() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -349,6 +369,16 @@ class DbeTest {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取版本
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] version(RawXClient client, int opcode, int major, int minor)
             throws IOException {
         client.sendRequest(versionRequest(opcode, major, minor));
@@ -356,10 +386,27 @@ class DbeTest {
         return new int[]{reply[8] & 0xFF, reply[9] & 0xFF};
     }
 
+    /**
+     * 获取版本请求
+     *
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     */
     private static byte[] versionRequest(int opcode, int major, int minor) {
         return new byte[]{(byte) opcode, GET_VERSION, 2, 0, (byte) major, (byte) minor, 0, 0};
     }
 
+    /**
+     * 分配
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param buffer 缓冲区
+     * @param action 参数
+     * @return 结果集合
+     */
     private static byte[] allocate(int opcode, int window, int buffer, int action) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -371,6 +418,13 @@ class DbeTest {
         return request;
     }
 
+    /**
+     * 释放
+     *
+     * @param opcode 参数
+     * @param buffer 缓冲区
+     * @return 结果集合
+     */
     private static byte[] deallocate(int opcode, int buffer) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -380,7 +434,13 @@ class DbeTest {
         return request;
     }
 
-    /** A swap of one window: a count, then the window and its action. */
+    /**
+     * A swap of one window: a count, then the window and its action.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param action 参数
+     */
     private static byte[] swap(int opcode, int window, int action) {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -392,6 +452,13 @@ class DbeTest {
         return request;
     }
 
+    /**
+     * 获取属性
+     *
+     * @param opcode 参数
+     * @param buffer 缓冲区
+     * @return 结果集合
+     */
     private static byte[] attributes(int opcode, int buffer) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -401,6 +468,13 @@ class DbeTest {
         return request;
     }
 
+    /**
+     * 获取visual信息
+     *
+     * @param opcode 参数
+     * @param drawables 参数
+     * @return 结果集合
+     */
     private static byte[] visualInfo(int opcode, int[] drawables) {
         byte[] request = new byte[8 + drawables.length * 4];
         request[0] = (byte) opcode;
@@ -413,23 +487,53 @@ class DbeTest {
         return request;
     }
 
+    /**
+     * 获取idiom
+     *
+     * @param opcode 参数
+     * @param which 参数
+     * @return 结果集合
+     */
     private static byte[] idiom(int opcode, int which) {
         return new byte[]{(byte) opcode, (byte) which, 1, 0};
     }
 
-    /** The error code of the refusal that is waiting, which is the answer to a one-way request. */
+    /**
+     * The error code of the refusal that is waiting, which is the answer to a one-way request.
+     *
+     * @param client 客户端
+     */
     private static int refusal(RawXClient client) throws IOException {
         byte[] error = client.readBytes(32);
         assertEquals(0, error[0] & 0xFF, "the next message is an error, not a reply or an event");
         return error[1] & 0xFF;
     }
 
+    /**
+     * 执行paint处理
+     *
+     * @param client 客户端
+     * @param gc 参数
+     * @param drawable 参数
+     * @param colour 参数
+     * @throws IOException 异常
+     */
     private static void paint(RawXClient client, int gc, int drawable, int colour)
             throws IOException {
         client.changeGC(gc, RawXClient.GCFOREGROUND, colour);
         client.fillRectangle(drawable, gc, 0, 0, 60, 40);
     }
 
+    /**
+     * 获取pixel
+     *
+     * @param client 客户端
+     * @param drawable 参数
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int pixel(RawXClient client, int drawable, int x, int y) throws IOException {
         byte[] image = client.getImage(drawable, x, y, 1, 1, PLANES);
         return ((image[34] & 0xFF) << 16) | ((image[33] & 0xFF) << 8) | (image[32] & 0xFF);

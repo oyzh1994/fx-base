@@ -38,6 +38,9 @@ public final class AtomTable {
     private final List<String> names = new ArrayList<>();
     private final Map<String, Integer> ids = new HashMap<>();
 
+    /**
+     * 构造AtomTable实例
+     */
     public AtomTable() {
         names.add(null);
         for (int i = 1; i < PREDEFINED.length; i++) {
@@ -46,7 +49,12 @@ public final class AtomTable {
         }
     }
 
-    /** Interns {@code name}, creating it unless {@code onlyIfExists} is set. */
+    /**
+     * Interns {@code name}, creating it unless {@code onlyIfExists} is set.
+     *
+     * @param name 名称
+     * @param onlyIfExists onlyIfExists
+     */
     public synchronized int intern(String name, boolean onlyIfExists) {
         Integer existing = ids.get(name);
         if (existing != null) {
@@ -61,11 +69,21 @@ public final class AtomTable {
         return id;
     }
 
+    /**
+     * 获取intern
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     public synchronized int intern(String name) {
         return intern(name, false);
     }
 
-    /** The name of an atom, or null when it was never interned. */
+    /**
+     * The name of an atom, or null when it was never interned.
+     *
+     * @param atom 参数
+     */
     public synchronized String name(int atom) {
         if (atom <= 0 || atom >= names.size()) {
             return null;
@@ -73,6 +91,12 @@ public final class AtomTable {
         return names.get(atom);
     }
 
+    /**
+     * 校验名称
+     *
+     * @param atom 参数
+     * @return 结果字符串
+     */
     public synchronized String requireName(int atom) {
         String name = name(atom);
         if (name == null) {
@@ -81,11 +105,20 @@ public final class AtomTable {
         return name;
     }
 
+    /**
+     * 统计
+     *
+     * @return 处理结果
+     */
     public synchronized int count() {
         return names.size();
     }
 
-    /** Id of a predefined atom, looked up by name. Never zero. */
+    /**
+     * Id of a predefined atom, looked up by name. Never zero.
+     *
+     * @param name 名称
+     */
     public int predefined(String name) {
         Integer id = ids.get(name);
         if (id == null) {

@@ -72,6 +72,12 @@ public final class XCMiscExtension implements Extension {
         }
     }
 
+    /**
+     * 获取版本
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getVersion(ClientConnection client, GetVersion request) {
         client.sendReply(GetVersionReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -80,6 +86,13 @@ public final class XCMiscExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取Xid范围
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getXidRange(XServer server, ClientConnection client, GetXIDRange request) {
         int start = client.resourceIdBase() | 1;
         client.sendReply(GetXIDRangeReply.builder()
@@ -89,6 +102,13 @@ public final class XCMiscExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取Xid列表
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getXidList(XServer server, ClientConnection client, GetXIDList request) {
         int count = request.getCount();
         if (count <= 0) {
@@ -119,10 +139,7 @@ public final class XCMiscExtension implements Extension {
                 .ids(intsOf(ids))
                 .build());
     }
-    /**
-     * Visible to an untrusted client: this extension only asks the server about itself, which is
-     * what a reference leaves visible to one (measured - see {@code SecurityExtension}).
-     */
+
     @Override
     public boolean visibleToUntrustedClients() {
         return true;

@@ -12,6 +12,11 @@ import javafx.stage.Stage;
  * @since 2024-12-27
  */
 public class NodeLifeCycleUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private NodeLifeCycleUtil() {
+    }
 
     /**
      * 处理舞台销毁

@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttySysDecodePngFn {
 
+    /**
+     * 构造GhosttySysDecodePngFn实例
+     */
     private GhosttySysDecodePngFn() {
         // Should not be called directly
     }
@@ -27,6 +30,16 @@ public final class GhosttySysDecodePngFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param userdata 参数
+         * @param allocator 参数
+         * @param data 数据
+         * @param data_len 数据len
+         * @param out 参数
+         * @return 是否满足条件
+         */
         boolean apply(MemorySegment userdata, MemorySegment allocator, MemorySegment data, long data_len, MemorySegment out);
     }
 
@@ -51,6 +64,9 @@ public final class GhosttySysDecodePngFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttySysDecodePngFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -60,6 +76,13 @@ public final class GhosttySysDecodePngFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param userdata 参数
+     * @param allocator 参数
+     * @param data 数据
+     * @param data_len 数据len
+     * @param out 参数
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment userdata, MemorySegment allocator, MemorySegment data, long data_len, MemorySegment out) {
         try {

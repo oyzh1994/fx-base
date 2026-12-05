@@ -411,6 +411,8 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
 
     /**
      * 子节点排序
+     *
+     * @param sortAsc sortAsc
      */
     protected void sortChild(boolean sortAsc) {
         FXUtil.runWait(() -> {

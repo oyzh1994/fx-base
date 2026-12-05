@@ -95,6 +95,11 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 		}
 	}
 
+	/**
+	 * 读取OnFx线程
+	 *
+	 * @return 处理结果
+	 */
 	private LocalContents readOnFxThread() {
 		Clipboard clipboard = Clipboard.getSystemClipboard();
 		String text = clipboard.hasString() ? clipboard.getString() : null;
@@ -108,6 +113,13 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 		return localContents(text, readFiles(contents));
 	}
 
+	/**
+	 * 获取localContents
+	 *
+	 * @param text 文本
+	 * @param files 参数
+	 * @return 处理结果
+	 */
 	private LocalContents localContents(String text, List<File> files) {
 		boolean owned = ownsClipboard;
 		if (owned) {
@@ -132,6 +144,12 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 		return new LocalContents(text, files, owned);
 	}
 
+	/**
+	 * 读取Files
+	 *
+	 * @param contents 参数
+	 * @return 结果集合
+	 */
 	private List<File> readFiles(Transferable contents) {
 		try {
 			if (contents == null || !contents.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
@@ -190,6 +208,11 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 		});
 	}
 
+	/**
+	 * 设置AwtContents
+	 *
+	 * @param transferable 参数
+	 */
 	private void setAwtContents(Transferable transferable) {
 		callOnAwtThread(() -> {
 			java.awt.Toolkit.getDefaultToolkit().getSystemClipboard().setContents(transferable, owner);
@@ -229,6 +252,9 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 	 * Runs a blocking read on the JavaFX thread. Reads originate on the RDP
 	 * protocol thread, so the cost is one JavaFX pulse -- the same round trip the
 	 * old AWT {@code getContents} made to the platform.
+	 *
+	 * @param <T> 泛型类型
+	 * @param action 参数
 	 */
 	private <T> T callOnFxThread(java.util.function.Supplier<T> action) {
 		if (Platform.isFxApplicationThread()) {
@@ -246,6 +272,13 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 		}
 	}
 
+	/**
+	 * 获取callOnAwt线程
+	 *
+	 * @param <T> 泛型类型
+	 * @param action 参数
+	 * @return 处理结果
+	 */
 	private <T> T callOnAwtThread(java.util.function.Supplier<T> action) {
 		if (java.awt.EventQueue.isDispatchThread()) {
 			return action.get();
@@ -368,6 +401,11 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 			PATH = path;
 		}
 
+		/**
+		 * 获取change数量
+		 *
+		 * @return 处理结果
+		 */
 		static long changeCount() {
 			if (MESSAGE == null || GENERAL_PASTEBOARD == null || CHANGE_COUNT == null) {
 				return -1L;
@@ -379,6 +417,11 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 			}
 		}
 
+		/**
+		 * 读取
+		 *
+		 * @return 处理结果
+		 */
 		static NativeContents read() {
 			if (MESSAGE == null || GENERAL_PASTEBOARD == null || PASTEBOARD_ITEMS == null) {
 				return null;
@@ -412,6 +455,13 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 			}
 		}
 
+		/**
+		 * 获取字符串For类型
+		 *
+		 * @param item 参数
+		 * @param type 类型
+		 * @return 结果字符串
+		 */
 		private static String stringForType(Pointer item, String type) {
 			Pointer typeString = nativeString(type);
 			if (typeString == null) {
@@ -422,6 +472,12 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 			return javaString(value);
 		}
 
+		/**
+		 * 解析文件URL
+		 *
+		 * @param value 值
+		 * @return 处理结果
+		 */
 		private static File resolveFileUrl(String value) {
 			if (value == null || value.isEmpty()) {
 				return null;
@@ -439,11 +495,23 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 			}
 		}
 
+		/**
+		 * 获取native字符串
+		 *
+		 * @param value 值
+		 * @return 处理结果
+		 */
 		private static Pointer nativeString(String value) {
 			return MESSAGE.invokePointer(
 					new Object[]{NSSTRING_CLASS, STRING_WITH_UTF8, value});
 		}
 
+		/**
+		 * 获取java字符串
+		 *
+		 * @param value 值
+		 * @return 结果字符串
+		 */
 		private static String javaString(Pointer value) {
 			if (value == null) {
 				return null;
@@ -458,6 +526,11 @@ public final class FxSystemClipboardAdapter implements SystemClipboardAdapter {
 
 		private final List<File> files;
 
+		/**
+		 * 构造FileListTransferable实例
+		 *
+		 * @param files 参数
+		 */
 		FileListTransferable(List<File> files) {
 			this.files = files == null ? List.of() : List.copyOf(files);
 		}

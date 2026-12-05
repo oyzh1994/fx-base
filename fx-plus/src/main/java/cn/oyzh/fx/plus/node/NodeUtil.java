@@ -31,6 +31,11 @@ import javafx.stage.Window;
  * @since 2023-10-09
  */
 public class NodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private NodeUtil() {
+    }
 
     /**
      * web是个可选模块，避免强依赖

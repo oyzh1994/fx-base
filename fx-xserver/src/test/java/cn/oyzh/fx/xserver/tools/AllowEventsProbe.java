@@ -64,6 +64,12 @@ public final class AllowEventsProbe {
     private static int window;
     private static int xtest;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: AllowEventsProbe <host> <port> [sync|async|replay|all]");
@@ -187,6 +193,10 @@ public final class AllowEventsProbe {
      * <p>Two connections are what make it measurable at all: with one client the key would reach it
      * whether the grab fired or not, and a server that ignores the request is indistinguishable from
      * one that honoured it (which is the same trap `GrabProbe` fell into for A1).
+     *
+     * @param host 主机
+     * @param port 端口
+     * @param args 参数
      */
     private static void keyReplay(String host, int port, List<String> args) throws Exception {
         boolean asyncGrab = args.contains("asyncgrab");
@@ -240,6 +250,18 @@ public final class AllowEventsProbe {
         }
     }
 
+    /**
+     * 执行grab键处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param modifiers 参数
+     * @param key 键
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
+     * @throws Exception 异常
+     */
     private static void grabKey(Wire wire, int window, boolean ownerEvents, int modifiers, int key,
                                 int pointerMode, int keyboardMode) throws Exception {
         byte[] request = new byte[16];
@@ -254,6 +276,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param revertTo revertTo
+     * @throws Exception 异常
+     */
     private static void setInputFocus(Wire wire, int window, int revertTo) throws Exception {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -264,6 +294,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fake键处理
+     *
+     * @param wire 参数
+     * @param keycode 参数
+     * @param pressed 参数
+     * @throws Exception 异常
+     */
     private static void fakeKey(Wire wire, int keycode, boolean pressed) throws Exception {
         byte[] request = new byte[36];
         request[0] = (byte) xtest;
@@ -274,6 +312,12 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 清空
+     *
+     * @param wire 参数
+     * @throws Exception 异常
+     */
     private static void drain(Wire wire) throws Exception {
         wire.readTimeoutMillis(400);
         for (byte[] message = wire.readMessage(); message != null; message = wire.readMessage()) {
@@ -282,6 +326,11 @@ public final class AllowEventsProbe {
         wire.readTimeoutMillis(3000);
     }
 
+    /**
+     * 执行describe处理
+     *
+     * @param message 消息
+     */
     private static void describe(byte[] message) {
         int type = message[0] & 0x7F;
         if (type == 1) {
@@ -316,6 +365,18 @@ public final class AllowEventsProbe {
 
     // --- requests ---
 
+    /**
+     * 创建窗口
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws Exception 异常
+     */
     private static void createWindow(Wire wire, int window, int parent, int x, int y, int width,
                                      int height) throws Exception {
         byte[] request = new byte[36];
@@ -333,6 +394,13 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行映射处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void map(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -341,6 +409,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询输入
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param mask 参数
+     * @throws Exception 异常
+     */
     private static void selectInput(Wire wire, int window, int mask) throws Exception {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -354,6 +430,13 @@ public final class AllowEventsProbe {
     /**
      * {@code GrabPointer} with both device modes given, because the mode is the whole point - see
      * {@link #GRAB_SYNC}.
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param eventMask 事件Mask
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
      */
     private static int grabPointer(Wire wire, int window, boolean ownerEvents, int eventMask,
                                    int pointerMode, int keyboardMode) throws Exception {
@@ -381,6 +464,13 @@ public final class AllowEventsProbe {
     /**
      * {@code GrabButton} with both device modes given - see {@link #GRAB_SYNC}. Armed on the root it
      * fires for a press anywhere, which is the arrangement a freeze can be seen in.
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param eventMask 事件Mask
+     * @param pointerMode pointer模式
+     * @param keyboardMode keyboard模式
      */
     private static void grabButton(Wire wire, int window, boolean ownerEvents, int eventMask,
                                    int pointerMode, int keyboardMode) throws Exception {
@@ -399,6 +489,12 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行ungrabPointer处理
+     *
+     * @param wire 参数
+     * @throws Exception 异常
+     */
     private static void ungrabPointer(Wire wire) throws Exception {
         byte[] request = new byte[8];
         request[0] = 27;                            // UngrabPointer
@@ -407,11 +503,24 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行allowEvents处理
+     *
+     * @param wire 参数
+     * @param mode 模式
+     * @throws Exception 异常
+     */
     private static void allowEvents(Wire wire, int mode) throws Exception {
         allowEvents(wire, mode, 0);                 // CurrentTime, which is what a client sends
     }
 
-    /** The same with a time of its own: a request outside the grab's range is ignored. */
+    /**
+     * The same with a time of its own: a request outside the grab's range is ignored.
+     *
+     * @param wire 参数
+     * @param mode 模式
+     * @param time 时间
+     */
     private static void allowEvents(Wire wire, int mode, int time) throws Exception {
         System.out.printf("  (sending AllowEvents(%s) at time %d)%n", ALLOW_MODES[mode], time);
         byte[] request = new byte[8];
@@ -422,7 +531,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
-    /** {@code WarpPointer} to a root position: the other way to make the pointer move. */
+    /**
+     * {@code WarpPointer} to a root position: the other way to make the pointer move.
+     *
+     * @param wire 参数
+     * @param source 来源
+     * @param x 参数
+     * @param y 参数
+     */
     private static void warpPointer(Wire wire, int source, int x, int y) throws Exception {
         byte[] request = new byte[24];
         request[0] = 41;                            // WarpPointer
@@ -434,6 +550,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fakeMotion处理
+     *
+     * @param wire 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeMotion(Wire wire, int x, int y) throws Exception {
         byte[] request = new byte[36];
         request[0] = (byte) xtest;
@@ -445,6 +569,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fakeButton处理
+     *
+     * @param wire 参数
+     * @param button 参数
+     * @param pressed 参数
+     * @throws Exception 异常
+     */
     private static void fakeButton(Wire wire, int button, boolean pressed) throws Exception {
         byte[] request = new byte[36];
         request[0] = (byte) xtest;
@@ -455,6 +587,14 @@ public final class AllowEventsProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -475,6 +615,9 @@ public final class AllowEventsProbe {
         }
     }
 
+    /**
+     * 构造AllowEventsProbe实例
+     */
     private AllowEventsProbe() {
     }
 }

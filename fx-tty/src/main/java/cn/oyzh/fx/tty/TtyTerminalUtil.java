@@ -15,6 +15,11 @@ import javafx.scene.input.KeyEvent;
  * @since 2026-07-06
  */
 public class TtyTerminalUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TtyTerminalUtil() {
+    }
 
     /**
      * 终端内容左侧统一留白。
@@ -160,6 +165,11 @@ public class TtyTerminalUtil {
                 }
             }
 
+            /**
+             * 获取ghostty视图
+             *
+             * @return 处理结果
+             */
             private TerminalView ghosttyView() {
                 return widget.isGhosttyActive() ? widget.getGhosttyView() : null;
             }

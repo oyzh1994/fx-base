@@ -43,7 +43,7 @@ public class YModem {
      * This method support correct thread interruption, when thread is interrupted "cancel of transmission" will be send.
      * So you can move long transmission to other thread and interrupt it according to your algorithm.
      *
-     * @param file
+     * @param file 文件
      * @throws IOException
      */
     public void send(Path file) throws IOException {
@@ -83,7 +83,7 @@ public class YModem {
      * This method support correct thread interruption, when thread is interrupted "cancel of transmission" will be send.
      * So you can move long transmission to other thread and interrupt it according to your algorithm.
      *
-     * @param files
+     * @param files 参数
      * @throws IOException
      */
     public void batchSend(Path... files) throws IOException {
@@ -94,6 +94,11 @@ public class YModem {
         sendBatchStop();
     }
 
+    /**
+     * 发送批次Stop
+     *
+     * @throws IOException 异常
+     */
     private void sendBatchStop() throws IOException {
         boolean useCRC16 = modem.waitReceiverRequest();
         XCRC crc;
@@ -149,6 +154,14 @@ public class YModem {
         return receive(path, false);
     }
 
+    /**
+     * 接收
+     *
+     * @param path 路径
+     * @param inDirectory in目录
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private Path receive(Path path, boolean inDirectory) throws IOException {
         DataOutputStream dataOutput = null;
         Path filePath;

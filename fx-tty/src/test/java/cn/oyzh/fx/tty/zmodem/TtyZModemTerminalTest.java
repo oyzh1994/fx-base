@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class TtyZModemTerminalTest {
 
+    /**
+     * 执行jediTermAdapterDelegatesAllEffects处理
+     */
     @Test
     void jediTermAdapterDelegatesAllEffects() {
         var calls = new ArrayList<String>();
@@ -64,6 +67,9 @@ final class TtyZModemTerminalTest {
                 "write:progress", "restoreCursor"), calls);
     }
 
+    /**
+     * 执行processorUses终端Abstraction处理
+     */
     @Test
     void processorUsesTheTerminalAbstraction() {
         var calls = new ArrayList<String>();
@@ -111,6 +117,9 @@ final class TtyZModemTerminalTest {
         assertEquals("nextLine", calls.getLast());
     }
 
+    /**
+     * 执行nullTerminalsAreNoops处理
+     */
     @Test
     void nullTerminalsAreNoops() {
         var jediTerm = TtyZModemTerminal.ofJediTerm(null);

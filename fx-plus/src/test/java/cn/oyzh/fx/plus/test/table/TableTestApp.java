@@ -12,6 +12,11 @@ import javafx.stage.Stage;
  */
 public class TableTestApp extends FXApplication {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(TableTestApp.class, args);
     }

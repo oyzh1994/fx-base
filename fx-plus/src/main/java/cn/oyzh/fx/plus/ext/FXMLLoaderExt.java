@@ -24,6 +24,7 @@ public class FXMLLoaderExt extends FXMLLoader {
      * 加载
      *
      * @param fxmlUrl fxml地址
+     * @param <T> 泛型类型
      * @return 内容
      */
     public <T> T load(String fxmlUrl) {

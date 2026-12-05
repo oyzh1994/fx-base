@@ -31,6 +31,10 @@ import com.glavsoft.transport.Transport;
 public abstract class Decoder {
     /**
 	 * Decode rectangle data.
+	 *
+	 * @param transport 参数
+	 * @param renderer 渲染器
+	 * @param rect 参数
 	 */
 	abstract public void decode(Transport transport, Renderer renderer,
     		FramebufferUpdateRectangle rect) throws TransportException;

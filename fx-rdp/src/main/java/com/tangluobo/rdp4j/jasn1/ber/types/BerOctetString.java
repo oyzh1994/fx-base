@@ -22,16 +22,34 @@ public class BerOctetString implements Serializable, BerType {
 
     public byte[] value;
 
+    /**
+     * 构造BerOctetString实例
+     */
     public BerOctetString() {
     }
+    /**
+     * 构造BerOctetString实例
+     *
+     * @param value 值
+     */
     public BerOctetString(String value) {
     	this(value.getBytes());
     }
     
+    /**
+     * 构造BerOctetString实例
+     *
+     * @param value 值
+     */
     public BerOctetString(char[] value) {
     	this(new String(value).getBytes());
     }
 
+    /**
+     * 构造BerOctetString实例
+     *
+     * @param value 值
+     */
     public BerOctetString(byte[] value) {
         this.value = value;
     }

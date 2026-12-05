@@ -1503,11 +1503,6 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      * 聚合状态和复制
      */
 
-    /**
-     * 初始化公共列属性的当前值和原始快照。
-     *
-     * <p>从数据库元数据构造列后调用，可保证之后仅修改部分属性时仍能正确判断变更。</p>
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());
@@ -1590,6 +1585,11 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         this.setUpdateOnCurrentTimestamp(column.getUpdateOnCurrentTimestamp());
     }
 
+    /**
+     * 判断是否supportGenerated
+     *
+     * @return 是否满足条件
+     */
     default boolean supportGenerated(){
         return false;
     }

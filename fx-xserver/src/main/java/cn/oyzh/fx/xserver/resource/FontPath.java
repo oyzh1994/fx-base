@@ -50,6 +50,11 @@ public final class FontPath {
     /** The directory this server keeps its own fonts in, which is also part of the default path. */
     private final String ownDirectory;
 
+    /**
+     * 构造FontPath实例
+     *
+     * @param ownDirectory own目录
+     */
     public FontPath(String ownDirectory) {
         this.ownDirectory = ownDirectory;
     }
@@ -77,12 +82,18 @@ public final class FontPath {
         return List.copyOf(elements);
     }
 
-    /** The path a client set with {@code SetFontPath}, or the default. */
+    /**
+     * The path a client set with {@code SetFontPath}, or the default.
+     */
     public List<String> elements() {
         return clientPath != null ? clientPath : defaultPath();
     }
 
-    /** Replaces the path a client set. */
+    /**
+     * Replaces the path a client set.
+     *
+     * @param elements 元素
+     */
     public void setClientPath(List<String> elements) {
         this.clientPath = List.copyOf(elements);
         this.opened.clear();
@@ -95,6 +106,8 @@ public final class FontPath {
      * The font a name means, read from the path - or null when nothing on it holds that name. The
      * built-in tables are looked at first by the caller: they are the fonts this server always has,
      * whatever the path says.
+     *
+     * @param name 名称
      */
     public BitmapFont.Font open(String name) {
         if (name == null || name.isEmpty()) {
@@ -113,6 +126,12 @@ public final class FontPath {
         return font;
     }
 
+    /**
+     * 解析
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     private BitmapFont.Font resolve(String name) {
         for (String element : elements()) {
             if ("built-ins".equals(element)) {
@@ -139,7 +158,12 @@ public final class FontPath {
         return null;
     }
 
-    /** The file a name means inside one directory, through the alias and directory tables. */
+    /**
+     * The file a name means inside one directory, through the alias and directory tables.
+     *
+     * @param directory 目录
+     * @param name 名称
+     */
     private String fileName(String directory, String name) {
         // The tables first: an alias is what a short name *means*, and the misc directories hold
         // both a combined `8x13.pcf.gz` - every charset in one file - and the per-charset
@@ -159,7 +183,12 @@ public final class FontPath {
         return full.equals(name) ? null : asFile(directory, full);
     }
 
-    /** The file of that name in the directory, with the extensions a font file has. */
+    /**
+     * The file of that name in the directory, with the extensions a font file has.
+     *
+     * @param directory 目录
+     * @param name 名称
+     */
     private static String asFile(String directory, String name) {
         for (String suffix : new String[] {"", ".pcf", ".pcf.gz", ".bdf"}) {
             if (Files.exists(Path.of(directory, name + suffix))) {
@@ -169,7 +198,11 @@ public final class FontPath {
         return null;
     }
 
-    /** {@code fonts.alias}: a short name and the full name it stands for, one per line. */
+    /**
+     * {@code fonts.alias}: a short name and the full name it stands for, one per line.
+     *
+     * @param directory 目录
+     */
     private Map<String, String> aliases(String directory) {
         return aliases.computeIfAbsent(directory, key -> {
             Map<String, String> table = new HashMap<>();
@@ -183,7 +216,11 @@ public final class FontPath {
         });
     }
 
-    /** {@code fonts.dir}: a file name and the full name of the font in it, one per line. */
+    /**
+     * {@code fonts.dir}: a file name and the full name of the font in it, one per line.
+     *
+     * @param directory 目录
+     */
     private Map<String, String> directories(String directory) {
         return directories.computeIfAbsent(directory, key -> {
             Map<String, String> table = new HashMap<>();
@@ -204,12 +241,23 @@ public final class FontPath {
         });
     }
 
+    /**
+     * 去除引号
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String unquote(String value) {
         return value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")
                 ? value.substring(1, value.length() - 1) : value;
     }
 
-    /** The lines of a file in a font directory, empty when it is not there. */
+    /**
+     * The lines of a file in a font directory, empty when it is not there.
+     *
+     * @param directory 目录
+     * @param file 文件
+     */
     private static List<String> lines(String directory, String file) {
         Path path = Path.of(directory, file);
         if (!Files.isReadable(path)) {

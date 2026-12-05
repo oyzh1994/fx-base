@@ -18,14 +18,27 @@ public class ScreenBltOrder extends DestBltOrder {
 	private int srcx = 0;
 	private int srcy = 0;
 
+	/**
+	 * 构造ScreenBltOrder实例
+	 */
 	public ScreenBltOrder() {
 		super();
 	}
 
+	/**
+	 * 获取SrcX
+	 *
+	 * @return 获取到的SrcX
+	 */
 	public int getSrcX() {
 		return this.srcx;
 	}
 
+	/**
+	 * 获取SrcY
+	 *
+	 * @return 获取到的SrcY
+	 */
 	public int getSrcY() {
 		return this.srcy;
 	}
@@ -37,10 +50,20 @@ public class ScreenBltOrder extends DestBltOrder {
 		srcy = 0;
 	}
 
+	/**
+	 * 设置SrcX
+	 *
+	 * @param srcx 参数
+	 */
 	public void setSrcX(int srcx) {
 		this.srcx = srcx;
 	}
 
+	/**
+	 * 设置SrcY
+	 *
+	 * @param srcy 参数
+	 */
 	public void setSrcY(int srcy) {
 		this.srcy = srcy;
 	}

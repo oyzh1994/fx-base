@@ -9,15 +9,31 @@ public class CRC {
         private int numbytes;
         private int initial;
 
+        /**
+         * 构造Type实例
+         *
+         * @param s 参数
+         * @param i 参数
+         */
         private Type(int s, int i) {
             numbytes = s;
             initial = i;
         }
 
+        /**
+         * 获取元素数量
+         *
+         * @return 处理结果
+         */
         public int size() {
             return numbytes;
         }
 
+        /**
+         * 获取initial
+         *
+         * @return 处理结果
+         */
         public int initial() {
             return initial;
         }
@@ -98,16 +114,37 @@ public class CRC {
             0xb3667a2e, 0xc4614ab8, 0x5d681b02, 0x2a6f2b94, 0xb40bbe37, 0xc30c8ea1, 0x5a05df1b, 0x2d02ef8d
     };
 
+    /**
+     * 获取updcrc
+     *
+     * @param cp 参数
+     * @param crc 参数
+     * @return 处理结果
+     */
     private static int updcrc(int cp, int crc) {
         //System.out.printf("updcrc: %08x / %08x\n",cp,crc);
         return (crctab[(crc >> 8) & 0xff] ^ (crc << 8) ^ cp);
     }
 
+    /**
+     * 获取updcrc32
+     *
+     * @param b 参数
+     * @param c 参数
+     * @return 处理结果
+     */
     private static int updcrc32(int b, int c) {
         return (cr3tab[(c ^ b) & 0xff] ^ ((c >> 8) & 0x00FFFFFF));
     }
 
 
+    /**
+     * 获取数组CRC
+     *
+     * @param t 参数
+     * @param bytes 字节数组
+     * @return 结果集合
+     */
     public static byte[] arrayCRC(Type t, byte[] bytes) {
         switch (t) {
             case CRC16:
@@ -119,7 +156,8 @@ public class CRC {
     }
 
     /**
-     * @param bytes
+     *
+     * @param bytes 字节数组
      * @return
      */
     public static byte[] arrayCRC16(byte[] bytes) {
@@ -131,6 +169,12 @@ public class CRC {
 
     }
 
+    /**
+     * 获取CRC16
+     *
+     * @param bytes 字节数组
+     * @return 处理结果
+     */
     public static int CRC16(byte[] bytes) {
         int crc = 0;
 
@@ -143,7 +187,8 @@ public class CRC {
     }
 
     /**
-     * @param bytes
+     *
+     * @param bytes 字节数组
      * @return
      */
     public static byte[] arrayCRC32(byte[] bytes) {
@@ -157,6 +202,12 @@ public class CRC {
 
     }
 
+    /**
+     * 获取CRC32
+     *
+     * @param bytes 字节数组
+     * @return 处理结果
+     */
     public static int CRC32(byte[] bytes) {
         int crc = 0xFFFFFFFF;
 
@@ -169,11 +220,21 @@ public class CRC {
     private Type type;
     private int crc;
 
+    /**
+     * 构造CRC实例
+     *
+     * @param t 参数
+     */
     public CRC(Type t) {
         type = t;
         crc = type.initial();
     }
 
+    /**
+     * 更新
+     *
+     * @param b 参数
+     */
     public void update(byte b) {
         switch (type) {
             case CRC16:
@@ -185,11 +246,19 @@ public class CRC {
         }
     }
 
+    /**
+     * 更新
+     *
+     * @param array 数组
+     */
     public void update(byte[] array) {
         for (byte b : array)
             update(b);
     }
 
+    /**
+     * 执行finalized处理
+     */
     public void finalized() {
         switch (type) {
             case CRC16:
@@ -202,10 +271,20 @@ public class CRC {
         //System.out.printf("crc: %08x\n",crc);
     }
 
+    /**
+     * 获取元素数量
+     *
+     * @return 处理结果
+     */
     public int size() {
         return type.size();
     }
 
+    /**
+     * 获取字节数组
+     *
+     * @return 获取到的字节数组
+     */
     public byte[] getBytes() {
         byte[] bb;
         switch (type) {
@@ -225,6 +304,11 @@ public class CRC {
         return new byte[0];
     }
 
+    /**
+     * 获取类型
+     *
+     * @return 处理结果
+     */
     public Type type() {
         return type;
     }

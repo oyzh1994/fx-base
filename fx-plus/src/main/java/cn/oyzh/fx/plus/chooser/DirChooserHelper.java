@@ -12,6 +12,11 @@ import java.io.File;
  * @since 2025-03-07
  */
 public class DirChooserHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DirChooserHelper() {
+    }
 
     /**
      * 选择文件夹

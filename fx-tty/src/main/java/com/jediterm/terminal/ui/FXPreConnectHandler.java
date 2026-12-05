@@ -22,13 +22,16 @@ public final class FXPreConnectHandler implements Questioner, TtyKeyListener {
 
     private boolean myVisible;
 
+    /**
+     * 构造FXPreConnectHandler实例
+     *
+     * @param terminal 终端
+     */
     public FXPreConnectHandler(Terminal terminal) {
         this.myTerminal = terminal;
         this.myVisible = true;
     }
 
-    // These methods will suspend the current thread and wait for
-    // the event handling thread to provide the answer.
     @Override
     public String questionHidden(String question) {
         myVisible = false;

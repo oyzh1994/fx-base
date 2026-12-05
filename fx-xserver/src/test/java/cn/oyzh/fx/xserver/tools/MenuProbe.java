@@ -58,6 +58,12 @@ public final class MenuProbe {
     private static int main;
     private static int menu;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: MenuProbe <host> <port>");
@@ -139,6 +145,7 @@ public final class MenuProbe {
      *
      * @param moved true only when a motion was just sent, so an enter reported in any other step is
      *     one the server produced on its own
+     * @param wire 参数
      */
     private static void drain(Wire wire, boolean moved) throws Exception {
         afterMotion = moved;
@@ -150,6 +157,11 @@ public final class MenuProbe {
         wire.readTimeoutMillis(3000);
     }
 
+    /**
+     * 执行describe处理
+     *
+     * @param message 消息
+     */
     private static void describe(byte[] message) {
         int type = message[0] & 0x7F;
         int x = Wire.readShort(message, 20);
@@ -201,6 +213,12 @@ public final class MenuProbe {
         }
     }
 
+    /**
+     * 获取名称
+     *
+     * @param window 窗口
+     * @return 结果字符串
+     */
     private static String name(int window) {
         if (window == main) {
             return "main";
@@ -213,6 +231,19 @@ public final class MenuProbe {
 
     // --- requests ---
 
+    /**
+     * 创建窗口
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param overrideRedirect overrideRedirect
+     * @throws Exception 异常
+     */
     private static void createWindow(Wire wire, int window, int parent, int x, int y, int width,
                                      int height, boolean overrideRedirect) throws Exception {
         byte[] request = new byte[overrideRedirect ? 36 : 32];
@@ -232,6 +263,13 @@ public final class MenuProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行映射处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void map(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -240,6 +278,14 @@ public final class MenuProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询输入
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param mask 参数
+     * @throws Exception 异常
+     */
     private static void selectInput(Wire wire, int window, int mask) throws Exception {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -250,6 +296,14 @@ public final class MenuProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行grabPointer处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @throws Exception 异常
+     */
     private static void grabPointer(Wire wire, int window, boolean ownerEvents) throws Exception {
         byte[] request = new byte[24];
         request[0] = 26;                            // GrabPointer
@@ -270,6 +324,12 @@ public final class MenuProbe {
         }
     }
 
+    /**
+     * 执行ungrabPointer处理
+     *
+     * @param wire 参数
+     * @throws Exception 异常
+     */
     private static void ungrabPointer(Wire wire) throws Exception {
         byte[] request = new byte[8];
         request[0] = 27;                            // UngrabPointer
@@ -281,6 +341,8 @@ public final class MenuProbe {
     /**
      * Puts the focus nowhere, so the run starts from a state the probe chose rather than from
      * whatever the last connection left. {@code None}, with {@code RevertToPointerRoot}.
+     *
+     * @param wire 参数
      */
     private static void parkFocus(Wire wire) throws Exception {
         byte[] request = new byte[12];
@@ -304,6 +366,15 @@ public final class MenuProbe {
         }
     }
 
+    /**
+     * 执行fakeMotion处理
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeMotion(Wire wire, int xtest, int x, int y) throws Exception {
         byte[] request = new byte[36];
         request[0] = (byte) xtest;
@@ -315,6 +386,15 @@ public final class MenuProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fakeButton处理
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param button 参数
+     * @param pressed 参数
+     * @throws Exception 异常
+     */
     private static void fakeButton(Wire wire, int xtest, int button, boolean pressed)
             throws Exception {
         byte[] request = new byte[36];
@@ -326,6 +406,14 @@ public final class MenuProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -346,6 +434,9 @@ public final class MenuProbe {
         }
     }
 
+    /**
+     * 构造MenuProbe实例
+     */
     private MenuProbe() {
     }
 }

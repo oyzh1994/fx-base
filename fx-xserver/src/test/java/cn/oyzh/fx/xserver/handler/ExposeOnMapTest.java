@@ -37,6 +37,11 @@ class ExposeOnMapTest {
     /** ExposureMask, the event a toolkit draws itself from. */
     private static final int EXPOSURE_MASK = 1 << 15;
 
+    /**
+     * 执行子级MappedBeforeIts父级IsExposedWhen父级IsMapped处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aChildMappedBeforeItsParentIsExposedWhenTheParentIsMapped() throws Exception {
         XServer server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -112,7 +117,12 @@ class ExposeOnMapTest {
         }
     }
 
-    /** The next Expose for {@code window}, or null when the server sends none before the timeout. */
+    /**
+     * The next Expose for {@code window}, or null when the server sends none before the timeout.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     */
     private static byte[] readExposeFor(RawXClient client, int window) throws Exception {
         for (byte[] event = client.readEvent(); event != null; event = client.readEvent()) {
             if ((event[0] & 0x7F) == EXPOSE && RawXClient.readInt(event, WINDOW) == window) {

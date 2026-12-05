@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyClipboardWriteReplyFn {
 
+    /**
+     * 构造GhosttyClipboardWriteReplyFn实例
+     */
     private GhosttyClipboardWriteReplyFn() {
         // Should not be called directly
     }
@@ -27,6 +30,12 @@ public final class GhosttyClipboardWriteReplyFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param write 写入
+         * @param reply 参数
+         */
         void apply(MemorySegment write, MemorySegment reply);
     }
 
@@ -47,6 +56,9 @@ public final class GhosttyClipboardWriteReplyFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyClipboardWriteReplyFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -56,6 +68,10 @@ public final class GhosttyClipboardWriteReplyFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param write 写入
+     * @param reply 参数
      */
     public static void invoke(MemorySegment funcPtr, MemorySegment write, MemorySegment reply) {
         try {

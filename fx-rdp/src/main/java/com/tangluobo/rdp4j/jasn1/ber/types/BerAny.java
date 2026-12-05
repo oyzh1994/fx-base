@@ -20,9 +20,17 @@ public class BerAny implements Serializable, BerType {
 
     public byte[] value;
 
+    /**
+     * 构造BerAny实例
+     */
     public BerAny() {
     }
 
+    /**
+     * 构造BerAny实例
+     *
+     * @param value 值
+     */
     public BerAny(byte[] value) {
         this.value = value;
     }
@@ -38,6 +46,14 @@ public class BerAny implements Serializable, BerType {
         return decode(is, null);
     }
 
+    /**
+     * 解码
+     *
+     * @param is 参数
+     * @param tag 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public int decode(InputStream is, BerTag tag) throws IOException {
 
         int decodedLength = 0;

@@ -62,10 +62,22 @@ public class JfxConnectionDialog {
     private PasswordField proxyPasswordField;
     private Dialog<ConnectionConfig> dialog;
 
+    /**
+     * 构造JfxConnectionDialog实例
+     *
+     * @param owner 参数
+     * @param defaultConfig 默认值配置
+     */
     public JfxConnectionDialog(Window owner, ConnectionConfig defaultConfig) {
         buildDialog(owner, defaultConfig);
     }
 
+    /**
+     * 构建Dialog
+     *
+     * @param owner 参数
+     * @param defaultConfig 默认值配置
+     */
     private void buildDialog(Window owner, ConnectionConfig defaultConfig) {
         dialog = new Dialog<>();
         dialog.initOwner(owner);
@@ -186,10 +198,20 @@ public class JfxConnectionDialog {
         });
     }
 
+    /**
+     * 获取showWait
+     *
+     * @return 处理结果
+     */
     public ConnectionConfig showAndWait() {
         return dialog.showAndWait().orElse(null);
     }
 
+    /**
+     * 获取连接配置
+     *
+     * @return 获取到的连接配置
+     */
     private ConnectionConfig getConnectionConfig() {
         ConnectionConfig config = new ConnectionConfig();
         config.setHost(hostField.getText().trim());
@@ -203,6 +225,12 @@ public class JfxConnectionDialog {
         return config;
     }
 
+    /**
+     * 将proxy类型转换为字符串
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static String proxyTypeToString(Proxy.Type type) {
         switch (type) {
             case HTTP: return "HTTP";
@@ -211,6 +239,12 @@ public class JfxConnectionDialog {
         }
     }
 
+    /**
+     * 将字符串转换为Proxy类型
+     *
+     * @param s 参数
+     * @return 处理结果
+     */
     private static Proxy.Type stringToProxyType(String s) {
         if ("HTTP".equals(s)) return Proxy.Type.HTTP;
         if ("SOCKS5".equals(s)) return Proxy.Type.SOCKS;

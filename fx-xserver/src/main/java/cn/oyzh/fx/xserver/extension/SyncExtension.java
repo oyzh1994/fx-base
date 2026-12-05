@@ -271,6 +271,13 @@ public final class SyncExtension implements Extension {
     // ------------------------------------------------------------------
     // Alarms
 
+    /**
+     * 创建Alarm
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param r 参数
+     */
     private void createAlarm(XServer server, ClientConnection client, CreateAlarm r) {
         int id = r.getId();
         if (!client.ownsIdRange(id) || server.resources().contains(id)) {
@@ -292,6 +299,13 @@ public final class SyncExtension implements Extension {
         server.resources().add(alarm);
     }
 
+    /**
+     * 执行changeAlarm处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param r 参数
+     */
     private void changeAlarm(XServer server, ClientConnection client, ChangeAlarm r) {
         AlarmResource alarm = alarm(server, client, r.getId());
         int valueMask = r.getValueMask();
@@ -332,6 +346,11 @@ public final class SyncExtension implements Extension {
      * with a negative delta likewise. A reference answers **{@code BadMatch} on the alarm's own id**
      * for both, measured; a comparison's threshold moves either way with no such consequence, so
      * nothing is refused for it.
+     *
+     * @param id 标识
+     * @param testType test类型
+     * @param valueType 值类型
+     * @param delta 参数
      */
     private void checkTrigger(int id, int testType, int valueType, long delta) {
         if (testType != POSITIVE_TRANSITION && testType != NEGATIVE_TRANSITION
@@ -352,6 +371,9 @@ public final class SyncExtension implements Extension {
     /**
      * Evaluates every alarm watching a counter after its value moved, firing the ones whose test
      * now holds.
+     *
+     * @param server 服务端
+     * @param counterId 计数器标识
      */
     private void counterChanged(XServer server, int counterId) {
         CounterResource counter = (CounterResource) server.resources().get(counterId);
@@ -381,7 +403,14 @@ public final class SyncExtension implements Extension {
         }
     }
 
-    /** The {@code AlarmNotify} event, sent to the client that made the alarm if it asked for it. */
+    /**
+     * The {@code AlarmNotify} event, sent to the client that made the alarm if it asked for it.
+     *
+     * @param server 服务端
+     * @param alarm 参数
+     * @param counterValue 计数器值
+     * @param alarmValue alarm值
+     */
     private void notify(XServer server, AlarmResource alarm, long counterValue, long alarmValue) {
         if ((alarm.events() & ALARM_NOTIFY) == 0) {
             return;
@@ -400,7 +429,12 @@ public final class SyncExtension implements Extension {
                 .build());
     }
 
-    /** Frees every alarm watching a counter that is being destroyed. */
+    /**
+     * Frees every alarm watching a counter that is being destroyed.
+     *
+     * @param server 服务端
+     * @param counterId 计数器标识
+     */
     private void destroyAlarmsOnServerCounter(XServer server, int counterId) {
         for (AlarmResource alarm : alarms) {
             if (alarm.counterId() == counterId) {
@@ -410,6 +444,14 @@ public final class SyncExtension implements Extension {
         }
     }
 
+    /**
+     * 获取alarm
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private AlarmResource alarm(XServer server, ClientConnection client, int id) {
         XResource resource = server.resources().get(id);
         if (!(resource instanceof AlarmResource alarm) || alarm.isDestroyed()) {
@@ -420,6 +462,14 @@ public final class SyncExtension implements Extension {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 执行计数器处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @param initial 参数
+     */
     private void counter(XServer server, ClientConnection client, int id, long initial) {
         if (!client.ownsIdRange(id) || server.resources().contains(id)) {
             throw ProtocolException.badIdChoice(id);
@@ -427,6 +477,14 @@ public final class SyncExtension implements Extension {
         server.resources().add(new CounterResource(id, client, initial));
     }
 
+    /**
+     * 获取计数器Resource
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private CounterResource counterResource(XServer server, ClientConnection client, int id) {
         XResource resource = server.resources().get(id);
         if (!(resource instanceof CounterResource counter) || counter.isDestroyed()) {
@@ -435,6 +493,14 @@ public final class SyncExtension implements Extension {
         return counter;
     }
 
+    /**
+     * 获取fence
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private FenceResource fence(XServer server, ClientConnection client, int id) {
         XResource resource = server.resources().get(id);
         if (!(resource instanceof FenceResource fence) || fence.isDestroyed()) {
@@ -451,17 +517,31 @@ public final class SyncExtension implements Extension {
      * <p>The resource table's own lookup would answer {@code BadDrawable} instead, which is a core
      * error that says nothing about SYNC; a reference answers the extension's error, and the probe
      * compares the two (`DestroyAlarm` followed by `QueryAlarm` is the sequence that shows it).
+     *
+     * @param index 索引
+     * @param id 标识
+     * @param kind 参数
      */
     private ProtocolException syncError(int index, int id, String kind) {
         return new ProtocolException((byte) (firstError() + index), id,
                 "bad " + kind + " 0x" + Integer.toHexString(id));
     }
 
-    /** The wire's {@code INT64}: two words, signed, low word first. */
+    /**
+     * The wire's {@code INT64}: two words, signed, low word first.
+     *
+     * @param value 值
+     */
     private static long value(Int64 value) {
         return (value.getLo() & 0xFFFFFFFFL) | ((long) value.getHi() << 32);
     }
 
+    /**
+     * 获取int64
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static Int64 int64(long value) {
         return Int64.builder().lo((int) value).hi((int) (value >> 32)).build();
     }
@@ -473,15 +553,32 @@ public final class SyncExtension implements Extension {
 
         private long value;
 
+        /**
+         * 构造CounterResource实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         * @param value 值
+         */
         CounterResource(int id, ClientConnection owner, long value) {
             super(id, CLASS, owner);
             this.value = value;
         }
 
+        /**
+         * 获取值
+         *
+         * @return 处理结果
+         */
         long value() {
             return value;
         }
 
+        /**
+         * 设置值
+         *
+         * @param value 值
+         */
         void setValue(long value) {
             this.value = value;
         }
@@ -518,6 +615,19 @@ public final class SyncExtension implements Extension {
         private long previous;
         private long armedAt;
 
+        /**
+         * 构造AlarmResource实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         * @param counterId 计数器标识
+         * @param valueType 值类型
+         * @param waitValue wait值
+         * @param testType test类型
+         * @param delta 参数
+         * @param events 参数
+         * @param counterValue 计数器值
+         */
         AlarmResource(int id, ClientConnection owner, int counterId, int valueType, long waitValue,
                       int testType, long delta, int events, long counterValue) {
             super(id, CLASS, owner);
@@ -531,12 +641,18 @@ public final class SyncExtension implements Extension {
             this.armedAt = counterValue;
         }
 
-        /** The value the test compares against: absolute, or offset by where the counter started. */
+        /**
+         * The value the test compares against: absolute, or offset by where the counter started.
+         */
         long threshold() {
             return valueType == RELATIVE ? waitValue + armedAt : waitValue;
         }
 
-        /** Whether the trigger's condition holds for a counter value, given where it came from. */
+        /**
+         * Whether the trigger's condition holds for a counter value, given where it came from.
+         *
+         * @param value 值
+         */
         boolean testHolds(long value) {
             long threshold = threshold();
             return switch (testType) {
@@ -547,64 +663,138 @@ public final class SyncExtension implements Extension {
             };
         }
 
-        /** Notes the counter's value after an evaluation, so the next one knows where it came from. */
+        /**
+         * Notes the counter's value after an evaluation, so the next one knows where it came from.
+         *
+         * @param counterValue 计数器值
+         */
         void arm(long counterValue) {
             this.previous = counterValue;
             this.armedAt = counterValue;
         }
 
+        /**
+         * 获取计数器标识
+         *
+         * @return 处理结果
+         */
         int counterId() {
             return counterId;
         }
 
+        /**
+         * 设置计数器标识
+         *
+         * @param counterId 计数器标识
+         */
         void setCounterId(int counterId) {
             this.counterId = counterId;
         }
 
+        /**
+         * 获取值类型
+         *
+         * @return 处理结果
+         */
         int valueType() {
             return valueType;
         }
 
+        /**
+         * 设置值类型
+         *
+         * @param valueType 值类型
+         */
         void setValueType(int valueType) {
             this.valueType = valueType;
         }
 
+        /**
+         * 等待值
+         *
+         * @return 处理结果
+         */
         long waitValue() {
             return waitValue;
         }
 
+        /**
+         * 设置Wait值
+         *
+         * @param waitValue wait值
+         */
         void setWaitValue(long waitValue) {
             this.waitValue = waitValue;
         }
 
+        /**
+         * 测试类型
+         *
+         * @return 处理结果
+         */
         int testType() {
             return testType;
         }
 
+        /**
+         * 设置Test类型
+         *
+         * @param testType test类型
+         */
         void setTestType(int testType) {
             this.testType = testType;
         }
 
+        /**
+         * 获取delta
+         *
+         * @return 处理结果
+         */
         long delta() {
             return delta;
         }
 
+        /**
+         * 设置Delta
+         *
+         * @param delta 参数
+         */
         void setDelta(long delta) {
             this.delta = delta;
         }
 
+        /**
+         * 获取events
+         *
+         * @return 处理结果
+         */
         int events() {
             return events;
         }
 
+        /**
+         * 设置Events
+         *
+         * @param events 参数
+         */
         void setEvents(int events) {
             this.events = events;
         }
 
+        /**
+         * 获取状态
+         *
+         * @return 处理结果
+         */
         int state() {
             return state;
         }
 
+        /**
+         * 设置状态
+         *
+         * @param state 状态
+         */
         void setState(int state) {
             this.state = state;
         }
@@ -628,15 +818,32 @@ public final class SyncExtension implements Extension {
 
         private boolean triggered;
 
+        /**
+         * 构造FenceResource实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         * @param triggered 参数
+         */
         FenceResource(int id, ClientConnection owner, boolean triggered) {
             super(id, CLASS, owner);
             this.triggered = triggered;
         }
 
+        /**
+         * 判断是否为Triggered
+         *
+         * @return 是否满足条件
+         */
         boolean isTriggered() {
             return triggered;
         }
 
+        /**
+         * 设置Triggered
+         *
+         * @param triggered 参数
+         */
         void setTriggered(boolean triggered) {
             this.triggered = triggered;
         }

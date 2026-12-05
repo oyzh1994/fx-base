@@ -45,6 +45,11 @@ public class FixedVChannels extends VChannels {
     /** 各通道收到的数据包计数（诊断：确认音频通道是否有数据到达） */
     private final Map<Integer, Integer> channelPacketCounts = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /**
+     * 构造FixedVChannels实例
+     *
+     * @param state 状态
+     */
     public FixedVChannels(State state) {
         super(state);
     }

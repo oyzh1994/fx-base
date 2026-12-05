@@ -78,6 +78,15 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
     private static final GUID IID_ISTREAM = new GUID("{0000000C-0000-0000-C000-000000000046}");
 
     interface RemoteFileSource {
+        /**
+         * 读取
+         *
+         * @param fileIndex 文件索引
+         * @param offset 偏移量
+         * @param length 长度
+         * @return 结果集合
+         * @throws IOException 异常
+         */
         byte[] read(int fileIndex, long offset, int length) throws IOException;
     }
 
@@ -98,6 +107,12 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
     private volatile int oleThreadId;
     private volatile DataObject dataObject;
 
+    /**
+     * 构造WindowsVirtualFileClipboard实例
+     *
+     * @param entries 参数
+     * @param source 来源
+     */
     private WindowsVirtualFileClipboard(List<Entry> entries, RemoteFileSource source) {
         this.entries = List.copyOf(entries);
         this.source = Objects.requireNonNull(source, "source");
@@ -105,10 +120,22 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         oleThread.setDaemon(true);
     }
 
+    /**
+     * 判断是否为Supported
+     *
+     * @return 是否满足条件
+     */
     static boolean isSupported() {
         return Platform.isWindows();
     }
 
+    /**
+     * 发布
+     *
+     * @param entries 参数
+     * @param source 来源
+     * @return 处理结果
+     */
     static WindowsVirtualFileClipboard publish(List<Entry> entries, RemoteFileSource source) {
         if (!isSupported() || entries == null || entries.isEmpty()) {
             return null;
@@ -135,6 +162,9 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
                 && !closeRequested.get();
     }
 
+    /**
+     * 运行OleClipboard
+     */
     private void runOleClipboard() {
         HRESULT initialized = NativeApis.OLE32.OleInitialize(null);
         try {
@@ -201,6 +231,9 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         }
     }
 
+    /**
+     * 执行wakeOwnerAfterRelease处理
+     */
     private void wakeOwnerAfterRelease() {
         if (closeRequested.compareAndSet(false, true)) {
             int threadId = oleThreadId;
@@ -218,6 +251,9 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         private final int contentsFormat;
         private final int preferredDropEffectFormat;
 
+        /**
+         * 构造DataObject实例
+         */
         DataObject() {
             descriptorFormat = NativeApis.USER32.RegisterClipboardFormat("FileGroupDescriptorW");
             contentsFormat = NativeApis.USER32.RegisterClipboardFormat("FileContents");
@@ -228,14 +264,25 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             instance.write();
         }
 
+        /**
+         * 获取pointer
+         *
+         * @return 处理结果
+         */
         Pointer pointer() {
             return instance.getPointer();
         }
 
+        /**
+         * 释放Reference
+         */
         void releaseReference() {
             release(pointer());
         }
 
+        /**
+         * 初始化V表
+         */
         private void initializeVTable() {
             vtable.queryInterface = this::queryInterface;
             vtable.addRef = this::addRef;
@@ -251,6 +298,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             vtable.enumDAdvise = (self, enumerator) -> hr(OLE_E_ADVISENOTSUPPORTED);
         }
 
+        /**
+         * 查询Interface
+         *
+         * @param self 参数
+         * @param iidPointer iidPointer
+         * @param result 结果
+         * @return 处理结果
+         */
         private HRESULT queryInterface(Pointer self, Pointer iidPointer, PointerByReference result) {
             if (result == null) {
                 return hr(E_INVALIDARG);
@@ -265,10 +320,22 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(E_NOINTERFACE);
         }
 
+        /**
+         * 添加Ref
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         private int addRef(Pointer self) {
             return references.incrementAndGet();
         }
 
+        /**
+         * 释放
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         private int release(Pointer self) {
             int remaining = references.updateAndGet(value -> Math.max(0, value - 1));
             if (remaining == 0) {
@@ -277,6 +344,13 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return remaining;
         }
 
+        /**
+         * 查询Get数据
+         *
+         * @param self 参数
+         * @param formatPointer 格式Pointer
+         * @return 处理结果
+         */
         private HRESULT queryGetData(Pointer self, Pointer formatPointer) {
             if (formatPointer == null) {
                 return hr(E_INVALIDARG);
@@ -299,6 +373,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(DV_E_FORMATETC);
         }
 
+        /**
+         * 获取数据
+         *
+         * @param self 参数
+         * @param formatPointer 格式Pointer
+         * @param mediumPointer mediumPointer
+         * @return 获取到的数据
+         */
         private HRESULT getData(Pointer self, Pointer formatPointer, Pointer mediumPointer) {
             HRESULT supported = queryGetData(self, formatPointer);
             if (failed(supported) || mediumPointer == null) {
@@ -338,6 +420,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             }
         }
 
+        /**
+         * 获取Canonical格式Etc
+         *
+         * @param self 参数
+         * @param input 输入
+         * @param output 输出
+         * @return 获取到的Canonical格式Etc
+         */
         private HRESULT getCanonicalFormatEtc(Pointer self, Pointer input, Pointer output) {
             if (output != null) {
                 FormatEtc canonical = new FormatEtc(output);
@@ -347,6 +437,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(DATA_S_SAMEFORMATETC);
         }
 
+        /**
+         * 获取enum格式Etc
+         *
+         * @param self 参数
+         * @param direction 参数
+         * @param enumerator 参数
+         * @return 处理结果
+         */
         private HRESULT enumFormatEtc(Pointer self, int direction, PointerByReference enumerator) {
             if (direction != DATADIR_GET || enumerator == null) {
                 return hr(E_NOTIMPL);
@@ -362,6 +460,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
                     formats.length, formats[0].getPointer(), enumerator);
         }
 
+        /**
+         * 执行populate格式处理
+         *
+         * @param format 格式
+         * @param id 标识
+         * @param index 索引
+         * @param medium 参数
+         */
         private void populateFormat(FormatEtc format, int id, int index, int medium) {
             format.cfFormat = (short) id;
             format.ptd = null;
@@ -380,6 +486,12 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         private final ComInterface instance = new ComInterface();
         private long position;
 
+        /**
+         * 构造VirtualStream实例
+         *
+         * @param fileIndex 文件索引
+         * @param entry 条目
+         */
         VirtualStream(int fileIndex, Entry entry) {
             this.fileIndex = fileIndex;
             this.entry = entry;
@@ -389,14 +501,25 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             instance.write();
         }
 
+        /**
+         * 获取pointer
+         *
+         * @return 处理结果
+         */
         Pointer pointer() {
             return instance.getPointer();
         }
 
+        /**
+         * 执行invalidate处理
+         */
         void invalidate() {
             valid.set(false);
         }
 
+        /**
+         * 初始化V表
+         */
         private void initializeVTable() {
             vtable.queryInterface = this::queryInterface;
             vtable.addRef = this::addRef;
@@ -414,6 +537,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             vtable.cloneStream = this::cloneStream;
         }
 
+        /**
+         * 查询Interface
+         *
+         * @param self 参数
+         * @param iidPointer iidPointer
+         * @param result 结果
+         * @return 处理结果
+         */
         private HRESULT queryInterface(Pointer self, Pointer iidPointer, PointerByReference result) {
             if (result == null) {
                 return hr(E_INVALIDARG);
@@ -428,10 +559,22 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(E_NOINTERFACE);
         }
 
+        /**
+         * 添加Ref
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         private int addRef(Pointer self) {
             return references.incrementAndGet();
         }
 
+        /**
+         * 释放
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         private int release(Pointer self) {
             int remaining = references.updateAndGet(value -> Math.max(0, value - 1));
             if (remaining == 0) {
@@ -441,6 +584,15 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return remaining;
         }
 
+        /**
+         * 读取
+         *
+         * @param self 参数
+         * @param buffer 缓冲区
+         * @param count 数量
+         * @param bytesRead 字节数组读取
+         * @return 处理结果
+         */
         private synchronized HRESULT read(Pointer self, Pointer buffer, int count, Pointer bytesRead) {
             if (bytesRead != null) {
                 bytesRead.setInt(0, 0);
@@ -472,6 +624,15 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             }
         }
 
+        /**
+         * 获取seek
+         *
+         * @param self 参数
+         * @param move 移动
+         * @param origin 原始值
+         * @param newPosition new位置
+         * @return 处理结果
+         */
         private synchronized HRESULT seek(Pointer self, long move, int origin, Pointer newPosition) {
             long base = switch (origin) {
                 case 0 -> 0;
@@ -498,6 +659,16 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(S_OK);
         }
 
+        /**
+         * 复制To
+         *
+         * @param self 参数
+         * @param target 目标
+         * @param count 数量
+         * @param bytesRead 字节数组读取
+         * @param bytesWritten 字节数组Written
+         * @return 处理结果
+         */
         private synchronized HRESULT copyTo(Pointer self, Pointer target, long count,
                                             Pointer bytesRead, Pointer bytesWritten) {
             if (target == null || count < 0 || !valid.get() || closeRequested.get()) {
@@ -547,6 +718,14 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             }
         }
 
+        /**
+         * 获取stat
+         *
+         * @param self 参数
+         * @param statPointer statPointer
+         * @param flags 参数
+         * @return 处理结果
+         */
         private HRESULT stat(Pointer self, Pointer statPointer, int flags) {
             if (statPointer == null) {
                 return hr(E_INVALIDARG);
@@ -560,6 +739,13 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
             return hr(S_OK);
         }
 
+        /**
+         * 获取clone流
+         *
+         * @param self 参数
+         * @param clonePointer clonePointer
+         * @return 处理结果
+         */
         private synchronized HRESULT cloneStream(Pointer self, PointerByReference clonePointer) {
             if (clonePointer == null) {
                 return hr(E_INVALIDARG);
@@ -572,6 +758,12 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         }
     }
 
+    /**
+     * 构建文件组Descriptor
+     *
+     * @param entries 参数
+     * @return 结果集合
+     */
     static byte[] buildFileGroupDescriptor(List<Entry> entries) {
         byte[] result = new byte[4 + entries.size() * FILE_DESCRIPTOR_W_SIZE];
         putInt(result, 0, entries.size());
@@ -593,6 +785,13 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         return result;
     }
 
+    /**
+     * 分配Global
+     *
+     * @param data 数据
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Pointer allocateGlobal(byte[] data) throws IOException {
         Pointer handle = NativeApis.KERNEL32.GlobalAlloc(
                 GMEM_MOVEABLE | GMEM_ZEROINIT, new SIZE_T(data.length));
@@ -609,6 +808,13 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         return handle;
     }
 
+    /**
+     * 放入Int
+     *
+     * @param target 目标
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void putInt(byte[] target, int offset, int value) {
         target[offset] = (byte) value;
         target[offset + 1] = (byte) (value >>> 8);
@@ -616,19 +822,44 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         target[offset + 3] = (byte) (value >>> 24);
     }
 
+    /**
+     * 放入Short
+     *
+     * @param target 目标
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void putShort(byte[] target, int offset, int value) {
         target[offset] = (byte) value;
         target[offset + 1] = (byte) (value >>> 8);
     }
 
+    /**
+     * 获取hr
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static HRESULT hr(int value) {
         return new HRESULT(value);
     }
 
+    /**
+     * 判断是否succeeded
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean succeeded(HRESULT value) {
         return value != null && value.intValue() >= 0;
     }
 
+    /**
+     * 判断是否failed
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean failed(HRESULT value) {
         return !succeeded(value);
     }
@@ -646,9 +877,17 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         public int lindex;
         public int tymed;
 
+        /**
+         * 构造FormatEtc实例
+         */
         public FormatEtc() {
         }
 
+        /**
+         * 构造FormatEtc实例
+         *
+         * @param pointer 参数
+         */
         public FormatEtc(Pointer pointer) {
             super(pointer);
             read();
@@ -661,6 +900,11 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         public Pointer unionValue;
         public Pointer pUnkForRelease;
 
+        /**
+         * 构造StgMedium实例
+         *
+         * @param pointer 参数
+         */
         public StgMedium(Pointer pointer) {
             super(pointer);
             read();
@@ -682,52 +926,141 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
         public int grfStateBits;
         public int reserved;
 
+        /**
+         * 构造StatStg实例
+         *
+         * @param pointer 参数
+         */
         public StatStg(Pointer pointer) {
             super(pointer);
         }
     }
 
     interface QueryInterfaceCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param iid 参数
+         * @param result 结果
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer iid, PointerByReference result);
     }
 
     interface AddRefCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         int invoke(Pointer self);
     }
 
     interface ReleaseCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         int invoke(Pointer self);
     }
 
     interface GetDataCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param format 格式
+         * @param medium 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer format, Pointer medium);
     }
 
     interface QueryGetDataCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param format 格式
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer format);
     }
 
     interface CanonicalFormatCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param input 输入
+         * @param output 输出
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer input, Pointer output);
     }
 
     interface SetDataCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param format 格式
+         * @param medium 参数
+         * @param release 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer format, Pointer medium, int release);
     }
 
     interface EnumFormatCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param direction 参数
+         * @param enumerator 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, int direction, PointerByReference enumerator);
     }
 
     interface DAdviseCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param format 格式
+         * @param flags 参数
+         * @param sink 参数
+         * @param connection 连接
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer format, int flags, Pointer sink, Pointer connection);
     }
 
     interface DUnadviseCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param connection 连接
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, int connection);
     }
 
     interface EnumDAdviseCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param enumerator 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, PointerByReference enumerator);
     }
 
@@ -750,42 +1083,123 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
     }
 
     interface ReadCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param buffer 缓冲区
+         * @param count 数量
+         * @param bytesRead 字节数组读取
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer buffer, int count, Pointer bytesRead);
     }
 
     interface WriteCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param buffer 缓冲区
+         * @param count 数量
+         * @param bytesWritten 字节数组Written
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer buffer, int count, Pointer bytesWritten);
     }
 
     interface SeekCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param move 移动
+         * @param origin 原始值
+         * @param newPosition new位置
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, long move, int origin, Pointer newPosition);
     }
 
     interface SetSizeCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param size 大小
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, long size);
     }
 
     interface CopyToCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param target 目标
+         * @param count 数量
+         * @param bytesRead 字节数组读取
+         * @param bytesWritten 字节数组Written
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer target, long count, Pointer bytesRead, Pointer bytesWritten);
     }
 
     interface CommitCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param flags 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, int flags);
     }
 
     interface RevertCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self);
     }
 
     interface RegionCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param offset 偏移量
+         * @param count 数量
+         * @param type 类型
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, long offset, long count, int type);
     }
 
     interface StatCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param stat 参数
+         * @param flags 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, Pointer stat, int flags);
     }
 
     interface CloneCallback extends StdCallLibrary.StdCallCallback {
+        /**
+         * 获取invoke
+         *
+         * @param self 参数
+         * @param clone 参数
+         * @return 处理结果
+         */
         HRESULT invoke(Pointer self, PointerByReference clone);
     }
 
@@ -810,24 +1224,74 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
     }
 
     private interface Ole32Extra extends StdCallLibrary {
+        /**
+         * 获取OleSetClipboard
+         *
+         * @param dataObject 数据对象
+         * @return 处理结果
+         */
         HRESULT OleSetClipboard(Pointer dataObject);
 
+        /**
+         * 获取OleIs当前Clipboard
+         *
+         * @param dataObject 数据对象
+         * @return 处理结果
+         */
         HRESULT OleIsCurrentClipboard(Pointer dataObject);
     }
 
     private interface Kernel32Extra extends StdCallLibrary {
+        /**
+         * 获取GlobalAlloc
+         *
+         * @param flags 参数
+         * @param bytes 字节数组
+         * @return 处理结果
+         */
         Pointer GlobalAlloc(int flags, SIZE_T bytes);
 
+        /**
+         * 获取Global锁
+         *
+         * @param handle 参数
+         * @return 处理结果
+         */
         Pointer GlobalLock(Pointer handle);
 
+        /**
+         * 判断是否GlobalUnlock
+         *
+         * @param handle 参数
+         * @return 是否满足条件
+         */
         boolean GlobalUnlock(Pointer handle);
 
+        /**
+         * 获取GlobalFree
+         *
+         * @param handle 参数
+         * @return 处理结果
+         */
         Pointer GlobalFree(Pointer handle);
 
+        /**
+         * 获取当前线程标识
+         *
+         * @return 获取到的当前线程标识
+         */
         int GetCurrentThreadId();
     }
 
     private interface Shell32Extra extends StdCallLibrary {
+        /**
+         * 获取SH创建StdEnumFmtEtc
+         *
+         * @param count 数量
+         * @param formats 参数
+         * @param enumerator 参数
+         * @return 处理结果
+         */
         HRESULT SHCreateStdEnumFmtEtc(int count, Pointer formats, PointerByReference enumerator);
     }
 
@@ -841,6 +1305,9 @@ final class WindowsVirtualFileClipboard implements AutoCloseable {
                 "Shell32", Shell32Extra.class, W32APIOptions.DEFAULT_OPTIONS);
         static final User32 USER32 = User32.INSTANCE;
 
+        /**
+         * 构造NativeApis实例
+         */
         private NativeApis() {
         }
     }

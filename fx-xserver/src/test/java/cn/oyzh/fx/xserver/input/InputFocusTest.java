@@ -20,12 +20,30 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class InputFocusTest {
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         return new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
                 screen.rootVisual(), x, y, w, h, 0);
     }
 
+    /**
+     * 获取服务端TwoWindows
+     *
+     * @param extra 参数
+     * @return 处理结果
+     */
     private static XServer serverWithTwoWindows(String... extra) {
         String[] all = {"--display", "93", "--backend", "headless"};
         String[] merged = new String[all.length + extra.length];
@@ -41,6 +59,9 @@ public class InputFocusTest {
         return server;
     }
 
+    /**
+     * 将focusReverts转换为父级WhenFocused窗口IsDestroyed
+     */
     @Test
     void focusRevertsToTheParentWhenTheFocusedWindowIsDestroyed() {
         XServer server = serverWithTwoWindows();
@@ -53,6 +74,9 @@ public class InputFocusTest {
         assertEquals(outer, server.input().inputFocus(), "the focus went to the parent, as asked");
     }
 
+    /**
+     * 将focusGoes转换为根When窗口ItWasOnIsDestroyed
+     */
     @Test
     void focusGoesToTheRootWhenTheWindowItWasOnIsDestroyed() {
         XServer server = serverWithTwoWindows();
@@ -64,6 +88,9 @@ public class InputFocusTest {
         assertEquals(server.rootWindow(), server.input().inputFocus());
     }
 
+    /**
+     * 将根FocusSendsKeys转换为窗口UnderPointer
+     */
     @Test
     void aRootFocusSendsKeysToTheWindowUnderThePointer() {
         XServer server = serverWithTwoWindows();
@@ -154,6 +181,9 @@ public class InputFocusTest {
                 "and gave it the revert a window manager gives");
     }
 
+    /**
+     * 执行noFocusOnClickIsComparisonSwitch处理
+     */
     @Test
     void noFocusOnClickIsTheComparisonSwitch() {
         XServer server = serverWithTwoWindows("--no-focus-on-click");
@@ -194,6 +224,9 @@ public class InputFocusTest {
                 "the focus stays on the window the popup belongs to");
     }
 
+    /**
+     * 执行FocusNoneSendsKeysNowhere处理
+     */
     @Test
     void aFocusOfNoneSendsKeysNowhere() {
         XServer server = serverWithTwoWindows();

@@ -62,6 +62,11 @@ public final class DrawHandlers {
 
     private final XServer server;
 
+    /**
+     * 构造DrawHandlers实例
+     *
+     * @param server 服务端
+     */
     public DrawHandlers(XServer server) {
         this.server = server;
     }
@@ -70,6 +75,12 @@ public final class DrawHandlers {
     // Area operations
     // ------------------------------------------------------------------
 
+    /**
+     * 清空区域
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void clearArea(ClientConnection client, ClearArea r) {
         XWindow window = window(client, r.getWindow());
         if (!window.isViewable()) {
@@ -110,6 +121,12 @@ public final class DrawHandlers {
         server.markScreenDirty();
     }
 
+    /**
+     * 复制区域
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void copyArea(ClientConnection client, CopyArea r) {
         XResource source = server.resources().requireDrawable(client, r.getSrcDrawable());
         XResource destination = server.resources().requireDrawable(client, r.getDstDrawable());
@@ -126,6 +143,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, destination, target, r.getSrcDrawable());
     }
 
+    /**
+     * 复制Plane
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void copyPlane(ClientConnection client, CopyPlane r) {
         XResource source = server.resources().requireDrawable(client, r.getSrcDrawable());
         XResource destination = server.resources().requireDrawable(client, r.getDstDrawable());
@@ -143,6 +166,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, destination, target, r.getSrcDrawable());
     }
 
+    /**
+     * 放入图片
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void putImage(ClientConnection client, PutImage r) {
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         XGC gc = gc(client, r.getGc());
@@ -200,6 +229,12 @@ public final class DrawHandlers {
      * The distinct byte values of a small just-written image, low byte first, as a diagnostic: an
      * image whose values are all the same tells a reader nothing, and one whose values are only ever
      * 0x55, 0xaa and 0xff says the coverage arrived pre-quantised instead of smooth.
+     *
+     * @param store 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     private static String values(PixelStore store, int x, int y, int width, int height) {
         if (width * height > 64) {
@@ -214,6 +249,12 @@ public final class DrawHandlers {
         return String.join(",", seen);
     }
 
+    /**
+     * 获取图片
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getImage(ClientConnection client, GetImage r) {
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         // Pixels are the thing an untrusted connection may not read out of somebody else's drawable
@@ -252,6 +293,12 @@ public final class DrawHandlers {
     // Primitives
     // ------------------------------------------------------------------
 
+    /**
+     * 执行poly点处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyPoint(ClientConnection client, PolyPoint r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -261,6 +308,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行poly行处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyLine(ClientConnection client, PolyLine r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -270,6 +323,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行poly片段处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polySegment(ClientConnection client, PolySegment r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -286,6 +345,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行polyRectangle处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyRectangle(ClientConnection client, PolyRectangle r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -298,6 +363,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行polyArc处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyArc(ClientConnection client, PolyArc r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -310,6 +381,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行polyFillRectangle处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyFillRectangle(ClientConnection client, PolyFillRectangle r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -322,6 +399,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行polyFillArc处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyFillArc(ClientConnection client, PolyFillArc r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -334,6 +417,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行fillPoly处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void fillPoly(ClientConnection client, FillPoly r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -348,6 +437,12 @@ public final class DrawHandlers {
     // Text
     // ------------------------------------------------------------------
 
+    /**
+     * 执行polyText8处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyText8(ClientConnection client, PolyText8 r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -390,6 +485,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行polyText16处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void polyText16(ClientConnection client, PolyText16 r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -436,6 +537,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行图片Text8处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void imageText8(ClientConnection client, ImageText8 r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -450,6 +557,12 @@ public final class DrawHandlers {
         afterDrawing(client, gc, drawable, target, 0);
     }
 
+    /**
+     * 执行图片Text16处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void imageText16(ClientConnection client, ImageText16 r) {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
@@ -473,18 +586,44 @@ public final class DrawHandlers {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取窗口
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow window(ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
 
+    /**
+     * 获取hex
+     *
+     * @param argb 参数
+     * @return 结果字符串
+     */
     private static String hex(int argb) {
         return "0x" + Integer.toHexString(argb);
     }
 
+    /**
+     * 获取gc
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XGC gc(ClientConnection client, int id) {
         return (XGC) server.resources().require(client, id, XResource.CLASS_GC, false);
     }
 
+    /**
+     * 获取默认值字体
+     *
+     * @param client 客户端
+     * @return 处理结果
+     */
     private XFont defaultFont(ClientConnection client) {
         XResource font = server.resources().get(server.defaultFontId());
         if (font instanceof XFont xFont) {
@@ -493,6 +632,12 @@ public final class DrawHandlers {
         throw ProtocolException.badFont(0);
     }
 
+    /**
+     * 获取store
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private PixelStore storeOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             // A window with pixels of its own is read from them: what the client drew is what it
@@ -502,6 +647,12 @@ public final class DrawHandlers {
         return (XPixmap) drawable;
     }
 
+    /**
+     * 获取visual
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private VisualInfo visualOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             return window.visual();
@@ -509,16 +660,34 @@ public final class DrawHandlers {
         return ((XPixmap) drawable).visual();
     }
 
+    /**
+     * 获取宽度
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static int widthOf(XResource drawable) {
         return drawable instanceof XWindow window ? window.width()
                 : ((XPixmap) drawable).width();
     }
 
+    /**
+     * 获取高度
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static int heightOf(XResource drawable) {
         return drawable instanceof XWindow window ? window.height()
                 : ((XPixmap) drawable).height();
     }
 
+    /**
+     * 获取depth
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private int depthOf(XResource drawable) {
         if (drawable instanceof XWindow window) {
             return window.depth();
@@ -542,15 +711,31 @@ public final class DrawHandlers {
      * until a real application was run.
      */
     private record Target(PixelStore store, Rasterizer rasterizer, int originX, int originY) {
+        /**
+         * 获取x
+         *
+         * @param local 参数
+         * @return 处理结果
+         */
         int x(int local) {
             return local + originX;
         }
 
+        /**
+         * 获取y
+         *
+         * @param local 参数
+         * @return 处理结果
+         */
         int y(int local) {
             return local + originY;
         }
 
-        /** Translates a flat x,y,x,y... point array in place. */
+        /**
+         * Translates a flat x,y,x,y... point array in place.
+         *
+         * @param local 参数
+         */
         int[] points(int[] local) {
             for (int i = 0; i < local.length; i += 2) {
                 local[i] += originX;
@@ -574,6 +759,9 @@ public final class DrawHandlers {
      * <p>Not {@link #clipRegion}, which subtracts what is stacked above the window: a window whose
      * pixels are kept draws whether or not it shows, because the store is what will be composited
      * when it is uncovered again.
+     *
+     * @param window 窗口
+     * @param gc 参数
      */
     private static List<Rectangle> ownPixelRegion(XWindow window, XGC gc) {
         List<Rectangle> region = window.ownRegion();
@@ -588,6 +776,13 @@ public final class DrawHandlers {
         return region;
     }
 
+    /**
+     * 获取clipRegion
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @return 结果集合
+     */
     private List<Rectangle> clipRegion(XWindow window, XGC gc) {
         List<Rectangle> region = window.visibleRegion();
         if (gc.isClipByRectangles()) {
@@ -603,6 +798,13 @@ public final class DrawHandlers {
         return region;
     }
 
+    /**
+     * 获取目标
+     *
+     * @param drawable 参数
+     * @param gc 参数
+     * @return 处理结果
+     */
     private Target target(XResource drawable, XGC gc) {
         if (drawable instanceof XWindow window) {
             if (window.keepsOwnPixels()) {
@@ -632,6 +834,8 @@ public final class DrawHandlers {
      *
      * <p>A window with pixels of its own has its origin at 0, because those pixels *are* its
      * coordinates - there is no other surface underneath them to be offset from (B5).
+     *
+     * @param drawable 参数
      */
     private static int originXOf(XResource drawable) {
         if (drawable instanceof XWindow window && window.keepsOwnPixels()) {
@@ -640,6 +844,12 @@ public final class DrawHandlers {
         return drawable instanceof XWindow window ? window.absoluteX() : 0;
     }
 
+    /**
+     * 获取原始值Y
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static int originYOf(XResource drawable) {
         if (drawable instanceof XWindow window && window.keepsOwnPixels()) {
             return 0;
@@ -654,6 +864,12 @@ public final class DrawHandlers {
      * <p>The server always has the source pixels available, so a copy either succeeds completely or
      * is clipped away; a {@code NoExpose} tells the client there is nothing else coming, which is
      * what clients that set {@code graphics-exposures} on their GC are waiting to hear.
+     *
+     * @param client 客户端
+     * @param gc 参数
+     * @param drawable 参数
+     * @param target 目标
+     * @param sourceDrawable 来源Drawable
      */
     private void afterDrawing(ClientConnection client, XGC gc, XResource drawable, Target target,
                               int sourceDrawable) {
@@ -703,7 +919,12 @@ public final class DrawHandlers {
         }
     }
 
-    /** Flattens the point list, resolving relative coordinates when the mode asks for it. */
+    /**
+     * Flattens the point list, resolving relative coordinates when the mode asks for it.
+     *
+     * @param points 参数
+     * @param mode 模式
+     */
     private int[] flattenPoints(List<com.github.moaxcp.x11.protocol.xproto.Point> points, int mode) {
         int[] result = new int[points.size() * 2];
         int lastX = 0;
@@ -723,6 +944,14 @@ public final class DrawHandlers {
         return result;
     }
 
+    /**
+     * 读取Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param bigEndian bigEndian
+     * @return 处理结果
+     */
     private static int readCard32(byte[] bytes, int offset, boolean bigEndian) {
         if (bigEndian) {
             return ((bytes[offset] & 0xFF) << 24) | ((bytes[offset + 1] & 0xFF) << 16)

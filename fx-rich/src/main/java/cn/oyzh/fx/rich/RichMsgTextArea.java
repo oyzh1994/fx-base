@@ -30,10 +30,20 @@ public class RichMsgTextArea extends Editor {
      */
     private int lineMaxLength = 5 * 1024;
 
+    /**
+     * 设置行最大值长度
+     *
+     * @param lineMaxLength 行最大值长度
+     */
     public void setLineMaxLength(int lineMaxLength) {
         this.lineMaxLength = lineMaxLength;
     }
 
+    /**
+     * 获取行最大值长度
+     *
+     * @return 获取到的行最大值长度
+     */
     public int getLineMaxLength() {
         return lineMaxLength;
     }

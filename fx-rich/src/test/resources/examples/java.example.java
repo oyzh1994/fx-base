@@ -18,6 +18,11 @@ public final class Example {
   record Person(String name, int age) {
   }
 
+  /**
+   * 程序入口
+   *
+   * @param args 参数
+   */
   public static void main(final String[] args) {
     // Variables and basic data types
     int x = 5;

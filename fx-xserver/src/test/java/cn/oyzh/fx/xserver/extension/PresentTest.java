@@ -49,6 +49,11 @@ class PresentTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -56,6 +61,9 @@ class PresentTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -102,7 +110,9 @@ class PresentTest {
         }
     }
 
-    /** The version answers the client's own, measured: 1.0 to a client asking for 1.0. */
+    /**
+     * The version answers the client's own, measured: 1.0 to a client asking for 1.0.
+     */
     @Test
     void theVersionIsTheClientsOwn() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -121,6 +131,14 @@ class PresentTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 查询输入
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     private static void selectInput(RawXClient client, int opcode, int window) throws IOException {
         byte[] request = new byte[16];
         request[0] = (byte) opcode;
@@ -136,6 +154,12 @@ class PresentTest {
      * {@code PresentPixmap} with the whole pixmap valid, the whole window to update, and no extra
      * notifications. The offsets are the ones the reference accepted and the ones the probe's
      * generated writer produces - `valid` and `update` are region ids, not flags.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @param pixmap 参数
+     * @param serial 参数
      */
     private static void present(RawXClient client, int opcode, int window, int pixmap, int serial)
             throws IOException {
@@ -163,6 +187,13 @@ class PresentTest {
         client.sendRequest(request);
     }
 
+    /**
+     * 获取opcode
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int opcode(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("Present");
         assertTrue(info[0] != 0, "the extension has to be advertised");

@@ -44,6 +44,11 @@ public enum TtyTerminalEngine {
 
     private final String id;
 
+    /**
+     * 构造TtyTerminalEngine实例
+     *
+     * @param id 标识
+     */
     TtyTerminalEngine(String id) {
         this.id = id;
     }
@@ -95,6 +100,11 @@ public enum TtyTerminalEngine {
         }
     }
 
+    /**
+     * 解析默认值
+     *
+     * @return 处理结果
+     */
     private static TtyTerminalEngine resolveDefault() {
         String value = System.getProperty(PROPERTY);
         if (value != null) {

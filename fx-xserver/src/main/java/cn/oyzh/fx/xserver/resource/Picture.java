@@ -163,6 +163,19 @@ public final class Picture extends XResource {
     private int windowDrawnX1;
     private int windowDrawnY1;
 
+    /**
+     * 构造Picture实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param drawable 参数
+     * @param format 格式
+     * @param screen 参数
+     * @param store 参数
+     * @param originX 原始值X
+     * @param originY 原始值Y
+     * @param window 窗口
+     */
     public Picture(int id, ClientConnection owner, XResource drawable, PictFormat format,
                    Screen screen, PixelStore store, int originX, int originY, XWindow window) {
         super(id, RESOURCE_CLASS, owner);
@@ -179,28 +192,52 @@ public final class Picture extends XResource {
     // Shape of the picture
     // ------------------------------------------------------------------
 
+    /**
+     * 获取drawable
+     *
+     * @return 处理结果
+     */
     public XResource drawable() {
         return drawable;
     }
 
-    /** The drawable's origin inside the pixel store, in screen coordinates for a window. */
+    /**
+     * The drawable's origin inside the pixel store, in screen coordinates for a window.
+     */
     public int originX() {
         return drawableX;
     }
 
+    /**
+     * 获取原始值Y
+     *
+     * @return 处理结果
+     */
     public int originY() {
         return drawableY;
     }
 
+    /**
+     * 格式化
+     *
+     * @return 处理结果
+     */
     public PictFormat format() {
         return format;
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
-    /** The window this picture draws on, or null for a pixmap backed picture. */
+    /**
+     * The window this picture draws on, or null for a pixmap backed picture.
+     */
     public XWindow window() {
         return window;
     }
@@ -213,6 +250,11 @@ public final class Picture extends XResource {
         return drawable instanceof XWindow window ? window.width() : ((XPixmap) drawable).width();
     }
 
+    /**
+     * 获取高度
+     *
+     * @return 处理结果
+     */
     public int height() {
         return drawable instanceof XWindow window ? window.height() : ((XPixmap) drawable).height();
     }
@@ -221,142 +263,301 @@ public final class Picture extends XResource {
     // Attributes
     // ------------------------------------------------------------------
 
+    /**
+     * 获取repeat
+     *
+     * @return 处理结果
+     */
     public int repeat() {
         return repeat;
     }
 
+    /**
+     * 设置Repeat
+     *
+     * @param repeat 参数
+     */
     public void setRepeat(int repeat) {
         this.repeat = repeat;
     }
 
+    /**
+     * 获取alpha映射
+     *
+     * @return 处理结果
+     */
     public Picture alphaMap() {
         return alphaMap;
     }
 
+    /**
+     * 设置Alpha映射
+     *
+     * @param alphaMap alpha映射
+     */
     public void setAlphaMap(Picture alphaMap) {
         this.alphaMap = alphaMap;
     }
 
+    /**
+     * 获取alphaX原始值
+     *
+     * @return 处理结果
+     */
     public int alphaXOrigin() {
         return alphaXOrigin;
     }
 
+    /**
+     * 获取alphaY原始值
+     *
+     * @return 处理结果
+     */
     public int alphaYOrigin() {
         return alphaYOrigin;
     }
 
+    /**
+     * 设置Alpha原始值
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void setAlphaOrigin(int x, int y) {
         this.alphaXOrigin = x;
         this.alphaYOrigin = y;
     }
 
+    /**
+     * 获取clipX原始值
+     *
+     * @return 处理结果
+     */
     public int clipXOrigin() {
         return clipXOrigin;
     }
 
+    /**
+     * 获取clipY原始值
+     *
+     * @return 处理结果
+     */
     public int clipYOrigin() {
         return clipYOrigin;
     }
 
+    /**
+     * 设置Clip原始值
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void setClipOrigin(int x, int y) {
         this.clipXOrigin = x;
         this.clipYOrigin = y;
     }
 
+    /**
+     * 获取clipMask
+     *
+     * @return 处理结果
+     */
     public XPixmap clipMask() {
         return clipMask;
     }
 
+    /**
+     * 设置ClipMask
+     *
+     * @param clipMask clipMask
+     */
     public void setClipMask(XPixmap clipMask) {
         this.clipMask = clipMask;
         this.clipRectangles = null;
         this.clipByRectangles = false;
     }
 
-    /** The clip rectangle list, or null when the clip mask is a pixmap or unset. */
+    /**
+     * The clip rectangle list, or null when the clip mask is a pixmap or unset.
+     */
     public List<Rectangle> clipRectangles() {
         return clipRectangles;
     }
 
+    /**
+     * 设置ClipRectangles
+     *
+     * @param rectangles 参数
+     */
     public void setClipRectangles(List<Rectangle> rectangles) {
         this.clipRectangles = List.copyOf(rectangles);
         this.clipByRectangles = true;
         this.clipMask = null;
     }
 
+    /**
+     * 获取subwindow模式
+     *
+     * @return 处理结果
+     */
     public int subwindowMode() {
         return subwindowMode;
     }
 
+    /**
+     * 设置Subwindow模式
+     *
+     * @param subwindowMode subwindow模式
+     */
     public void setSubwindowMode(int subwindowMode) {
         this.subwindowMode = subwindowMode;
     }
 
+    /**
+     * 获取polyEdge
+     *
+     * @return 处理结果
+     */
     public int polyEdge() {
         return polyEdge;
     }
 
+    /**
+     * 设置PolyEdge
+     *
+     * @param polyEdge polyEdge
+     */
     public void setPolyEdge(int polyEdge) {
         this.polyEdge = polyEdge;
     }
 
+    /**
+     * 获取poly模式
+     *
+     * @return 处理结果
+     */
     public int polyMode() {
         return polyMode;
     }
 
+    /**
+     * 设置Poly模式
+     *
+     * @param polyMode poly模式
+     */
     public void setPolyMode(int polyMode) {
         this.polyMode = polyMode;
     }
 
+    /**
+     * 判断是否componentAlpha
+     *
+     * @return 是否满足条件
+     */
     public boolean componentAlpha() {
         return componentAlpha;
     }
 
+    /**
+     * 设置ComponentAlpha
+     *
+     * @param componentAlpha componentAlpha
+     */
     public void setComponentAlpha(boolean componentAlpha) {
         this.componentAlpha = componentAlpha;
     }
 
+    /**
+     * 转换
+     *
+     * @return 处理结果
+     */
     public Transform transform() {
         return transform;
     }
 
+    /**
+     * 设置Transform
+     *
+     * @param transform 参数
+     */
     public void setTransform(Transform transform) {
         this.transform = transform;
     }
 
+    /**
+     * 过滤
+     *
+     * @return 结果字符串
+     */
     public String filter() {
         return filter;
     }
 
+    /**
+     * 过滤值列表
+     *
+     * @return 结果集合
+     */
     public int[] filterValues() {
         return filterValues;
     }
 
+    /**
+     * 设置Filter
+     *
+     * @param filter 参数
+     * @param values 值列表
+     */
     public void setFilter(String filter, int[] values) {
         this.filter = filter;
         this.filterValues = values;
     }
 
-    /** Makes this picture a constant source, as {@code CreateSolidFill} does. */
+    /**
+     * Makes this picture a constant source, as {@code CreateSolidFill} does.
+     *
+     * @param argb 参数
+     */
     public void setSolid(int argb) {
         this.solidArgb = argb;
         this.solid = true;
         this.gradient = null;
     }
 
+    /**
+     * 判断是否为Solid
+     *
+     * @return 是否满足条件
+     */
     public boolean isSolid() {
         return solid;
     }
 
+    /**
+     * 获取solidArgb
+     *
+     * @return 处理结果
+     */
     public int solidArgb() {
         return solidArgb;
     }
 
+    /**
+     * 设置Gradient
+     *
+     * @param gradient 参数
+     */
     public void setGradient(Gradient gradient) {
         this.gradient = gradient;
         this.solid = false;
     }
 
+    /**
+     * 获取gradient
+     *
+     * @return 处理结果
+     */
     public Gradient gradient() {
         return gradient;
     }
@@ -369,6 +570,9 @@ public final class Picture extends XResource {
      * Non-premultiplied ARGB at a picture coordinate, honouring the clip mask, repeat mode and, for
      * a window, the part of it that is actually on screen. A point the picture has no pixel for
      * reads as transparent, which is what {@code Repeat.None} asks for.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     public int pixelAt(int x, int y) {
         if (solid) {
@@ -387,6 +591,9 @@ public final class Picture extends XResource {
      * Samples the picture at a fractional coordinate using its filter. Only nearest and bilinear
      * are distinguished; every other name - including the {@code fast}/{@code good}/{@code best}
      * aliases - is resolved by {@code RenderExtension} before it reaches here.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     public int sample(double x, double y) {
         if (!"bilinear".equals(filter)) {
@@ -405,7 +612,13 @@ public final class Picture extends XResource {
         return mix(mix(c00, c10, ax), mix(c01, c11, ax), ay);
     }
 
-    /** Linear blend of two non-premultiplied ARGB values. */
+    /**
+     * Linear blend of two non-premultiplied ARGB values.
+     *
+     * @param a 
+     * @param b 参数
+     * @param t 参数
+     */
     private static int mix(int a, int b, double t) {
         if (t <= 0) {
             return a;
@@ -420,6 +633,14 @@ public final class Picture extends XResource {
         return (alpha << 24) | (red << 16) | (green << 8) | blue;
     }
 
+    /**
+     * 获取lerp
+     *
+     * @param a 
+     * @param b 参数
+     * @param t 参数
+     * @return 处理结果
+     */
     private static int lerp(int a, int b, double t) {
         return (int) Math.round(a + (b - a) * t);
     }
@@ -428,6 +649,9 @@ public final class Picture extends XResource {
      * The stored pixel at a picture coordinate, tiled or clamped out of range according to the
      * repeat mode. The window rectangle and its clip are treated as the drawable's edge, so a
      * window behaves like a pixmap of its own size rather than like a hole into the screen.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     private int rawPixel(int x, int y) {
         if (hasContent(x, y)) {
@@ -451,6 +675,13 @@ public final class Picture extends XResource {
         };
     }
 
+    /**
+     * 获取repeated
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private int repeated(int x, int y) {
         return hasContent(x, y) ? stored(x, y) : 0;
     }
@@ -480,6 +711,8 @@ public final class Picture extends XResource {
      * the screen was black with the compositor running happily. The same fault made `--opacity-rule`
      * a no-op, and it is the shape of bug that costs a session: a rejected request would have said
      * so, and this one is accepted and writes the wrong byte.
+     *
+     * @param argb 参数
      */
     private int storedForm(int argb) {
         if (window != null) {
@@ -488,6 +721,13 @@ public final class Picture extends XResource {
         return drawableDepth() == 8 ? format.fromArgb(argb) : argb;
     }
 
+    /**
+     * 获取stored
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private int stored(int x, int y) {
         int pixel = store.pixel(drawableX + x, drawableY + y);
         if (format.isAlphaOnly() || drawableDepth() == 8) {
@@ -500,7 +740,9 @@ public final class Picture extends XResource {
         return pixel;
     }
 
-    /** The depth of the drawable this picture is on, which says how its pixels are stored. */
+    /**
+     * The depth of the drawable this picture is on, which says how its pixels are stored.
+     */
     private int drawableDepth() {
         return drawable instanceof XWindow window ? window.depth() : ((XPixmap) drawable).depth();
     }
@@ -553,6 +795,9 @@ public final class Picture extends XResource {
      * that means inside its rectangle and not obscured: the contents of obscured pixels are
      * undefined, and reading them anyway would let a source picture sample a sibling's pixels - and
      * writing them would paint over the window on top.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     private boolean hasContent(int x, int y) {
         if (x < 0 || y < 0 || x >= width() || y >= height()) {
@@ -569,10 +814,24 @@ public final class Picture extends XResource {
         return ShapeState.containsPoint(windowClip, drawableX + x, drawableY + y);
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @param size 大小
+     * @return 处理结果
+     */
     private static int clamp(int value, int size) {
         return Math.max(0, Math.min(size - 1, value));
     }
 
+    /**
+     * 获取mirror
+     *
+     * @param value 值
+     * @param size 大小
+     * @return 处理结果
+     */
     private static int mirror(int value, int size) {
         if (size == 1) {
             return 0;
@@ -582,7 +841,12 @@ public final class Picture extends XResource {
         return folded < size ? folded : period - 1 - folded;
     }
 
-    /** Whether the picture's clip lets a pixel be read or written. */
+    /**
+     * Whether the picture's clip lets a pixel be read or written.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public boolean withinClip(int x, int y) {
         if (clipByRectangles) {
             for (Rectangle rectangle : clipRectangles) {
@@ -612,6 +876,9 @@ public final class Picture extends XResource {
      * <p>Not {@link #hasContent}: a window's own store is written whether or not the pixel shows -
      * that is what keeping its pixels means - so the answer here is the window's whole rectangle,
      * while a read is still stopped by whatever covers it.
+     *
+     * @param x 参数
+     * @param y 参数
      */
     public boolean isWritable(int x, int y) {
         if (x < 0 || y < 0 || x >= width() || y >= height()) {
@@ -651,11 +918,21 @@ public final class Picture extends XResource {
         private int[] intervals = new int[0];
         private int count;
 
+        /**
+         * 构造RowIndex实例
+         *
+         * @param region 参数
+         */
         RowIndex(List<Rectangle> region) {
             this.region = region;
         }
 
-        /** Whether the region covers {@code (x, y)}. */
+        /**
+         * Whether the region covers {@code (x, y)}.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         boolean contains(int x, int y) {
             if (region == null) {
                 return true;
@@ -682,7 +959,13 @@ public final class Picture extends XResource {
         }
     }
 
-    /** Writes a non-premultiplied ARGB pixel, ignoring the write when the clip forbids it. */
+    /**
+     * Writes a non-premultiplied ARGB pixel, ignoring the write when the clip forbids it.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param argb 参数
+     */
     public void writePixel(int x, int y, int argb) {
         if (!isWritable(x, y)) {
             return;
@@ -717,6 +1000,12 @@ public final class Picture extends XResource {
      * {@link #isWritable} tests point by point, so filling those rectangles is the same pixels; a
      * clip mask (which is not a rectangle list) and a picture with no store fall back to the pixel
      * loop.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @param argb 参数
      */
     public void fillArgb(int x, int y, int w, int h, int argb) {
         Rectangle box = new Rectangle(x, y, w, h).intersection(new Rectangle(0, 0, width(), height()));
@@ -836,16 +1125,28 @@ public final class Picture extends XResource {
 
         private static final int ONE = 1 << 16;
 
-        /** The identity transform, which {@code null} stands for elsewhere in the class. */
+        /**
+         * The identity transform, which {@code null} stands for elsewhere in the class.
+         */
         public static Transform identity() {
             return new Transform(ONE, 0, 0, 0, ONE, 0, 0, 0, ONE);
         }
 
+        /**
+         * 判断是否为Identity
+         *
+         * @return 是否满足条件
+         */
         public boolean isIdentity() {
             return m11 == ONE && m22 == ONE && m33 == ONE
                     && m12 == 0 && m13 == 0 && m21 == 0 && m23 == 0 && m31 == 0 && m32 == 0;
         }
 
+        /**
+         * 判断是否为Projective
+         *
+         * @return 是否满足条件
+         */
         public boolean isProjective() {
             return m31 != 0 || m32 != 0 || m33 != ONE;
         }
@@ -862,7 +1163,12 @@ public final class Picture extends XResource {
             return determinant != 0;
         }
 
-        /** Source x for a destination point. */
+        /**
+         * Source x for a destination point.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public double mapX(double x, double y) {
             double denominator = isProjective() ? (m31 * x + m32 * y + m33) / (double) ONE : 1.0;
             if (denominator == 0) {
@@ -871,7 +1177,12 @@ public final class Picture extends XResource {
             return ((m11 * x + m12 * y + m13) / (double) ONE) / denominator;
         }
 
-        /** Source y for a destination point. */
+        /**
+         * Source y for a destination point.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public double mapY(double x, double y) {
             double denominator = isProjective() ? (m31 * x + m32 * y + m33) / (double) ONE : 1.0;
             if (denominator == 0) {
@@ -906,6 +1217,20 @@ public final class Picture extends XResource {
         private final double[] stops;
         private final int[] colors;
 
+        /**
+         * 构造Gradient实例
+         *
+         * @param kind 参数
+         * @param x1 参数
+         * @param y1 参数
+         * @param x2 参数
+         * @param y2 参数
+         * @param radius1 参数
+         * @param radius2 参数
+         * @param angle 参数
+         * @param stops 参数
+         * @param colors 参数
+         */
         public Gradient(int kind, double x1, double y1, double x2, double y2, double radius1,
                         double radius2, double angle, double[] stops, int[] colors) {
             this.kind = kind;
@@ -920,11 +1245,21 @@ public final class Picture extends XResource {
             this.colors = colors;
         }
 
+        /**
+         * 获取kind
+         *
+         * @return 处理结果
+         */
         public int kind() {
             return kind;
         }
 
-        /** The non-premultiplied ARGB of the gradient at a picture coordinate. */
+        /**
+         * The non-premultiplied ARGB of the gradient at a picture coordinate.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         public int argbAt(double x, double y) {
             double t = switch (kind) {
                 case LINEAR -> linearT(x, y);
@@ -935,6 +1270,13 @@ public final class Picture extends XResource {
             return colorAt(t);
         }
 
+        /**
+         * 获取linearT
+         *
+         * @param x 参数
+         * @param y 参数
+         * @return 处理结果
+         */
         private double linearT(double x, double y) {
             double dx = x2 - x1;
             double dy = y2 - y1;
@@ -945,12 +1287,26 @@ public final class Picture extends XResource {
             return ((x - x1) * dx + (y - y1) * dy) / lengthSquared;
         }
 
+        /**
+         * 获取radialT
+         *
+         * @param x 参数
+         * @param y 参数
+         * @return 处理结果
+         */
         private double radialT(double x, double y) {
             double distance = Math.hypot(x - x2, y - y2);
             double span = radius2 - radius1;
             return span == 0 ? 0 : (distance - radius1) / span;
         }
 
+        /**
+         * 获取conicalT
+         *
+         * @param x 参数
+         * @param y 参数
+         * @return 处理结果
+         */
         private double conicalT(double x, double y) {
             double theta = Math.atan2(y - y1, x - x1) - angle;
             double turns = theta / (Math.PI * 2);
@@ -958,7 +1314,11 @@ public final class Picture extends XResource {
             return turns - Math.floor(turns);
         }
 
-        /** Interpolates the stop list, clamping to the end colours outside it. */
+        /**
+         * Interpolates the stop list, clamping to the end colours outside it.
+         *
+         * @param t 参数
+         */
         private int colorAt(double t) {
             if (colors.length == 0) {
                 return 0;

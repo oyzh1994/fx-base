@@ -17,17 +17,26 @@ import java.text.NumberFormat;
  */
 public class Test1 {
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1() {
         System.out.println(new DecimalFormat("#.##").format(20.123456789));
     }
 
+    /**
+     * 执行test2处理
+     */
     @Test
     public void test2() {
         System.out.println(NumberUtil.parseBigDecimal("11.11xxsdada撒旦撒啊实打实"));
     }
 
 
+    /**
+     * 执行test3处理
+     */
     @Test
     public void test3() {
         BigDecimal b1 = new BigDecimal(-1L);
@@ -36,6 +45,9 @@ public class Test1 {
         System.out.println(NumberUtil.isLess(b2, b1));
     }
 
+    /**
+     * 执行test4处理
+     */
     @Test
     public void test4() {
         BigDecimal b1 = new BigDecimal(-1L);
@@ -44,6 +56,9 @@ public class Test1 {
         System.out.println(NumberUtil.isLess(b2, b1));
     }
 
+    /**
+     * 执行test5处理
+     */
     @Test
     public void test5() {
         float d1 = -1.1f;
@@ -61,6 +76,9 @@ public class Test1 {
 
     }
 
+    /**
+     * 执行test6处理
+     */
     @Test
     public void test6() {
         Double d1 = 1d;
@@ -76,6 +94,9 @@ public class Test1 {
 
     }
 
+    /**
+     * 执行test7处理
+     */
     @Test
     public void test7() {
         double d1 = 1;
@@ -101,10 +122,19 @@ public class Test1 {
         System.out.printf("%s", -d6);
     }
 
+    /**
+     * 执行func处理
+     *
+     * @param d1 参数
+     * @param d2 参数
+     */
     protected void func(double d1, double d2) {
         System.out.println(d1 > d2);
     }
 
+    /**
+     * 执行test8处理
+     */
     @Test
     public void test8() {
         DecimalFormat df = new DecimalFormat("#.###");
@@ -112,6 +142,9 @@ public class Test1 {
         System.out.println(df.format(0.777999));
     }
 
+    /**
+     * 执行test9处理
+     */
     @Test
     public void test9() {
         byte[] val = {21, 101};
@@ -126,6 +159,9 @@ public class Test1 {
         System.out.println(builder);
     }
 
+    /**
+     * 执行test10处理
+     */
     @Test
     public void test10() {
         String bit = "0001010101100101";
@@ -138,6 +174,9 @@ public class Test1 {
         }
     }
 
+    /**
+     * 执行test12处理
+     */
     @Test
     public void test12() {
         TestEventListener listener = new TestEventListener();

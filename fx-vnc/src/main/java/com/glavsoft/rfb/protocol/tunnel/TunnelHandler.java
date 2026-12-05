@@ -30,7 +30,19 @@ import com.glavsoft.transport.Transport;
  * @author dime at glavsoft.com
  */
 public interface TunnelHandler {
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public int getId();
 
+    /**
+     * 创建Tunnel
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     Transport createTunnel(Transport transport) throws TransportException;
 }

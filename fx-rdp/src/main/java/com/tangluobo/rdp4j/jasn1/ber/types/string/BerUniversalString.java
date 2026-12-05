@@ -16,9 +16,17 @@ public class BerUniversalString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.UNIVERSAL_STRING_TAG);
 
+    /**
+     * 构造BerUniversalString实例
+     */
     public BerUniversalString() {
     }
 
+    /**
+     * 构造BerUniversalString实例
+     *
+     * @param value 值
+     */
     public BerUniversalString(byte[] value) {
         this.value = value;
     }

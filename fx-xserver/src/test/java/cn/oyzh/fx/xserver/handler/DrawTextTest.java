@@ -32,6 +32,11 @@ class DrawTextTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -39,6 +44,9 @@ class DrawTextTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -110,7 +118,9 @@ class DrawTextTest {
         }
     }
 
-    /** The same boundary for {@code ImageText16}, whose string is two bytes per character. */
+    /**
+     * The same boundary for {@code ImageText16}, whose string is two bytes per character.
+     */
     @Test
     void aLongWideStringIsAccepted() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -129,7 +139,13 @@ class DrawTextTest {
         }
     }
 
-    /** {@code ImageText16(window, gc, x, y, string)} with {@code count} characters of 'M'. */
+    /**
+     * {@code ImageText16(window, gc, x, y, string)} with {@code count} characters of 'M'.
+     *
+     * @param window 窗口
+     * @param gc 参数
+     * @param count 数量
+     */
     private static byte[] imageText16(int window, int gc, int count) {
         int units = (16 + count * 2 + 3) / 4;
         byte[] request = new byte[units * 4];

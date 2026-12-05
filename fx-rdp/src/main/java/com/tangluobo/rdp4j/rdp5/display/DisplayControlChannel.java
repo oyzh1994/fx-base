@@ -30,22 +30,47 @@ public class DisplayControlChannel extends VChannel {
 				| VChannels.CHANNEL_OPTION_SHOW_PROTOCOL;
 	}
 
+	/**
+	 * 获取最大值区域
+	 *
+	 * @return 获取到的最大值区域
+	 */
 	public long getMaxArea() {
 		return maxNumMonitors * maxMonitorAreaFactorA * maxMonitorAreaFactorB;
 	}
 
+	/**
+	 * 获取最大值Monitor区域因子
+	 *
+	 * @return 获取到的最大值Monitor区域因子
+	 */
 	public int getMaxMonitorAreaFactorA() {
 		return maxMonitorAreaFactorA;
 	}
 
+	/**
+	 * 获取最大值Monitor区域因子B
+	 *
+	 * @return 获取到的最大值Monitor区域因子B
+	 */
 	public int getMaxMonitorAreaFactorB() {
 		return maxMonitorAreaFactorB;
 	}
 
+	/**
+	 * 获取最大值数值Monitors
+	 *
+	 * @return 获取到的最大值数值Monitors
+	 */
 	public int getMaxNumMonitors() {
 		return maxNumMonitors;
 	}
 
+	/**
+	 * 判断是否为Initialised
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean isInitialised() {
 		return maxNumMonitors > 0;
 	}
@@ -71,6 +96,16 @@ public class DisplayControlChannel extends VChannel {
 		}
 	}
 
+	/**
+	 * 发送Display控件Caps
+	 *
+	 * @param layout 参数
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 * @throws InvalidKeyException 异常
+	 * @throws IllegalBlockSizeException 异常
+	 * @throws BadPaddingException 异常
+	 */
 	public void sendDisplayControlCaps(Collection<MonitorLayout> layout)
 			throws RdesktopException, IOException, InvalidKeyException, IllegalBlockSizeException, BadPaddingException {
 		if (maxNumMonitors == 0)

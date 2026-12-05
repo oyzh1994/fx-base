@@ -22,6 +22,12 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  */
 public final class WindowStateProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: WindowStateProbe <host> <port> fullscreen on|off|toggle|state");
@@ -66,6 +72,9 @@ public final class WindowStateProbe {
         }
     }
 
+    /**
+     * 构造WindowStateProbe实例
+     */
     private WindowStateProbe() {
     }
 }

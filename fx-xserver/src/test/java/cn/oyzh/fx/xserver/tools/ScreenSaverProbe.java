@@ -31,6 +31,12 @@ public final class ScreenSaverProbe {
     /** {@code ScreenSaver} states, numbered as the extension numbers them. */
     private static final String[] SAVER_STATES = {"Off", "On", "Cycle", "Disabled"};
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: ScreenSaverProbe <host> <port> [set-timeouts standby suspend off]");
@@ -85,7 +91,11 @@ public final class ScreenSaverProbe {
         }
     }
 
-    /** Just the core read, for telling a refusal of the Get from a refusal of the Set. */
+    /**
+     * Just the core read, for telling a refusal of the Get from a refusal of the Set.
+     *
+     * @param wire 参数
+     */
     private static void coreRead(Wire wire) throws Exception {
         byte[] get = new byte[4];
         get[0] = 108;                                   // GetScreenSaver
@@ -103,6 +113,8 @@ public final class ScreenSaverProbe {
      * The *core* screen-saver requests, which is where a client without the extension goes: set a
      * timeout and read it back, so the opcodes and the field layout are both confirmed by a server
      * that answers rather than by a table.
+     *
+     * @param wire 参数
      */
     private static void coreSettings(Wire wire) throws Exception {
         byte[] set = new byte[16];
@@ -135,7 +147,14 @@ public final class ScreenSaverProbe {
         System.out.println("  (sent core SetScreenSaver 120/60 and ForceScreenSaver activate)");
     }
 
-    /** A version request with two argument bytes, which is the shape both extensions use. */
+    /**
+     * A version request with two argument bytes, which is the shape both extensions use.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param name 名称
+     */
     private static void readVersion(Wire wire, int opcode, int minor, String name) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -156,6 +175,10 @@ public final class ScreenSaverProbe {
      * {@code QueryInfo}: what the saver is doing. The reply's two timers are what a client uses to
      * decide whether "do not blank" is needed yet, so they are printed as numbers rather than as a
      * summary.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param drawable 参数
      */
     private static void readSaverInfo(Wire wire, int opcode, int drawable) throws Exception {
         byte[] request = new byte[8];
@@ -176,6 +199,15 @@ public final class ScreenSaverProbe {
                 Wire.readInt(reply, 20), reply[24] & 0xFF);
     }
 
+    /**
+     * 读取Bool
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param what 参数
+     * @throws Exception 异常
+     */
     private static void readBool(Wire wire, int opcode, int minor, String what) throws Exception {
         byte[] request = new byte[4];
         request[0] = (byte) opcode;
@@ -188,6 +220,13 @@ public final class ScreenSaverProbe {
         }
     }
 
+    /**
+     * 读取Timeouts
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void readTimeouts(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[4];
         request[0] = (byte) opcode;
@@ -201,6 +240,13 @@ public final class ScreenSaverProbe {
         }
     }
 
+    /**
+     * 读取信息
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void readInfo(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[4];
         request[0] = (byte) opcode;
@@ -214,7 +260,14 @@ public final class ScreenSaverProbe {
         }
     }
 
-    /** A one-unit extension request with no arguments, for the calls that only need to be accepted. */
+    /**
+     * A one-unit extension request with no arguments, for the calls that only need to be accepted.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     */
     private static void writeRequest(Wire wire, int opcode, int minor, int units) throws Exception {
         byte[] request = new byte[Math.max(4, units * 4)];
         request[0] = (byte) opcode;
@@ -223,7 +276,12 @@ public final class ScreenSaverProbe {
         wire.send(request);
     }
 
-    /** The next reply, or null when the server answered with an error or wrote nothing. */
+    /**
+     * The next reply, or null when the server answered with an error or wrote nothing.
+     *
+     * @param wire 参数
+     * @param what 参数
+     */
     private static byte[] readReply(Wire wire, String what) throws Exception {
         wire.readTimeoutMillis(1000);
         while (true) {
@@ -249,6 +307,14 @@ public final class ScreenSaverProbe {
         }
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -269,6 +335,9 @@ public final class ScreenSaverProbe {
         }
     }
 
+    /**
+     * 构造ScreenSaverProbe实例
+     */
     private ScreenSaverProbe() {
     }
 }

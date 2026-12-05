@@ -14,6 +14,11 @@ import javafx.scene.input.ScrollEvent;
  * @since 2023-10-09
  */
 public class MouseUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private MouseUtil() {
+    }
 
     /**
      * 获取鼠标的x坐标
@@ -144,6 +149,7 @@ public class MouseUtil {
 
     /**
      * 转换为鼠标事件
+     *
      * @param se 滚轮事件
      * @return 结果
      */

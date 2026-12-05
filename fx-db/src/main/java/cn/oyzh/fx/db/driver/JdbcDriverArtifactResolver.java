@@ -13,6 +13,9 @@ import java.util.Set;
  */
 public final class JdbcDriverArtifactResolver {
 
+    /**
+     * 构造JdbcDriverArtifactResolver实例
+     */
     private JdbcDriverArtifactResolver() {
     }
 

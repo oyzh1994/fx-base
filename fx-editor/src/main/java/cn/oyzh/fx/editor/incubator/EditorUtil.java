@@ -38,6 +38,11 @@ import java.util.stream.Stream;
  * @since 2025-09-24
  */
 public class EditorUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private EditorUtil() {
+    }
 
     //    /**
     //     * 安装输入法支持

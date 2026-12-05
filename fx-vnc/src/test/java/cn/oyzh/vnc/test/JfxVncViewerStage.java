@@ -76,6 +76,12 @@ public class JfxVncViewerStage implements IRfbSessionListener {
     private Transport transport;
     private ExecutorService executorService;
 
+    /**
+     * 构造JfxVncViewerStage实例
+     *
+     * @param stage 阶段
+     * @param config 配置
+     */
     public JfxVncViewerStage(Stage stage, ConnectionConfig config) {
         this.stage = stage;
         this.config = config;
@@ -100,6 +106,9 @@ public class JfxVncViewerStage implements IRfbSessionListener {
         connectAsync();
     }
 
+    /**
+     * 连接Async
+     */
     private void connectAsync() {
         CompletableFuture.runAsync(this::connect, executorService)
                 .exceptionally(ex -> {
@@ -109,6 +118,9 @@ public class JfxVncViewerStage implements IRfbSessionListener {
                 });
     }
 
+    /**
+     * 连接
+     */
     private void connect() {
         try {
             // Create socket with optional proxy
@@ -190,6 +202,9 @@ public class JfxVncViewerStage implements IRfbSessionListener {
         });
     }
 
+    /**
+     * 执行dispose处理
+     */
     public void dispose() {
         if (clipboardHandler != null) {
             clipboardHandler.setEnabled(false);
@@ -212,6 +227,11 @@ public class JfxVncViewerStage implements IRfbSessionListener {
         }
     }
 
+    /**
+     * 获取阶段
+     *
+     * @return 获取到的阶段
+     */
     public Stage getStage() {
         return stage;
     }

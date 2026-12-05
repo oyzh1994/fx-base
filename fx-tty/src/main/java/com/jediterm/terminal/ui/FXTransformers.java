@@ -7,12 +7,24 @@ import org.jetbrains.annotations.Nullable;
 
 public final class FXTransformers {
 
+    /**
+     * 转换为Fx颜色
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     @Contract(value = "null -> null; !null -> new", pure = true)
     public static @Nullable javafx.scene.paint.Color toFxColor(@Nullable Color color) {
         return color == null ? null : javafx.scene.paint.Color.rgb(color.getRed(), color.getGreen(), color.getBlue(),
                 color.getAlpha() / 255.0);
     }
 
+    /**
+     * 从Fx颜色
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     @Contract("null -> null; !null -> new")
     public static @Nullable Color fromFxColor(@Nullable javafx.scene.paint.Color color) {
         return color == null ? null : new Color(
@@ -22,6 +34,12 @@ public final class FXTransformers {
                 (int) Math.round(color.getOpacity() * 255));
     }
 
+    /**
+     * 从FxTo终端颜色
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     @Contract("null -> null; !null -> new")
     public static @Nullable TerminalColor fromFxToTerminalColor(@Nullable javafx.scene.paint.Color color) {
         return color == null ? null : TerminalColor.color(fromFxColor(color));

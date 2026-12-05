@@ -22,6 +22,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class __darwin_pthread_rwlockattr_t extends _opaque_pthread_rwlockattr_t {
 
+    /**
+     * 构造__darwin_pthread_rwlockattr_t实例
+     */
     __darwin_pthread_rwlockattr_t() {
         // Should not be called directly
     }

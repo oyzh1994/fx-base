@@ -242,6 +242,12 @@ public class TtyZModemDetectingInputStream extends InputStream {
         }
     }
 
+    /**
+     * 获取hex值
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int hexValue(byte value) {
         if (value >= '0' && value <= '9') {
             return value - '0';

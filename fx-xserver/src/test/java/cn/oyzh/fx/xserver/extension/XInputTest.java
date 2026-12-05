@@ -64,6 +64,11 @@ class XInputTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -72,6 +77,9 @@ class XInputTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -79,6 +87,11 @@ class XInputTest {
         }
     }
 
+    /**
+     * 执行旧HandshakeIsAnsweredWhere客户端ReadsIt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theOldHandshakeIsAnsweredWhereTheClientReadsIt() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -100,6 +113,11 @@ class XInputTest {
         }
     }
 
+    /**
+     * 执行itNamesDevicesReferenceNames处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void itNamesTheDevicesAReferenceNames() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -286,7 +304,9 @@ class XInputTest {
         }
     }
 
-    /** A raw key is the same 40-byte shape with no axis in it: an empty mask and the keycode. */
+    /**
+     * A raw key is the same 40-byte shape with no axis in it: an empty mask and the keycode.
+     */
     @Test
     void aRawKeyIsTheShortShapeWithItsKeycode() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -363,6 +383,11 @@ class XInputTest {
      * and a server reads it at 6, which is how a test can pass while asking for a version it never
      * sends (measured: the first version test asked for 2.3 and got 2.0, because only the major
      * landed where the server looks).
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
      */
     private static byte[] version(RawXClient client, int opcode, int major, int minor)
             throws IOException {
@@ -402,7 +427,14 @@ class XInputTest {
         }
     }
 
-    /** Selects a mask and returns null when it was accepted, or the error message when refused. */
+    /**
+     * Selects a mask and returns null when it was accepted, or the error message when refused.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param device 参数
+     * @param mask 参数
+     */
     private static byte[] selectMask(RawXClient client, int opcode, int device, int mask)
             throws IOException {
         byte[] select = new byte[20];
@@ -480,7 +512,15 @@ class XInputTest {
         }
     }
 
-    /** {@code XIPassiveGrabDevice} for one key with {@code XIAnyModifier}, answering the reply. */
+    /**
+     * {@code XIPassiveGrabDevice} for one key with {@code XIAnyModifier}, answering the reply.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @param detail 参数
+     * @param mask 参数
+     */
     private static byte[] passiveGrab(RawXClient client, int opcode, int window, int detail,
                                       int mask) throws IOException {
         byte[] request = new byte[40];
@@ -589,7 +629,14 @@ class XInputTest {
         }
     }
 
-    /** An {@code XISelectEvents} message for one mask. */
+    /**
+     * An {@code XISelectEvents} message for one mask.
+     *
+     * @param opcode 参数
+     * @param window 窗口
+     * @param device 参数
+     * @param mask 参数
+     */
     private static byte[] selectMessage(int opcode, int window, int device, int mask) {
         byte[] select = new byte[20];
         select[0] = (byte) opcode;
@@ -606,6 +653,10 @@ class XInputTest {
     /**
      * An {@code XIChangeHierarchy} with one change: kind 1 is {@code XIAddMaster} (which carries the
      * name), 2 is {@code XIRemoveMaster} (the caller writes the device id at 12).
+     *
+     * @param opcode 参数
+     * @param name 名称
+     * @param kind 参数
      */
     private static byte[] hierarchyMessage(int opcode, String name, int kind) {
         int padded = (name.length() + 3) & ~3;
@@ -629,6 +680,14 @@ class XInputTest {
         return request;
     }
 
+    /**
+     * 查询Raw
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param mask 参数
+     * @throws IOException 异常
+     */
     private static void selectRaw(RawXClient client, int opcode, int mask) throws IOException {
         byte[] select = new byte[20];
         select[0] = (byte) opcode;
@@ -643,6 +702,11 @@ class XInputTest {
         client.flush();
     }
 
+    /**
+     * 执行客户端ThatSelectsDevice事件GetsThatNotCoreOne处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatSelectsTheDeviceEventGetsThatAndNotTheCoreOne() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -703,6 +767,11 @@ class XInputTest {
         }
     }
 
+    /**
+     * 执行客户端ThatSelectsOnlyDevice事件StillGetsIt处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatSelectsOnlyTheDeviceEventStillGetsIt() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -810,7 +879,13 @@ class XInputTest {
         }
     }
 
-    /** Selects XI2 focus events on a window, the way a toolkit does. */
+    /**
+     * Selects XI2 focus events on a window, the way a toolkit does.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     */
     private static void selectXi2Focus(RawXClient client, int opcode, int window) throws IOException {
         byte[] select = new byte[20];
         select[0] = (byte) opcode;
@@ -825,6 +900,9 @@ class XInputTest {
         client.flush();
     }
 
+    /**
+     * 执行Device事件Is大小客户端SizesItFrom处理
+     */
     @Test
     void theDeviceEventIsTheSizeAClientSizesItFrom() {
         // Built for a little endian reader, which is what every client in this suite is.
@@ -992,6 +1070,11 @@ class XInputTest {
         assertEquals(66, RawXClient.readInt(wire, 128), "and Y, behind it");
     }
 
+    /**
+     * 执行请求NoReplyIsNotAnswered处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aRequestWithNoReplyIsNotAnswered() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -1086,6 +1169,11 @@ class XInputTest {
         }
     }
 
+    /**
+     * 执行Pointer查询AnswersIn大小ItIsDefined处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void thePointerQueryAnswersInTheSizeItIsDefinedWith() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -1145,6 +1233,11 @@ class XInputTest {
      * <p>Hand written rather than taken from the generated classes: this extension has none - the
      * fork's {@code x11-protocol-xinput} is not published - so a test that wants to speak it has to
      * lay the bytes out itself, which is also what a client on the other side of the wire does.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minor 参数
+     * @param body 内容
      */
     private static byte[] request(RawXClient client, int opcode, int minor, int... body)
             throws IOException {

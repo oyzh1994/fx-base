@@ -57,6 +57,13 @@ public final class Xi2RawEvent implements XEvent {
     private final short sequenceNumber;
     private final boolean bigEndian;
 
+    /**
+     * 构造Xi2RawEvent实例
+     *
+     * @param bytes 字节数组
+     * @param sequenceNumber sequence数值
+     * @param bigEndian bigEndian
+     */
     private Xi2RawEvent(byte[] bytes, short sequenceNumber, boolean bigEndian) {
         this.bytes = bytes;
         this.sequenceNumber = sequenceNumber;
@@ -72,6 +79,14 @@ public final class Xi2RawEvent implements XEvent {
      * help in telling the two apart either - Xvfb's pointer has no acceleration to apply (the
      * measurement is in the backlog's A47) - so the order here is the one Xlib reads them in, and
      * nothing else in this server can make them differ.
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     * @param device 参数
+     * @param source 来源
+     * @param time 时间
+     * @param x 参数
+     * @param y 参数
      */
     public static Xi2RawEvent motion(ClientConnection recipient, int extensionOpcode, int device,
                                      int source, int time, int x, int y) {
@@ -87,20 +102,52 @@ public final class Xi2RawEvent implements XEvent {
         return event;
     }
 
-    /** A {@code XI_RawButtonPress} or {@code XI_RawButtonRelease}: 40 bytes, with an empty mask. */
+    /**
+     * A {@code XI_RawButtonPress} or {@code XI_RawButtonRelease}: 40 bytes, with an empty mask.
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     * @param device 参数
+     * @param source 来源
+     * @param time 时间
+     * @param button 参数
+     * @param pressed 参数
+     */
     public static Xi2RawEvent button(ClientConnection recipient, int extensionOpcode, int device,
                                      int source, int time, int button, boolean pressed) {
         return keyOrButton(recipient, extensionOpcode, device, source, time, button,
                 pressed ? XInputMasks.RAW_BUTTON_PRESS : XInputMasks.RAW_BUTTON_RELEASE);
     }
 
-    /** A {@code XI_RawKeyPress} or {@code XI_RawKeyRelease}, which has the same shape. */
+    /**
+     * A {@code XI_RawKeyPress} or {@code XI_RawKeyRelease}, which has the same shape.
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     * @param device 参数
+     * @param source 来源
+     * @param time 时间
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     public static Xi2RawEvent key(ClientConnection recipient, int extensionOpcode, int device,
                                   int source, int time, int keycode, boolean pressed) {
         return keyOrButton(recipient, extensionOpcode, device, source, time, keycode,
                 pressed ? XInputMasks.RAW_KEY_PRESS : XInputMasks.RAW_KEY_RELEASE);
     }
 
+    /**
+     * 获取键OrButton
+     *
+     * @param recipient 参数
+     * @param extensionOpcode extensionOpcode
+     * @param device 参数
+     * @param source 来源
+     * @param time 时间
+     * @param detail 参数
+     * @param eventNumber 事件数值
+     * @return 处理结果
+     */
     private static Xi2RawEvent keyOrButton(ClientConnection recipient, int extensionOpcode,
                                            int device, int source, int time, int detail,
                                            int eventNumber) {
@@ -112,6 +159,16 @@ public final class Xi2RawEvent implements XEvent {
         return event;
     }
 
+    /**
+     * 执行头信息处理
+     *
+     * @param extensionOpcode extensionOpcode
+     * @param eventNumber 事件数值
+     * @param device 参数
+     * @param source 来源
+     * @param time 时间
+     * @param detail 参数
+     */
     private void header(int extensionOpcode, int eventNumber, int device, int source, int time,
                         int detail) {
         bytes[0] = 35;                             // GenericEvent
@@ -133,12 +190,21 @@ public final class Xi2RawEvent implements XEvent {
      * part in the first and the fraction in the second - not the {@code FP1616} a device event's
      * positions are. Measured: a reference's motion carries {@code 64000000 00000000} for x = 100,
      * and writing it as an {@code FP1616} (as this did first) makes the integral part 6553600.
+     *
+     * @param offset 偏移量
+     * @param value 值
      */
     private void fixed(int offset, int value) {
         card32(offset, value);
         card32(offset + 4, 0);
     }
 
+    /**
+     * 执行card16处理
+     *
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void card16(int offset, int value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -149,6 +215,12 @@ public final class Xi2RawEvent implements XEvent {
         }
     }
 
+    /**
+     * 执行card32处理
+     *
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void card32(int offset, int value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -163,7 +235,9 @@ public final class Xi2RawEvent implements XEvent {
         }
     }
 
-    /** The bytes as they go on the wire, for a test that wants to read the layout back. */
+    /**
+     * The bytes as they go on the wire, for a test that wants to read the layout back.
+     */
     public byte[] wire() {
         return bytes.clone();
     }
@@ -208,6 +282,12 @@ public final class Xi2RawEvent implements XEvent {
         return "Xi2RawEvent[evtype=" + card16(8) + " device=" + card16(10) + "]";
     }
 
+    /**
+     * 获取card16
+     *
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private int card16(int offset) {
         return bigEndian ? ((bytes[offset] & 0xFF) << 8) | (bytes[offset + 1] & 0xFF)
                 : (bytes[offset] & 0xFF) | ((bytes[offset + 1] & 0xFF) << 8);

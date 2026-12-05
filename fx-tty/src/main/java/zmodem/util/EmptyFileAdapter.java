@@ -6,8 +6,16 @@ import java.io.OutputStream;
 public class EmptyFileAdapter implements FileAdapter {
     public static final EmptyFileAdapter INSTANCE = new EmptyFileAdapter();
 
+    /**
+     * 构造EmptyFileAdapter实例
+     */
     private EmptyFileAdapter() {}
 
+    /**
+     * 获取实例
+     *
+     * @return 获取到的实例
+     */
     public static EmptyFileAdapter getInstance() {
         return INSTANCE;
     }

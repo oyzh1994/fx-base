@@ -36,6 +36,11 @@ class HostWindowFailureTest {
     private XServer server;
     private RawXClient client;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -47,6 +52,11 @@ class HostWindowFailureTest {
         client = RawXClient.connect(DISPLAY);
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -55,6 +65,11 @@ class HostWindowFailureTest {
         server.stop();
     }
 
+    /**
+     * 执行后端ThatCannotOpen窗口Stops服务端处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aBackendThatCannotOpenAWindowStopsTheServer() throws Exception {
         // The client draws, which is what asks the server for a window of the client's own.
@@ -81,6 +96,11 @@ class HostWindowFailureTest {
         });
     }
 
+    /**
+     * 执行服务端ThatNeverNeeds窗口IsUntouched处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void andAServerThatNeverNeedsAWindowIsUntouched() throws Exception {
         // No window is mapped, so no backend is ever asked for: the server is not stopped by the
@@ -89,7 +109,9 @@ class HostWindowFailureTest {
         assertTrue(acceptsConnections(), "a server nobody has mapped anything on is still listening");
     }
 
-    /** Whether a new connection is still accepted, which is the thing stopping takes away. */
+    /**
+     * Whether a new connection is still accepted, which is the thing stopping takes away.
+     */
     private boolean acceptsConnections() {
         try (RawXClient attempt = RawXClient.connect(DISPLAY)) {
             return true;

@@ -45,13 +45,26 @@ public class TightAuthentication extends AuthHandler {
     private final Map<Integer, AuthHandler> registeredAuthHandlers = new HashMap<Integer, AuthHandler>();
     private final Map<Integer, TunnelHandler> registeredTunnelHandlers = new HashMap<Integer, TunnelHandler>();
 
+    /**
+     * 构造TightAuthentication实例
+     */
     public TightAuthentication() {
     }
 
+    /**
+     * 注册Tunneling处理器
+     *
+     * @param handler 处理器
+     */
     public void registerTunnelingHandler(TunnelHandler handler) {
         registeredTunnelHandlers.put(handler.getId(), handler);
     }
 
+    /**
+     * 注册Auth处理器
+     *
+     * @param handler 处理器
+     */
     public void registerAuthHandler(AuthHandler handler) {
         registeredAuthHandlers.put(handler.getId(), handler);
     }
@@ -104,6 +117,8 @@ public class TightAuthentication extends AuthHandler {
      * both by server and the client.
      * Once all three initialization stages are successfully finished, client and server switch to normal protocol flow.
      *
+     * @param transport 参数
+     * @param protocol 参数
      */
     void capabilitiesNegotiation(Transport transport, Protocol protocol) throws TransportException {
         sendClientInitMessage(transport, protocol.getSettings().getSharedFlag());
@@ -123,6 +138,14 @@ public class TightAuthentication extends AuthHandler {
 		completeContextData(serverInitMessage, protocol);
     }
 
+    /**
+     * 注册服务端MessagesTypes
+     *
+     * @param transport 参数
+     * @param protocol 参数
+     * @param count 数量
+     * @throws TransportException 异常
+     */
     private void registerServerMessagesTypes(Transport transport, Protocol protocol, int count) throws TransportException {
         while (count-- > 0) {
             RfbCapabilityInfo capInfoReceived = new RfbCapabilityInfo().readFrom(transport);
@@ -130,6 +153,14 @@ public class TightAuthentication extends AuthHandler {
         }
     }
 
+    /**
+     * 注册客户端MessagesTypes
+     *
+     * @param transport 参数
+     * @param protocol 参数
+     * @param count 数量
+     * @throws TransportException 异常
+     */
     private void registerClientMessagesTypes(Transport transport, Protocol protocol, int count) throws TransportException {
         while (count-- > 0) {
             RfbCapabilityInfo capInfoReceived = new RfbCapabilityInfo().readFrom(transport);
@@ -138,6 +169,14 @@ public class TightAuthentication extends AuthHandler {
         }
     }
 
+    /**
+     * 注册Encodings
+     *
+     * @param transport 参数
+     * @param protocol 参数
+     * @param count 数量
+     * @throws TransportException 异常
+     */
     private void registerEncodings(Transport transport, Protocol protocol, int count) throws TransportException {
 		while (count-- > 0) {
 			RfbCapabilityInfo capInfoReceived = new RfbCapabilityInfo().readFrom(transport);
@@ -174,6 +213,9 @@ public class TightAuthentication extends AuthHandler {
 	 *
 	 * #define rfbNoTunneling 0
 	 * #define sig_rfbNoTunneling "NOTUNNEL"
+	 *
+	 * @param transport 参数
+	 * @param protocol 参数
      */
 	Transport tunnelingNegotiation(Transport transport, Protocol protocol)
 			throws TransportException {
@@ -233,6 +275,8 @@ public class TightAuthentication extends AuthHandler {
 	 * } rfbAuthenticationCapsMsg;
 	 * #define sz_rfbAuthenticationCapsMsg 4
 	 *
+	 * @param transport 参数
+	 * @param protocol 参数
 	 */
 	void authorizationNegotiation(Transport transport, Protocol protocol)
 	throws UnsupportedSecurityTypeException, TransportException, FatalException {

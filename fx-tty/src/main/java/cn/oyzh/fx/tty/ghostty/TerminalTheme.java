@@ -52,6 +52,24 @@ public record TerminalTheme(
     private static final double DEFAULT_OSC8_LINK_UNDERLINE_OPACITY = 0.45;
     private static final double DEFAULT_HOVERED_LINK_UNDERLINE_OPACITY = 0.85;
 
+    /**
+     * 构造TerminalTheme实例
+     *
+     * @param background 参数
+     * @param foreground 参数
+     * @param palette 参数
+     * @param cursorColor cursor颜色
+     * @param cursorText cursor文本
+     * @param selectionColor selection颜色
+     * @param selectionText selection文本
+     * @param faintOpacity faintOpacity
+     * @param scrollbarColor scrollbar颜色
+     * @param scrollbarActiveColor scrollbarActive颜色
+     * @param searchMatchColor searchMatch颜色
+     * @param searchMatchBorderColor searchMatchBorder颜色
+     * @param searchCurrentMatchColor search当前Match颜色
+     * @param searchCurrentMatchBorderColor search当前MatchBorder颜色
+     */
     public TerminalTheme(
             Color background,
             Color foreground,
@@ -88,6 +106,22 @@ public record TerminalTheme(
                 DEFAULT_LINK_COLOR);
     }
 
+    /**
+     * 构造TerminalTheme实例
+     *
+     * @param background 参数
+     * @param foreground 参数
+     * @param palette 参数
+     * @param cursorColor cursor颜色
+     * @param cursorText cursor文本
+     * @param selectionColor selection颜色
+     * @param selectionText selection文本
+     * @param faintOpacity faintOpacity
+     * @param scrollbarColor scrollbar颜色
+     * @param scrollbarActiveColor scrollbarActive颜色
+     * @param searchMatchColor searchMatch颜色
+     * @param searchCurrentMatchColor search当前Match颜色
+     */
     public TerminalTheme(
             Color background,
             Color foreground,
@@ -122,6 +156,21 @@ public record TerminalTheme(
                 DEFAULT_LINK_COLOR);
     }
 
+    /**
+     * 构造TerminalTheme实例
+     *
+     * @param background 参数
+     * @param foreground 参数
+     * @param palette 参数
+     * @param cursorColor cursor颜色
+     * @param cursorText cursor文本
+     * @param selectionColor selection颜色
+     * @param selectionText selection文本
+     * @param faintOpacity faintOpacity
+     * @param scrollbarColor scrollbar颜色
+     * @param searchMatchColor searchMatch颜色
+     * @param searchCurrentMatchColor search当前Match颜色
+     */
     public TerminalTheme(
             Color background,
             Color foreground,
@@ -155,6 +204,27 @@ public record TerminalTheme(
                 DEFAULT_LINK_COLOR);
     }
 
+    /**
+     * 构造TerminalTheme实例
+     *
+     * @param background 参数
+     * @param foreground 参数
+     * @param palette 参数
+     * @param cursorColor cursor颜色
+     * @param cursorText cursor文本
+     * @param selectionColor selection颜色
+     * @param selectionText selection文本
+     * @param faintOpacity faintOpacity
+     * @param scrollbarColor scrollbar颜色
+     * @param scrollbarActiveColor scrollbarActive颜色
+     * @param searchMatchColor searchMatch颜色
+     * @param searchMatchBorderColor searchMatchBorder颜色
+     * @param searchCurrentMatchColor search当前Match颜色
+     * @param searchCurrentMatchBorderColor search当前MatchBorder颜色
+     * @param matchedLinkUnderlineOpacity matchedLinkUnderlineOpacity
+     * @param osc8LinkUnderlineOpacity osc8LinkUnderlineOpacity
+     * @param hoveredLinkUnderlineOpacity hoveredLinkUnderlineOpacity
+     */
     public TerminalTheme(
             Color background,
             Color foreground,

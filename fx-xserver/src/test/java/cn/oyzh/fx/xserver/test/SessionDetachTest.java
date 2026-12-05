@@ -46,6 +46,11 @@ class SessionDetachTest {
     private static final int WHITE = 0xFFFFFF;
     private static final int RED = 0xFF0000;
 
+    /**
+     * 执行closing窗口标志On叶子节点客户端Running处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void closingTheWindowWithTheFlagOnLeavesTheClientRunning() throws Exception {
         Server server = new Server(DISPLAY, true);
@@ -77,6 +82,11 @@ class SessionDetachTest {
         }
     }
 
+    /**
+     * 执行attachingAgainOpens窗口PresentsWholeViewport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void attachingAgainOpensAWindowAndPresentsTheWholeViewport() throws Exception {
         Server server = new Server(DISPLAY, true);
@@ -115,6 +125,11 @@ class SessionDetachTest {
         }
     }
 
+    /**
+     * 执行控件端口SaysWhatIsGoingOnCanDetachToo处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theControlPortSaysWhatIsGoingOnAndCanDetachToo() throws Exception {
         Server server = new Server(DISPLAY, true);
@@ -148,6 +163,11 @@ class SessionDetachTest {
         }
     }
 
+    /**
+     * 执行会话ThatIsNotDetachedIsNotAttachedTwice处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aSessionThatIsNotDetachedIsNotAttachedTwice() throws Exception {
         Server server = new Server(DISPLAY, true);
@@ -174,6 +194,8 @@ class SessionDetachTest {
      *
      * <p>Read from the server rather than from the test's client, which speaks the protocol and knows
      * nothing about sessions - the master screen is always there too, and it has no client.
+     *
+     * @param server 服务端
      */
     private static ScreenSession sessionOf(Server server) {
         return server.xserver.sessions().stream()
@@ -182,7 +204,11 @@ class SessionDetachTest {
                 .orElseThrow(() -> new IllegalStateException("no client session"));
     }
 
-    /** A client window that has been mapped, which is what makes a session open a window at all. */
+    /**
+     * A client window that has been mapped, which is what makes a session open a window at all.
+     *
+     * @param client 客户端
+     */
     private static int mappedWindow(RawXClient client) throws Exception {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 200, 100, WHITE);
@@ -191,7 +217,12 @@ class SessionDetachTest {
         return window;
     }
 
-    /** One control command over a real connection, as `nc` would send it. */
+    /**
+     * One control command over a real connection, as `nc` would send it.
+     *
+     * @param server 服务端
+     * @param line 行
+     */
     private static String command(Server server, String line) throws Exception {
         try (Socket socket = new Socket(InetAddress.getLoopbackAddress(), server.xserver.controlPort())) {
             OutputStream out = socket.getOutputStream();
@@ -203,6 +234,13 @@ class SessionDetachTest {
         }
     }
 
+    /**
+     * 等待Until
+     *
+     * @param condition 条件
+     * @param message 消息
+     * @throws Exception 异常
+     */
     private static void waitUntil(BooleanSupplier condition, String message) throws Exception {
         long deadline = System.currentTimeMillis() + 5000;
         while (System.currentTimeMillis() < deadline) {
@@ -219,6 +257,13 @@ class SessionDetachTest {
         final XServer xserver;
         final List<Backend> windows = new CopyOnWriteArrayList<>();
 
+        /**
+         * 构造Server实例
+         *
+         * @param display 参数
+         * @param detachOnClose detachOnClose
+         * @throws Exception 异常
+         */
         Server(int display, boolean detachOnClose) throws Exception {
             String[] args = detachOnClose
                     ? new String[]{"--display", ":" + display, "--backend", "headless", "--no-unix",
@@ -234,6 +279,9 @@ class SessionDetachTest {
             xserver.startEventLoop();
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             xserver.stop();
         }

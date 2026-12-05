@@ -27,6 +27,15 @@ public final class XColormap extends XResource {
     /** Marks a run of cells reserved by AllocColorCells, so FreeColors can release them. */
     private final boolean[] reserved;
 
+    /**
+     * 构造XColormap实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param screen 参数
+     * @param visual 参数
+     * @param predefined 参数
+     */
     public XColormap(int id, ClientConnection owner, Screen screen, VisualInfo visual,
                      boolean predefined) {
         super(id, CLASS_COLORMAP, owner);
@@ -49,6 +58,14 @@ public final class XColormap extends XResource {
         }
     }
 
+    /**
+     * 获取ramp值
+     *
+     * @param index 索引
+     * @param entries 参数
+     * @param visual 参数
+     * @return 处理结果
+     */
     private static int rampValue(int index, int entries, VisualInfo visual) {
         if (!visual.isTrueColor()) {
             // Grayscale ramp: index 0 is black, the last index is white.
@@ -66,23 +83,47 @@ public final class XColormap extends XResource {
         return 0xFF000000 | (level << 16) | (level << 8) | level;
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
+    /**
+     * 获取visual
+     *
+     * @return 处理结果
+     */
     public VisualInfo visual() {
         return visual;
     }
 
+    /**
+     * 获取元素数量
+     *
+     * @return 处理结果
+     */
     public int size() {
         return colors.length;
     }
 
+    /**
+     * 判断是否为Predefined
+     *
+     * @return 是否满足条件
+     */
     public boolean isPredefined() {
         return predefined;
     }
 
-    /** ARGB value for a cell, or null when the cell was never allocated. */
+    /**
+     * ARGB value for a cell, or null when the cell was never allocated.
+     *
+     * @param index 索引
+     */
     public int colorAt(int index) {
         if (index < 0 || index >= colors.length) {
             return 0;
@@ -90,6 +131,12 @@ public final class XColormap extends XResource {
         return colors[index];
     }
 
+    /**
+     * 执行store颜色处理
+     *
+     * @param index 索引
+     * @param argb 参数
+     */
     public void storeColor(int index, int argb) {
         if (index < 0 || index >= colors.length) {
             throw ProtocolException.badValue(index);
@@ -101,6 +148,10 @@ public final class XColormap extends XResource {
     /**
      * Allocates a read-only colour cell, reusing an existing cell with the same value on
      * TrueColor visuals so repeated allocations do not exhaust the map.
+     *
+     * @param r 参数
+     * @param g 参数
+     * @param b 参数
      */
     public int allocColor(int r, int g, int b) {
         int argb = 0xFF000000 | (r << 16) | (g << 8) | b;
@@ -122,7 +173,13 @@ public final class XColormap extends XResource {
         throw ProtocolException.badAlloc();
     }
 
-    /** Finds an existing cell with this colour, or -1. Used by {@code LookupColor}. */
+    /**
+     * Finds an existing cell with this colour, or -1. Used by {@code LookupColor}.
+     *
+     * @param r 参数
+     * @param g 参数
+     * @param b 参数
+     */
     public int findColor(int r, int g, int b) {
         int argb = 0xFF000000 | (r << 16) | (g << 8) | b;
         for (int i = 0; i < colors.length; i++) {
@@ -163,6 +220,7 @@ public final class XColormap extends XResource {
      * @param contiguous when true the caller gets a run of adjacent cells it can address as
      *                   {@code base + i}
      * @param planes     number of planes the client wants to write, or 0 to skip the check
+     * @param count 数量
      */
     public int[] allocColorCells(boolean contiguous, int count, int planes) {
         requireWritableCells();
@@ -217,7 +275,12 @@ public final class XColormap extends XResource {
         throw ProtocolException.badAlloc();
     }
 
-    /** Allocates colour planes, returning the pixel base and one mask per plane. */
+    /**
+     * Allocates colour planes, returning the pixel base and one mask per plane.
+     *
+     * @param count 数量
+     * @param planes 参数
+     */
     public PlaneAllocation allocColorPlanes(int count, int planes) {
         requireWritableCells();
         if (planes < 1 || planes > 4) {
@@ -251,6 +314,8 @@ public final class XColormap extends XResource {
     /**
      * Releases colour cells. Cells the client never allocated are ignored, matching the lenient
      * behaviour of real servers.
+     *
+     * @param pixels 参数
      */
     public void freeColors(int[] pixels) {
         for (int pixel : pixels) {

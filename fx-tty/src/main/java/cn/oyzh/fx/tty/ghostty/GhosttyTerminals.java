@@ -28,6 +28,9 @@ import java.util.Objects;
  */
 public final class GhosttyTerminals {
 
+    /**
+     * 构造GhosttyTerminals实例
+     */
     private GhosttyTerminals() {
     }
 
@@ -115,6 +118,12 @@ public final class GhosttyTerminals {
         return List.of(candidates.getFirst());
     }
 
+    /**
+     * 判断是否为On路径
+     *
+     * @param executable 参数
+     * @return 是否满足条件
+     */
     private static boolean isOnPath(String executable) {
         var path = System.getenv("PATH");
         if (path == null) {

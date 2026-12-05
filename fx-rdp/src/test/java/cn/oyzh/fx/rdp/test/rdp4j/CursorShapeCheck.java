@@ -18,6 +18,11 @@ public class CursorShapeCheck {
 
     private static int failures;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     static void main(String[] args) {
         // 24x24 是 Ubuntu(GNOME)默认光标主题尺寸，也是嵌套虚拟机旧版软件指针的尺寸
         int width = 24;
@@ -43,6 +48,17 @@ public class CursorShapeCheck {
         }
     }
 
+    /**
+     * 期望
+     *
+     * @param what 参数
+     * @param changed 参数
+     * @param boxWidth box宽度
+     * @param boxHeight box高度
+     * @param cursorWidth cursor宽度
+     * @param cursorHeight cursor高度
+     * @param expected 参数
+     */
     private static void expect(String what, int changed, int boxWidth, int boxHeight,
                                int cursorWidth, int cursorHeight, boolean expected) {
         boolean actual = FxRdpDisplay.isCursorShapedChange(changed, boxWidth, boxHeight,

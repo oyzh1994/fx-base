@@ -12,6 +12,9 @@ import java.math.BigInteger;
  */
 public class DBSequenceDataTest {
 
+    /**
+     * 判断是否应当Synchronize对象PropertiesSetters
+     */
     @Test
     public void shouldSynchronizeObjectPropertiesWithSetters() {
         TestSequence sequence = new TestSequence();

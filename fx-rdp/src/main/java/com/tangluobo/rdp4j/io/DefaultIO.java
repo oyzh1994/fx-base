@@ -18,6 +18,12 @@ public class DefaultIO implements IO {
 	private volatile boolean closed;
 	private boolean lowLatency;
 
+	/**
+	 * 构造DefaultIO实例
+	 *
+	 * @param server 服务端
+	 * @param port 端口
+	 */
 	public DefaultIO(InetAddress server, int port) {
 		this.address = server;
 		this.port = port;
@@ -56,6 +62,11 @@ public class DefaultIO implements IO {
 		return socket.getOutputStream();
 	}
 
+	/**
+	 * 获取Socket
+	 *
+	 * @return 获取到的Socket
+	 */
 	public Socket getSocket() {
 		return socket;
 	}
@@ -65,6 +76,11 @@ public class DefaultIO implements IO {
 		return new byte[0];
 	}
 
+	/**
+	 * 检查Connected
+	 *
+	 * @throws IOException 异常
+	 */
 	void checkConnected() throws IOException {
 		Socket current = socket;
 		if (current != null && !current.isClosed()) {

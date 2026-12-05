@@ -18,7 +18,7 @@ import java.math.BigInteger;
  * 公共读取逻辑统一完成最小值校正。</p>
  *
  * @author oyzh
- * @since 2026-10-21
+ * @since 2026-09-02
  */
 public interface DBSequence extends DBNameObject, DBDatabaseObject, DBSchemaObject {
 
@@ -419,9 +419,6 @@ public interface DBSequence extends DBNameObject, DBDatabaseObject, DBSchemaObje
         return StringUtil.isBlank(this.getName());
     }
 
-    /**
-     * 初始化公共序列属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

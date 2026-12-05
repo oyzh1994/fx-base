@@ -14,6 +14,11 @@ import static org.junit.Assert.assertTrue;
 
 public class RichTreeItemExtraCountTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -55,6 +60,9 @@ public class RichTreeItemExtraCountTest {
 
     private static class TestItem extends RichTreeItem<RichTreeItemValue> {
 
+        /**
+         * 构造TestItem实例
+         */
         private TestItem() {
             super(null);
             this.setValue(new RichTreeItemValue(this));

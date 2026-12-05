@@ -81,6 +81,12 @@ public final class FocusProbe {
     private static final String[] CROSSING_DETAILS = {"Ancestor", "Virtual", "Inferior", "Nonlinear",
             "NonlinearVirtual"};
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: FocusProbe <host> <port> [step ...]");
@@ -126,6 +132,11 @@ public final class FocusProbe {
         }
     }
 
+    /**
+     * 获取默认值Steps
+     *
+     * @return 结果字符串
+     */
     private static String[] defaultSteps() {
         return new String[] {
                 "warp 5 5",                         // into A
@@ -149,6 +160,17 @@ public final class FocusProbe {
         };
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param step 步骤
+     * @param a 
+     * @param b 参数
+     * @param c 参数
+     * @throws Exception 异常
+     */
     private static void run(Wire wire, int xtest, String step, int a, int b, int c)
             throws Exception {
         String[] parts = step.trim().split("\\s+");
@@ -202,6 +224,8 @@ public final class FocusProbe {
      * <p>The reply is the point: requests are answered in order, so once it is back, everything the
      * step before it caused has been read - a sleep long enough for the slowest server would be both
      * slower and less certain.
+     *
+     * @param wire 参数
      */
     private static void sync(Wire wire) throws Exception {
         byte[] request = new byte[4];
@@ -225,7 +249,14 @@ public final class FocusProbe {
         }
     }
 
-    /** One line per message, with the window as a letter and the fields a comparison cares about. */
+    /**
+     * One line per message, with the window as a letter and the fields a comparison cares about.
+     *
+     * @param message 消息
+     * @param a 
+     * @param b 参数
+     * @param c 参数
+     */
     private static void describe(byte[] message, int a, int b, int c) {
         int type = type(message);
         switch (type) {
@@ -248,15 +279,36 @@ public final class FocusProbe {
         }
     }
 
+    /**
+     * 获取detail
+     *
+     * @param names 参数
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String detail(String[] names, int value) {
         return value < names.length ? names[value] : "detail" + value;
     }
 
-    /** The mode word is not the same numbering for focus events as for crossings. */
+    /**
+     * The mode word is not the same numbering for focus events as for crossings.
+     *
+     * @param value 值
+     */
     private static String mode(int value) {
         return value < CROSSING_MODES.length ? CROSSING_MODES[value] : "mode" + value;
     }
 
+    /**
+     * 获取名称
+     *
+     * @param window 窗口
+     * @param root 根
+     * @param a 
+     * @param b 参数
+     * @param c 参数
+     * @return 结果字符串
+     */
     private static String name(int window, int root, int a, int b, int c) {
         if (window == a) {
             return "A";
@@ -284,10 +336,25 @@ public final class FocusProbe {
         return window == 1 ? "PointerRoot" : "0x" + Integer.toHexString(window);
     }
 
+    /**
+     * 获取类型
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     private static int type(byte[] message) {
         return message[0] & 0x7F;
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param name 名称
+     * @param a 
+     * @param b 参数
+     * @param c 参数
+     * @return 处理结果
+     */
     private static int windowOf(String name, int a, int b, int c) {
         return switch (name.toLowerCase(Locale.ROOT)) {
             case "a" -> a;
@@ -299,6 +366,18 @@ public final class FocusProbe {
 
     // --- the requests, hand written, because the generated decoders are the server's business ---
 
+    /**
+     * 创建窗口
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws Exception 异常
+     */
     private static void createWindow(Wire wire, int window, int parent, int x, int y, int width,
                                      int height) throws Exception {
         byte[] request = new byte[32];
@@ -314,6 +393,13 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行映射处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void map(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -322,6 +408,14 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询输入
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param mask 参数
+     * @throws Exception 异常
+     */
     private static void selectInput(Wire wire, int window, int mask) throws Exception {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -338,7 +432,12 @@ public final class FocusProbe {
      * {@code SetInputFocus} asked for. No reply is read here - the step's events are printed by the
      * {@code GetInputFocus} that follows every step.
      */
-    /** Unmaps one of the probe's windows: the other way a window stops being viewable. */
+    /**
+     * Unmaps one of the probe's windows: the other way a window stops being viewable.
+     *
+     * @param wire 参数
+     * @param window 窗口
+     */
     private static void unmapWindow(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 10;                            // UnmapWindow
@@ -347,6 +446,13 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行destroy窗口处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void destroyWindow(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 4;                             // DestroyWindow
@@ -355,6 +461,14 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param wire 参数
+     * @param focus 参数
+     * @param revertTo revertTo
+     * @throws Exception 异常
+     */
     private static void setInputFocus(Wire wire, int focus, int revertTo) throws Exception {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -365,6 +479,14 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行grabKeyboard处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @throws Exception 异常
+     */
     private static void grabKeyboard(Wire wire, int window, boolean ownerEvents) throws Exception {
         byte[] request = new byte[16];
         request[0] = 31;                            // GrabKeyboard - 32 is UngrabKeyboard
@@ -378,6 +500,12 @@ public final class FocusProbe {
         readReply(wire);
     }
 
+    /**
+     * 执行ungrabKeyboard处理
+     *
+     * @param wire 参数
+     * @throws Exception 异常
+     */
     private static void ungrabKeyboard(Wire wire) throws Exception {
         byte[] request = new byte[8];
         request[0] = 32;                            // UngrabKeyboard
@@ -386,6 +514,14 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行grabPointer处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @throws Exception 异常
+     */
     private static void grabPointer(Wire wire, int window, boolean ownerEvents) throws Exception {
         byte[] request = new byte[24];
         request[0] = 26;                            // GrabPointer
@@ -399,6 +535,12 @@ public final class FocusProbe {
         readReply(wire);
     }
 
+    /**
+     * 执行ungrabPointer处理
+     *
+     * @param wire 参数
+     * @throws Exception 异常
+     */
     private static void ungrabPointer(Wire wire) throws Exception {
         byte[] request = new byte[8];
         request[0] = 27;                            // UngrabPointer
@@ -414,6 +556,8 @@ public final class FocusProbe {
      * of step: the next sync reads it as its own and returns before any event has been printed, which
      * shows up as events arriving one step late and an error on a request that was perfectly well
      * formed.
+     *
+     * @param wire 参数
      */
     private static void readReply(Wire wire) throws Exception {
         while (true) {
@@ -432,6 +576,17 @@ public final class FocusProbe {
         }
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeInput(Wire wire, int opcode, int type, int detail, int x, int y)
             throws Exception {
         byte[] request = new byte[36];
@@ -445,6 +600,14 @@ public final class FocusProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -465,6 +628,9 @@ public final class FocusProbe {
         }
     }
 
+    /**
+     * 构造FocusProbe实例
+     */
     private FocusProbe() {
     }
 }

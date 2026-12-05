@@ -18,6 +18,12 @@ import java.net.Socket;
  */
 public class Focus {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);
@@ -39,6 +45,13 @@ public class Focus {
         }
     }
 
+    /**
+     * 初始化测试环境
+     *
+     * @param out 参数
+     * @param in 参数
+     * @throws Exception 异常
+     */
     static void setup(DataOutputStream out, DataInputStream in) throws Exception {
         byte[] setup = new byte[12];
         setup[0] = 'l';
@@ -54,6 +67,13 @@ public class Focus {
         in.readFully(new byte[length * 4]);
     }
 
+    /**
+     * 放入Int
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param value 值
+     */
     static void putInt(byte[] data, int offset, int value) {
         data[offset] = (byte) value;
         data[offset + 1] = (byte) (value >> 8);

@@ -62,6 +62,9 @@ public class VncAuthentication extends AuthHandler {
 
   /**
 	 * Encrypt challenge by key using DES
+	 *
+	 * @param challenge 参数
+	 * @param key 键
 	 * @return encrypted bytes
 	 * @throws CryptoException on problem with DES algorithm support or smth about
 	 */
@@ -88,6 +91,12 @@ public class VncAuthentication extends AuthHandler {
 		}
 	}
 
+	/**
+	 * 获取mirrorBits
+	 *
+	 * @param k 参数
+	 * @return 结果集合
+	 */
 	private byte[] mirrorBits(byte[] k) {
 		byte[] key = new byte[8];
 		for (int i = 0; i < 8; i++) {

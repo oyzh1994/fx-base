@@ -245,6 +245,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		this.orders = new Orders(state);
 	}
 
+	/**
+	 * 获取Channels
+	 *
+	 * @return 获取到的Channels
+	 */
 	public VChannels getChannels() {
 		return channels;
 	}
@@ -334,6 +339,14 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 处理数据包
+	 *
+	 * @param type 类型
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	private void processPacket(int[] type, Packet data) throws RdesktopException, IOException {
 		switch (type[0]) {
 		case (Rdp.RDP_PDU_DEMAND_ACTIVE):
@@ -382,7 +395,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
-	/** Parse MS-RDPBCGR 2.2.13 Enhanced Security Server Redirection PDU. */
+	/**
+	 * Parse MS-RDPBCGR 2.2.13 Enhanced Security Server Redirection PDU.
+	 *
+	 * @param data 数据
+	 */
 	private RdpRedirectionInfo processServerRedirection(Packet data) throws RdesktopException {
 		// Enhanced security wraps the RDP_SERVER_REDIRECTION_PACKET in two pad bytes.
 		requireRedirectionBytes(data, data.getEnd(), 14, "header");
@@ -444,6 +461,16 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return result;
 	}
 
+	/**
+	 * 读取RedirectionUnicode
+	 *
+	 * @param data 数据
+	 * @param limit 限制
+	 * @param maxLength 最大值长度
+	 * @param field 字段
+	 * @return 结果字符串
+	 * @throws RdesktopException 异常
+	 */
 	private static String readRedirectionUnicode(Packet data, int limit, int maxLength, String field)
 			throws RdesktopException {
 		byte[] value = readRedirectionBlob(data, limit, maxLength, field);
@@ -456,6 +483,16 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return decoded.substring(0, terminator);
 	}
 
+	/**
+	 * 读取RedirectionBlob
+	 *
+	 * @param data 数据
+	 * @param limit 限制
+	 * @param maxLength 最大值长度
+	 * @param field 字段
+	 * @return 结果集合
+	 * @throws RdesktopException 异常
+	 */
 	private static byte[] readRedirectionBlob(Packet data, int limit, int maxLength, String field)
 			throws RdesktopException {
 		requireRedirectionBytes(data, limit, 4, field + ".length");
@@ -471,6 +508,15 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return value;
 	}
 
+	/**
+	 * 校验Redirection字节数组
+	 *
+	 * @param data 数据
+	 * @param limit 限制
+	 * @param length 长度
+	 * @param field 字段
+	 * @throws RdesktopException 异常
+	 */
 	private static void requireRedirectionBytes(Packet data, int limit, int length, String field)
 			throws RdesktopException {
 		if (length < 0 || data.getPosition() > limit || limit - data.getPosition() < length)
@@ -608,6 +654,15 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 发送输入
+	 *
+	 * @param time 时间
+	 * @param message_type 消息类型
+	 * @param device_flags deviceflags
+	 * @param param1 参数
+	 * @param param2 参数
+	 */
 	public void sendInput(int time, int message_type, int device_flags, int param1, int param2) {
 		// AWT may still deliver queued events for the old canvas while a server
 		// redirection is replacing the protocol stack. Never write those events
@@ -650,6 +705,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return null;
 	}
 
+	/**
+	 * 处理cachedpointerpdu
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	protected void process_cached_pointer_pdu(Packet data) throws RdesktopException {
 		if (JulLog.isDebugEnabled())
 			JulLog.debug("Rdp.RDP_POINTER_CACHED");
@@ -666,6 +727,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 处理colourpointerpdu
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	protected void process_colour_pointer_pdu(Packet data) throws RdesktopException {
 		if (JulLog.isDebugEnabled())
 			JulLog.debug("Rdp.RDP_POINTER_COLOR");
@@ -695,6 +762,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		state.getCanvas().getDisplay().setCursor(cursor);
 	}
 
+	/**
+	 * 处理colourpointerpdunew
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	protected void process_colour_pointer_pdu_new(Packet data) throws RdesktopException {
 		if (JulLog.isDebugEnabled())
 			JulLog.debug("Rdp.RDP_POINTER_POINTER");
@@ -724,7 +797,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		state.getCanvas().getDisplay().setCursor(cursor);
 	}
 
-	/** Decode the 384x384-capable Fast-Path Large Pointer Update. */
+	/**
+	 * Decode the 384x384-capable Fast-Path Large Pointer Update.
+	 *
+	 * @param data 数据
+	 */
 	protected void process_colour_pointer_pdu_large(Packet data) throws RdesktopException {
 		int xorBpp = data.getLittleEndian16();
 		int cacheIdx = data.getLittleEndian16();
@@ -760,15 +837,29 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	}
 
 	/* Process a null system pointer PDU */
+	/**
+	 * 处理nullsystempointerpdu
+	 *
+	 * @param s 参数
+	 * @throws RdesktopException 异常
+	 */
 	protected void process_null_system_pointer_pdu(Packet s) throws RdesktopException {
 		state.getCanvas().getDisplay().setCursor(state.getCanvas().getHiddenCursor());
 	}
 
-	/** Reset a custom remote pointer back to the platform default arrow. */
+	/**
+	 * Reset a custom remote pointer back to the platform default arrow.
+	 */
 	protected void process_default_system_pointer_pdu() {
 		state.getCanvas().getDisplay().setCursor(null);
 	}
 
+	/**
+	 * 处理BitmapUpdates
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	protected void processBitmapUpdates(Packet data) throws RdesktopException {
 		// JulLog.info("processBitmapUpdates");
 		int n_updates = 0;
@@ -925,6 +1016,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return v;
 	}
 
+	/**
+	 * 处理Palette
+	 *
+	 * @param data 数据
+	 */
 	protected void processPalette(Packet data) {
 		int n_colors = 0;
 		RdpPalette cm = null;
@@ -966,6 +1062,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	 * 
 	 * @param data Packet containing capability set data at current read
 	 *            position
+	 * @param length 长度
 	 */
 	void processServerCaps(Packet data, int length) {
 		serverLargePointerFlags = 0;
@@ -1074,6 +1171,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return buffer;
 	}
 
+	/**
+	 * 处理systempointerpdu
+	 *
+	 * @param data 数据
+	 */
 	private void process_system_pointer_pdu(Packet data) {
 		// TS_SYSTEMPOINTERATTRIBUTE.systemPointerType is a 32-bit value.
 		int system_pointer_type = data.getLittleEndian32();
@@ -1211,6 +1313,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		this.orders.resetOrderState();
 	}
 
+	/**
+	 * 处理Pointer
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	private void processPointer(Packet data) throws RdesktopException {
 		int message_type = 0;
 		int x = 0, y = 0;
@@ -1243,6 +1351,13 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 处理更新
+	 *
+	 * @param data 数据
+	 * @throws OrderException 异常
+	 * @throws RdesktopException 异常
+	 */
 	private void processUpdate(Packet data) throws OrderException, RdesktopException {
 		int update_type = 0;
 		update_type = data.getLittleEndian16();
@@ -1302,6 +1417,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		return stream;
 	}
 
+	/**
+	 * 发送字体Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendFontCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_FONTS);
 		data.setLittleEndian16(RDP_CAPLEN_FONTS);
@@ -1309,6 +1429,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* pad */
 	}
 
+	/**
+	 * 发送ActivateCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendActivateCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_ACTIVATE);
 		data.setLittleEndian16(RDP_CAPLEN_ACTIVATE);
@@ -1319,6 +1444,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	}
 
 	/* Output bitmap cache v2 capability set */
+	/**
+	 * 发送Bitmapcache2Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendBitmapcache2Caps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_BMPCACHE2);
 		data.setLittleEndian16(RDP_CAPLEN_BMPCACHE);
@@ -1339,6 +1469,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		// not used */
 	}
 
+	/**
+	 * 发送BitmapcacheCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendBitmapcacheCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_BMPCACHE);
 		data.setLittleEndian16(RDP_CAPLEN_BMPCACHE);
@@ -1351,6 +1486,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0x1000); /* max cell size */
 	}
 
+	/**
+	 * 发送BitmapCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendBitmapCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_BITMAP);
 		data.setLittleEndian16(RDP_CAPLEN_BITMAP);
@@ -1372,6 +1512,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* Pad */
 	}
 
+	/**
+	 * 发送ColorcacheCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendColorcacheCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_COLCACHE);
 		data.setLittleEndian16(RDP_CAPLEN_COLCACHE);
@@ -1379,6 +1524,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* pad */
 	}
 
+	/**
+	 * 发送ConfirmActive
+	 *
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	private void sendConfirmActive() throws RdesktopException, IOException {
 		long serverMaxRequestSize = Integer.toUnsignedLong(serverMultifragmentMaxRequestSize);
 		int clientLargePointerFlags = 0;
@@ -1470,6 +1621,13 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		secureLayer.send(data, sec_flags);
 	}
 
+	/**
+	 * 发送控件
+	 *
+	 * @param action 参数
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	private void sendControl(int action) throws RdesktopException, IOException {
 		Packet data = this.initData(8);
 		data.setLittleEndian16(action);
@@ -1481,6 +1639,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		this.sendData(data, RDP_DATA_PDU_CONTROL);
 	}
 
+	/**
+	 * 发送控件Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendControlCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_CONTROL);
 		data.setLittleEndian16(RDP_CAPLEN_CONTROL);
@@ -1525,6 +1688,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 发送Fonts
+	 *
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	private void sendFonts() throws RdesktopException, IOException {
 		Packet data = this.initData(8);
 		data.setLittleEndian16(0); /* number of fonts */
@@ -1537,6 +1706,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		this.sendData(data, RDP_DATA_PDU_FONT2);
 	}
 
+	/**
+	 * 发送GeneralCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendGeneralCaps(Packet data) {
 		JulLog.info("Sending general caps");
 		data.setLittleEndian16(RDP_CAPSET_GENERAL);
@@ -1566,6 +1740,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.set8(1); /* Suppress output support */
 	}
 
+	/**
+	 * 发送输入Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendInputCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_INPUT);
 		data.setLittleEndian16(RDP_CAPLEN_INPUT);
@@ -1583,12 +1762,22 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		}
 	}
 
+	/**
+	 * 发送BrushCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendBrushCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_BRUSH);
 		data.setLittleEndian16(RDP_CAPLEN_BRUSH);
 		data.setLittleEndian32(0x03);
 	}
 
+	/**
+	 * 发送Virtual通道Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendVirtualChannelCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_VIRTUAL_CHANNELS);
 		data.setLittleEndian16(RDP_CAPLEN_VIRTUAL_CHANNELS);
@@ -1596,6 +1785,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian32(0); /* chunk size */
 	}
 
+	/**
+	 * 发送SoundCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendSoundCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_SOUND);
 		data.setLittleEndian16(RDP_CAPLEN_SOUND);
@@ -1603,6 +1797,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* pad2OctetsA */
 	}
 
+	/**
+	 * 发送OffscreenBitmap缓存Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendOffscreenBitmapCacheCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_OFFSCREEN_BITMAP_CACHE);
 		data.setLittleEndian16(RDP_CAPLEN_OFFSCREEN_BITMAP_CACHE);
@@ -1611,6 +1810,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* cache entries in k */
 	}
 
+	/**
+	 * 发送Glyph缓存Caps
+	 *
+	 * @param data 数据
+	 */
 	private void sendGlyphCacheCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_GLYPHCACHE);
 		data.setLittleEndian16(RDP_CAPLEN_GLYPHCACHE);
@@ -1738,6 +1942,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		secureLayer.send(data, sec_flags);
 	}
 
+	/**
+	 * 发送时间Zone
+	 *
+	 * @param data 数据
+	 */
 	private void sendTimeZone(Packet data) {
 		// 172 bytes
 		TimeZone tz = state.getOptions().getTimeZone();
@@ -1746,6 +1955,13 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		writeTimeZone(data, tz, tz.getDisplayName(true, TimeZone.LONG));
 	}
 
+	/**
+	 * 写入时间Zone
+	 *
+	 * @param data 数据
+	 * @param tz 参数
+	 * @param name 名称
+	 */
 	private void writeTimeZone(Packet data, TimeZone tz, String name) {
 		// 84 bytes
 		data.outUnicodeString(name, name.length() * 2);
@@ -1762,6 +1978,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian32(0); // Bias
 	}
 
+	/**
+	 * 发送OrderCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendOrderCaps(Packet data) {
 		byte[] order_caps = new byte[32];
 		order_caps[0] = 1; /* dest blt */
@@ -1813,6 +2034,11 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* Pad */
 	}
 
+	/**
+	 * 发送PointerCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendPointerCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_POINTER);
 		data.setLittleEndian16(RDP_CAPLEN_POINTER);
@@ -1824,18 +2050,35 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 				state.getPointerCacheSize()); /* Pointer (new) Cache size */
 	}
 
+	/**
+	 * 发送Multifragment更新Caps
+	 *
+	 * @param data 数据
+	 * @param maxRequestSize 最大值请求大小
+	 */
 	private void sendMultifragmentUpdateCaps(Packet data, int maxRequestSize) {
 		data.setLittleEndian16(RDP_CAPSET_MULTIFRAGMENT_UPDATE);
 		data.setLittleEndian16(RDP_CAPLEN_MULTIFRAGMENT_UPDATE);
 		data.setLittleEndian32(maxRequestSize);
 	}
 
+	/**
+	 * 发送大型PointerCaps
+	 *
+	 * @param data 数据
+	 * @param flags 参数
+	 */
 	private void sendLargePointerCaps(Packet data, int flags) {
 		data.setLittleEndian16(RDP_CAPSET_LARGE_POINTER);
 		data.setLittleEndian16(RDP_CAPLEN_LARGE_POINTER);
 		data.setLittleEndian16(flags);
 	}
 
+	/**
+	 * 发送ShareCaps
+	 *
+	 * @param data 数据
+	 */
 	private void sendShareCaps(Packet data) {
 		data.setLittleEndian16(RDP_CAPSET_SHARE);
 		data.setLittleEndian16(RDP_CAPLEN_SHARE);
@@ -1843,6 +2086,12 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(0); /* pad */
 	}
 
+	/**
+	 * 发送Synchronize
+	 *
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	private void sendSynchronize() throws RdesktopException, IOException {
 		Packet data = this.initData(4);
 		data.setLittleEndian16(1); // type
@@ -1856,9 +2105,9 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	/**
 	 * Process a bitmap capability set
 	 * 
-	 * @param state state
 	 * @param data Packet containing capability set data at current read
 	 *            position
+	 * @param options 参数
 	 * @return resized
 	 */
 	static boolean processBitmapCaps(State options, Packet data) {
@@ -1903,11 +2152,23 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 			state.setRDP5(false);
 	}
 
+	/**
+	 * 处理ShareCaps
+	 *
+	 * @param state 状态
+	 * @param data 数据
+	 */
 	static void processShareCaps(State state, Packet data) {
 		state.setServerChannelId(data.getLittleEndian16());
 		JulLog.info(String.format("Server channel is %d (%04x)", state.getServerChannelId(), state.getServerChannelId()));
 	}
 
+	/**
+	 * 处理PointerCaps
+	 *
+	 * @param state 状态
+	 * @param data 数据
+	 */
 	static void processPointerCaps(State state, Packet data) {
 		state.setColorPointer(data.getLittleEndian16() == 1);
 		state.setColorPointerCacheSize(data.getLittleEndian16());

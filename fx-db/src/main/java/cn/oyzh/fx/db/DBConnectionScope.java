@@ -13,7 +13,7 @@ package cn.oyzh.fx.db;
  * </ul>
  *
  * @author oyzh
- * @since 2026-12-03
+ * @since 2026-12-04
  */
 public enum DBConnectionScope {
 

@@ -34,6 +34,11 @@ class DamageTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -41,6 +46,9 @@ class DamageTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -133,7 +141,9 @@ class DamageTest {
         }
     }
 
-    /** A damage object that watches a window stops when the window goes, and destroy frees the id. */
+    /**
+     * A damage object that watches a window stops when the window goes, and destroy frees the id.
+     */
     @Test
     void damageDoesNotOutliveWhatItWatched() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -152,6 +162,14 @@ class DamageTest {
         }
     }
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] queryVersion(RawXClient client, int opcode) throws IOException {
         byte[] request = new byte[12];
         request[0] = (byte) opcode;

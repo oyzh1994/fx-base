@@ -16,10 +16,15 @@ import javafx.stage.StageStyle;
  * 自定义标题栏测试，演示原生 HeaderBar 与窗口样式
  *
  * @author oyzh
- * @since 2025-08-18
+ * @since 2026-10-18
  */
 public class SVGTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("javafx.enablePreview", "true");
         System.setProperty("javafx.suppressPreviewWarning", "true");
@@ -51,6 +56,11 @@ public class SVGTest extends Application {
     }
 
     public static class SVGTestStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             SVGTest.main(args);
         }

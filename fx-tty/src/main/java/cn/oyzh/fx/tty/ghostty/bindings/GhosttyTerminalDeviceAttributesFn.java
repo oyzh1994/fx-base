@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyTerminalDeviceAttributesFn {
 
+    /**
+     * 构造GhosttyTerminalDeviceAttributesFn实例
+     */
     private GhosttyTerminalDeviceAttributesFn() {
         // Should not be called directly
     }
@@ -27,6 +30,14 @@ public final class GhosttyTerminalDeviceAttributesFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param terminal 终端
+         * @param userdata 参数
+         * @param out_attrs outattrs
+         * @return 是否满足条件
+         */
         boolean apply(MemorySegment terminal, MemorySegment userdata, MemorySegment out_attrs);
     }
 
@@ -49,6 +60,9 @@ public final class GhosttyTerminalDeviceAttributesFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyTerminalDeviceAttributesFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -58,6 +72,11 @@ public final class GhosttyTerminalDeviceAttributesFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param out_attrs outattrs
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment terminal, MemorySegment userdata, MemorySegment out_attrs) {
         try {

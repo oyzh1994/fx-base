@@ -25,12 +25,29 @@ public class ImplicitGrabTest {
     private static final int GRAB_SYNC = 0;
     private static final int GRAB_ASYNC = 1;
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         return new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
                 screen.rootVisual(), x, y, w, h, 0);
     }
 
+    /**
+     * 获取服务端窗口
+     *
+     * @return 处理结果
+     */
     private static XServer serverWithAWindow() {
         XServer server = new XServer(ServerOptions.parse(
                 new String[]{"--display", "94", "--backend", "headless"}));
@@ -40,6 +57,9 @@ public class ImplicitGrabTest {
         return server;
     }
 
+    /**
+     * 执行PressHoldsPointerUntilRelease处理
+     */
     @Test
     void aPressHoldsThePointerUntilTheRelease() {
         XServer server = serverWithAWindow();
@@ -60,6 +80,9 @@ public class ImplicitGrabTest {
         assertNull(input.implicitGrabWindow(), "the release lets the pointer go");
     }
 
+    /**
+     * 执行GrabLastsUntilLastButtonIsUp处理
+     */
     @Test
     void theGrabLastsUntilTheLastButtonIsUp() {
         XServer server = serverWithAWindow();
@@ -96,6 +119,9 @@ public class ImplicitGrabTest {
         assertNull(input.pointerGrab(), "the grab went with the window");
     }
 
+    /**
+     * 执行窗口ThatGoesAwayReleasesPointer处理
+     */
     @Test
     void aWindowThatGoesAwayReleasesThePointer() {
         XServer server = serverWithAWindow();

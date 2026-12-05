@@ -27,6 +27,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyPaste {
 
+    /**
+     * 构造GhosttyPaste实例
+     */
     GhosttyPaste() {
         // Should not be called directly
     }
@@ -78,6 +81,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -88,6 +93,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -122,6 +130,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyClipboardLocation location
      * }
+     *
+     * @param struct 参数
      */
     public static int location(MemorySegment struct) {
         return struct.get(location$LAYOUT, location$OFFSET);
@@ -132,6 +142,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyClipboardLocation location
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void location(MemorySegment struct, int fieldValue) {
         struct.set(location$LAYOUT, location$OFFSET, fieldValue);
@@ -166,6 +179,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyPasteSource source
      * }
+     *
+     * @param struct 参数
      */
     public static int source(MemorySegment struct) {
         return struct.get(source$LAYOUT, source$OFFSET);
@@ -176,6 +191,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyPasteSource source
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void source(MemorySegment struct, int fieldValue) {
         struct.set(source$LAYOUT, source$OFFSET, fieldValue);
@@ -210,6 +228,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * const GhosttyString *mimes
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment mimes(MemorySegment struct) {
         return struct.get(mimes$LAYOUT, mimes$OFFSET);
@@ -220,6 +240,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * const GhosttyString *mimes
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void mimes(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(mimes$LAYOUT, mimes$OFFSET, fieldValue);
@@ -254,6 +277,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * size_t mimes_len
      * }
+     *
+     * @param struct 参数
      */
     public static long mimes_len(MemorySegment struct) {
         return struct.get(mimes_len$LAYOUT, mimes_len$OFFSET);
@@ -264,6 +289,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * size_t mimes_len
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void mimes_len(MemorySegment struct, long fieldValue) {
         struct.set(mimes_len$LAYOUT, mimes_len$OFFSET, fieldValue);
@@ -298,6 +326,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyMimeReader reader
      * }
+     *
+     * @param struct 参数
      */
     public static MemorySegment reader(MemorySegment struct) {
         return struct.asSlice(reader$OFFSET, reader$LAYOUT.byteSize());
@@ -308,6 +338,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * GhosttyMimeReader reader
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void reader(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, reader$OFFSET, reader$LAYOUT.byteSize());
@@ -342,6 +375,8 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * _Bool allow_unsafe
      * }
+     *
+     * @param struct 参数
      */
     public static boolean allow_unsafe(MemorySegment struct) {
         return struct.get(allow_unsafe$LAYOUT, allow_unsafe$OFFSET);
@@ -352,6 +387,9 @@ public class GhosttyPaste {
      * {@snippet lang=c :
      * _Bool allow_unsafe
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void allow_unsafe(MemorySegment struct, boolean fieldValue) {
         struct.set(allow_unsafe$LAYOUT, allow_unsafe$OFFSET, fieldValue);
@@ -360,6 +398,9 @@ public class GhosttyPaste {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -372,6 +413,8 @@ public class GhosttyPaste {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -380,6 +423,9 @@ public class GhosttyPaste {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -388,6 +434,10 @@ public class GhosttyPaste {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -396,6 +446,11 @@ public class GhosttyPaste {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

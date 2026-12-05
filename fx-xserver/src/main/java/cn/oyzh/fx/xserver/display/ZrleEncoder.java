@@ -50,6 +50,9 @@ final class ZrleEncoder {
      */
     private static final int PALETTE_LIMIT = 16;
 
+    /**
+     * 构造ZrleEncoder实例
+     */
     private ZrleEncoder() {
     }
 
@@ -77,6 +80,14 @@ final class ZrleEncoder {
      * long; a session keeps one and passes it here, because a tile allocates its own otherwise and a
      * full 1300x800 frame is 273 tiles - a few megabytes of garbage for every frame an application
      * redraws, which a terminal scrolling at 60 Hz produces for as long as the user scrolls.
+     *
+     * @param argb 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param packer 参数
+     * @param cpxel 参数
+     * @param deflate 参数
+     * @param scratch 参数
      */
     static byte[] encode(int[] argb, int width, int height, java.util.function.IntUnaryOperator
             packer, int cpxel, Deflater deflate, int[] scratch) {
@@ -109,7 +120,20 @@ final class ZrleEncoder {
         return compressed.toByteArray();
     }
 
-    /** One tile: the cheapest of the four subencodings, then its pixels. */
+    /**
+     * One tile: the cheapest of the four subencodings, then its pixels.
+     *
+     * @param out 参数
+     * @param argb 参数
+     * @param stride 参数
+     * @param tileX tileX
+     * @param tileY tileY
+     * @param width 宽度
+     * @param height 高度
+     * @param packer 参数
+     * @param cpxel 参数
+     * @param tile 参数
+     */
     private static void encodeTile(ByteArrayOutputStream out, int[] argb, int stride, int tileX,
                                    int tileY, int width, int height,
                                    java.util.function.IntUnaryOperator packer, int cpxel,
@@ -213,6 +237,14 @@ final class ZrleEncoder {
         }
     }
 
+    /**
+     * 获取索引
+     *
+     * @param palette 参数
+     * @param colours 参数
+     * @param value 值
+     * @return 处理结果
+     */
     private static int indexOf(int[] palette, int colours, int value) {
         for (int i = 0; i < colours; i++) {
             if (palette[i] == value) {
@@ -222,7 +254,14 @@ final class ZrleEncoder {
         return 0;
     }
 
-    /** One pixel of the client's format, in as many bytes as a CPIXEL takes. */
+    /**
+     * One pixel of the client's format, in as many bytes as a CPIXEL takes.
+     *
+     * @param out 参数
+     * @param value 值
+     * @param count 数量
+     * @param cpxel 参数
+     */
     private static void writePixels(ByteArrayOutputStream out, int value, int count, int cpxel) {
         for (int i = 0; i < count; i++) {
             for (int b = 0; b < cpxel; b++) {

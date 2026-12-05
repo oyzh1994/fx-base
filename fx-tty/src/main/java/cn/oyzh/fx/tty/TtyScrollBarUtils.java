@@ -7,6 +7,11 @@ package cn.oyzh.fx.tty;
  * @since 2026-07-06
  */
 public class TtyScrollBarUtils {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TtyScrollBarUtils() {
+    }
 
     /**
      * 根据行索引计算滚动条对应的值。

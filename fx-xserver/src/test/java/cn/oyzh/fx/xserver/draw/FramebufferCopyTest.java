@@ -20,7 +20,18 @@ class FramebufferCopyTest {
     private static final int W = 40;
     private static final int H = 30;
 
-    /** The answer as the old loop defined it: clip to the destination, walk away from the overlap. */
+    /**
+     * The answer as the old loop defined it: clip to the destination, walk away from the overlap.
+     *
+     * @param dst 参数
+     * @param src 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param w 参数
+     * @param h 参数
+     */
     private static void reference(Framebuffer dst, PixelStore src, int srcX, int srcY, int dstX,
                                   int dstY, int w, int h) {
         int dx0 = Math.max(0, dstX);
@@ -54,6 +65,12 @@ class FramebufferCopyTest {
         }
     }
 
+    /**
+     * 获取filled
+     *
+     * @param seed 参数
+     * @return 处理结果
+     */
     private static Framebuffer filled(int seed) {
         Framebuffer fb = new Framebuffer(W, H, 0xFF000000);
         int[] p = fb.pixels();
@@ -63,6 +80,13 @@ class FramebufferCopyTest {
         return fb;
     }
 
+    /**
+     * 执行samePixels处理
+     *
+     * @param a 
+     * @param b 参数
+     * @param what 参数
+     */
     private static void samePixels(Framebuffer a, Framebuffer b, String what) {
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
@@ -71,6 +95,9 @@ class FramebufferCopyTest {
         }
     }
 
+    /**
+     * 执行betweenTwoSurfaces处理
+     */
     @Test
     void betweenTwoSurfaces() {
         int[][] cases = {{0, 0, 0, 0, W, H}, {5, 4, 9, 7, 20, 15}, {-6, -3, 2, 1, 18, 12},
@@ -85,6 +112,9 @@ class FramebufferCopyTest {
         }
     }
 
+    /**
+     * 执行onItselfInBothDirections处理
+     */
     @Test
     void onItselfInBothDirections() {
         int[][] cases = {{20, 15, 4, 3, 12, 10}, {4, 3, 20, 15, 12, 10}, {10, 10, 10, 2, 15, 9},
@@ -98,6 +128,9 @@ class FramebufferCopyTest {
         }
     }
 
+    /**
+     * 执行marksRegionItWrote处理
+     */
     @Test
     void marksTheRegionItWrote() {
         Framebuffer src = filled(4);

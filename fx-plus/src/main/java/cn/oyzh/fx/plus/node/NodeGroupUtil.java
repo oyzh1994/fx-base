@@ -20,6 +20,11 @@ import java.util.List;
  * @since 2024-06-08
  */
 public class NodeGroupUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private NodeGroupUtil() {
+    }
 
     /**
      * 是否有分组id

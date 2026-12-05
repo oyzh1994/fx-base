@@ -16,9 +16,17 @@ public class BerIA5String extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.IA5_STRING_TAG);
 
+    /**
+     * 构造BerIA5String实例
+     */
     public BerIA5String() {
     }
 
+    /**
+     * 构造BerIA5String实例
+     *
+     * @param value 值
+     */
     public BerIA5String(byte[] value) {
         this.value = value;
     }

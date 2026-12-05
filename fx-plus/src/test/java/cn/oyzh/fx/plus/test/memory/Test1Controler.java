@@ -29,12 +29,22 @@ public class Test1Controler extends StageController {
     @FXML
     private TextArea content;
 
+    /**
+     * 保存
+     *
+     * @param mouseEvent 鼠标事件
+     */
     public void save(MouseEvent mouseEvent) {
         PopupAdapter popup = PopupManager.parsePopup(Test1PopupController.class);
         popup.show(content);
         ObjectWatcherManager.watch(popup);
     }
 
+    /**
+     * 执行运行逻辑
+     *
+     * @param mouseEvent 鼠标事件
+     */
     public void run(MouseEvent mouseEvent) {
     }
 

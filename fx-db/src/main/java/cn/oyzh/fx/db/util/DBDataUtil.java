@@ -15,6 +15,11 @@ import java.util.Objects;
  * @since 2026-09-06
  */
 public class DBDataUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DBDataUtil() {
+    }
 
     /**
      * 转义引号，兼容 MySQL、MariaDB、达梦等方言
@@ -298,6 +303,7 @@ public class DBDataUtil {
      *
      * @param column 字段
      * @param value  值
+     * @param dialect 参数
      * @return 参数化后的值
      */
     public static Object parameterizedForSql(DBColumn column, Object value, DBDialect dialect) {

@@ -15,6 +15,11 @@ import java.util.Map;
  */
 public class Test2 {
 
+    /**
+     * 获取Map1
+     *
+     * @return 获取到的Map1
+     */
     public Map<String, Double> getMap1() {
         Map map = new HashMap();
         map.put("a", new BigDecimal("1.0"));
@@ -22,6 +27,11 @@ public class Test2 {
         return map;
     }
 
+    /**
+     * 获取Map2
+     *
+     * @return 获取到的Map2
+     */
     public Map<String, Double> getMap2() {
         Map<String, BigDecimal> map = new HashMap<>();
         map.put("a", new BigDecimal("1.0"));
@@ -29,6 +39,11 @@ public class Test2 {
         return (Map) map;
     }
 
+    /**
+     * 获取Map3
+     *
+     * @return 获取到的Map3
+     */
     public Map<String, Double> getMap3() {
         Map<String, Number> map = new HashMap<>();
         map.put("a", new BigDecimal("1.0"));
@@ -36,6 +51,9 @@ public class Test2 {
         return (Map) map;
     }
 
+    /**
+     * 执行test3处理
+     */
     @Test
     public void test3() {
         String str = "1a2a3a";
@@ -43,6 +61,9 @@ public class Test2 {
         System.out.println(Arrays.toString(arr));
     }
 
+    /**
+     * 执行test4处理
+     */
     @Test
     public void test4() {
         String str = "/112";
@@ -61,6 +82,9 @@ public class Test2 {
 
     }
 
+    /**
+     * 执行test5处理
+     */
     @Test
     public void test5() {
 //        String str = "/11111234111ads";

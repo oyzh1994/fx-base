@@ -28,6 +28,12 @@ package com.glavsoft.exceptions;
  */
 @SuppressWarnings("serial")
 public class CryptoException extends FatalException {
+	/**
+	 * 构造CryptoException实例
+	 *
+	 * @param message 消息
+	 * @param exception 异常
+	 */
 	public CryptoException(String message, Throwable exception) {
 		super(message, exception);
 	}

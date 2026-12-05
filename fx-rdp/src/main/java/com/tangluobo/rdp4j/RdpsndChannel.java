@@ -125,6 +125,9 @@ public class RdpsndChannel extends VChannel {
     /** 当前line打开的格式（仅播放线程访问） */
     private AudioDef lineFormat;
 
+    /**
+     * 构造RdpsndChannel实例
+     */
     public RdpsndChannel() {
         playThread = new Thread(this::playLoop, "rdpsnd-player");
         playThread.setDaemon(true);
@@ -144,12 +147,6 @@ public class RdpsndChannel extends VChannel {
         return 0xC0000000;
     }
 
-    /**
-     * 处理服务器下发的rdpsnd通道消息。
-     * 一个通道消息内可能包含多个PDU；SNDC_WAVE的完整数据
-     * 会分两个通道消息到达（见类注释）。
-     * 所有异常均被捕获记录：音频故障不应导致整个RDP会话断开。
-     */
     @Override
     public void process(Packet packet) {
         try {
@@ -180,6 +177,8 @@ public class RdpsndChannel extends VChannel {
 
     /**
      * PDU级状态机（对应rdesktop rdpsnd_process的重组循环）。
+     *
+     * @param data 数据
      */
     private void processStream(byte[] data) {
         int offset = 0;
@@ -231,6 +230,8 @@ public class RdpsndChannel extends VChannel {
     /**
      * SNDC_WAVE的"wave头+首4字节数据"长度（12）。
      * SNDC_WAVE2及其余消息都是单一PDU，返回0（无两段式特殊处理）。
+     *
+     * @param msgType 消息类型
      */
     private static int waveInfoLength(int msgType) {
         return msgType == SNDC_WAVE ? 12 : 0;
@@ -238,6 +239,12 @@ public class RdpsndChannel extends VChannel {
 
     private static final byte[] EMPTY_BODY = new byte[0];
 
+    /**
+     * 处理Pdu
+     *
+     * @param msgType 消息类型
+     * @param body 内容
+     */
     private void handlePdu(int msgType, byte[] body) {
         try {
             switch (msgType) {
@@ -276,6 +283,8 @@ public class RdpsndChannel extends VChannel {
      * 布局：dwFlags(4)+dwVolume(4)+dwPitch(4)+wDGramPort(2)
      * +wNumberOfFormats(2,LE)+cLastBlockConfirmed(1)+wVersion(2,LE)+bPad(1)
      * +ServerFormats[]（每项18字节+cbSize附加数据）。
+     *
+     * @param body 内容
      */
     private synchronized void handleFormats(byte[] body) throws RdesktopException, java.io.IOException {
         if (body.length < 20) {
@@ -380,6 +389,8 @@ public class RdpsndChannel extends VChannel {
     /**
      * 训练包（SNDC_TRAINING）：回显wTimeStamp与wPackSize，
      * 服务器据此测量往返延迟后开始推送音频。
+     *
+     * @param body 内容
      */
     private void handleTraining(byte[] body) throws RdesktopException, java.io.IOException {
         if (body.length < 4) {
@@ -402,6 +413,9 @@ public class RdpsndChannel extends VChannel {
      * 音频数据（SNDC_WAVE/SNDC_WAVE2）。
      * body=wave头(waveHeaderLen)+完整音频数据；立即应答WAVECONFIRM
      * 保证服务器持续发送，播放异步进行。
+     *
+     * @param body 内容
+     * @param waveHeaderLen wave头信息Len
      */
     private void handleWave(byte[] body, int waveHeaderLen) throws RdesktopException, java.io.IOException {
         if (body.length < waveHeaderLen + 4) {
@@ -426,6 +440,9 @@ public class RdpsndChannel extends VChannel {
     /**
      * 播放确认（SNDC_WAVECONFIRM）：wTimeStamp(2,LE)+cConfirmedBlockNo(1)+bPad(1)。
      * 服务器流控依赖此应答，缺失会导致服务器停止发送音频。
+     *
+     * @param tick 参数
+     * @param blockNo blockNo
      */
     private void sendWaveConfirm(int tick, int blockNo) throws RdesktopException, java.io.IOException {
         Packet p = new Packet(8);
@@ -442,12 +459,20 @@ public class RdpsndChannel extends VChannel {
     /** 要发送的rdpsnd PDU动作。 */
     @FunctionalInterface
     private interface ChannelSendAction {
+        /**
+         * 发送
+         *
+         * @throws RdesktopException 异常
+         * @throws java.io.IOException 异常
+         */
         void send() throws RdesktopException, java.io.IOException;
     }
 
     /**
      * 将一个或一组rdpsnd PDU作为不可交错的传输操作发送。
      * Secure/Transport并不保证多线程write原子性；剪贴板、输入和音频回调可并发发生。
+     *
+     * @param action 参数
      */
     private void sendWithCommLock(ChannelSendAction action)
             throws RdesktopException, java.io.IOException {
@@ -468,6 +493,8 @@ public class RdpsndChannel extends VChannel {
      * 某些 Windows 音频栈在 RDP 连接时已有媒体流正在播放，会完成首轮协商却不
      * 立刻绑定该流。若没有任何 Wave 数据到达，重发一次已协商的客户端能力以请求
      * 服务端重新激活 rdpsnd；仅尝试一次，正常会话不会走到这里。
+     *
+     * @param negotiatedVersion negotiated版本
      */
     private synchronized void scheduleFirstWaveRecovery(int negotiatedVersion) {
         if (closed || receivedFirstWave || startupRecoveryAttempted) {
@@ -495,6 +522,9 @@ public class RdpsndChannel extends VChannel {
         }, FIRST_WAVE_TIMEOUT_SECONDS, TimeUnit.SECONDS);
     }
 
+    /**
+     * 执行cancelFirstWaveRecovery处理
+     */
     private synchronized void cancelFirstWaveRecovery() {
         if (firstWaveRecovery != null) {
             firstWaveRecovery.cancel(false);
@@ -506,6 +536,12 @@ public class RdpsndChannel extends VChannel {
     // 播放（独立线程，避免SourceDataLine阻塞RDP主循环）
     // =====================================================================
 
+    /**
+     * 执行enqueue处理
+     *
+     * @param format 格式
+     * @param data 数据
+     */
     private synchronized void enqueue(AudioDef format, byte[] data) {
         if (closed) {
             return;
@@ -517,6 +553,9 @@ public class RdpsndChannel extends VChannel {
         }
     }
 
+    /**
+     * 执行playLoop处理
+     */
     private void playLoop() {
         while (!closed) {
             AudioChunk chunk;
@@ -542,6 +581,11 @@ public class RdpsndChannel extends VChannel {
         closeLine();
     }
 
+    /**
+     * 执行play数据块处理
+     *
+     * @param chunk 数据块
+     */
     private void playChunk(AudioChunk chunk) {
         AudioDef f = chunk.format;
         if (line == null || lineFormat == null || !lineFormat.playbackEquals(f)) {
@@ -552,6 +596,11 @@ public class RdpsndChannel extends VChannel {
         }
     }
 
+    /**
+     * 执行reopen行处理
+     *
+     * @param f 参数
+     */
     private void reopenLine(AudioDef f) {
         closeLine();
         try {
@@ -573,7 +622,9 @@ public class RdpsndChannel extends VChannel {
         }
     }
 
-    /** 仅播放线程调用 */
+    /**
+     * 仅播放线程调用
+     */
     private void closeLine() {
         if (line != null) {
             try {
@@ -587,7 +638,9 @@ public class RdpsndChannel extends VChannel {
         }
     }
 
-    /** 请求关闭播放管线；SourceDataLine仍只由播放线程访问。 */
+    /**
+     * 请求关闭播放管线；SourceDataLine仍只由播放线程访问。
+     */
     private synchronized void closePlayback() {
         audioQueue.clear();
         audioQueue.offer(CLOSE_PLAYBACK);
@@ -610,10 +663,24 @@ public class RdpsndChannel extends VChannel {
     // 辅助
     // =====================================================================
 
+    /**
+     * 获取le16
+     *
+     * @param b 参数
+     * @param off 参数
+     * @return 处理结果
+     */
     private static int le16(byte[] b, int off) {
         return (b[off] & 0xFF) | ((b[off + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 获取le32
+     *
+     * @param b 参数
+     * @param off 参数
+     * @return 处理结果
+     */
     private static int le32(byte[] b, int off) {
         return (b[off] & 0xFF) | ((b[off + 1] & 0xFF) << 8)
                 | ((b[off + 2] & 0xFF) << 16) | ((b[off + 3] & 0xFF) << 24);
@@ -628,6 +695,16 @@ public class RdpsndChannel extends VChannel {
         final int blockAlign;
         final int bits;
 
+        /**
+         * 构造AudioDef实例
+         *
+         * @param tag 参数
+         * @param channels 参数
+         * @param samplesPerSec samplesPerSec
+         * @param avgBytesPerSec avg字节数组PerSec
+         * @param blockAlign blockAlign
+         * @param bits 参数
+         */
         AudioDef(int tag, int channels, int samplesPerSec, int avgBytesPerSec,
                 int blockAlign, int bits) {
             this.tag = tag;
@@ -638,7 +715,11 @@ public class RdpsndChannel extends VChannel {
             this.bits = bits;
         }
 
-        /** 播放参数是否一致（决定是否需要重开SourceDataLine） */
+        /**
+         * 播放参数是否一致（决定是否需要重开SourceDataLine）
+         *
+         * @param o 参数
+         */
         boolean playbackEquals(AudioDef o) {
             return o != null && samplesPerSec == o.samplesPerSec
                     && channels == o.channels && bits == o.bits;
@@ -655,6 +736,12 @@ public class RdpsndChannel extends VChannel {
         final AudioDef format;
         final byte[] data;
 
+        /**
+         * 构造AudioChunk实例
+         *
+         * @param format 格式
+         * @param data 数据
+         */
         AudioChunk(AudioDef format, byte[] data) {
             this.format = format;
             this.data = data;

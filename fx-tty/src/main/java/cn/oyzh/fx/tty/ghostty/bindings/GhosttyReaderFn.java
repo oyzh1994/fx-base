@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyReaderFn {
 
+    /**
+     * 构造GhosttyReaderFn实例
+     */
     private GhosttyReaderFn() {
         // Should not be called directly
     }
@@ -27,6 +30,15 @@ public final class GhosttyReaderFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param userdata 参数
+         * @param buffer 缓冲区
+         * @param capacity 容量
+         * @param out_read out读取
+         * @return 是否满足条件
+         */
         boolean apply(MemorySegment userdata, MemorySegment buffer, long capacity, MemorySegment out_read);
     }
 
@@ -50,6 +62,9 @@ public final class GhosttyReaderFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyReaderFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -59,6 +74,12 @@ public final class GhosttyReaderFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param userdata 参数
+     * @param buffer 缓冲区
+     * @param capacity 容量
+     * @param out_read out读取
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment userdata, MemorySegment buffer, long capacity, MemorySegment out_read) {
         try {

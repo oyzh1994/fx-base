@@ -16,6 +16,12 @@ import java.nio.charset.StandardCharsets;
  */
 public class AuthProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         String host = args[0];
         int port = Integer.parseInt(args[1]);
@@ -67,6 +73,12 @@ public class AuthProbe {
         }
     }
 
+    /**
+     * 获取hex
+     *
+     * @param text 文本
+     * @return 结果集合
+     */
     private static byte[] hex(String text) {
         byte[] bytes = new byte[text.length() / 2];
         for (int i = 0; i < bytes.length; i++) {
@@ -75,6 +87,12 @@ public class AuthProbe {
         return bytes;
     }
 
+    /**
+     * 获取pad4
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int pad4(int value) {
         return (value + 3) & ~3;
     }

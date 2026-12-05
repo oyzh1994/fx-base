@@ -92,6 +92,9 @@ public class HexViewerComponent extends VBox {
     private final ScrollBar scrollBar;
     private int rowsPerPage, scrollPos;
 
+    /**
+     * 构造HexViewerComponent实例
+     */
     public HexViewerComponent() {
         font = Font.font("Consolas", 14);
         Text measure = new Text("0123456789ABCDEF");
@@ -135,6 +138,9 @@ public class HexViewerComponent extends VBox {
         applyThemeColors();
     }
 
+    /**
+     * 执行recalcLayout处理
+     */
     private void recalcLayout() {
         hexX    = OFFSET_X + 8 * charW + 12;
         hexGapX = charW * 1.5;
@@ -145,8 +151,23 @@ public class HexViewerComponent extends VBox {
 
     // ====== 状态信息 API ======
     public int getBytesPerRow() { return bytesPerRow; }
+    /**
+     * 获取文件大小
+     *
+     * @return 获取到的文件大小
+     */
     public long getFileSize() { return fileSize; }
+    /**
+     * 获取Focus字节
+     *
+     * @return 获取到的Focus字节
+     */
     public long getFocusByte() { return focusByte; }
+    /**
+     * 获取Selection大小
+     *
+     * @return 获取到的Selection大小
+     */
     public long getSelectionSize() {
         long total = 0;
         for (long[] s : selections) total += (s[1] - s[0] + 1);
@@ -154,6 +175,11 @@ public class HexViewerComponent extends VBox {
             total += Math.abs(dragCurrent - dragAnchor) + 1;
         return total;
     }
+    /**
+     * 获取SelectionHex
+     *
+     * @return 获取到的SelectionHex
+     */
     public String getSelectionHex() {
         StringBuilder sb = new StringBuilder();
         for (long[] s : selections) {
@@ -163,6 +189,11 @@ public class HexViewerComponent extends VBox {
         }
         return sb.toString().trim();
     }
+    /**
+     * 获取Selection文本
+     *
+     * @return 获取到的Selection文本
+     */
     public String getSelectionText() {
         StringBuilder sb = new StringBuilder();
         for (long[] s : selections) {
@@ -173,6 +204,12 @@ public class HexViewerComponent extends VBox {
         }
         return sb.toString();
     }
+    /**
+     * 读取字节
+     *
+     * @param off 参数
+     * @return 处理结果
+     */
     private byte readByte(long off) {
         byte[] d = readBytes(off, 1);
         return d.length > 0 ? d[0] : 0;
@@ -180,7 +217,11 @@ public class HexViewerComponent extends VBox {
 
     // ====== 功能 API ======
 
-    /** 跳转到指定偏移 */
+    /**
+     * 跳转到指定偏移
+     *
+     * @param off 参数
+     */
     public void gotoOffset(long off) {
         if (fileSize == 0) return;
         off = Math.max(0, Math.min(off, fileSize - 1));
@@ -193,7 +234,9 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
-    /** 切换每行字节数 */
+    /**
+     * 切换每行字节数
+     */
     public void toggleBytesPerRow() {
         int idx = java.util.Arrays.binarySearch(bytesPerRow_OPTIONS, bytesPerRow);
         idx = (idx + 1) % bytesPerRow_OPTIONS.length;
@@ -203,7 +246,12 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
-    /** 搜索字节序列，返回第一个匹配的偏移，-1 表示未找到 */
+    /**
+     * 搜索字节序列，返回第一个匹配的偏移，-1 表示未找到
+     *
+     * @param pattern 模式
+     * @param startOff startOff
+     */
     public long search(byte[] pattern, long startOff) {
         if (fileSize == 0 || pattern.length == 0) return -1;
         for (long i = startOff; i <= fileSize - pattern.length; i++) {
@@ -216,12 +264,22 @@ public class HexViewerComponent extends VBox {
         return -1;
     }
 
-    /** 搜索文本，返回第一个匹配的偏移 */
+    /**
+     * 搜索文本，返回第一个匹配的偏移
+     *
+     * @param text 文本
+     * @param startOff startOff
+     */
     public long search(String text, long startOff) {
         return search(text.getBytes(java.nio.charset.StandardCharsets.UTF_8), startOff);
     }
 
-    /** 搜索十六进制字符串 (如 "FF 00 AB") */
+    /**
+     * 搜索十六进制字符串 (如 "FF 00 AB")
+     *
+     * @param hex 参数
+     * @param startOff startOff
+     */
     public long searchHex(String hex, long startOff) {
         String[] parts = hex.trim().split("\\s+");
         byte[] pattern = new byte[parts.length];
@@ -234,10 +292,31 @@ public class HexViewerComponent extends VBox {
 
     // ====== 主题 ======
     public void setTheme(Theme t) { this.theme = t; applyThemeColors(); repaint(); }
+    /**
+     * 获取Theme
+     *
+     * @return 获取到的Theme
+     */
     public Theme getTheme() { return theme; }
+    /**
+     * 执行toggleTheme处理
+     */
     public void toggleTheme() { setTheme(theme == Theme.DARK ? Theme.LIGHT : Theme.DARK); }
+    /**
+     * 获取状态Bg
+     *
+     * @return 获取到的状态Bg
+     */
     public Color getStatusBg() { return theme == Theme.DARK ? Color.web("#252525") : Color.web("#e0e0e0"); }
+    /**
+     * 获取状态Fg
+     *
+     * @return 获取到的状态Fg
+     */
     public Color getStatusFg() { return theme == Theme.DARK ? Color.web("#808080") : Color.web("#555555"); }
+    /**
+     * 应用ThemeColors
+     */
     private void applyThemeColors() {
         Color bg = theme == Theme.DARK ? D_BG : L_BG;
         setStyle("-fx-background-color: " + toWeb(bg) + ";");
@@ -245,21 +324,81 @@ public class HexViewerComponent extends VBox {
 
     // ====== 颜色快捷方法 ======
     private Color bg()     { return theme == Theme.DARK ? D_BG : L_BG; }
+    /**
+     * 获取offC
+     *
+     * @return 处理结果
+     */
     private Color offC()   { return theme == Theme.DARK ? D_OFFSET : L_OFFSET; }
+    /**
+     * 获取hexC
+     *
+     * @return 处理结果
+     */
     private Color hexC()   { return theme == Theme.DARK ? D_HEX : L_HEX; }
+    /**
+     * 获取hexHC
+     *
+     * @return 处理结果
+     */
     private Color hexHC()  { return theme == Theme.DARK ? D_HEX_HOVER : L_HEX_HOVER; }
+    /**
+     * 获取txtC
+     *
+     * @return 处理结果
+     */
     private Color txtC()   { return theme == Theme.DARK ? D_TEXT : L_TEXT; }
+    /**
+     * 获取dotC
+     *
+     * @return 处理结果
+     */
     private Color dotC()   { return theme == Theme.DARK ? D_TEXT_DOT : L_TEXT_DOT; }
+    /**
+     * 获取selBg
+     *
+     * @return 处理结果
+     */
     private Color selBg()  { return theme == Theme.DARK ? D_SEL : L_SEL; }
+    /**
+     * 获取selEdge
+     *
+     * @return 处理结果
+     */
     private Color selEdge(){ return theme == Theme.DARK ? D_SEL_EDGE : L_SEL_EDGE; }
+    /**
+     * 获取lnBg
+     *
+     * @return 处理结果
+     */
     private Color lnBg()   { return theme == Theme.DARK ? D_LINE_BG : L_LINE_BG; }
+    /**
+     * 获取divC
+     *
+     * @return 处理结果
+     */
     private Color divC()   { return theme == Theme.DARK ? D_DIV : L_DIV; }
+    /**
+     * 获取focC
+     *
+     * @return 处理结果
+     */
     private Color focC()   { return theme == Theme.DARK ? D_FOCUS : L_FOCUS; }
+    /**
+     * 转换为Web
+     *
+     * @param c 参数
+     * @return 结果字符串
+     */
     private static String toWeb(Color c) {
         return String.format("#%02X%02X%02X", (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
     }
 
-    /** 判断 offset 是否在任意选中区域内（包括当前拖动中的区域） */
+    /**
+     * 判断 offset 是否在任意选中区域内（包括当前拖动中的区域）
+     *
+     * @param off 参数
+     */
     private boolean inSel(long off) {
         // 检查当前拖动
         if (dragAnchor >= 0 && dragCurrent >= 0) {
@@ -272,7 +411,11 @@ public class HexViewerComponent extends VBox {
         return false;
     }
 
-    /** 查找 offset 所属的已固定选中区域索引，没有则返回 -1 */
+    /**
+     * 查找 offset 所属的已固定选中区域索引，没有则返回 -1
+     *
+     * @param off 参数
+     */
     private int findSelection(long off) {
         for (int i = 0; i < selections.size(); i++) {
             long[] s = selections.get(i);
@@ -281,7 +424,12 @@ public class HexViewerComponent extends VBox {
         return -1;
     }
 
-    /** 添加一个选区并合并重叠 */
+    /**
+     * 添加一个选区并合并重叠
+     *
+     * @param lo 参数
+     * @param hi 参数
+     */
     private void addSelection(long lo, long hi) {
         if (lo > hi) { long t = lo; lo = hi; hi = t; }
         // 先移除与新区间重叠的区域
@@ -293,7 +441,11 @@ public class HexViewerComponent extends VBox {
 
     // ====== 数据源 API ======
 
-    /** 查看 byte[] 数组 */
+    /**
+     * 查看 byte[] 数组
+     *
+     * @param bytes 字节数组
+     */
     public void openBytes(byte[] bytes) {
         close();
         this.dataBytes = bytes;
@@ -303,14 +455,22 @@ public class HexViewerComponent extends VBox {
         computeRows(); updateScrollBar(); repaint();
     }
 
-    /** 查看 ByteBuffer（复制内部数据） */
+    /**
+     * 查看 ByteBuffer（复制内部数据）
+     *
+     * @param buf 参数
+     */
     public void openBytes(ByteBuffer buf) {
         byte[] bytes = new byte[buf.remaining()];
         buf.duplicate().get(bytes);
         openBytes(bytes);
     }
 
-    /** 查看 InputStream（读取全部字节） */
+    /**
+     * 查看 InputStream（读取全部字节）
+     *
+     * @param in 参数
+     */
     public void openStream(java.io.InputStream in) throws IOException {
         java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
         byte[] buf = new byte[8192];
@@ -321,7 +481,11 @@ public class HexViewerComponent extends VBox {
         openBytes(bos.toByteArray());
     }
 
-    /** 查看文件 */
+    /**
+     * 查看文件
+     *
+     * @param file 文件
+     */
     public void openFile(File file) throws IOException {
         close();
         raf = new RandomAccessFile(file, "r");
@@ -333,6 +497,9 @@ public class HexViewerComponent extends VBox {
         computeRows(); updateScrollBar(); repaint();
     }
 
+    /**
+     * 关闭
+     */
     public void close() {
         try {
             if (fileChannel != null) { fileChannel.close(); }
@@ -345,6 +512,13 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 读取字节数组
+     *
+     * @param offset 偏移量
+     * @param len 参数
+     * @return 结果集合
+     */
     private byte[] readBytes(long offset, int len) {
         // 内存数据源
         if (dataBytes != null) {
@@ -373,9 +547,15 @@ public class HexViewerComponent extends VBox {
         } catch (Exception e) { return new byte[len]; }
     }
 
+    /**
+     * 计算Rows
+     */
     private void computeRows() {
         rowsPerPage = Math.max(1, (int)((canvas.getHeight() - PAD_TOP * 2) / lineH));
     }
+    /**
+     * 更新ScrollBar
+     */
     private void updateScrollBar() {
         if (fileSize == 0) { scrollBar.setMax(0); scrollBar.setVisibleAmount(0); scrollBar.setValue(0); return; }
         int totalRows = (int)((fileSize + bytesPerRow - 1) / bytesPerRow);
@@ -385,7 +565,12 @@ public class HexViewerComponent extends VBox {
         scrollPos = (int)scrollBar.getValue();
     }
 
-    /** 根据鼠标坐标解析字节偏移 */
+    /**
+     * 根据鼠标坐标解析字节偏移
+     *
+     * @param mx 参数
+     * @param my 参数
+     */
     private long resolveByteAt(double mx, double my) {
         int row = (int)((my - PAD_TOP) / lineH);
         long lineOff = (scrollPos + row) * (long)bytesPerRow;
@@ -461,7 +646,11 @@ public class HexViewerComponent extends VBox {
         }
     }
 
-    /** 绘制所有选中区域的边界线 */
+    /**
+     * 绘制所有选中区域的边界线
+     *
+     * @param g 参数
+     */
     private void drawSelectionEdges(GraphicsContext g) {
         // 绘制当前拖动
         if (dragAnchor >= 0 && dragCurrent >= 0 && dragAnchor != dragCurrent) {
@@ -475,6 +664,13 @@ public class HexViewerComponent extends VBox {
         }
     }
 
+    /**
+     * 执行drawSingleEdge处理
+     *
+     * @param g 参数
+     * @param lo 参数
+     * @param hi 参数
+     */
     private void drawSingleEdge(GraphicsContext g, long lo, long hi) {
         double cw = charW * 2.5;
         // 起始边界
@@ -497,6 +693,13 @@ public class HexViewerComponent extends VBox {
         }
     }
 
+    /**
+     * 执行draw偏移量处理
+     *
+     * @param g 参数
+     * @param off 参数
+     * @param y 参数
+     */
     private void drawOffset(GraphicsContext g, long off, double y) {
         // 任意列悬停到该行任意字节时，偏移列同步高亮
         boolean rowHovered = (hoverByte >= off && hoverByte < off + bytesPerRow);
@@ -513,6 +716,14 @@ public class HexViewerComponent extends VBox {
         g.fillText(String.format("%08X", off), OFFSET_X, y);
     }
 
+    /**
+     * 执行drawHex处理
+     *
+     * @param g 参数
+     * @param data 数据
+     * @param lineOff 行Off
+     * @param y 参数
+     */
     private void drawHex(GraphicsContext g, byte[] data, long lineOff, double y) {
         double cx = hexX;
         for (int i = 0; i < data.length; i++) {
@@ -528,6 +739,14 @@ public class HexViewerComponent extends VBox {
         }
     }
 
+    /**
+     * 执行draw文本处理
+     *
+     * @param g 参数
+     * @param data 数据
+     * @param lineOff 行Off
+     * @param y 参数
+     */
     private void drawText(GraphicsContext g, byte[] data, long lineOff, double y) {
         double cx = textX;
         for (int i = 0; i < bytesPerRow; i++) {
@@ -550,6 +769,11 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 执行on鼠标Pressed处理
+     *
+     * @param e 参数
+     */
     private void onMousePressed(MouseEvent e) {
         canvas.requestFocus();
         if (e.getButton() != MouseButton.PRIMARY) return;
@@ -561,6 +785,11 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 执行on鼠标Dragged处理
+     *
+     * @param e 参数
+     */
     private void onMouseDragged(MouseEvent e) {
         if (dragAnchor < 0 || e.getButton() != MouseButton.PRIMARY) return;
         long off = resolveByteAt(e.getX(), e.getY());
@@ -570,6 +799,11 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 执行on鼠标Released处理
+     *
+     * @param e 参数
+     */
     private void onMouseReleased(MouseEvent e) {
         if (dragAnchor < 0) { return; }
         long lo = Math.min(dragAnchor, dragCurrent);
@@ -590,6 +824,11 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 执行on鼠标Clicked处理
+     *
+     * @param e 参数
+     */
     private void onMouseClicked(MouseEvent e) {
         if (e.getButton() != MouseButton.PRIMARY || hoverByte < 0) return;
         // 拖动刚完成 → 跳过单击处理，避免误删刚创建的选区
@@ -621,6 +860,11 @@ public class HexViewerComponent extends VBox {
         repaint();
     }
 
+    /**
+     * 执行onScrollWheel处理
+     *
+     * @param e 参数
+     */
     private void onScrollWheel(ScrollEvent e) {
         double units = e.getDeltaY() / (lineH * 2);
         scrollPos = (int)Math.max(0, Math.min(scrollBar.getMax(), scrollPos - units));
@@ -629,8 +873,23 @@ public class HexViewerComponent extends VBox {
 
     // ====== 回调 ======
     private Runnable onGotoRequest, onSearchRequest, onCopyRequest;
+    /**
+     * 设置OnGoto请求
+     *
+     * @param r 参数
+     */
     public void setOnGotoRequest(Runnable r) { onGotoRequest = r; }
+    /**
+     * 设置OnSearch请求
+     *
+     * @param r 参数
+     */
     public void setOnSearchRequest(Runnable r) { onSearchRequest = r; }
+    /**
+     * 设置On复制请求
+     *
+     * @param r 参数
+     */
     public void setOnCopyRequest(Runnable r) { onCopyRequest = r; }
 
     // ====== 键盘 ======

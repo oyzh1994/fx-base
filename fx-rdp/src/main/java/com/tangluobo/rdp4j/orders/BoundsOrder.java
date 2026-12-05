@@ -20,25 +20,51 @@ public class BoundsOrder implements Order {
 	private int right = 0;
 	private int top = 0;
 
+	/**
+	 * 构造BoundsOrder实例
+	 */
 	public BoundsOrder() {
 	}
 
+	/**
+	 * 获取Bottom
+	 *
+	 * @return 获取到的Bottom
+	 */
 	public int getBottom() {
 		return this.bottom;
 	}
 
+	/**
+	 * 获取Left
+	 *
+	 * @return 获取到的Left
+	 */
 	public int getLeft() {
 		return this.left;
 	}
 
+	/**
+	 * 获取Right
+	 *
+	 * @return 获取到的Right
+	 */
 	public int getRight() {
 		return this.right;
 	}
 
+	/**
+	 * 获取Top
+	 *
+	 * @return 获取到的Top
+	 */
 	public int getTop() {
 		return this.top;
 	}
 
+	/**
+	 * 重置
+	 */
 	public void reset() {
 		left = 0;
 		right = 0;
@@ -46,18 +72,38 @@ public class BoundsOrder implements Order {
 		bottom = 0;
 	}
 
+	/**
+	 * 设置Bottom
+	 *
+	 * @param bottom 参数
+	 */
 	public void setBottom(int bottom) {
 		this.bottom = bottom;
 	}
 
+	/**
+	 * 设置Left
+	 *
+	 * @param left 参数
+	 */
 	public void setLeft(int left) {
 		this.left = left;
 	}
 
+	/**
+	 * 设置Right
+	 *
+	 * @param right 参数
+	 */
 	public void setRight(int right) {
 		this.right = right;
 	}
 
+	/**
+	 * 设置Top
+	 *
+	 * @param top 参数
+	 */
 	public void setTop(int top) {
 		this.top = top;
 	}

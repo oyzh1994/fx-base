@@ -65,15 +65,36 @@ public final class FxRdpInput implements RdpInput {
     private boolean scrollLock;
     private boolean keypadLockSynchronizationPending = true;
 
+    /**
+     * 构造FxRdpInput实例
+     *
+     * @param state 状态
+     * @param display 参数
+     */
     public FxRdpInput(State state, FxRdpDisplay display) {
         this(state, display, null);
     }
 
+    /**
+     * 构造FxRdpInput实例
+     *
+     * @param state 状态
+     * @param display 参数
+     * @param pointerMovedListener pointerMoved监听器
+     */
     public FxRdpInput(State state, FxRdpDisplay display,
                       BiConsumer<Integer, Integer> pointerMovedListener) {
         this(state, display, pointerMovedListener, null);
     }
 
+    /**
+     * 构造FxRdpInput实例
+     *
+     * @param state 状态
+     * @param display 参数
+     * @param pointerMovedListener pointerMoved监听器
+     * @param focusGainedListener focusGained监听器
+     */
     FxRdpInput(State state, FxRdpDisplay display,
                BiConsumer<Integer, Integer> pointerMovedListener,
                Runnable focusGainedListener) {
@@ -94,6 +115,9 @@ public final class FxRdpInput implements RdpInput {
         installHandlers();
     }
 
+    /**
+     * 执行installHandlers处理
+     */
     private void installHandlers() {
         target.setOnKeyPressed(this::keyPressed);
         target.setOnKeyReleased(this::keyReleased);
@@ -113,6 +137,8 @@ public final class FxRdpInput implements RdpInput {
      * Dispatches a Scene-level key event through the same RDP path used by the
      * focused desktop image. Full-screen containers use this before JavaFX can
      * interpret combinations such as Ctrl+Tab as local focus traversal.
+     *
+     * @param event 事件
      */
     public void forwardKeyEvent(KeyEvent event) {
         if (event == null) {
@@ -129,7 +155,13 @@ public final class FxRdpInput implements RdpInput {
         }
     }
 
-    /** Sends a scan code captured before JavaFX receives the native key. */
+    /**
+     * Sends a scan code captured before JavaFX receives the native key.
+     *
+     * @param scanCode scan代码
+     * @param extended 参数
+     * @param release 参数
+     */
     public void forwardNativeKey(int scanCode, boolean extended, boolean release) {
         int normalized = normalizeNativeScanCode(scanCode, extended);
         if (normalized >= 0) {
@@ -137,6 +169,13 @@ public final class FxRdpInput implements RdpInput {
         }
     }
 
+    /**
+     * 规范化NativeScan代码
+     *
+     * @param scanCode scan代码
+     * @param extended 参数
+     * @return 处理结果
+     */
     public static int normalizeNativeScanCode(int scanCode, boolean extended) {
         if (scanCode <= 0 || scanCode > 0xff) {
             return -1;
@@ -144,6 +183,11 @@ public final class FxRdpInput implements RdpInput {
         return extended ? scanCode | SCANCODE_EXTENDED : scanCode;
     }
 
+    /**
+     * 执行键Pressed处理
+     *
+     * @param event 事件
+     */
     private void keyPressed(KeyEvent event) {
         int scancode = scancodeFor(event.getCode());
         if (scancode < 0) {
@@ -161,6 +205,11 @@ public final class FxRdpInput implements RdpInput {
         event.consume();
     }
 
+    /**
+     * 执行键Released处理
+     *
+     * @param event 事件
+     */
     private void keyReleased(KeyEvent event) {
         int scancode = scancodeFor(event.getCode());
         if (scancode < 0) {
@@ -175,6 +224,11 @@ public final class FxRdpInput implements RdpInput {
         event.consume();
     }
 
+    /**
+     * 执行鼠标Pressed处理
+     *
+     * @param event 事件
+     */
     private void mousePressed(MouseEvent event) {
         target.requestFocus();
         int flag = mouseButtonFlag(event.getButton());
@@ -185,6 +239,11 @@ public final class FxRdpInput implements RdpInput {
         }
     }
 
+    /**
+     * 执行鼠标Released处理
+     *
+     * @param event 事件
+     */
     private void mouseReleased(MouseEvent event) {
         int flag = mouseButtonFlag(event.getButton());
         if (flag != 0) {
@@ -194,6 +253,11 @@ public final class FxRdpInput implements RdpInput {
         }
     }
 
+    /**
+     * 执行鼠标Moved处理
+     *
+     * @param event 事件
+     */
     private void mouseMoved(MouseEvent event) {
         int[] point = toRemotePoint(event.getSceneX(), event.getSceneY());
         // Notify the container before the remote server can acknowledge or
@@ -208,6 +272,11 @@ public final class FxRdpInput implements RdpInput {
         event.consume();
     }
 
+    /**
+     * 执行鼠标Scrolled处理
+     *
+     * @param event 事件
+     */
     private void mouseScrolled(ScrollEvent event) {
         int flag = event.getDeltaY() >= 0 ? MOUSE_FLAG_WHEEL_UP : MOUSE_FLAG_WHEEL_DOWN;
         int[] point = toRemotePoint(event.getSceneX(), event.getSceneY());
@@ -215,6 +284,12 @@ public final class FxRdpInput implements RdpInput {
         event.consume();
     }
 
+    /**
+     * 获取鼠标Button标志
+     *
+     * @param button 参数
+     * @return 处理结果
+     */
     private int mouseButtonFlag(MouseButton button) {
         return switch (button) {
         case PRIMARY -> MOUSE_FLAG_BUTTON1;
@@ -224,6 +299,13 @@ public final class FxRdpInput implements RdpInput {
         };
     }
 
+    /**
+     * 转换为Remote点
+     *
+     * @param sceneX 场景X
+     * @param sceneY 场景Y
+     * @return 结果集合
+     */
     private int[] toRemotePoint(double sceneX, double sceneY) {
         Point2D local = mouseTarget.sceneToLocal(sceneX, sceneY);
         Bounds imageBounds = target.getBoundsInParent();
@@ -234,6 +316,15 @@ public final class FxRdpInput implements RdpInput {
         return new int[] { x, y };
     }
 
+    /**
+     * 获取映射RemoteCoordinate
+     *
+     * @param pointer 参数
+     * @param imageOffset 图片偏移量
+     * @param renderedSize rendered大小
+     * @param remoteSize remote大小
+     * @return 处理结果
+     */
     public static int mapRemoteCoordinate(double pointer, double imageOffset,
                                           double renderedSize, int remoteSize) {
         if (remoteSize <= 1 || renderedSize <= 0 || !Double.isFinite(pointer)) {
@@ -243,6 +334,13 @@ public final class FxRdpInput implements RdpInput {
         return clamp((int) Math.floor(normalized * remoteSize), 0, remoteSize - 1);
     }
 
+    /**
+     * 发送鼠标
+     *
+     * @param flags 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private void sendMouse(int flags, int x, int y) {
         if ((flags & MOUSE_FLAG_MOVE) != 0) {
             display.recordLocalPointerPosition(x, y);
@@ -272,6 +370,12 @@ public final class FxRdpInput implements RdpInput {
         return time;
     }
 
+    /**
+     * 发送Scancode
+     *
+     * @param scancode 参数
+     * @param release 参数
+     */
     private void sendScancode(int scancode, boolean release) {
         if (state.getRdp() == null) {
             return;
@@ -353,7 +457,11 @@ public final class FxRdpInput implements RdpInput {
         target.focusedProperty().removeListener(focusListener);
     }
 
-    /** Windows Set-1 scan code; bit 7 marks an E0-prefixed extended key. */
+    /**
+     * Windows Set-1 scan code; bit 7 marks an E0-prefixed extended key.
+     *
+     * @param code 代码
+     */
     public static int scancodeFor(KeyCode code) {
         if (code == null) {
             return -1;
@@ -399,10 +507,24 @@ public final class FxRdpInput implements RdpInput {
         };
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @param minimum 参数
+     * @param maximum 参数
+     * @return 处理结果
+     */
     private static int clamp(int value, int minimum, int maximum) {
         return Math.max(minimum, Math.min(maximum, value));
     }
 
+    /**
+     * 判断是否为Keypad锁Dependent
+     *
+     * @param code 代码
+     * @return 是否满足条件
+     */
     public static boolean isKeypadLockDependent(KeyCode code) {
         return switch (code) {
         case NUMPAD0, NUMPAD1, NUMPAD2, NUMPAD3, NUMPAD4,
@@ -412,12 +534,23 @@ public final class FxRdpInput implements RdpInput {
         };
     }
 
+    /**
+     * 获取toggleFlags
+     *
+     * @param capsLock caps锁
+     * @param numLock 数值锁
+     * @param scrollLock scroll锁
+     * @return 处理结果
+     */
     public static int toggleFlags(boolean capsLock, boolean numLock, boolean scrollLock) {
         return (scrollLock ? TS_SYNC_SCROLL_LOCK : 0)
                 | (numLock ? TS_SYNC_NUM_LOCK : 0)
                 | (capsLock ? TS_SYNC_CAPS_LOCK : 0);
     }
 
+    /**
+     * 刷新Local锁键状态
+     */
     private void refreshLocalLockKeyState() {
         if (!System.getProperty("os.name", "").toLowerCase().contains("win")) {
             return;
@@ -434,6 +567,12 @@ public final class FxRdpInput implements RdpInput {
     private interface WindowsKeyboard extends Library {
         WindowsKeyboard INSTANCE = Native.load("user32", WindowsKeyboard.class);
 
+        /**
+         * 获取键状态
+         *
+         * @param virtualKey virtual键
+         * @return 获取到的键状态
+         */
         short GetKeyState(int virtualKey);
     }
 }

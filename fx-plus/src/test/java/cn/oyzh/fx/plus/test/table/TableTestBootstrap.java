@@ -8,6 +8,11 @@ package cn.oyzh.fx.plus.test.table;
  */
 public class TableTestBootstrap {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         TableTestApp.main(args);
     }

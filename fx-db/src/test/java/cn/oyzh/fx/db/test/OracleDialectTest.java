@@ -18,6 +18,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class OracleDialectTest {
 
+    /**
+     * 执行supportsOracleSQLParsingQuoting处理
+     */
     @Test
     public void supportsOracleSqlParsingAndQuoting() {
         DBBaseSqlParser parser = new DBBaseSqlParser("SELECT 1 FROM DUAL", DBDialect.ORACLE);
@@ -25,6 +28,9 @@ public class OracleDialectTest {
         assertEquals("\"order\"", DBUtil.wrap("order", DBDialect.ORACLE));
     }
 
+    /**
+     * 执行generatesCompatibleOraclePagination处理
+     */
     @Test
     public void generatesCompatibleOraclePagination() {
         String legacy = DBOraclePagination.paginate("SELECT * FROM users", 20, 10,

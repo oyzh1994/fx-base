@@ -33,6 +33,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttySgrAttributeValue {
 
+    /**
+     * 构造GhosttySgrAttributeValue实例
+     */
     GhosttySgrAttributeValue() {
         // Should not be called directly
     }
@@ -89,6 +92,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttySgrUnknown unknown
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment unknown(MemorySegment union) {
         return union.asSlice(unknown$OFFSET, unknown$LAYOUT.byteSize());
@@ -99,6 +104,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttySgrUnknown unknown
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void unknown(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, unknown$OFFSET, unknown$LAYOUT.byteSize());
@@ -133,6 +141,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttySgrUnderline underline
      * }
+     *
+     * @param union 参数
      */
     public static int underline(MemorySegment union) {
         return union.get(underline$LAYOUT, underline$OFFSET);
@@ -143,6 +153,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttySgrUnderline underline
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void underline(MemorySegment union, int fieldValue) {
         union.set(underline$LAYOUT, underline$OFFSET, fieldValue);
@@ -177,6 +190,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb underline_color
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment underline_color(MemorySegment union) {
         return union.asSlice(underline_color$OFFSET, underline_color$LAYOUT.byteSize());
@@ -187,6 +202,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb underline_color
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void underline_color(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, underline_color$OFFSET, underline_color$LAYOUT.byteSize());
@@ -221,6 +239,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex underline_color_256
      * }
+     *
+     * @param union 参数
      */
     public static byte underline_color_256(MemorySegment union) {
         return union.get(underline_color_256$LAYOUT, underline_color_256$OFFSET);
@@ -231,6 +251,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex underline_color_256
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void underline_color_256(MemorySegment union, byte fieldValue) {
         union.set(underline_color_256$LAYOUT, underline_color_256$OFFSET, fieldValue);
@@ -265,6 +288,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb direct_color_fg
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment direct_color_fg(MemorySegment union) {
         return union.asSlice(direct_color_fg$OFFSET, direct_color_fg$LAYOUT.byteSize());
@@ -275,6 +300,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb direct_color_fg
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void direct_color_fg(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, direct_color_fg$OFFSET, direct_color_fg$LAYOUT.byteSize());
@@ -309,6 +337,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb direct_color_bg
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment direct_color_bg(MemorySegment union) {
         return union.asSlice(direct_color_bg$OFFSET, direct_color_bg$LAYOUT.byteSize());
@@ -319,6 +349,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorRgb direct_color_bg
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void direct_color_bg(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, direct_color_bg$OFFSET, direct_color_bg$LAYOUT.byteSize());
@@ -353,6 +386,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bg_8
      * }
+     *
+     * @param union 参数
      */
     public static byte bg_8(MemorySegment union) {
         return union.get(bg_8$LAYOUT, bg_8$OFFSET);
@@ -363,6 +398,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bg_8
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void bg_8(MemorySegment union, byte fieldValue) {
         union.set(bg_8$LAYOUT, bg_8$OFFSET, fieldValue);
@@ -397,6 +435,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex fg_8
      * }
+     *
+     * @param union 参数
      */
     public static byte fg_8(MemorySegment union) {
         return union.get(fg_8$LAYOUT, fg_8$OFFSET);
@@ -407,6 +447,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex fg_8
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void fg_8(MemorySegment union, byte fieldValue) {
         union.set(fg_8$LAYOUT, fg_8$OFFSET, fieldValue);
@@ -441,6 +484,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bright_bg_8
      * }
+     *
+     * @param union 参数
      */
     public static byte bright_bg_8(MemorySegment union) {
         return union.get(bright_bg_8$LAYOUT, bright_bg_8$OFFSET);
@@ -451,6 +496,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bright_bg_8
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void bright_bg_8(MemorySegment union, byte fieldValue) {
         union.set(bright_bg_8$LAYOUT, bright_bg_8$OFFSET, fieldValue);
@@ -485,6 +533,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bright_fg_8
      * }
+     *
+     * @param union 参数
      */
     public static byte bright_fg_8(MemorySegment union) {
         return union.get(bright_fg_8$LAYOUT, bright_fg_8$OFFSET);
@@ -495,6 +545,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bright_fg_8
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void bright_fg_8(MemorySegment union, byte fieldValue) {
         union.set(bright_fg_8$LAYOUT, bright_fg_8$OFFSET, fieldValue);
@@ -529,6 +582,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bg_256
      * }
+     *
+     * @param union 参数
      */
     public static byte bg_256(MemorySegment union) {
         return union.get(bg_256$LAYOUT, bg_256$OFFSET);
@@ -539,6 +594,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex bg_256
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void bg_256(MemorySegment union, byte fieldValue) {
         union.set(bg_256$LAYOUT, bg_256$OFFSET, fieldValue);
@@ -573,6 +631,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex fg_256
      * }
+     *
+     * @param union 参数
      */
     public static byte fg_256(MemorySegment union) {
         return union.get(fg_256$LAYOUT, fg_256$OFFSET);
@@ -583,6 +643,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * GhosttyColorPaletteIndex fg_256
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void fg_256(MemorySegment union, byte fieldValue) {
         union.set(fg_256$LAYOUT, fg_256$OFFSET, fieldValue);
@@ -617,6 +680,8 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * uint64_t _padding[8]
      * }
+     *
+     * @param union 参数
      */
     public static MemorySegment _padding(MemorySegment union) {
         return union.asSlice(_padding$OFFSET, _padding$LAYOUT.byteSize());
@@ -627,6 +692,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * uint64_t _padding[8]
      * }
+     *
+     * @param union 参数
+     * @param fieldValue 字段值
      */
     public static void _padding(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, _padding$OFFSET, _padding$LAYOUT.byteSize());
@@ -650,6 +718,9 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * uint64_t _padding[8]
      * }
+     *
+     * @param union 参数
+     * @param index0 参数
      */
     public static long _padding(MemorySegment union, long index0) {
         return (long)_padding$ELEM_HANDLE.get(union, _padding$OFFSET, index0);
@@ -660,6 +731,10 @@ public class GhosttySgrAttributeValue {
      * {@snippet lang=c :
      * uint64_t _padding[8]
      * }
+     *
+     * @param union 参数
+     * @param index0 参数
+     * @param fieldValue 字段值
      */
     public static void _padding(MemorySegment union, long index0, long fieldValue) {
         _padding$ELEM_HANDLE.set(union, _padding$OFFSET, index0, fieldValue);
@@ -668,6 +743,9 @@ public class GhosttySgrAttributeValue {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -680,6 +758,8 @@ public class GhosttySgrAttributeValue {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -688,6 +768,9 @@ public class GhosttySgrAttributeValue {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -696,6 +779,10 @@ public class GhosttySgrAttributeValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -704,6 +791,11 @@ public class GhosttySgrAttributeValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

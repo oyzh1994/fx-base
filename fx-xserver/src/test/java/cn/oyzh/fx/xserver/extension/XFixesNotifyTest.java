@@ -46,6 +46,11 @@ class XFixesNotifyTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -58,6 +63,9 @@ class XFixesNotifyTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -65,6 +73,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行subscribersHearOwnerChange处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void subscribersHearTheOwnerChange() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -94,6 +107,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行Subscribed窗口IsOne事件Names处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theSubscribedWindowIsTheOneTheEventNames() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -124,6 +142,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行destroyingOwners窗口IsReportedAs窗口GoingAway处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void destroyingTheOwnersWindowIsReportedAsTheWindowGoingAway() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -163,6 +186,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行DisconnectingOwnerIsReportedAs客户端GoingAway处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aDisconnectingOwnerIsReportedAsTheClientGoingAway() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -186,6 +214,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行SubscriptionGoes窗口ItWasMadeOn处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theSubscriptionGoesWithTheWindowItWasMadeOn() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -213,6 +246,11 @@ class XFixesNotifyTest {
         }
     }
 
+    /**
+     * 执行客户端ThatDidNotSubscribeHearsNothing处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatDidNotSubscribeHearsNothing() throws IOException {
         try (RawXClient observer = RawXClient.connect(DISPLAY)) {
@@ -312,7 +350,13 @@ class XFixesNotifyTest {
     // Harness
     // ------------------------------------------------------------------
 
-    /** Subscribes on a window of its own to one selection, and returns the extension's first event. */
+    /**
+     * Subscribes on a window of its own to one selection, and returns the extension's first event.
+     *
+     * @param client 客户端
+     * @param selectionName selection名称
+     * @param mask 参数
+     */
     private static int subscribe(RawXClient client, String selectionName, int mask)
             throws IOException {
         int[] xfixes = client.queryExtensionInfo("XFIXES");
@@ -325,12 +369,22 @@ class XFixesNotifyTest {
         return xfixes[2];
     }
 
-    /** The next selection notification, or null when nothing arrives within the read timeout. */
+    /**
+     * The next selection notification, or null when nothing arrives within the read timeout.
+     *
+     * @param client 客户端
+     * @param firstEvent first事件
+     */
     private static byte[] readXfixesEvent(RawXClient client, int firstEvent) throws IOException {
         return readType(client, firstEvent);
     }
 
-    /** The next cursor notification, or null when nothing arrives within the read timeout. */
+    /**
+     * The next cursor notification, or null when nothing arrives within the read timeout.
+     *
+     * @param client 客户端
+     * @param firstEvent first事件
+     */
     private static byte[] readCursorEvent(RawXClient client, int firstEvent) throws IOException {
         return readType(client, firstEvent + 1);
     }
@@ -342,6 +396,9 @@ class XFixesNotifyTest {
      * way a client learns its request was refused is this error arriving later - and a harness that
      * drops it reports "the server sent no notification", which is exactly what a broken
      * implementation looks like.
+     *
+     * @param client 客户端
+     * @param type 类型
      */
     private static byte[] readType(RawXClient client, int type) throws IOException {
         client.readTimeoutMillis(1500);

@@ -48,6 +48,9 @@ final class TtyGhosttySettings {
             Color.rgb(0xFF, 0xFF, 0xFF)
     };
 
+    /**
+     * 构造TtyGhosttySettings实例
+     */
     private TtyGhosttySettings() {
     }
 
@@ -146,6 +149,12 @@ final class TtyGhosttySettings {
         }
     }
 
+    /**
+     * 获取字体
+     *
+     * @param provider 参数
+     * @return 处理结果
+     */
     static Font font(SettingsProvider provider) {
         if (provider instanceof FXDefaultSettingsProvider fxProvider) {
             Font font = fxProvider.getFXTerminalFont();
@@ -157,6 +166,12 @@ final class TtyGhosttySettings {
         return Font.font("Monospaced", size > 0 ? size : 14);
     }
 
+    /**
+     * 获取theme
+     *
+     * @param provider 参数
+     * @return 处理结果
+     */
     private static TerminalTheme theme(SettingsProvider provider) {
         ColorPalette palette = provider.getTerminalColorPalette();
         Color background = resolve(provider.getDefaultBackground(), palette, true, Color.BLACK);
@@ -204,6 +219,14 @@ final class TtyGhosttySettings {
         return theme.withLinkColor(linkColor(provider, palette, foreground));
     }
 
+    /**
+     * 获取link颜色
+     *
+     * @param provider 参数
+     * @param palette 参数
+     * @param foreground 参数
+     * @return 处理结果
+     */
     private static Color linkColor(SettingsProvider provider, ColorPalette palette, Color foreground) {
         try {
             TextStyle hyperlink = provider.getHyperlinkColor();
@@ -219,6 +242,14 @@ final class TtyGhosttySettings {
         return DEFAULT_LINK_COLOR;
     }
 
+    /**
+     * 获取palette颜色
+     *
+     * @param palette 参数
+     * @param index 索引
+     * @param fallback 参数
+     * @return 处理结果
+     */
     private static Color paletteColor(ColorPalette palette, int index, Color fallback) {
         if (palette == null) {
             return DEFAULT_ANSI[index];
@@ -231,6 +262,15 @@ final class TtyGhosttySettings {
         }
     }
 
+    /**
+     * 解析
+     *
+     * @param color 颜色
+     * @param palette 参数
+     * @param background 参数
+     * @param fallback 参数
+     * @return 处理结果
+     */
     private static Color resolve(TerminalColor color, ColorPalette palette, boolean background, Color fallback) {
         if (color == null) {
             return fallback;
@@ -248,6 +288,12 @@ final class TtyGhosttySettings {
         }
     }
 
+    /**
+     * 转换为Fx
+     *
+     * @param color 颜色
+     * @return 处理结果
+     */
     private static Color toFx(com.jediterm.core.Color color) {
         if (color == null) {
             return null;
@@ -259,6 +305,12 @@ final class TtyGhosttySettings {
                 color.getAlpha() / 255.0);
     }
 
+    /**
+     * 获取clamp
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int clamp(int value) {
         return Math.max(0, Math.min(255, value));
     }

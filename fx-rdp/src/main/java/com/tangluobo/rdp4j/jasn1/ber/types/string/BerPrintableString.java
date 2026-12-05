@@ -16,9 +16,17 @@ public class BerPrintableString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.PRINTABLE_STRING_TAG);
 
+    /**
+     * 构造BerPrintableString实例
+     */
     public BerPrintableString() {
     }
 
+    /**
+     * 构造BerPrintableString实例
+     *
+     * @param value 值
+     */
     public BerPrintableString(byte[] value) {
         this.value = value;
     }

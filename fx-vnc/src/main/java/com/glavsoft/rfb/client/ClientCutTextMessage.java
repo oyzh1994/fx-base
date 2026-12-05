@@ -45,6 +45,12 @@ import static com.glavsoft.utils.Strings.getBytesWithCharset;
 public class ClientCutTextMessage implements ClientToServerMessage {
 	private final byte [] bytes;
 
+	/**
+	 * 构造ClientCutTextMessage实例
+	 *
+	 * @param str 字符串
+	 * @param charset 字符集
+	 */
 	public ClientCutTextMessage(String str, Charset charset) {
         final byte[] b = charset != null? getBytesWithCharset(str, charset): str.getBytes();
         this.bytes = Arrays.copyOf(b, b.length);

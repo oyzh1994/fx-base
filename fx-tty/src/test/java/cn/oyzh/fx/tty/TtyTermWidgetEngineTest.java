@@ -42,6 +42,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 final class TtyTermWidgetEngineTest {
 
+    /**
+     * 初始化JavaFxRuntime
+     *
+     * @throws Exception 异常
+     */
     @BeforeAll
     static void initializeJavaFxRuntime() throws Exception {
         var started = new CountDownLatch(1);
@@ -56,6 +61,9 @@ final class TtyTermWidgetEngineTest {
         assertTrue(started.await(30, TimeUnit.SECONDS), "Timed out waiting for JavaFX runtime startup");
     }
 
+    /**
+     * 将defaults转换为GlobalEngineCanOverride
+     */
     @Test
     void defaultsToGlobalEngineAndCanOverride() {
         var widget = new TestWidget();
@@ -67,6 +75,11 @@ final class TtyTermWidgetEngineTest {
         assertFalse(widget.isGhosttyActive());
     }
 
+    /**
+     * 执行opensGhostty会话ExposesConnector处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void opensGhosttySessionAndExposesConnector() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -135,6 +148,11 @@ final class TtyTermWidgetEngineTest {
         assertFalse(callOnFxThread(widget::isGhosttyActive));
     }
 
+    /**
+     * 将zModemProgressIsWritten转换为GhosttyLocally
+     *
+     * @throws Exception 异常
+     */
     @Test
     void zModemProgressIsWrittenToGhosttyLocally() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -169,6 +187,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行ghostty字体ZoomMatchesJediTerm处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ghosttyFontZoomMatchesJediTerm() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -207,6 +230,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行ghostty上下文MenuMatchesJediTermActions处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ghosttyContextMenuMatchesJediTermActions() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -271,6 +299,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行ghostty上下文MenuHidesOn场景Press处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ghosttyContextMenuHidesOnScenePress() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -325,6 +358,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行ghosttyApplies终端Settings处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ghosttyAppliesTerminalSettings() throws Exception {
         var provider = new TestSettingsProvider();
@@ -355,6 +393,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行ghosttyThemeChangeReappliesProviderColors处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ghosttyThemeChangeReappliesProviderColors() throws Exception {
         var provider = new TestSettingsProvider();
@@ -394,6 +437,11 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 执行opensJediTerm会话WhenSelected处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void opensJediTermSessionWhenSelected() throws Exception {
         var widget = callOnFxThread(TestWidget::new);
@@ -417,6 +465,14 @@ final class TtyTermWidgetEngineTest {
         }
     }
 
+    /**
+     * 获取callOnFx线程
+     *
+     * @param <T> 泛型类型
+     * @param action 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T callOnFxThread(Callable<T> action) throws Exception {
         var future = new FutureTask<>(action);
         Platform.runLater(future);
@@ -425,10 +481,18 @@ final class TtyTermWidgetEngineTest {
 
     private static final class TestWidget extends TtyTermWidget {
 
+        /**
+         * 构造TestWidget实例
+         */
         private TestWidget() {
             this(new TestSettingsProvider());
         }
 
+        /**
+         * 构造TestWidget实例
+         *
+         * @param provider 参数
+         */
         private TestWidget(SettingsProvider provider) {
             super(provider);
         }

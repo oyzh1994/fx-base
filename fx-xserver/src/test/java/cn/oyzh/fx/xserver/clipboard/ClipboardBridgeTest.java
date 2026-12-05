@@ -47,6 +47,11 @@ class ClipboardBridgeTest {
     private static ClipboardBridge bridge;
     private static FakeClipboard host;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         // No --single-window: the default mode gives every connection a screen of its own, which is
@@ -59,6 +64,9 @@ class ClipboardBridgeTest {
         bridge = server.startClipboardBridge(HostClipboard.of(host));
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -66,6 +74,9 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 重置主机Clipboard
+     */
     @BeforeEach
     void resetHostClipboard() {
         // Something on the clipboard, because that is what makes the bridge hold the selection: with
@@ -79,12 +90,22 @@ class ClipboardBridgeTest {
     // Host to X
     // ------------------------------------------------------------------
 
+    /**
+     * 执行BridgeOwnsClipboardWhenNo客户端Does处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theBridgeOwnsClipboardWhenNoClientDoes() throws IOException {
         assertEquals(bridge.windowId(), selectionOwner(),
                 "a client that pastes into a fresh server must find an owner to ask");
     }
 
+    /**
+     * 执行客户端PastesWhat主机Holds处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientPastesWhatTheHostHolds() throws IOException {
         host.setText("hello from the Mac");
@@ -98,6 +119,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行TargetsSayWhatCanBePasted处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theTargetsSayWhatCanBePasted() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -124,6 +150,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行目标BridgeCannotServeIsRefused处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aTargetTheBridgeCannotServeIsRefused() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -145,6 +176,11 @@ class ClipboardBridgeTest {
     // X to host
     // ------------------------------------------------------------------
 
+    /**
+     * 执行what客户端CopiesReaches主机处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void whatAClientCopiesReachesTheHost() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -158,6 +194,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行客户端ThatCopiesKeepsSelection处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatCopiesKeepsTheSelection() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -172,6 +213,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行chinese文本SurvivesBothWays处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void chineseTextSurvivesBothWays() throws IOException {
         String chinese = "你好，世界 —— xserver 剪贴板";
@@ -191,6 +237,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行ChunkedTransferReaches主机处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aChunkedTransferReachesTheHost() throws IOException {
         // What a source client does when the data does not fit in one property: it announces the
@@ -207,6 +258,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行BridgeAsksFrom窗口OnOwnersScreen处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theBridgeAsksFromAWindowOnTheOwnersScreen() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -229,6 +285,11 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 执行主机WinsWhenSomebodyCopiesOnMac处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theHostWinsWhenSomebodyCopiesOnTheMac() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -252,7 +313,13 @@ class ClipboardBridgeTest {
     // Harness
     // ------------------------------------------------------------------
 
-    /** Asks the owner for a target, reads the property it answered with, and decodes it. */
+    /**
+     * Asks the owner for a target, reads the property it answered with, and decodes it.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param targetName 目标名称
+     */
     private static String paste(RawXClient client, int window, String targetName)
             throws IOException {
         int property = client.internAtom("XSERVER_TEST_DATA");
@@ -271,6 +338,10 @@ class ClipboardBridgeTest {
      * Copies from inside the application: the client takes the selection, answers the bridge's
      * request for it, and - when asked for a chunked transfer - feeds the data in pieces.
      *
+     * @param client 客户端
+     * @param window 窗口
+     * @param text 文本
+     * @param chunked 参数
      * @return the window the bridge asked through, which is the {@code requestor} of its request
      */
     private static int copy(RawXClient client, int window, String text, boolean chunked)
@@ -318,7 +389,12 @@ class ClipboardBridgeTest {
         return requestor;
     }
 
-    /** The bridge's request for the data, skipping anything else the server sent first. */
+    /**
+     * The bridge's request for the data, skipping anything else the server sent first.
+     *
+     * @param client 客户端
+     * @param selection 参数
+     */
     private static byte[] readSelectionRequest(RawXClient client, int selection)
             throws IOException {
         client.readTimeoutMillis((int) TIMEOUT_MILLIS);
@@ -334,6 +410,13 @@ class ClipboardBridgeTest {
         throw new IOException("the bridge never asked for the selection");
     }
 
+    /**
+     * 读取SelectionNotify
+     *
+     * @param client 客户端
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readSelectionNotify(RawXClient client) throws IOException {
         client.readTimeoutMillis((int) TIMEOUT_MILLIS);
         try {
@@ -343,16 +426,37 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 判断是否包含属性
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param property 属性
+     * @return 是否满足条件
+     * @throws IOException 异常
+     */
     private static boolean hasProperty(RawXClient client, int window, int property)
             throws IOException {
         byte[] reply = client.getProperty(window, property, 0, false);
         return RawXClient.readInt(reply, 8) != 0;
     }
 
+    /**
+     * 获取clipboardAtom
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int clipboardAtom(RawXClient client) throws IOException {
         return client.internAtom("CLIPBOARD");
     }
 
+    /**
+     * 获取selectionOwner
+     *
+     * @return 处理结果
+     */
     private static int selectionOwner() {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
             return client.getSelectionOwner(clipboardAtom(client));
@@ -376,6 +480,12 @@ class ClipboardBridgeTest {
         }
     }
 
+    /**
+     * 等待文本
+     *
+     * @param expected 参数
+     * @return 是否满足条件
+     */
     private static boolean awaitText(String expected) {
         return await("the host clipboard to hold " + expected, () -> expected.equals(host.text()));
     }
@@ -383,9 +493,22 @@ class ClipboardBridgeTest {
 
     /** A condition that may have to talk to the server to answer, which most of these do. */
     private interface Check {
+        /**
+         * 判断是否ok
+         *
+         * @return 是否满足条件
+         * @throws IOException 异常
+         */
         boolean ok() throws IOException;
     }
 
+    /**
+     * 等待
+     *
+     * @param what 参数
+     * @param condition 条件
+     * @return 是否满足条件
+     */
     private static boolean await(String what, Check condition) {
         long deadline = System.currentTimeMillis() + TIMEOUT_MILLIS;
         while (System.currentTimeMillis() < deadline) {
@@ -411,14 +534,27 @@ class ClipboardBridgeTest {
 
         private String text;
 
+        /**
+         * 构造FakeClipboard实例
+         */
         FakeClipboard() {
             super("xserver-test");
         }
 
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         synchronized String text() {
             return text;
         }
 
+        /**
+         * 设置文本
+         *
+         * @param text 文本
+         */
         synchronized void setText(String text) {
             this.text = text;
         }

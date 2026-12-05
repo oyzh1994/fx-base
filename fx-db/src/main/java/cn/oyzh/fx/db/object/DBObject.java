@@ -12,7 +12,7 @@ import java.util.Map;
  * 数据库对象基类，维护对象的变更、新增、删除状态及原始数据
  *
  * @author oyzh
- * @since 2026-09-01
+ * @since 2026-11-30
  */
 public class DBObject implements DBBaseObject, Destroyable {
 

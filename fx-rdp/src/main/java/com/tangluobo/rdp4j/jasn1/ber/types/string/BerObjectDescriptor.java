@@ -16,9 +16,17 @@ public class BerObjectDescriptor extends BerGraphicString {
 
     public static final BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.OBJECT_DESCRIPTOR_TAG);
 
+    /**
+     * 构造BerObjectDescriptor实例
+     */
     public BerObjectDescriptor() {
     }
 
+    /**
+     * 构造BerObjectDescriptor实例
+     *
+     * @param value 值
+     */
     public BerObjectDescriptor(byte[] value) {
         super(value);
     }

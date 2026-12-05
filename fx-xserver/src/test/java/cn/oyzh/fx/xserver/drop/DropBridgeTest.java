@@ -42,6 +42,11 @@ class DropBridgeTest {
 
     private XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeEach
     void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -53,6 +58,9 @@ class DropBridgeTest {
         server.startDropBridge();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -60,6 +68,11 @@ class DropBridgeTest {
         }
     }
 
+    /**
+     * 将Dropped文件IsOffered转换为窗口UnderPointer
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aDroppedFileIsOfferedToTheWindowUnderThePointer() throws IOException {
         try (RawXClient target = RawXClient.connect(DISPLAY)) {
@@ -89,6 +102,11 @@ class DropBridgeTest {
         }
     }
 
+    /**
+     * 执行目标ThatAcceptsIsDroppedOnCanAskForFiles处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aTargetThatAcceptsIsDroppedOnAndCanAskForTheFiles() throws IOException {
         try (RawXClient target = RawXClient.connect(DISPLAY)) {
@@ -232,6 +250,11 @@ class DropBridgeTest {
         }
     }
 
+    /**
+     * 执行窗口ThatDoesNotTakeDropsIsLeftAlone处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aWindowThatDoesNotTakeDropsIsLeftAlone() throws IOException {
         try (RawXClient target = RawXClient.connect(DISPLAY)) {
@@ -324,7 +347,11 @@ class DropBridgeTest {
     // 辅助
     // ------------------------------------------------------------------
 
-    /** A window that takes drops: mapped, aware, and with the pointer over it. */
+    /**
+     * A window that takes drops: mapped, aware, and with the pointer over it.
+     *
+     * @param client 客户端
+     */
     private int takeDrops(RawXClient client) throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 400, 300);
@@ -339,6 +366,10 @@ class DropBridgeTest {
     /**
      * Puts the pointer over the window, which is how the bridge knows where a drop landed: the
      * platform reports the point, and the window is whatever is under it.
+     *
+     * @param client 客户端
+     * @param x 参数
+     * @param y 参数
      */
     private void pointAt(RawXClient client, int x, int y) throws IOException {
         int xtest = client.queryExtension("XTEST");
@@ -349,7 +380,12 @@ class DropBridgeTest {
         client.queryInputFocus();
     }
 
-    /** The next {@code ClientMessage} of a given type, or null when none arrives. */
+    /**
+     * The next {@code ClientMessage} of a given type, or null when none arrives.
+     *
+     * @param client 客户端
+     * @param atom 参数
+     */
     private static byte[] readMessage(RawXClient client, int atom) throws IOException {
         client.readTimeoutMillis(1500);
         try {

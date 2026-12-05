@@ -28,9 +28,18 @@ public final class RdpTlsRetryDiagnostics {
             0x02, 0x00, 0x00, 0x00
     };
 
+    /**
+     * 构造RdpTlsRetryDiagnostics实例
+     */
     private RdpTlsRetryDiagnostics() {
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         AtomicInteger connections = new AtomicInteger();
         CountDownLatch stopped = new CountDownLatch(1);
@@ -87,6 +96,12 @@ public final class RdpTlsRetryDiagnostics {
         }
     }
 
+    /**
+     * 读取X224请求
+     *
+     * @param socket 参数
+     * @throws IOException 异常
+     */
     private static void readX224Request(Socket socket) throws IOException {
         DataInputStream in = new DataInputStream(socket.getInputStream());
         byte[] header = new byte[4];

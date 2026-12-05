@@ -12,6 +12,11 @@ import cn.oyzh.fx.plus.drag.DragNodeItem;
  */
 public class ParentTreeItem extends RichTreeItem implements DragNodeItem {
 
+    /**
+     * 构造ParentTreeItem实例
+     *
+     * @param treeView 树视图
+     */
     public ParentTreeItem(RichTreeView treeView) {
         super(treeView);
     }

@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 public class ArgbAlphaTest {
 
+    /**
+     * 执行argb32VisualKeepsAlpha字节处理
+     */
     @Test
     void argb32VisualKeepsTheAlphaByte() {
         VisualInfo visual = VisualInfo.argb32(0x200);
@@ -30,12 +33,18 @@ public class ArgbAlphaTest {
         assertEquals(0, visual.toArgb(0) >>> 24, "a fully transparent pixel must stay transparent");
     }
 
+    /**
+     * 执行twentyFourBitVisualIsOpaque处理
+     */
     @Test
     void twentyFourBitVisualIsOpaque() {
         VisualInfo visual = VisualInfo.trueColor24(0x200);
         assertEquals(0xFF112233, visual.toArgb(0x112233));
     }
 
+    /**
+     * 放入图片KeepsAlpha位置Depth32
+     */
     @Test
     void putImageKeepsAlphaAtDepth32() {
         VisualInfo argb32 = VisualInfo.argb32(0x200);

@@ -63,6 +63,11 @@ class RandRTest {
     private RawXClient client;
     private int randr;
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServer() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -79,6 +84,9 @@ class RandRTest {
         randr = client.queryExtension("RANDR");
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (client != null) {
@@ -91,7 +99,12 @@ class RandRTest {
         server.stop();
     }
 
-    /** {@code SelectInput}, which has no reply: the subscription is registered when it is read. */
+    /**
+     * {@code SelectInput}, which has no reply: the subscription is registered when it is read.
+     *
+     * @param window 窗口
+     * @param mask 参数
+     */
     private void selectInput(int window, int mask) throws IOException {
         byte[] request = new byte[12];
         request[0] = (byte) randr;
@@ -105,7 +118,13 @@ class RandRTest {
         client.queryExtension("RANDR");
     }
 
-    /** A RandR request: the minor opcode, then however many four byte words the caller has. */
+    /**
+     * A RandR request: the minor opcode, then however many four byte words the caller has.
+     *
+     * @param minor 参数
+     * @param units 参数
+     * @param arguments 参数
+     */
     private byte[] request(int minor, int units, int... arguments) throws IOException {
         byte[] request = new byte[units * 4];
         request[0] = (byte) randr;
@@ -140,6 +159,12 @@ class RandRTest {
         }
     }
 
+    /**
+     * 获取ids
+     *
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private int[] ids() throws IOException {
         byte[] reply = request(GET_SCREEN_RESOURCES, 2, client.root());
         assertEquals(1, RawXClient.readShort(reply, 16), "one CRTC");
@@ -150,7 +175,9 @@ class RandRTest {
                 RawXClient.readInt(reply, 40)};
     }
 
-    /** The extension is there, and the version it answers is the one the client asked about. */
+    /**
+     * The extension is there, and the version it answers is the one the client asked about.
+     */
     @Test
     void itIsOfferedAndAnswersTheClientsOwnVersion() throws IOException {
         assertTrue(randr != 0, "a client that asks has to be told the extension is there");
@@ -316,7 +343,9 @@ class RandRTest {
         assertEquals(1, event[1] & 0xFF, "rotation bits: the identity");
     }
 
-    /** And a client that did not ask hears nothing, which is what makes the test above mean something. */
+    /**
+     * And a client that did not ask hears nothing, which is what makes the test above mean something.
+     */
     @Test
     void aClientThatDidNotSelectHearsNothing() throws IOException {
         mapWindow(0, 0, 500, 300);
@@ -364,12 +393,21 @@ class RandRTest {
         assertEquals(0, RawXClient.readShort(reply, 12), "no providers");
     }
 
-    /** The atom a toolkit asks an output for, which is the one this server does not have. */
+    /**
+     * The atom a toolkit asks an output for, which is the one this server does not have.
+     */
     private int edid() {
         return server.atoms().intern("EDID");
     }
 
-    /** A window bigger than the screen, which is what a drag grows the screen to fit. */
+    /**
+     * A window bigger than the screen, which is what a drag grows the screen to fit.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private void mapWindow(int x, int y, int width, int height) throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), x, y, width, height, 0x00FF00);
@@ -377,7 +415,12 @@ class RandRTest {
         client.flush();
     }
 
-    /** The user dragging the host window's edge, which the display tick picks up and applies. */
+    /**
+     * The user dragging the host window's edge, which the display tick picks up and applies.
+     *
+     * @param width 宽度
+     * @param height 高度
+     */
     private void drag(int width, int height) {
         server.inputFor(server.screen()).windowResized(width, height);
     }

@@ -93,10 +93,23 @@ public class DBColumnFieldManager {
         return fields(dialect).parallelStream().map(DBColumnField::getName).collect(Collectors.toList());
     }
 
+    /**
+     * 判断是否matches类型
+     *
+     * @param type 类型
+     * @param field 字段
+     * @return 是否满足条件
+     */
     private static boolean matchesType(String type, DBColumnField field) {
         return StringUtil.equalsAnyIgnoreCase(normalizeType(type), field.name, field.alias);
     }
 
+    /**
+     * 规范化类型
+     *
+     * @param type 类型
+     * @return 结果字符串
+     */
     private static String normalizeType(String type) {
         if (type == null) {
             return null;

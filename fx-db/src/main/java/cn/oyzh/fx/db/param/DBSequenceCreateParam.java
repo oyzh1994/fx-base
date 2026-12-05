@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.DBSequence;
  * 序列创建参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBSequenceCreateParam<T extends DBName> extends DBScopeBase {
 
@@ -17,6 +17,12 @@ public class DBSequenceCreateParam<T extends DBName> extends DBScopeBase {
      */
     private T sequence;
 
+    /**
+     * 构造DBSequenceCreateParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBSequenceCreateParam(String dbName, String schema) {
         super(dbName, schema);
     }
@@ -33,6 +39,7 @@ public class DBSequenceCreateParam<T extends DBName> extends DBScopeBase {
     /**
      * 获取序列
      *
+     * @param <D> 泛型类型
      * @return 序列
      */
     public <D extends DBSequence> D sequence() {

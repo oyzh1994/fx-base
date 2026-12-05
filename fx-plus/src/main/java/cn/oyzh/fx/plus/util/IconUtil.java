@@ -20,6 +20,11 @@ import java.util.List;
  * @since 2023-10-09
  */
 public class IconUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private IconUtil() {
+    }
 
     /**
      * 图标缓存

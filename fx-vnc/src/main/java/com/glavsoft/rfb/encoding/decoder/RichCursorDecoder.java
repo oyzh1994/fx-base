@@ -66,6 +66,13 @@ public class RichCursorDecoder extends Decoder {
 		renderer.createCursor(cursorPixels, rect);
 	}
 
+	/**
+	 * 判断是否为BitSet
+	 *
+	 * @param aByte 字节
+	 * @param index 索引
+	 * @return 是否满足条件
+	 */
 	private boolean isBitSet(byte aByte, int index) {
 		return (aByte & 1 << 7 - index) > 0;
 	}

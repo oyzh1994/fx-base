@@ -14,6 +14,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 
 public class ghostty_vt_h$shared {
 
+    /**
+     * 构造ghostty_vt_h$shared实例
+     */
     ghostty_vt_h$shared() {
         // Should not be called directly
     }
@@ -34,6 +37,12 @@ public class ghostty_vt_h$shared {
 
     static final boolean TRACE_DOWNCALLS = Boolean.getBoolean("jextract.trace.downcalls");
 
+    /**
+     * 执行跟踪信息Downcall处理
+     *
+     * @param name 名称
+     * @param args 参数
+     */
     static void traceDowncall(String name, Object... args) {
          String traceArgs = Arrays.stream(args)
                        .map(Object::toString)
@@ -41,6 +50,14 @@ public class ghostty_vt_h$shared {
          System.out.printf("%s(%s)\n", name, traceArgs);
     }
 
+    /**
+     * 获取upcallHandle
+     *
+     * @param fi 参数
+     * @param name 名称
+     * @param fdesc 参数
+     * @return 处理结果
+     */
     static MethodHandle upcallHandle(Class<?> fi, String name, FunctionDescriptor fdesc) {
         try {
             return MethodHandles.lookup().findVirtual(fi, name, fdesc.toMethodType());
@@ -49,6 +66,13 @@ public class ghostty_vt_h$shared {
         }
     }
 
+    /**
+     * 获取align
+     *
+     * @param layout 参数
+     * @param align 参数
+     * @return 处理结果
+     */
     static MemoryLayout align(MemoryLayout layout, long align) {
         return switch (layout) {
             case PaddingLayout p -> p;

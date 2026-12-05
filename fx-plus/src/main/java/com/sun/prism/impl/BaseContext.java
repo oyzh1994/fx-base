@@ -81,33 +81,67 @@ public abstract class BaseContext {
     private final Map<FontStrike, GlyphCache>
         lcdGlyphCaches = new HashMap<>();
 
+    /**
+     * 构造BaseContext实例
+     *
+     * @param screen 参数
+     * @param factory 工厂
+     * @param vbQuads vbQuads
+     */
     protected BaseContext(Screen screen, ResourceFactory factory, int vbQuads) {
         this.screen = screen;
         this.factory = factory;
         this.vertexBuffer = new VertexBuffer(this, vbQuads);
     }
 
+    /**
+     * 设置DeviceParametersFor2D
+     */
     protected void setDeviceParametersFor2D() {}
+    /**
+     * 设置DeviceParametersFor3D
+     */
     protected void setDeviceParametersFor3D() {}
 
+    /**
+     * 获取AssociatedScreen
+     *
+     * @return 获取到的AssociatedScreen
+     */
     public Screen getAssociatedScreen() {
         return screen;
     }
 
+    /**
+     * 获取Resource工厂
+     *
+     * @return 获取到的Resource工厂
+     */
     public ResourceFactory getResourceFactory() {
         return factory;
     }
 
+    /**
+     * 获取Vertex缓冲区
+     *
+     * @return 获取到的Vertex缓冲区
+     */
     public VertexBuffer getVertexBuffer() {
         return vertexBuffer;
     }
 
+    /**
+     * 执行flushVertex缓冲区处理
+     */
     public void flushVertexBuffer() {
         if (checkDisposed()) return;
 
         vertexBuffer.flush();
     }
 
+    /**
+     * 执行flushMask处理
+     */
     protected final void flushMask() {
         // TODO: This solution might be only temporary
         // maskTex gets occasionally disposed before we enter this area, entering update() throws NPE
@@ -126,15 +160,32 @@ public abstract class BaseContext {
         }
     }
 
+    /**
+     * 执行drawQuads处理
+     *
+     * @param coordArray coord数组
+     * @param colorArray 颜色数组
+     * @param numVertices 数值Vertices
+     */
     public void drawQuads(float coordArray[], byte colorArray[], int numVertices) {
         flushMask();
         renderQuads(coordArray, colorArray, numVertices);
     }
 
+    /**
+     * 获取PerspectiveTransformNoClone
+     *
+     * @return 获取到的PerspectiveTransformNoClone
+     */
     protected GeneralTransform3D getPerspectiveTransformNoClone() {
         return perspectiveTransform;
     }
 
+    /**
+     * 设置PerspectiveTransform
+     *
+     * @param transform 参数
+     */
     protected void setPerspectiveTransform(GeneralTransform3D transform) {
         if (transform == null) {
             perspectiveTransform.setIdentity();
@@ -143,12 +194,21 @@ public abstract class BaseContext {
         }
     }
 
+    /**
+     * 执行renderQuads处理
+     *
+     * @param coordArray coord数组
+     * @param colorArray 颜色数组
+     * @param numVertices 数值Vertices
+     */
     protected abstract void renderQuads(float coordArray[], byte colorArray[], int numVertices);
 
     /**
      *
      * This method will call releaseRenderTarget method to reset last
      * renderTarget and textures if g is null
+     *
+     * @param g 参数
      */
     public void setRenderTarget(BaseGraphics g) {
         if (g != null) {
@@ -159,27 +219,70 @@ public abstract class BaseContext {
         }
     }
 
+    /**
+     * 释放Render目标
+     */
     protected void releaseRenderTarget() {
         // Default implementation is a no-op. A pipeline may override if needed.
     }
 
+    /**
+     * 设置Render目标
+     *
+     * @param target 目标
+     * @param camera 参数
+     * @param depthTest depthTest
+     * @param state3D state3D
+     */
     protected abstract void setRenderTarget(RenderTarget target, NGCamera camera,
                                             boolean depthTest, boolean state3D);
 
+    /**
+     * 校验清空操作
+     *
+     * @param g 参数
+     */
     public abstract void validateClearOp(BaseGraphics g);
 
+    /**
+     * 校验Paint操作
+     *
+     * @param g 参数
+     * @param xform 参数
+     * @param maskTex maskTex
+     * @param bx 参数
+     * @param by 参数
+     * @param bw 参数
+     * @param bh 参数
+     */
     public abstract void validatePaintOp(BaseGraphics g, BaseTransform xform,
                                          Texture maskTex,
                                          float bx, float by, float bw, float bh);
 
+    /**
+     * 校验Texture操作
+     *
+     * @param g 参数
+     * @param xform 参数
+     * @param src 参数
+     * @param format 格式
+     */
     public abstract void validateTextureOp(BaseGraphics g, BaseTransform xform,
                                            Texture src, PixelFormat format);
 
+    /**
+     * 清空GlyphCaches
+     */
     public void clearGlyphCaches() {
         clearCaches(greyGlyphCaches);
         clearCaches(lcdGlyphCaches);
     }
 
+    /**
+     * 清空Caches
+     *
+     * @param glyphCaches glyphCaches
+     */
     private void clearCaches(Map<FontStrike, GlyphCache> glyphCaches) {
         for (Iterator<FontStrike> iter = glyphCaches.keySet().iterator(); iter.hasNext();) {
             iter.next().clearDesc();
@@ -193,8 +296,19 @@ public abstract class BaseContext {
         glyphCaches.clear();
     }
 
+    /**
+     * 获取LCD缓冲区
+     *
+     * @return 获取到的LCD缓冲区
+     */
     abstract public RTTexture getLCDBuffer();
 
+    /**
+     * 获取Glyph缓存
+     *
+     * @param strike 参数
+     * @return 获取到的Glyph缓存
+     */
     public GlyphCache getGlyphCache(FontStrike strike) {
         Map<FontStrike, GlyphCache> glyphCaches =
             (strike.getAAMode() ==FontResource.AA_LCD)
@@ -202,10 +316,22 @@ public abstract class BaseContext {
         return getGlyphCache(strike, glyphCaches);
     }
 
+    /**
+     * 判断是否为SuperShaderEnabled
+     *
+     * @return 是否满足条件
+     */
     public boolean isSuperShaderEnabled() {
         return false;
     }
 
+    /**
+     * 获取Glyph缓存
+     *
+     * @param strike 参数
+     * @param glyphCaches glyphCaches
+     * @return 获取到的Glyph缓存
+     */
     private GlyphCache getGlyphCache(FontStrike strike,
                                      Map<FontStrike, GlyphCache> glyphCaches) {
 
@@ -219,6 +345,13 @@ public abstract class BaseContext {
         return glyphCache;
     }
 
+    /**
+     * 校验MaskTexture
+     *
+     * @param maskData mask数据
+     * @param canScale canScale
+     * @return 处理结果
+     */
     public Texture validateMaskTexture(MaskData maskData, boolean canScale) {
         if (checkDisposed()) return null;
 
@@ -265,6 +398,13 @@ public abstract class BaseContext {
         return maskTex;
     }
 
+    /**
+     * 更新MaskTexture
+     *
+     * @param maskData mask数据
+     * @param maskBounds maskBounds
+     * @param canScale canScale
+     */
     public void updateMaskTexture(MaskData maskData, RectBounds maskBounds, boolean canScale) {
         if (checkDisposed()) return;
 
@@ -318,6 +458,11 @@ public abstract class BaseContext {
         if (nextMaskRow < curMaskRow + needH) nextMaskRow = curMaskRow + needH;
     }
 
+    /**
+     * 获取RectTexture最大值大小
+     *
+     * @return 获取到的RectTexture最大值大小
+     */
     public int getRectTextureMaxSize() {
         if (checkDisposed()) return 0;
 
@@ -327,6 +472,11 @@ public abstract class BaseContext {
         return rectTexMax;
     }
 
+    /**
+     * 获取RectTexture
+     *
+     * @return 获取到的RectTexture
+     */
     public Texture getRectTexture() {
         if (checkDisposed()) return null;
 
@@ -342,6 +492,9 @@ public abstract class BaseContext {
         return rectTex;
     }
 
+    /**
+     * 创建RectTexture
+     */
     private void createRectTexture() {
         if (checkDisposed()) return;
 
@@ -388,6 +541,11 @@ public abstract class BaseContext {
         rectTex = tex;
     }
 
+    /**
+     * 获取WrapRectTexture
+     *
+     * @return 获取到的WrapRectTexture
+     */
     public Texture getWrapRectTexture() {
         if (checkDisposed()) return null;
 
@@ -429,6 +587,11 @@ public abstract class BaseContext {
         return wrapRectTex;
     }
 
+    /**
+     * 获取OvalTexture
+     *
+     * @return 获取到的OvalTexture
+     */
     public Texture getOvalTexture() {
         if (checkDisposed()) return null;
 
@@ -520,6 +683,20 @@ public abstract class BaseContext {
         return ovalTex;
     }
 
+    /**
+     * 获取GradientTexture
+     *
+     * @param grad 参数
+     * @param xform 参数
+     * @param paintW paintW
+     * @param paintH paintH
+     * @param maskData mask数据
+     * @param bx 参数
+     * @param by 参数
+     * @param bw 参数
+     * @param bh 参数
+     * @return 获取到的GradientTexture
+     */
     public Texture getGradientTexture(Gradient grad, BaseTransform xform,
                                       int paintW, int paintH,
                                       MaskData maskData,
@@ -649,6 +826,11 @@ public abstract class BaseContext {
         return disposed;
     }
 
+    /**
+     * 检查Disposed
+     *
+     * @return 是否满足条件
+     */
     protected boolean checkDisposed() {
         if (PrismSettings.verbose && isDisposed()) {
             try {

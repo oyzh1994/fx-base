@@ -10,6 +10,9 @@ import org.junit.Test;
  */
 public class DBTableAndViewDataTest {
 
+    /**
+     * 判断是否应当更新当前原始值表Space
+     */
     @Test
     public void shouldUpdateCurrentAndOriginalTableSpace() {
         TestTable table = new TestTable();
@@ -25,6 +28,9 @@ public class DBTableAndViewDataTest {
         Assert.assertTrue(table.isTableSpaceChanged());
     }
 
+    /**
+     * 判断是否应当复制Common视图Properties
+     */
     @Test
     public void shouldCopyCommonViewProperties() {
         TestView source = new TestView();

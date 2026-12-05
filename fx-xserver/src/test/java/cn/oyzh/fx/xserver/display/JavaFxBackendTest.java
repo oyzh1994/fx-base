@@ -35,6 +35,11 @@ class JavaFxBackendTest {
     private static final int WIDTH = 64;
     private static final int HEIGHT = 48;
 
+    /**
+     * 将presentsFramebuffer转换为图片
+     *
+     * @throws Exception 异常
+     */
     @Test
     void presentsFramebufferToImage() throws Exception {
         skipWithoutJavaFx();
@@ -302,6 +307,8 @@ class JavaFxBackendTest {
      * mouse happens to be sitting (a window the pointer *is* over hides the arrow, which is the whole
      * point of it, and cannot be checked here because it also needs this application to be the active
      * one).
+     *
+     * @param backend 后端
      */
     private static void assertWindowLeavesThePointerAlone(JavaFxBackend backend) throws Exception {
         javafx.geometry.Rectangle2D usable = javafx.stage.Screen.getPrimary().getVisualBounds();
@@ -317,7 +324,9 @@ class JavaFxBackendTest {
                 "a window the pointer is not over must not hide the platform pointer");
     }
 
-    /** Where the pointer is, or null where the platform will not say. */
+    /**
+     * Where the pointer is, or null where the platform will not say.
+     */
     private static java.awt.Point pointerOnScreen() {
         try {
             java.awt.PointerInfo info = java.awt.MouseInfo.getPointerInfo();
@@ -350,12 +359,23 @@ class JavaFxBackendTest {
         }
     }
 
-    /** Reads a pixel, on the FX thread, which is the only thread allowed to touch the image. */
+    /**
+     * Reads a pixel, on the FX thread, which is the only thread allowed to touch the image.
+     *
+     * @param backend 后端
+     * @param x 参数
+     * @param y 参数
+     */
     private static int readPixel(JavaFxBackend backend, int x, int y) throws Exception {
         return onFxThread(() -> backend.image().getPixelReader().getArgb(x, y));
     }
 
-    /** Runs a query on the FX thread and hands back what it returned, or what it threw. */
+    /**
+     * Runs a query on the FX thread and hands back what it returned, or what it threw.
+     *
+     * @param <T> 泛型类型
+     * @param query 查询
+     */
     private static <T> T onFxThread(Callable<T> query) throws Exception {
         AtomicReference<T> result = new AtomicReference<>();
         AtomicReference<Throwable> failure = new AtomicReference<>();

@@ -45,11 +45,21 @@ public final class ConnectionSetup {
 
     private final XServer server;
 
+    /**
+     * 构造ConnectionSetup实例
+     *
+     * @param server 服务端
+     */
     public ConnectionSetup(XServer server) {
         this.server = server;
     }
 
-    /** Handles a fresh connection, sending either the setup reply or a failure. */
+    /**
+     * Handles a fresh connection, sending either the setup reply or a failure.
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     public void accept(ClientConnection client, SetupRequest request) throws IOException {
         String authName = asAscii(request.getAuthorizationProtocolName());
         byte[] authData = toBytes(request.getAuthorizationProtocolData());
@@ -78,6 +88,14 @@ public final class ConnectionSetup {
         sendSetup(client);
     }
 
+    /**
+     * 判断是否authenticate
+     *
+     * @param client 客户端
+     * @param authName auth名称
+     * @param authData auth数据
+     * @return 是否满足条件
+     */
     private boolean authenticate(ClientConnection client, String authName, byte[] authData) {
         // A token this server minted is checked first, and **before the question of whether access
         // control is on at all**: its credentials are right by construction and the trust level it
@@ -136,6 +154,12 @@ public final class ConnectionSetup {
         return false;
     }
 
+    /**
+     * 检查Cookie
+     *
+     * @param authData auth数据
+     * @return 是否满足条件
+     */
     private boolean checkCookie(byte[] authData) {
         File file = server.options().authFile();
         if (file != null && file.exists() && checkCookieIn(file, authData)) {
@@ -149,6 +173,13 @@ public final class ConnectionSetup {
         return false;
     }
 
+    /**
+     * 检查CookieIn
+     *
+     * @param file 文件
+     * @param authData auth数据
+     * @return 是否满足条件
+     */
     private boolean checkCookieIn(File file, byte[] authData) {
         List<XAuthority> authorities = XAuthority.getAuthorities(file);
         for (XAuthority authority : authorities) {
@@ -170,6 +201,9 @@ public final class ConnectionSetup {
      * Sends a setup failure. The reply is encoded here rather than with the generated class
      * because its length field counts the padded reason, which the generated writer does not
      * produce.
+     *
+     * @param client 客户端
+     * @param reason 参数
      */
     private void sendFailed(ClientConnection client, String reason) throws IOException {
         byte[] text = reason.getBytes(StandardCharsets.ISO_8859_1);
@@ -194,6 +228,8 @@ public final class ConnectionSetup {
      * <p>Read under the server lock, so a client cannot be told a size the framebuffer does not have:
      * a client that believes a root is larger than the pixels behind it computes a stride and an
      * origin that do not exist, and the damage it then draws lands outside the screen.
+     *
+     * @param screen 参数
      */
     private com.github.moaxcp.x11.protocol.xproto.Screen protocolScreen(Screen screen) {
         server.lockServer();
@@ -204,6 +240,12 @@ public final class ConnectionSetup {
         }
     }
 
+    /**
+     * 发送Setup
+     *
+     * @param client 客户端
+     * @throws IOException 异常
+     */
     private void sendSetup(ClientConnection client) throws IOException {
         // A connection with a screen of its own is told about that one only: it is the only screen
         // that client can see, and its root is the one it builds its windows in.
@@ -262,6 +304,14 @@ public final class ConnectionSetup {
         JulLog.debug("setup sent to {}", client.peer());
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param client 客户端
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void putCard16(ClientConnection client, byte[] bytes, int offset, int value) {
         if (client.isBigEndian()) {
             bytes[offset] = (byte) (value >> 8);
@@ -272,15 +322,29 @@ public final class ConnectionSetup {
         }
     }
 
+    /**
+     * 作为Ascii
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String asAscii(byte[] bytes) {
         return new String(toBytes(bytes), StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * 转换为字节数组
+     *
+     * @param bytes 字节数组
+     * @return 结果集合
+     */
     private static byte[] toBytes(byte[] bytes) {
         return bytes == null ? new byte[0] : bytes;
     }
 
-    /** The display name clients should use, e.g. {@code :1}. */
+    /**
+     * The display name clients should use, e.g. {@code :1}.
+     */
     public String displayName() {
         return ":" + server.options().displayNumber();
     }

@@ -19,6 +19,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyTerminalWritePtyFn {
 
+    /**
+     * 构造GhosttyTerminalWritePtyFn实例
+     */
     private GhosttyTerminalWritePtyFn() {
         // Should not be called directly
     }
@@ -27,6 +30,14 @@ public final class GhosttyTerminalWritePtyFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
+        /**
+         * 应用
+         *
+         * @param terminal 终端
+         * @param userdata 参数
+         * @param data 数据
+         * @param len 参数
+         */
         void apply(MemorySegment terminal, MemorySegment userdata, MemorySegment data, long len);
     }
 
@@ -49,6 +60,9 @@ public final class GhosttyTerminalWritePtyFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
+     *
+     * @param fi 参数
+     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyTerminalWritePtyFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -58,6 +72,12 @@ public final class GhosttyTerminalWritePtyFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
+     *
+     * @param funcPtr funcPtr
+     * @param terminal 终端
+     * @param userdata 参数
+     * @param data 数据
+     * @param len 参数
      */
     public static void invoke(MemorySegment funcPtr, MemorySegment terminal, MemorySegment userdata, MemorySegment data, long len) {
         try {

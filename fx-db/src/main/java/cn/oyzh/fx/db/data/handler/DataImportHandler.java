@@ -10,6 +10,11 @@ import cn.oyzh.fx.db.DBDialect;
  */
 public abstract class DataImportHandler extends DataHandler {
 
+    /**
+     * 构造DataImportHandler实例
+     *
+     * @param dialect 参数
+     */
     public DataImportHandler(DBDialect dialect) {
         super(dialect);
     }

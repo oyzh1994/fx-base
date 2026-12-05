@@ -17,6 +17,11 @@ import javafx.scene.paint.Color;
  * @since 2025-04-14
  */
 public class ValidatorUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private ValidatorUtil() {
+    }
 
     /**
      * 校验失败时进行提示处理，为组件添加红色边框并请求焦点

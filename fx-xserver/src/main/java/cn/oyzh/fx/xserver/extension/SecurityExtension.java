@@ -170,6 +170,9 @@ public final class SecurityExtension implements Extension {
      * The authorization a connection is offering, or null when these credentials are not one this
      * server generated. Called from the connection setup, before the {@code .Xauthority} check: a
      * token this server minted is a credential of its own, and it carries the trust level with it.
+     *
+     * @param protocol 参数
+     * @param data 数据
      */
     public Authorization authorizationFor(String protocol, byte[] data) {
         if (protocol == null || data == null) {
@@ -190,6 +193,10 @@ public final class SecurityExtension implements Extension {
      * <p>This is the whole of the untrusted rule for the core requests that have one: the five that
      * read or change somebody else's drawable are refused {@code BadAccess}, and everything else is
      * answered as it is for anybody. Measured on a reference - see the class comment for the list.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param what 参数
      */
     public static void requireOwned(ClientConnection client, XResource window, String what) {
         if (client.isTrusted() || window == null || window.owner() == client) {
@@ -200,7 +207,12 @@ public final class SecurityExtension implements Extension {
                         + Integer.toHexString(window.id()) + " is not its own");
     }
 
-    /** The same for a request that is refused outright, whatever it names - a selection. */
+    /**
+     * The same for a request that is refused outright, whatever it names - a selection.
+     *
+     * @param client 客户端
+     * @param what 参数
+     */
     public static void requireTrusted(ClientConnection client, String what) {
         if (client.isTrusted()) {
             return;
@@ -212,6 +224,8 @@ public final class SecurityExtension implements Extension {
     /**
      * Whether an extension is visible to an untrusted client: only the two that ask about the server
      * itself, which is what a reference's untrusted {@code ListExtensions} answers.
+     *
+     * @param extension 参数
      */
     public static boolean visibleToUntrusted(Extension extension) {
         return extension.visibleToUntrustedClients();
@@ -221,12 +235,6 @@ public final class SecurityExtension implements Extension {
     // Decoding
     // ------------------------------------------------------------------
 
-    /**
-     * Every SECURITY request, decoded here: the library generates no module for this extension.
-     *
-     * <p>The four header bytes are consumed the way every generated reader consumes them, so the
-     * stream is left exactly where the next request begins.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, X11Input in) throws IOException {
         int minor = minorOpcode & 0xFF;
@@ -294,6 +302,9 @@ public final class SecurityExtension implements Extension {
     /**
      * Mints a token: the client gets an id it can revoke by and the cookie itself, which is offered
      * back at a connection setup under the name the authorization was created for.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void generate(ClientConnection client, GenerateAuthorization request) {
         int at = 0;
@@ -329,6 +340,8 @@ public final class SecurityExtension implements Extension {
      * Revokes an authorization: it cannot be used to connect again, and every client that is still
      * connected with it is told (if it asked to be) and then closed - which is what a reference was
      * measured doing, and the reason this does not merely forget the token.
+     *
+     * @param authId auth标识
      */
     private void revoke(int authId) {
         Authorization authorization = authorizations.remove(authId);

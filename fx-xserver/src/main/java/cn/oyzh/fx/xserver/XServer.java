@@ -157,6 +157,11 @@ public final class XServer {
      */
     private int resourceIdCounter = 1;
 
+    /**
+     * 构造XServer实例
+     *
+     * @param options 参数
+     */
     public XServer(ServerOptions options) {
         this.options = options;
         // Also applied here, not only in main(), so a server constructed directly - as tests and
@@ -209,6 +214,8 @@ public final class XServer {
      * <p>Screens share the visual table on purpose: a client compares visuals by id, and RENDER keys
      * its formats by visual id, so two screens handing out different {@link VisualInfo} objects for
      * the same depth would look like two different displays rather than two of the same.
+     *
+     * @param number 数值
      */
     private Screen createScreen(int number) {
         // The screen is the pixel size, not the size the window looks: with --scale 2 a client is
@@ -272,17 +279,23 @@ public final class XServer {
     /** SECURITY, which the connection setup needs: a token is checked there, not at a request. */
     private cn.oyzh.fx.xserver.extension.SecurityExtension securityExtension;
 
-    /** The display's idle state, which the core screen-saver requests and MIT-SCREEN-SAVER share. */
+    /**
+     * The display's idle state, which the core screen-saver requests and MIT-SCREEN-SAVER share.
+     */
     public cn.oyzh.fx.xserver.display.ScreenSaverState screenSaver() {
         return screenSaver;
     }
 
-    /** The MIT-SCREEN-SAVER extension, which the core {@code ForceScreenSaver} notifies through. */
+    /**
+     * The MIT-SCREEN-SAVER extension, which the core {@code ForceScreenSaver} notifies through.
+     */
     public cn.oyzh.fx.xserver.extension.ScreenSaverExtension screenSaverExtension() {
         return screenSaverExtension;
     }
 
-    /** The RandR extension, which the screen-growth path notifies through. */
+    /**
+     * The RandR extension, which the screen-growth path notifies through.
+     */
     public cn.oyzh.fx.xserver.extension.RandRExtension randrExtension() {
         return randrExtension;
     }
@@ -446,13 +459,23 @@ public final class XServer {
     private volatile ClientConnection currentRequestClient;
     private volatile short currentRequestSequence;
 
-    /** Sets the recorder. Null puts the no-op one back. */
+    /**
+     * Sets the recorder. Null puts the no-op one back.
+     *
+     * @param recorder 参数
+     */
     public void recorder(cn.oyzh.fx.xserver.extension.ProtocolRecorder recorder) {
         this.recorder = recorder == null
                 ? cn.oyzh.fx.xserver.extension.ProtocolRecorder.NONE : recorder;
     }
 
-    /** One request as it arrived, for the recorder. Called from the client's request loop. */
+    /**
+     * One request as it arrived, for the recorder. Called from the client's request loop.
+     *
+     * @param client 客户端
+     * @param request 请求
+     * @param sequenceNumber sequence数值
+     */
     public void recordClientRequest(ClientConnection client, byte[] request, short sequenceNumber) {
         recorder.clientRequest(client, request, sequenceNumber);
     }
@@ -463,17 +486,29 @@ public final class XServer {
      * <p>The attribution - which client and which sequence number the recorder is told this belongs
      * to - is the request being executed at this moment, which is what a reference records: a reply
      * names the client that asked, and an event produced with no request in flight names nobody.
+     *
+     * @param client 客户端
+     * @param message 消息
      */
     public void recordServerMessage(ClientConnection client, byte[] message) {
         recorder.serverMessage(client, message, currentRequestClient, currentRequestSequence);
     }
 
-    /** A connection's setup reply, the client-started element of a recording. */
+    /**
+     * A connection's setup reply, the client-started element of a recording.
+     *
+     * @param client 客户端
+     * @param setupReply setupReply
+     */
     public void recordClientStarted(ClientConnection client, byte[] setupReply) {
         recorder.clientStarted(client, setupReply);
     }
 
-    /** A connection ended, the client-died element of a recording. */
+    /**
+     * A connection ended, the client-died element of a recording.
+     *
+     * @param client 客户端
+     */
     public void recordClientDied(ClientConnection client) {
         recorder.clientDied(client);
     }
@@ -485,6 +520,10 @@ public final class XServer {
      * because an extension holding buffers sized to the window has to resize them first: a client
      * that resizes and then draws into a buffer would otherwise draw into the old size. Only DBE
      * listens today (see {@link Extension#windowResized}).
+     *
+     * @param window 窗口
+     * @param oldWidth 旧宽度
+     * @param oldHeight 旧高度
      */
     public void windowResized(XWindow window, int oldWidth, int oldHeight) {
         for (Extension extension : extensions.all()) {
@@ -496,22 +535,47 @@ public final class XServer {
     // Accessors
     // ------------------------------------------------------------------
 
+    /**
+     * 获取options
+     *
+     * @return 处理结果
+     */
     public ServerOptions options() {
         return options;
     }
 
+    /**
+     * 获取resources
+     *
+     * @return 处理结果
+     */
     public ResourceTable resources() {
         return resources;
     }
 
+    /**
+     * 获取atoms
+     *
+     * @return 处理结果
+     */
     public AtomTable atoms() {
         return atoms;
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
+    /**
+     * 获取sessions
+     *
+     * @return 结果集合
+     */
     public List<ScreenSession> sessions() {
         return sessions;
     }
@@ -526,6 +590,8 @@ public final class XServer {
      *
      * <p>Two screens have two pointers. A backend never reports a move against one screen and have
      * it applied to another, which is what would happen if every screen shared the master's input.
+     *
+     * @param screen 参数
      */
     public InputState inputFor(Screen screen) {
         return screenInputs.getOrDefault(screen, input);
@@ -533,6 +599,8 @@ public final class XServer {
 
     /**
      * The input state a client's events belong to: its own screen's, or the master one.
+     *
+     * @param client 客户端
      */
     public InputState inputFor(ClientConnection client) {
         ScreenSession session = client == null ? null : client.session();
@@ -543,6 +611,8 @@ public final class XServer {
      * The screen a client's windows live on: its own when it has one, the master screen otherwise.
      * Everything that answers a client - the setup reply, its requests, its input - resolves the
      * screen through here rather than assuming the shared one.
+     *
+     * @param client 客户端
      */
     public Screen screenOf(ClientConnection client) {
         ScreenSession session = client == null ? null : client.session();
@@ -603,6 +673,8 @@ public final class XServer {
      *
      * <p>The value is one STRING of five NUL separated names, exactly as a reference's own bytes have
      * it (measured raw: {@code evdev\0pc105\0us\0\0\0}).
+     *
+     * @param screen 参数
      */
     private void publishXkbRulesNames(Screen screen) {
         int name = atoms.intern("_XKB_RULES_NAMES");
@@ -639,6 +711,8 @@ public final class XServer {
      * the root points at a window of the manager's own, that window points at itself, and a client
      * that finds the two agreeing knows a manager is there. It is a child of the root and is never
      * mapped - it exists to be pointed at, not to be seen.
+     *
+     * @param screen 参数
      */
     private void publishWindowManagerHints(Screen screen) {
         // **Interning, not looking up**: these are names this server is about to write onto its own
@@ -671,7 +745,11 @@ public final class XServer {
                 card32Words(fullScreen, state)));
     }
 
-    /** A property value of card32s, in the big-endian order a property is stored in. */
+    /**
+     * A property value of card32s, in the big-endian order a property is stored in.
+     *
+     * @param values 值列表
+     */
     private static byte[] card32Words(int... values) {
         byte[] bytes = new byte[values.length * 4];
         for (int i = 0; i < values.length; i++) {
@@ -683,6 +761,11 @@ public final class XServer {
         return bytes;
     }
 
+    /**
+     * 发布Dpi
+     *
+     * @param screen 参数
+     */
     private void publishDpi(Screen screen) {
         int atom = atoms.intern("RESOURCE_MANAGER", true);
         int string = atoms.intern("STRING", true);
@@ -802,7 +885,9 @@ public final class XServer {
         return drops;
     }
 
-    /** Starts the drag bridge when this server has a window for the host to drop onto. */
+    /**
+     * Starts the drag bridge when this server has a window for the host to drop onto.
+     */
     private void startDropBridgeForWindow() {
         if (options.noClipboard() || presentsNoWindowHere()) {
             // The same rule as the clipboard: a server nobody is looking at has no desktop to be
@@ -818,6 +903,8 @@ public final class XServer {
      * <p>Public for the same reason {@code --no-clipboard} exists: which clipboard a server bridges
      * to is a decision about the machine it runs on, and a test that exercised the real one would be
      * a test that rearranges whatever the person running it had copied.
+     *
+     * @param host 主机
      */
     public ClipboardBridge startClipboardBridge(HostClipboard host) {
         if (clipboard != null) {
@@ -838,6 +925,12 @@ public final class XServer {
     }
 
 
+    /**
+     * 打开客户端Screen
+     *
+     * @param client 客户端
+     * @return 处理结果
+     */
     public ScreenSession openClientScreen(ClientConnection client) {
         Screen privateScreen = createScreen(0);
         // Every screen's root carries it, not just the master's: in the default mode a client sees
@@ -856,6 +949,8 @@ public final class XServer {
 
     /**
      * Frees a client's screen once its connection is gone. The display tick closes the window.
+     *
+     * @param session 会话
      */
     private void closeClientScreen(ScreenSession session) {
         if (session == null || session.closed()) {
@@ -875,6 +970,11 @@ public final class XServer {
         JulLog.info("screen of display :{} freed", options.displayNumber());
     }
 
+    /**
+     * 获取screens
+     *
+     * @return 结果集合
+     */
     public List<Screen> screens() {
         return screens;
     }
@@ -887,6 +987,8 @@ public final class XServer {
      * one - so they are driven from the display tick, under the server lock, once per frame. Taking
      * the time as an argument keeps the whole thing testable, and one call covers every screen
      * because each has its own keyboard.
+     *
+     * @param nowMillis nowMillis
      */
     public void pollAutoRepeat(long nowMillis) {
         serverLock.lock();
@@ -899,39 +1001,81 @@ public final class XServer {
         }
     }
 
+    /**
+     * 获取根窗口
+     *
+     * @return 处理结果
+     */
     public XWindow rootWindow() {
         return screen.root();
     }
 
+    /**
+     * 获取根Colormap
+     *
+     * @return 处理结果
+     */
     public XColormap rootColormap() {
         return screen.defaultColormap();
     }
 
+    /**
+     * 获取根Cursor
+     *
+     * @return 处理结果
+     */
     public XCursor rootCursor() {
         return screen.rootCursor();
     }
 
+    /**
+     * 获取默认值字体标识
+     *
+     * @return 处理结果
+     */
     public int defaultFontId() {
         return defaultFontId;
     }
 
-    /** SECURITY's authorizations, for the connection setup, or null on a server built without it. */
+    /**
+     * SECURITY's authorizations, for the connection setup, or null on a server built without it.
+     */
     public cn.oyzh.fx.xserver.extension.SecurityExtension security() {
         return securityExtension;
     }
 
+    /**
+     * 获取extensions
+     *
+     * @return 处理结果
+     */
     public ExtensionRegistry extensions() {
         return extensions;
     }
 
+    /**
+     * 获取连接Setup
+     *
+     * @return 结果集合
+     */
     public ConnectionSetup connectionSetup() {
         return connectionSetup;
     }
 
+    /**
+     * 获取events
+     *
+     * @return 处理结果
+     */
     public EventDispatcher events() {
         return events;
     }
 
+    /**
+     * 获取输入
+     *
+     * @return 处理结果
+     */
     public InputState input() {
         return input;
     }
@@ -943,26 +1087,56 @@ public final class XServer {
         return windowHandlers;
     }
 
+    /**
+     * 获取draw
+     *
+     * @return 处理结果
+     */
     public DrawHandlers draw() {
         return drawHandlers;
     }
 
+    /**
+     * 获取atomHandlers
+     *
+     * @return 处理结果
+     */
     public AtomHandlers atomHandlers() {
         return atomHandlers;
     }
 
+    /**
+     * 获取clients
+     *
+     * @return 结果集合
+     */
     public List<ClientConnection> clients() {
         return clients;
     }
 
+    /**
+     * 判断是否为Running
+     *
+     * @return 是否满足条件
+     */
     public boolean isRunning() {
         return running;
     }
 
+    /**
+     * 获取uptimeMillis
+     *
+     * @return 处理结果
+     */
     public long uptimeMillis() {
         return System.currentTimeMillis() - startTime;
     }
 
+    /**
+     * 获取后端
+     *
+     * @return 处理结果
+     */
     public DisplayBackend backend() {
         return masterSession.backend();
     }
@@ -979,13 +1153,21 @@ public final class XServer {
     public record Selection(int owner, int timestamp) {
     }
 
-    /** A selection's current owner, or 0 when nobody owns it. */
+    /**
+     * A selection's current owner, or 0 when nobody owns it.
+     *
+     * @param name 名称
+     */
     public int selectionOwner(String name) {
         Selection selection = selections.get(name);
         return selection == null ? 0 : selection.owner();
     }
 
-    /** When a selection last changed hands, or the current time when it never has. */
+    /**
+     * When a selection last changed hands, or the current time when it never has.
+     *
+     * @param name 名称
+     */
     public int selectionTimestamp(String name) {
         Selection selection = selections.get(name);
         return selection == null ? events.time() : selection.timestamp();
@@ -1005,6 +1187,8 @@ public final class XServer {
      *     same times. When the selection changes hands the notification <em>is</em> the change, and
      *     a reference server reports both times as that one instant; when an owner goes away the
      *     notification happens now and the selection keeps the time it was taken.
+     * @param name 名称
+     * @param owner 参数
      */
     public void setSelectionOwner(String name, int owner, int selectionTime, byte subtype) {
         selections.put(name, new Selection(owner, selectionTime));
@@ -1029,6 +1213,8 @@ public final class XServer {
     /**
      * The names of the selections {@code windowId} currently owns, so the code that destroys a
      * window or loses a client can release them and say why.
+     *
+     * @param windowId 窗口标识
      */
     public List<String> selectionsOwnedBy(int windowId) {
         List<String> owned = new ArrayList<>();
@@ -1047,6 +1233,7 @@ public final class XServer {
      *
      * @param subtype {@code XFixesExtension.SELECTION_WINDOW_DESTROY} when the window is being
      *     destroyed, {@code SELECTION_CLIENT_CLOSE} when its client is disconnecting
+     * @param windowId 窗口标识
      */
     public void releaseSelectionsOwnedBy(int windowId, byte subtype) {
         for (String name : selectionsOwnedBy(windowId)) {
@@ -1063,6 +1250,10 @@ public final class XServer {
 
     /**
      * Tells every client the keyboard mapping changed, which invalidates their cached keymaps.
+     *
+     * @param request 请求
+     * @param firstKeycode firstKeycode
+     * @param count 数量
      */
     public void broadcastMappingNotify(byte request, byte firstKeycode, byte count) {
         var event = com.github.moaxcp.x11.protocol.xproto.MappingNotifyEvent.builder()
@@ -1083,6 +1274,9 @@ public final class XServer {
         serverLock.lock();
     }
 
+    /**
+     * 解锁服务端
+     */
     public void unlockServer() {
         if (serverLock.isHeldByCurrentThread()) {
             serverLock.unlock();
@@ -1103,6 +1297,8 @@ public final class XServer {
      * twice and then ungrabs twice must end up with the server released. Tracking a depth rather
      * than a flag is what makes that work - with a flag the second ungrab sees a null holder, skips
      * the release, and the lock is held forever, which stalls the whole server.
+     *
+     * @param client 客户端
      */
     public void acquireServerGrab(ClientConnection client) {
         serverLock.lock();
@@ -1113,6 +1309,7 @@ public final class XServer {
     /**
      * Releases one grab held by {@code client}.
      *
+     * @param client 客户端
      * @return true when a hold was released
      */
     public boolean releaseServerGrab(ClientConnection client) {
@@ -1129,6 +1326,8 @@ public final class XServer {
 
     /**
      * Forgets every grab a client held, used when its connection ends.
+     *
+     * @param client 客户端
      */
     public void clearServerGrab(ClientConnection client) {
         if (serverGrabHolder == client) {
@@ -1155,6 +1354,8 @@ public final class XServer {
      * Uses a backend chosen by the caller instead of the one the options name, for a test that needs
      * a window it can close, or an embedder that drives a display of its own. Call it before
      * {@link #start()}.
+     *
+     * @param backend 后端
      */
     public void setBackend(DisplayBackend backend) {
         this.sharedBackend = backend;
@@ -1163,11 +1364,18 @@ public final class XServer {
     /**
      * How each screen's window is made, for a test that wants a window it can close without one
      * existing. Replaces the backend the options name.
+     *
+     * @param backendFactory 后端工厂
      */
     public void setBackendFactory(java.util.function.Supplier<DisplayBackend> backendFactory) {
         this.backendFactory = backendFactory;
     }
 
+    /**
+     * 启动
+     *
+     * @throws IOException 异常
+     */
     public void start() throws IOException {
         running = true;
         startTime = System.currentTimeMillis();
@@ -1308,6 +1516,9 @@ public final class XServer {
         }
     }
 
+    /**
+     * 执行事件Loop处理
+     */
     private void eventLoop() {
         // **The frame rate is kept against an absolute clock, not against how long the last frame
         // happened to take, and a client that draws gets its frame at once rather than at the end of
@@ -1381,6 +1592,8 @@ public final class XServer {
      * <p>Everything the server owns is read under the server lock and the backend is called outside
      * it, because those calls wait on the toolkit's own thread - and holding the lock there is what
      * would freeze every other client.
+     *
+     * @param session 会话
      */
     private void tick(ScreenSession session) {
         if (session.closed()) {
@@ -1719,6 +1932,8 @@ public final class XServer {
      *
      * <p>The exception is a client that has mapped <em>nothing but</em> popups, which would otherwise
      * have no size at all: those are counted after all, so whatever it is showing is shown.
+     *
+     * @param screen 参数
      */
     private static Rectangle contentBounds(Screen screen) {
         Rectangle windows = null;
@@ -1752,6 +1967,9 @@ public final class XServer {
      *
      * <p>Called from the request thread while the property is being written, which is what makes a
      * retitle show up as promptly as the client made it.
+     *
+     * @param window 窗口
+     * @param property 属性
      */
     public void windowPropertyChanged(XWindow window, int property) {
         if (!WindowIdentity.isIdentityProperty(atoms.name(property))) {
@@ -1779,6 +1997,8 @@ public final class XServer {
      * <p>Largest rather than first, because the first is often a hidden 1x1 window a toolkit keeps
      * for its own use, and override-redirect windows are left out entirely - a menu has no title of
      * its own, and an application that retitles itself does not retitle its menus.
+     *
+     * @param screen 参数
      */
     private static XWindow identitySource(Screen screen) {
         XWindow best = null;
@@ -1806,6 +2026,8 @@ public final class XServer {
      *
      * <p>The size is capped at the screen: the framebuffer behind it is not resized, so a window
      * stretched past the screen would have nothing to show in the extra area.
+     *
+     * @param session 会话
      */
     private void applyRequestedSize(ScreenSession session) {
         Dimension requested = session.input().takeRequestedSize();
@@ -1887,6 +2109,8 @@ public final class XServer {
      * resize - and so is one that is already large enough, which is every drag but the one that
      * reaches the edge.
      *
+     * @param screen 参数
+     * @param requested 参数
      * @return true when the screen grew, in which case the backend has to rebuild what it holds
      */
     private boolean growScreenToFit(Screen screen, Dimension requested) {
@@ -1921,6 +2145,9 @@ public final class XServer {
      *
      * @param why the rest of the line the growth is logged with, so a reader can tell a drag from a
      *     window that arrived too large
+     * @param screen 参数
+     * @param wantedWidth wanted宽度
+     * @param wantedHeight wanted高度
      * @return true when the screen grew
      */
     private boolean growScreen(Screen screen, int wantedWidth, int wantedHeight, String why) {
@@ -1977,6 +2204,8 @@ public final class XServer {
      * work is one pass over the mapped top level windows - the same set {@link #contentBounds}
      * measures - and both halves are no-ops once they have happened, so this costs a loop per tick on
      * a screen that already fits its content.
+     *
+     * @param screen 参数
      */
     private void fitContentOnScreen(Screen screen) {
         int wantedWidth = screen.width();
@@ -2009,6 +2238,8 @@ public final class XServer {
      * is the one a modern toolkit, browser or terminal listens for. Until RandR was implemented the
      * first was all there was, which is why a client that had asked RandR about the display was never
      * told it had changed.
+     *
+     * @param screen 参数
      */
     private void tellClientsTheScreenChanged(Screen screen) {
         randrExtension.screenChanged(this, screen);
@@ -2051,33 +2282,59 @@ public final class XServer {
         static final SizeLimits NONE =
                 new SizeLimits(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
-        /** The width the client will accept, nearest to {@code width} and inside its increments. */
+        /**
+         * The width the client will accept, nearest to {@code width} and inside its increments.
+         *
+         * @param width 宽度
+         */
         int clampWidth(int width) {
             return snap(Math.max(minWidth, maxWidth > 0 ? Math.min(width, maxWidth) : width),
                     widthInc, baseWidth);
         }
 
-        /** The same for the height. */
+        /**
+         * The same for the height.
+         *
+         * @param height 高度
+         */
         int clampHeight(int height) {
             return snap(Math.max(minHeight, maxHeight > 0 ? Math.min(height, maxHeight) : height),
                     heightInc, baseHeight);
         }
 
-        /** Which dimension drives the other when an aspect ratio is declared, or 0 for none. */
+        /**
+         * Which dimension drives the other when an aspect ratio is declared, or 0 for none.
+         */
         int aspectDriver() {
             return aspectX > 0 && aspectY > 0 ? 1 : 0;
         }
 
-        /** The height that keeps the declared aspect for {@code width}, when there is one. */
+        /**
+         * The height that keeps the declared aspect for {@code width}, when there is one.
+         *
+         * @param width 宽度
+         */
         int heightForWidth(int width) {
             return Math.max(minHeight, (int) Math.round((double) width * aspectY / aspectX));
         }
 
-        /** The width that keeps the declared aspect for {@code height}, when there is one. */
+        /**
+         * The width that keeps the declared aspect for {@code height}, when there is one.
+         *
+         * @param height 高度
+         */
         int widthForHeight(int height) {
             return Math.max(minWidth, (int) Math.round((double) height * aspectX / aspectY));
         }
 
+        /**
+         * 获取snap
+         *
+         * @param size 大小
+         * @param increment 参数
+         * @param base 参数
+         * @return 处理结果
+         */
         private static int snap(int size, int increment, int base) {
             if (increment <= 1) {
                 return size;
@@ -2087,7 +2344,11 @@ public final class XServer {
         }
     }
 
-    /** The size limits a window's {@code WM_NORMAL_HINTS} declares, or {@link SizeLimits#NONE}. */
+    /**
+     * The size limits a window's {@code WM_NORMAL_HINTS} declares, or {@link SizeLimits#NONE}.
+     *
+     * @param window 窗口
+     */
     private SizeLimits sizeLimits(XWindow window) {
         int atom = atoms.intern("WM_NORMAL_HINTS", true);
         if (atom == 0) {
@@ -2127,7 +2388,13 @@ public final class XServer {
                 baseWidth, baseHeight, aspectX, aspectY, aspectMaxX, aspectMaxY);
     }
 
-    /** How much of a window of {@code size} at {@code origin} lies on a screen of {@code screenSize}. */
+    /**
+     * How much of a window of {@code size} at {@code origin} lies on a screen of {@code screenSize}.
+     *
+     * @param origin 原始值
+     * @param size 大小
+     * @param screenSize screen大小
+     */
     private static int visibleExtent(int origin, int size, int screenSize) {
         return Math.max(0, Math.min(screenSize, origin + size) - Math.max(0, origin));
     }
@@ -2140,6 +2407,10 @@ public final class XServer {
      * cannot run past the far edge either. A window twenty pixels down the screen can therefore be
      * made 780 pixels tall where the screen is 800 - the other twenty are under the window's own top
      * edge, which no resize can bring back.
+     *
+     * @param wanted 参数
+     * @param origin 原始值
+     * @param screenSize screen大小
      */
     private static int windowExtent(int wanted, int origin, int screenSize) {
         return Math.min(wanted + Math.max(0, -origin), screenSize - Math.max(0, origin));
@@ -2147,6 +2418,9 @@ public final class XServer {
 
     /**
      * Opens a screen's window, sized to show {@code viewport}. Never called with the lock held.
+     *
+     * @param session 会话
+     * @param viewport 参数
      */
     private void openSessionBackend(ScreenSession session, Rectangle viewport) {
         DisplayBackend window = session.client() == null && sharedBackend != null
@@ -2189,6 +2463,11 @@ public final class XServer {
      *
      * <p>A pure function so that it can be pinned without a display or a window: the case that went
      * wrong is exactly the one a test on a machine with a display cannot otherwise reach.
+     *
+     * @param backend 后端
+     * @param displayNumber display数值
+     * @param viewport 参数
+     * @param remembered 参数
      */
     static String openedMessage(DisplayBackend backend, int
             displayNumber, Rectangle viewport, Point remembered) {
@@ -2207,6 +2486,8 @@ public final class XServer {
      * the document, while the class is the application's own name for itself. It is read off the same
      * window the host window's title comes from - the largest mapped top level - and only at the
      * moment the window opens, which is before any title can have changed it.
+     *
+     * @param session 会话
      */
     private String clientKey(ScreenSession session) {
         XWindow source = session.identitySource();
@@ -2234,11 +2515,20 @@ public final class XServer {
         return null;
     }
 
-    /** Where this session's window was the last time, or null when it has not been seen before. */
+    /**
+     * Where this session's window was the last time, or null when it has not been seen before.
+     *
+     * @param session 会话
+     */
     private Point rememberedWindowPosition(ScreenSession session) {
         return session.clientKey() == null ? null : windowStore().position(session.clientKey());
     }
 
+    /**
+     * 获取窗口Store
+     *
+     * @return 处理结果
+     */
     private synchronized HostWindowStore windowStore() {
         if (windows == null) {
             windows = hostWindowStore != null ? hostWindowStore : HostWindowStore.open();
@@ -2246,7 +2536,11 @@ public final class XServer {
         return windows;
     }
 
-    /** The store to remember windows in, for a test or an embedder that wants its own. */
+    /**
+     * The store to remember windows in, for a test or an embedder that wants its own.
+     *
+     * @param store 参数
+     */
     public void setHostWindowStore(HostWindowStore store) {
         this.hostWindowStore = store;
         this.windows = null;
@@ -2254,6 +2548,8 @@ public final class XServer {
 
     /**
      * Closes a screen's window. The screen itself was freed when the connection went.
+     *
+     * @param session 会话
      */
     private void closeSessionBackend(ScreenSession session) {
         DisplayBackend window = session.backend();
@@ -2270,6 +2566,8 @@ public final class XServer {
      * the backend is on the toolkit's thread, where writing a file would be work done between the
      * user's drag and the next frame, and a drag reports a position per frame - a file per frame is
      * a file that is never read afterwards. The settle is the same trick the viewport uses.
+     *
+     * @param session 会话
      */
     private void rememberWindowPosition(ScreenSession session) {
         Point moved = session.input().hostWindowPosition();
@@ -2310,6 +2608,8 @@ public final class XServer {
      * client's own window closing ends that client: it is asked to close through
      * {@code WM_DELETE_WINDOW} and cut off once the grace period is up, while the other clients keep
      * their windows and the server keeps running.
+     *
+     * @param session 会话
      */
     private void onWindowClosed(ScreenSession session) {
         if (options.detachOnClose()) {
@@ -2348,6 +2648,8 @@ public final class XServer {
      * one, are the display tick's work: both reach into a toolkit's own thread, which must not
      * happen while the server lock is held (this is called from a control connection's thread, or
      * from the tick itself after it has released the lock).
+     *
+     * @param session 会话
      */
     public void detachSession(ScreenSession session) {
         session.setDetached(true);
@@ -2357,7 +2659,11 @@ public final class XServer {
         session.setFullFrame(false);
     }
 
-    /** Puts a window back on a detached session, showing the whole of what it has been drawing. */
+    /**
+     * Puts a window back on a detached session, showing the whole of what it has been drawing.
+     *
+     * @param session 会话
+     */
     public void attachSession(ScreenSession session) {
         if (!session.detached()) {
             return;
@@ -2384,6 +2690,8 @@ public final class XServer {
      * what is going on ({@code status}). They set state and return - the tick is what opens and
      * closes windows - so the answer says what was asked for rather than what has already happened,
      * which is the honest thing for a mechanism whose work happens on the next frame.
+     *
+     * @param command 命令
      */
     public String controlCommand(String command) {
         String name = command == null ? "" : command.trim().toLowerCase(java.util.Locale.ROOT);
@@ -2444,6 +2752,8 @@ public final class XServer {
      *
      * <p>The master screen of per-client mode is not: it exists so the tests and single-window mode
      * have a screen to build on, and its clients have windows of their own.
+     *
+     * @param session 会话
      */
     private boolean canHaveAWindow(ScreenSession session) {
         return session.client() != null || !options.perClientWindows();
@@ -2471,6 +2781,9 @@ public final class XServer {
      * is told, so without this the program on the far end of a forwarded display keeps running while
      * the display it was drawing to has gone. A window that never listed the protocol is left out -
      * cutting its connection, which is what happens to it next, is the only notice there is.
+     *
+     * @param screen 参数
+     * @param client 客户端
      */
     private int closeClientWindows(Screen screen, ClientConnection client) {
         int protocols = atoms.intern("WM_PROTOCOLS", true);
@@ -2537,6 +2850,10 @@ public final class XServer {
 
     /**
      * True when a window lists {@code WM_DELETE_WINDOW} in its {@code WM_PROTOCOLS}.
+     *
+     * @param window 窗口
+     * @param protocols 参数
+     * @param deleteWindow 删除窗口
      */
     private static boolean asksToClose(XWindow window, int protocols, int deleteWindow) {
         XProperty property = window.properties().get(protocols);
@@ -2559,6 +2876,11 @@ public final class XServer {
     /**
      * The {@code ClientMessage} a window manager sends to ask a window to close: the message type is
      * {@code WM_PROTOCOLS} and its first data item is {@code WM_DELETE_WINDOW}.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param protocols 参数
+     * @param deleteWindow 删除窗口
      */
     private static RawEvent deleteWindowMessage(ClientConnection client, XWindow window, int protocols,
                                                 int deleteWindow) {
@@ -2581,6 +2903,9 @@ public final class XServer {
      * <p>Nothing in the framebuffer changed there - the sprite is drawn over the frame by the
      * backend - but reusing the damage rectangle is what keeps every backend down to one way of
      * being told what to repaint.
+     *
+     * @param session 会话
+     * @param sprite 参数
      */
     private static void markSpriteDamage(ScreenSession session, CursorSprite sprite) {
         if (sprite != null) {
@@ -2591,6 +2916,9 @@ public final class XServer {
 
     /**
      * Whether two sprites would draw the same picture in the same place.
+     *
+     * @param previous 前一个
+     * @param current 当前
      */
     private static boolean sameSprite(CursorSprite previous, CursorSprite current) {
         if (previous == null || current == null) {
@@ -2600,6 +2928,9 @@ public final class XServer {
                 && previous.pixels() == current.pixels();
     }
 
+    /**
+     * 执行markScreenDirty处理
+     */
     public void markScreenDirty() {
         markScreenDirty(screen);
     }
@@ -2609,6 +2940,8 @@ public final class XServer {
      *
      * <p>Screens are independent: only the screen a window lives on has to be repainted when it
      * changes, and marking the others would repaint windows that did not move.
+     *
+     * @param screen 参数
      */
     public void markScreenDirty(Screen screen) {
         screen.framebuffer().markAllDirty();
@@ -2616,6 +2949,8 @@ public final class XServer {
 
     /**
      * Marks the screen a window lives on.
+     *
+     * @param window 窗口
      */
     public void markScreenDirty(XWindow window) {
         markScreenDirty(window.screen());
@@ -2627,6 +2962,9 @@ public final class XServer {
      * <p>The rectangle comes from the rasterizer, which is the only thing that knows which pixels a
      * request touched; see {@code Rasterizer.drawnBounds}. A request that drew nothing marks
      * nothing, which is why this takes a rectangle rather than a screen.
+     *
+     * @param screen 参数
+     * @param drawn 参数
      */
     public void markScreenDirty(Screen screen, Rectangle drawn) {
         screen.framebuffer().markDirty(drawn.x, drawn.y, drawn.x + drawn.width,
@@ -2643,6 +2981,7 @@ public final class XServer {
      * ({@code WindowHandlers.repaintUnder} composes it again through the reveal path).
      *
      * @param local the region the request wrote, in the window's own coordinates
+     * @param window 窗口
      */
     public void compositeOwnPixels(XWindow window, Rectangle local) {
         compositeOwnPixels(window, List.of(local));
@@ -2656,6 +2995,9 @@ public final class XServer {
      * each of them with the window's visible region is a region operation each, which is what made
      * setting a shape on a maximised window take tens of seconds; intersecting them as one region
      * costs one.
+     *
+     * @param window 窗口
+     * @param local 参数
      */
     public void compositeOwnPixels(XWindow window, List<Rectangle> local) {
         if (local.isEmpty()) {
@@ -2714,6 +3056,9 @@ public final class XServer {
         }
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running = false;
         // Before anything is torn down: tell the clients, so a toolkit can quit by itself instead of
@@ -2756,6 +3101,13 @@ public final class XServer {
     /**
      * Decodes and runs one request. Exceptions carrying a protocol error are turned into error
      * replies; the connection survives them, exactly as clients expect.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minorOpcode minorOpcode
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @param request 请求
      */
     public void executeRequest(ClientConnection client, byte opcode, byte minorOpcode, X11Input in,
                                int requestBytes, byte[] request) {
@@ -2789,11 +3141,21 @@ public final class XServer {
     // Clients
     // ------------------------------------------------------------------
 
+    /**
+     * 注册客户端
+     *
+     * @param client 客户端
+     */
     public void registerClient(ClientConnection client) {
         clients.add(client);
         JulLog.info("client {} connected", client.peer());
     }
 
+    /**
+     * 删除客户端
+     *
+     * @param client 客户端
+     */
     public void removeClient(ClientConnection client) {
         boolean registered = clients.remove(client);
         ScreenSession session = client.session();
@@ -2848,6 +3210,11 @@ public final class XServer {
         return index;
     }
 
+    /**
+     * 释放客户端索引
+     *
+     * @param index 索引
+     */
     public void releaseClientIndex(int index) {
         if (index > SERVER_CLIENT_INDEX) {
             usedClientIndices.clear(index);

@@ -109,6 +109,13 @@ public class RichTreeItemBox extends FXPane {
         }
     }
 
+    /**
+     * 更新Trailing
+     *
+     * @param colors 参数
+     * @param extra 参数
+     * @param extraColor extra颜色
+     */
     private void updateTrailing(List<Color> colors, String extra, Color extraColor) {
         HBox trailing = this.getTrailing();
         List<Color> values = colors == null ? List.of() : colors.stream()
@@ -177,6 +184,11 @@ public class RichTreeItemBox extends FXPane {
         trailing.getChildren().setAll(children);
     }
 
+    /**
+     * 获取content高度
+     *
+     * @return 处理结果
+     */
     private double contentHeight() {
         double height = 16;
         RichTextFlow nameNode = this.getName();

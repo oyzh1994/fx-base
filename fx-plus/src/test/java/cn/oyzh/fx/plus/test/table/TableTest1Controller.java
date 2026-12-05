@@ -48,38 +48,65 @@ public class TableTest1Controller extends StageController {
         // });
     }
 
+    /**
+     * 执行test1处理
+     */
     @FXML
     private void test1( ) {
     }
 
+    /**
+     * 执行test2处理
+     */
     @FXML
     private void test2( ) {
     }
 
+    /**
+     * 执行theme1处理
+     */
     @FXML
     private void theme1( ) {
     }
 
+    /**
+     * 执行theme2处理
+     */
     @FXML
     private void theme2( ) {
     }
 
+    /**
+     * 执行theme3处理
+     */
     @FXML
     private void theme3( ) {
     }
 
+    /**
+     * 执行theme4处理
+     */
     @FXML
     private void theme4( ) {
     }
 
+    /**
+     * 执行theme5处理
+     */
     @FXML
     private void theme5( ) {
     }
 
+    /**
+     * 执行theme6处理
+     */
     @FXML
     private void theme6( ) {
     }
 
+    /**
+     * 执行theme7处理
+     */
     @FXML
     private void theme7( ) {
     }

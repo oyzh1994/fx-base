@@ -27,11 +27,28 @@ class PictureWindowDrawnTest {
 
     private static final int ROOT = 400;
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     private static Screen screen() {
         VisualInfo visual = VisualInfo.trueColor24(0x200);
         return new Screen(0, ROOT, ROOT, List.of(visual), 24, visual.id());
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         XWindow window = new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
@@ -40,12 +57,22 @@ class PictureWindowDrawnTest {
         return window;
     }
 
+    /**
+     * 获取picture
+     *
+     * @param screen 参数
+     * @param window 窗口
+     * @return 处理结果
+     */
     private static Picture picture(Screen screen, XWindow window) {
         return new Picture(9, null, window,
                 PictFormat.direct(1, screen.rootVisual(), 0), screen, window.ownPixels(),
                 0, 0, window);
     }
 
+    /**
+     * 执行RegionWrittenIsRememberedThenForgotten处理
+     */
     @Test
     void theRegionWrittenIsRememberedAndThenForgotten() {
         Screen screen = screen();
@@ -67,6 +94,9 @@ class PictureWindowDrawnTest {
                 + " composites only what it drew itself");
     }
 
+    /**
+     * 执行读取RemembersNothing处理
+     */
     @Test
     void aReadRemembersNothing() {
         Screen screen = screen();
@@ -83,6 +113,9 @@ class PictureWindowDrawnTest {
                 "reading a picture is not drawing, and must not schedule a composite");
     }
 
+    /**
+     * 执行PictureOn根RemembersNothing处理
+     */
     @Test
     void aPictureOnTheRootRemembersNothing() {
         Screen screen = screen();

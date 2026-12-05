@@ -15,10 +15,13 @@ import static org.junit.Assert.assertTrue;
 /**
  * SQLite 通用方言测试。
  *
- * @since 2026-11-02
+ * @since 2026-11-03
  */
 public class SqliteDialectTest {
 
+    /**
+     * 测试DialectSQL
+     */
     @Test
     public void testDialectAndSql() {
         assertTrue(DBDialect.valueList().contains(DBDialect.SQLITE));

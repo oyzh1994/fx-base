@@ -47,6 +47,15 @@ public class ZlibDecoder extends Decoder {
 		RawDecoder.getInstance().decode(unzippedReader, renderer, rect);
 	}
 
+	/**
+	 * 获取unzip
+	 *
+	 * @param transport 参数
+	 * @param zippedLength zipped长度
+	 * @param length 长度
+	 * @return 结果集合
+	 * @throws TransportException 异常
+	 */
 	protected byte[] unzip(Transport transport, int zippedLength, int length)
 			throws TransportException {
 		byte [] bytes = ByteBuffer.getInstance().getBuffer(zippedLength + length);

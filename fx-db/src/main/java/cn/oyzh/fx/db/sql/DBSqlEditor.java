@@ -14,10 +14,20 @@ public class DBSqlEditor extends SqlEditor {
 
     private DBDialect dialect;
 
+    /**
+     * 设置Dialect
+     *
+     * @param dialect 参数
+     */
     public void setDialect(DBDialect dialect) {
         this.dialect = dialect;
     }
 
+    /**
+     * 获取Dialect
+     *
+     * @return 获取到的Dialect
+     */
     public DBDialect getDialect() {
         return dialect;
     }

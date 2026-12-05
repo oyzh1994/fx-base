@@ -21,6 +21,9 @@ import static org.junit.Assert.assertNull;
  */
 public class DBUtilTest {
 
+    /**
+     * 解包数据OnlyRemovesMatching包装器Quotes
+     */
     @Test
     public void unwrapDataOnlyRemovesMatchingWrapperQuotes() {
         assertEquals("$.\"row1\".\"name\"",
@@ -30,12 +33,18 @@ public class DBUtilTest {
         assertEquals("'mismatch\"", DBUtil.unwrapData("'mismatch\"", DBDialect.POSTGRESQL));
     }
 
+    /**
+     * 执行test1处理
+     */
     @Test
     public void test1() {
         String str = "1:总人数 2:实际参会人数'";
         System.out.println(DBUtil.wrapData(str, DBDialect.DAMENG));
     }
 
+    /**
+     * 执行wrapsRaw字符串Literals处理
+     */
     @Test
     public void wrapsRawStringLiterals() {
         assertEquals("'a''b'", DBUtil.wrapString("a'b", DBDialect.ORACLE));
@@ -46,6 +55,9 @@ public class DBUtilTest {
         assertNull(DBUtil.wrapString(null, DBDialect.ORACLE));
     }
 
+    /**
+     * 执行escapesMysql行Breaks处理
+     */
     @Test
     public void escapesMysqlLineBreaks() {
         assertEquals("'row-1\\nsecond line\\r'",
@@ -56,6 +68,9 @@ public class DBUtilTest {
                 DBUtil.wrapString("row-10 \\slash 'quote'\nsecond line\t😀", DBDialect.MYSQL));
     }
 
+    /**
+     * 执行preservesQuotedDefaultsWithoutSingleQuoteCrash处理
+     */
     @Test
     public void preservesQuotedDefaultsWithoutSingleQuoteCrash() {
         assertEquals("'N/A'", DBUtil.wrapData("'N/A'", DBDialect.ORACLE));
@@ -63,6 +78,11 @@ public class DBUtilTest {
         assertEquals("''", DBDataUtil.escapeQuotes("'", DBDialect.ORACLE));
     }
 
+    /**
+     * 测试SetNullUsesJdbc类型
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void testSetNullUsesJdbcType() throws Exception {
         AtomicInteger parameterIndex = new AtomicInteger();

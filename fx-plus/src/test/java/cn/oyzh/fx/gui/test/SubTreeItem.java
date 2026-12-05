@@ -14,6 +14,11 @@ import java.util.Objects;
  */
 public class SubTreeItem extends RichTreeItem implements DragNodeItem {
 
+    /**
+     * 构造SubTreeItem实例
+     *
+     * @param treeView 树视图
+     */
     public SubTreeItem(RichTreeView treeView) {
         super(treeView);
     }

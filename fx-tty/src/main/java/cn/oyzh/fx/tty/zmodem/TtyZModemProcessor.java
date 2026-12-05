@@ -308,6 +308,11 @@ public class TtyZModemProcessor implements CopyStreamListener {
         this.zmodem.cancel();
     }
 
+    /**
+     * 判断是否为Cancelled
+     *
+     * @return 是否满足条件
+     */
     public boolean isCancelled() {
         return this.zmodem.isCancelled();
     }

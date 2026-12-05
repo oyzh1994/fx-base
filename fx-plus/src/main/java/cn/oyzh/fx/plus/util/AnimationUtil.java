@@ -22,6 +22,11 @@ import javafx.util.Duration;
  * @since 2023-10-09
  */
 public class AnimationUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private AnimationUtil() {
+    }
 
     /**
      * 创建旋转过渡动画

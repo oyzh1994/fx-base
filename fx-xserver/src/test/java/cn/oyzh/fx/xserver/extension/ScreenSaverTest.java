@@ -61,6 +61,11 @@ class ScreenSaverTest {
     private int saver;
     private int dpms;
 
+    /**
+     * 启动服务端Extensions
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerWithTheExtensions() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -71,6 +76,11 @@ class ScreenSaverTest {
         dpms = client.queryExtension("DPMS");
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -79,7 +89,12 @@ class ScreenSaverTest {
         server.stop();
     }
 
-    /** A screensaver request: the minor opcode, and up to three sixteen bit arguments. */
+    /**
+     * A screensaver request: the minor opcode, and up to three sixteen bit arguments.
+     *
+     * @param minor 参数
+     * @param words 参数
+     */
     private byte[] saverRequest(int minor, int... words) {
         byte[] request = new byte[Math.max(4, 4 + words.length * 4)];
         request[0] = (byte) saver;
@@ -91,6 +106,13 @@ class ScreenSaverTest {
         return request;
     }
 
+    /**
+     * 获取dpms请求
+     *
+     * @param minor 参数
+     * @param words 参数
+     * @return 结果集合
+     */
     private byte[] dpmsRequest(int minor, int... words) {
         byte[] request = new byte[Math.max(4, 4 + words.length * 4)];
         request[0] = (byte) dpms;
@@ -102,7 +124,14 @@ class ScreenSaverTest {
         return request;
     }
 
-    /** The core {@code SetScreenSaver}, which is what a toolkit's "10 minutes, no blanking" sends. */
+    /**
+     * The core {@code SetScreenSaver}, which is what a toolkit's "10 minutes, no blanking" sends.
+     *
+     * @param timeout 超时时间
+     * @param interval 间隔
+     * @param preferBlanking preferBlanking
+     * @param allowExposures allowExposures
+     */
     private void setScreenSaver(int timeout, int interval, int preferBlanking, int allowExposures)
             throws Exception {
         byte[] request = new byte[16];
@@ -115,6 +144,12 @@ class ScreenSaverTest {
         client.flush();
     }
 
+    /**
+     * 获取ScreenSaver
+     *
+     * @return 获取到的ScreenSaver
+     * @throws Exception 异常
+     */
     private byte[] getScreenSaver() throws Exception {
         byte[] request = new byte[4];
         request[0] = GET_SCREEN_SAVER;
@@ -124,7 +159,11 @@ class ScreenSaverTest {
         return client.readReply();
     }
 
-    /** The core {@code ForceScreenSaver}: 1 activates, 0 resets, and both are reported to subscribers. */
+    /**
+     * The core {@code ForceScreenSaver}: 1 activates, 0 resets, and both are reported to subscribers.
+     *
+     * @param mode 模式
+     */
     private void forceScreenSaver(int mode) throws Exception {
         // Four bytes, not eight: `ForceScreenSaver` is a mode byte and a length, which is what Xlib
         // sends and what a reference server *requires* - an eight byte one is `BadLength` there and is
@@ -150,7 +189,9 @@ class ScreenSaverTest {
         assertTrue(saver != dpms, "the two extensions were given the same opcode");
     }
 
-    /** The version is the reference's answer, 1.1, and DPMS's is the last one it ever had, 1.2. */
+    /**
+     * The version is the reference's answer, 1.1, and DPMS's is the last one it ever had, 1.2.
+     */
     @Test
     void theVersionsAreTheOnesAClientExpects() throws Exception {
         client.sendRequest(saverRequest(SAVER_QUERY_VERSION, 1 << 16));

@@ -39,11 +39,23 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 	private DataOutputStream out = null;
 	private com.tangluobo.rdp4j.layers.ISO iso;
 
+	/**
+	 * 构造Transport实例
+	 *
+	 * @param state 状态
+	 * @param iso 参数
+	 */
 	public Transport(State state, com.tangluobo.rdp4j.layers.ISO iso) {
 		this.state = state;
 		this.iso = iso;
 	}
 
+	/**
+	 * 发送数据包
+	 *
+	 * @param buffer 缓冲区
+	 * @throws IOException 异常
+	 */
 	public void sendPacket(Packet buffer) throws IOException {
 		byte[] packet = new byte[buffer.getEnd()];
 		buffer.copyToByteArray(packet, 0, 0, packet.length);
@@ -53,22 +65,48 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 		out.flush();
 	}
 
+	/**
+	 * 获取状态
+	 *
+	 * @return 获取到的状态
+	 */
 	public State getState() {
 		return state;
 	}
 
+	/**
+	 * 获取In
+	 *
+	 * @return 获取到的In
+	 */
 	public DataInputStream getIn() {
 		return in;
 	}
 
+	/**
+	 * 获取Io
+	 *
+	 * @return 获取到的Io
+	 */
 	public IO getIo() {
 		return io;
 	}
 
+	/**
+	 * 获取Out
+	 *
+	 * @return 获取到的Out
+	 */
 	public DataOutputStream getOut() {
 		return out;
 	}
 
+	/**
+	 * 连接
+	 *
+	 * @param io 参数
+	 * @throws IOException 异常
+	 */
 	public void connect(IO io) throws IOException {
 		this.io = io;
 		io.setLowLatency(state.getOptions().isLowLatency());
@@ -76,6 +114,12 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 		this.out = new DataOutputStream(new BufferedOutputStream(io.getOutputStream()));
 	}
 
+	/**
+	 * 启动Ssl
+	 *
+	 * @throws IOException 异常
+	 * @throws RdesktopException 异常
+	 */
 	public void startSsl() throws IOException, RdesktopException {
 		try {
 			this.io = this.negotiateSSL(this.io);
@@ -143,6 +187,13 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 		return buffer;
 	}
 
+	/**
+	 * 获取negotiateSSL
+	 *
+	 * @param io 参数
+	 * @return 处理结果
+	 * @throws Exception 异常
+	 */
 	protected IO negotiateSSL(IO io) throws Exception {
 		Socket socket = new IOSocket(io);
 		X509TrustManager tm = state.getOptions().getTrustManager() == null ? createDefaultTrustManager()
@@ -160,6 +211,11 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 		return new SocketIO(sslSocket);
 	}
 
+	/**
+	 * 创建默认值TrustManager
+	 *
+	 * @return 处理结果
+	 */
 	private X509TrustManager createDefaultTrustManager() {
 		return new X509TrustManager() {
 			LinkedList<X509Certificate> listCert = new LinkedList<>();
@@ -186,10 +242,18 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 		};
 	}
 
+	/**
+	 * 判断是否为Connected
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean isConnected() {
 		return io != null;
 	}
 
+	/**
+	 * 断开连接
+	 */
 	public void disconnect() {
 		if (io == null)
 			return;

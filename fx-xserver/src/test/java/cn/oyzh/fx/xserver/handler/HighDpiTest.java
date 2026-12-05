@@ -25,6 +25,11 @@ class HighDpiTest {
     private static final int SCALED_DISPLAY = 77;
     private static final int PLAIN_DISPLAY = 76;
 
+    /**
+     * 执行ScaledScreenPublishesItsResolution处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aScaledScreenPublishesItsResolution() throws IOException {
         XServer server = server(SCALED_DISPLAY, "--scale", "2");
@@ -36,6 +41,11 @@ class HighDpiTest {
         }
     }
 
+    /**
+     * 将Screen位置One转换为OnePublishesNothing
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aScreenAtOneToOnePublishesNothing() throws IOException {
         XServer server = server(PLAIN_DISPLAY, "--scale", "1");
@@ -49,6 +59,14 @@ class HighDpiTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 获取服务端
+     *
+     * @param display 参数
+     * @param extra 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static XServer server(int display, String... extra) throws IOException {
         String[] args = new String[8 + extra.length];
         args[0] = "--display";
@@ -69,7 +87,11 @@ class HighDpiTest {
         return server;
     }
 
-    /** The resource manager the root window carries, or null when there is none. */
+    /**
+     * The resource manager the root window carries, or null when there is none.
+     *
+     * @param client 客户端
+     */
     private static String resourceManager(RawXClient client) throws IOException {
         int atom = client.internAtom("RESOURCE_MANAGER");
         byte[] reply = client.getProperty(client.root(), atom, 0, false);

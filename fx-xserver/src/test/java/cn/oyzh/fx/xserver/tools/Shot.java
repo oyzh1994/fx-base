@@ -27,6 +27,12 @@ import java.io.File;
  */
 public final class Shot {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: Shot <host> <port> out.png [x y w h]"
@@ -86,6 +92,9 @@ public final class Shot {
         }
     }
 
+    /**
+     * 构造Shot实例
+     */
     private Shot() {
     }
 }

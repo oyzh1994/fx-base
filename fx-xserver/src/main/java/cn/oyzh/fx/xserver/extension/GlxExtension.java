@@ -233,6 +233,12 @@ public final class GlxExtension implements Extension {
         }
     }
 
+    /**
+     * 执行twoInts处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void twoInts(ClientConnection client, TwoInts request) {
         switch (request.minor()) {
             case QUERY_VERSION -> queryVersion(client, request.a(), request.b());
@@ -241,6 +247,12 @@ public final class GlxExtension implements Extension {
         }
     }
 
+    /**
+     * 执行oneInt处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void oneInt(ClientConnection client, OneInt request) {
         switch (request.minor()) {
             case GET_VISUAL_CONFIGS -> visualConfigs(client);
@@ -258,7 +270,13 @@ public final class GlxExtension implements Extension {
     // The answers
     // ------------------------------------------------------------------
 
-    /** {@code GLXQueryVersion}: the version, answered as the client's floor or this server's. */
+    /**
+     * {@code GLXQueryVersion}: the version, answered as the client's floor or this server's.
+     *
+     * @param client 客户端
+     * @param clientMajor 客户端Major
+     * @param clientMinor 客户端Minor
+     */
     private void queryVersion(ClientConnection client, int clientMajor, int clientMinor) {
         byte[] reply = header(client, QUERY_VERSION, 0);
         putCard32(reply, 8, MAJOR_VERSION, client.isBigEndian());
@@ -274,6 +292,10 @@ public final class GlxExtension implements Extension {
      * make: it implements the core enough for a software client and nothing that needs a renderer, so
      * a client that wants an extension (a toolkit's ES2 pipeline, say) finds it missing and takes its
      * own fallback rather than being handed a context that cannot draw.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param name 名称
      */
     private void serverString(ClientConnection client, int screen, int name) {
         switch (name) {
@@ -284,6 +306,11 @@ public final class GlxExtension implements Extension {
         }
     }
 
+    /**
+     * 获取extensions
+     *
+     * @return 结果字符串
+     */
     private static String extensions() {
         return "";
     }
@@ -297,6 +324,10 @@ public final class GlxExtension implements Extension {
      * replies byte for byte after {@code glxinfo} printed this server's version string as
      * {@code 1.4} followed by two characters of whatever came next in memory - the one byte short
      * was the terminator's.
+     *
+     * @param client 客户端
+     * @param text 文本
+     * @param minor 参数
      */
     private void stringReply(ClientConnection client, String text, int minor) {
         byte[] bytes = text.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
@@ -313,6 +344,8 @@ public final class GlxExtension implements Extension {
      * {@code GLXGetVisualConfigs}: one entry per visual, **forty ints each** - the layout the
      * reference was measured using, and the one field of it that matters is that the first eighteen
      * are the visual you would get from the core protocol with GL properties attached.
+     *
+     * @param client 客户端
      */
     private void visualConfigs(ClientConnection client) {
         List<VisualInfo> visuals = glxVisuals(client);
@@ -372,6 +405,8 @@ public final class GlxExtension implements Extension {
     /**
      * {@code GLXGetFBConfigs}: the same configs as {@code (token, value)} pairs, which is what makes
      * them self-describing - a client reads tokens, so a server may send the ones it has.
+     *
+     * @param client 客户端
      */
     private void fbConfigs(ClientConnection client) {
         List<VisualInfo> visuals = glxVisuals(client);
@@ -396,7 +431,11 @@ public final class GlxExtension implements Extension {
         send(client, reply);
     }
 
-    /** One fbconfig: the tokens a client chooses a visual by, and the drawable types it may be used on. */
+    /**
+     * One fbconfig: the tokens a client chooses a visual by, and the drawable types it may be used on.
+     *
+     * @param visual 参数
+     */
     private int[] fbConfig(VisualInfo visual) {
         int alpha = visual.hasAlpha() ? 8 : 0;
         return new int[] {
@@ -438,6 +477,8 @@ public final class GlxExtension implements Extension {
      *
      * <p>An 8 bit PseudoColor visual is not something a software GL client can draw into here, and
      * offering it would put a config in the list that a client could pick and then find unusable.
+     *
+     * @param client 客户端
      */
     private List<VisualInfo> glxVisuals(ClientConnection client) {
         Screen screen = server.screenOf(client);
@@ -450,7 +491,11 @@ public final class GlxExtension implements Extension {
         return usable;
     }
 
-    /** The visual behind an fbconfig id, which a {@code CreateNewContext} names instead of a visual. */
+    /**
+     * The visual behind an fbconfig id, which a {@code CreateNewContext} names instead of a visual.
+     *
+     * @param config 配置
+     */
     private int visualOfConfig(int config) {
         return config;
     }
@@ -462,6 +507,11 @@ public final class GlxExtension implements Extension {
      * a client that is told "direct" renders in its own process and blits its frames here, and one
      * told "indirect" would send GL commands this server cannot execute. Refusing at the context is
      * the failure a client can act on.
+     *
+     * @param client 客户端
+     * @param context 上下文
+     * @param visual 参数
+     * @param direct 参数
      */
     private void createContext(ClientConnection client, int context, int visual, boolean direct) {
         if (!direct) {
@@ -476,12 +526,24 @@ public final class GlxExtension implements Extension {
         server.resources().add(resource);
     }
 
+    /**
+     * 执行destroy上下文处理
+     *
+     * @param client 客户端
+     * @param context 上下文
+     */
     private void destroyContext(ClientConnection client, int context) {
         if (client.ownsIdRange(context) && server.resources().contains(context)) {
             server.resources().free(context);
         }
     }
 
+    /**
+     * 构造当前
+     *
+     * @param client 客户端
+     * @param context 上下文
+     */
     private void makeCurrent(ClientConnection client, int context) {
         // The current context is only read back by QueryContext, which answers the same thing for
         // every context this server can hand out - so nothing has to be remembered beyond the fact
@@ -489,6 +551,12 @@ public final class GlxExtension implements Extension {
         contextOf(client, context);
     }
 
+    /**
+     * 判断是否为Direct
+     *
+     * @param client 客户端
+     * @param context 上下文
+     */
     private void isDirect(ClientConnection client, int context) {
         Context resource = contextOf(client, context);
         byte[] reply = header(client, IS_DIRECT, 0);
@@ -496,6 +564,12 @@ public final class GlxExtension implements Extension {
         send(client, reply);
     }
 
+    /**
+     * 查询上下文
+     *
+     * @param client 客户端
+     * @param context 上下文
+     */
     private void queryContext(ClientConnection client, int context) {
         contextOf(client, context);
         byte[] reply = header(client, QUERY_CONTEXT, 0);
@@ -509,6 +583,9 @@ public final class GlxExtension implements Extension {
      * <p>A client asks this to learn which fbconfig its window is on - it is how a context and a
      * drawable are known to agree. The answer is the window's own visual, named both ways a client
      * can ask (the visual id and the config id are the same number here).
+     *
+     * @param client 客户端
+     * @param drawable 参数
      */
     private void drawableAttributes(ClientConnection client, int drawable) {
         XResource resource = server.resources().get(drawable);
@@ -532,6 +609,13 @@ public final class GlxExtension implements Extension {
         send(client, full);
     }
 
+    /**
+     * 获取上下文
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private Context contextOf(ClientConnection client, int id) {
         XResource resource = server.resources().get(id);
         if (resource instanceof Context context && context.owner() == client) {
@@ -544,7 +628,13 @@ public final class GlxExtension implements Extension {
     // Replies and the wire
     // ------------------------------------------------------------------
 
-    /** The fixed part of a GLX reply: the type, the sequence number and a zero length. */
+    /**
+     * The fixed part of a GLX reply: the type, the sequence number and a zero length.
+     *
+     * @param client 客户端
+     * @param minor 参数
+     * @param extraUnits extraUnits
+     */
     private static byte[] header(ClientConnection client, int minor, int extraUnits) {
         byte[] reply = new byte[32];
         reply[0] = 1;
@@ -553,6 +643,12 @@ public final class GlxExtension implements Extension {
         return reply;
     }
 
+    /**
+     * 发送
+     *
+     * @param client 客户端
+     * @param bytes 字节数组
+     */
     private static void send(ClientConnection client, byte[] bytes) {
         try {
             client.output().writeRaw(bytes);
@@ -561,6 +657,14 @@ public final class GlxExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -571,6 +675,14 @@ public final class GlxExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -594,6 +706,12 @@ public final class GlxExtension implements Extension {
         private static final int RESOURCE_CLASS = XResource.newExtensionClass();
         private boolean direct;
 
+        /**
+         * 构造Context实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         */
         Context(int id, ClientConnection owner) {
             super(id, RESOURCE_CLASS, owner);
         }
@@ -650,6 +768,11 @@ public final class GlxExtension implements Extension {
 
     private record CreateContext(int context, int visual, int screen, int share, int directFlag)
             implements XRequest {
+        /**
+         * 判断是否direct
+         *
+         * @return 是否满足条件
+         */
         boolean direct() {
             return directFlag != 0;
         }
@@ -676,6 +799,11 @@ public final class GlxExtension implements Extension {
 
     private record CreateNewContext(int context, int config, int screen, int renderType, int share,
                                     int directFlag) implements XRequest {
+        /**
+         * 判断是否direct
+         *
+         * @return 是否满足条件
+         */
         boolean direct() {
             return directFlag != 0;
         }

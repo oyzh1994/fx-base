@@ -29,6 +29,12 @@ public final class BitGravityProbe {
     private static final int HEIGHT = 40;
     private static final int MARKER = 6;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: BitGravityProbe <host> <port> [bitGravity] [growW] [growH]");
@@ -79,6 +85,9 @@ public final class BitGravityProbe {
         }
     }
 
+    /**
+     * 构造BitGravityProbe实例
+     */
     private BitGravityProbe() {
     }
 }

@@ -70,6 +70,11 @@ class CrossingReportTest {
     private int inner;
     private int other;
 
+    /**
+     * 启动服务端FourWindows
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndFourWindows() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -96,6 +101,11 @@ class CrossingReportTest {
         park();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -104,18 +114,30 @@ class CrossingReportTest {
         server.stop();
     }
 
-    /** Moves the pointer somewhere no window reaches and drops what that produced. */
+    /**
+     * Moves the pointer somewhere no window reaches and drops what that produced.
+     */
     private void park() throws Exception {
         move(PARK_X, PARK_Y);
     }
 
-    /** Moves the pointer and drops the events the move produced, so a test reads only its own. */
+    /**
+     * Moves the pointer and drops the events the move produced, so a test reads only its own.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private void move(int x, int y) throws Exception {
         client.fakeMotion(xtest, x, y);
         client.flush();
         quiet();
     }
 
+    /**
+     * 执行quiet处理
+     *
+     * @throws Exception 异常
+     */
     private void quiet() throws Exception {
         client.readTimeoutMillis(QUIET_MILLIS);
         while (client.readEvent() != null) {
@@ -128,6 +150,13 @@ class CrossingReportTest {
     private record Crossing(int window, int detail, int flags) {
     }
 
+    /**
+     * 读取Crossing
+     *
+     * @param type 类型
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Crossing readCrossing(int type) throws Exception {
         byte[] event = client.readEvent(type);
         assertNotNull(event, type == ENTER_NOTIFY ? "no EnterNotify arrived" : "no LeaveNotify arrived");

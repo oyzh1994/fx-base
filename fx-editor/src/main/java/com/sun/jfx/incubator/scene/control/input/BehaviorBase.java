@@ -69,6 +69,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * The constructor.
+     *
      * @param c the owner Control instance
      */
     public BehaviorBase(C c) {
@@ -86,6 +87,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * Returns the associated Control instance.
+     *
      * @return the owner
      */
     protected final C getControl() {
@@ -94,6 +96,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * Returns the skin input map associated with this behavior.
+     *
      * @return the input map
      */
     public final SkinInputMap.Stateful getSkinInputMap() {
@@ -152,6 +155,7 @@ public abstract class BehaviorBase<C extends Control> {
     /**
      * This convenience method maps the function tag to the specified function, and at the same time
      * maps the specified key binding to that function tag.
+     *
      * @param tag the function tag
      * @param k the key binding
      * @param func the function
@@ -179,6 +183,7 @@ public abstract class BehaviorBase<C extends Control> {
     /**
      * This convenience method maps the function tag to the specified function, and at the same time
      * maps the specified key binding to that function tag.
+     *
      * @param tag the function tag
      * @param code the key code
      * @param func the function
@@ -191,6 +196,7 @@ public abstract class BehaviorBase<C extends Control> {
     /**
      * This convenience method registers a copy of the behavior-specific mappings from one key binding to another.
      * The method does nothing if no behavior specific mapping can be found.
+     *
      * @param existing the existing key binding
      * @param newk the new key binding
      */
@@ -223,6 +229,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * Returns true if this method is invoked on a Linux platform.
+     *
      * @return true on a Linux platform
      */
     protected final boolean isLinux() {
@@ -231,6 +238,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * Returns true if this method is invoked on a Mac OS platform.
+     *
      * @return true on a Mac OS platform
      */
     protected final boolean isMac() {
@@ -239,6 +247,7 @@ public abstract class BehaviorBase<C extends Control> {
 
     /**
      * Returns true if this method is invoked on a Windows platform.
+     *
      * @return true on a Windows platform
      */
     protected final boolean isWindows() {

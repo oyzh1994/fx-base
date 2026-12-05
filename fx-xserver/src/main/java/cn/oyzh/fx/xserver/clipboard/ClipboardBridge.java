@@ -162,6 +162,12 @@ public final class ClipboardBridge {
     private long fetchProgressAt;
     private final ByteArrayOutputStream fetched = new ByteArrayOutputStream();
 
+    /**
+     * 构造ClipboardBridge实例
+     *
+     * @param server 服务端
+     * @param host 主机
+     */
     public ClipboardBridge(XServer server, HostClipboard host) {
         this.server = server;
         this.host = host;
@@ -196,7 +202,11 @@ public final class ClipboardBridge {
      * piece of user interface, and the host window sizes itself to the client's mapped windows - a
      * visible bridge window would be a window the user never asked for.
      */
-    /** The hook a backend registers to hear about clipboard changes; see {@link #listener}. */
+    /**
+     * The hook a backend registers to hear about clipboard changes; see {@link #listener}.
+     *
+     * @param listener 监听器
+     */
     public void setListener(java.util.function.Consumer<String> listener) {
         this.listener = listener;
     }
@@ -210,6 +220,8 @@ public final class ClipboardBridge {
      * bridge serves from, so "somebody copied on the Mac" and "a viewer copied" cannot fight over
      * the selection, and a viewer's copy reaching the Mac's clipboard is what every remote-desktop
      * client does.
+     *
+     * @param text 文本
      */
     public void remoteCopy(String text) {
         if (text == null || text.isEmpty()) {
@@ -223,6 +235,9 @@ public final class ClipboardBridge {
         }
     }
 
+    /**
+     * 启动
+     */
     public void start() {
         running = true;
         worker = new Thread(this::poll, "xserver-clipboard");
@@ -231,6 +246,9 @@ public final class ClipboardBridge {
         JulLog.info("host clipboard bridged to the X CLIPBOARD selection");
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running = false;
         if (worker != null) {
@@ -238,13 +256,17 @@ public final class ClipboardBridge {
         }
     }
 
-    /** The window the selection is owned by, which is what makes the bridge findable. */
+    /**
+     * The window the selection is owned by, which is what makes the bridge findable.
+     */
     public int windowId() {
         return window.id();
     }
 
     /**
      * Whether a window is the bridge's own, which is how a requestor that is not a client shows up.
+     *
+     * @param windowId 窗口标识
      */
     public boolean ownsWindow(int windowId) {
         return windowsById.containsKey(windowId);
@@ -255,6 +277,8 @@ public final class ClipboardBridge {
      *
      * <p>Called under the server lock, which the map is guarded by like the rest of this class's
      * state. See {@link #windowsByRoot} for why this cannot be one window.
+     *
+     * @param screen 参数
      */
     private XWindow windowFor(Screen screen) {
         int root = screen.root().id();
@@ -279,6 +303,9 @@ public final class ClipboardBridge {
      * things: ignores its own taking of it, fetches from the client that just took it, or takes it
      * itself when it is left free - which is what keeps "copy on the Mac, paste in the application"
      * working after the application that owned it has gone away.
+     *
+     * @param name 名称
+     * @param owner 参数
      */
     public void selectionOwnerChanged(String name, int owner) {
         if (!CLIPBOARD.equals(name) || ownsWindow(owner)) {
@@ -300,6 +327,13 @@ public final class ClipboardBridge {
      *
      * <p>Served from the copy the poll thread keeps, never by reading the host clipboard here: this
      * runs while the server lock is held, and a platform clipboard read can block.
+     *
+     * @param client 客户端
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
+     * @param time 时间
      */
     public void serve(ClientConnection client, XWindow requestor, int selection, int target,
                       int property, int time) {
@@ -336,6 +370,8 @@ public final class ClipboardBridge {
     /**
      * A client answered a selection request the bridge made - the {@code SelectionNotify} it sent
      * back carries the property the data is in, or {@code None} when it refused the target.
+     *
+     * @param property 属性
      */
     public void selectionAnswered(int property) {
         if (fetchWindow == 0) {
@@ -379,6 +415,9 @@ public final class ClipboardBridge {
     // The poll
     // ------------------------------------------------------------------
 
+    /**
+     * 轮询
+     */
     private void poll() {
         while (running) {
             try {
@@ -395,7 +434,9 @@ public final class ClipboardBridge {
         }
     }
 
-    /** One turn: push what an X client copied, notice what the host holds, and advance a fetch. */
+    /**
+     * One turn: push what an X client copied, notice what the host holds, and advance a fetch.
+     */
     private void pump() {
         String toWrite = takeOutgoing();
         if (toWrite != null) {
@@ -453,6 +494,11 @@ public final class ClipboardBridge {
         }
     }
 
+    /**
+     * 获取Outgoing
+     *
+     * @return 结果字符串
+     */
     private String takeOutgoing() {
         server.lockServer();
         try {
@@ -464,7 +510,9 @@ public final class ClipboardBridge {
         }
     }
 
-    /** Advances an {@code INCR} transfer, if one is in flight. Called under the server lock. */
+    /**
+     * Advances an {@code INCR} transfer, if one is in flight. Called under the server lock.
+     */
     private void drainFetch() {
         if (fetchWindow == 0) {
             return;
@@ -496,6 +544,9 @@ public final class ClipboardBridge {
         fetchProgressAt = System.currentTimeMillis();
     }
 
+    /**
+     * 执行finishIncr处理
+     */
     private void finishIncr() {
         outgoing = decode(fetchTarget, fetched.toByteArray());
         clearFetch();
@@ -505,6 +556,9 @@ public final class ClipboardBridge {
     // Internals
     // ------------------------------------------------------------------
 
+    /**
+     * 获取Ownership
+     */
     private void takeOwnership() {
         if (server.selectionOwner(CLIPBOARD) == window.id()) {
             return;
@@ -513,7 +567,9 @@ public final class ClipboardBridge {
                 XFixesExtension.SELECTION_SET_OWNER);
     }
 
-    /** Gives the selection up, unless a client has taken it in the meantime. */
+    /**
+     * Gives the selection up, unless a client has taken it in the meantime.
+     */
     private void releaseOwnership() {
         if (server.selectionOwner(CLIPBOARD) != window.id()) {
             return;
@@ -522,6 +578,11 @@ public final class ClipboardBridge {
                 XFixesExtension.SELECTION_SET_OWNER);
     }
 
+    /**
+     * 启动Fetch
+     *
+     * @param owner 参数
+     */
     private void startFetch(int owner) {
         fetchWindow = owner;
         fetchAttempt = 0;
@@ -532,7 +593,9 @@ public final class ClipboardBridge {
         askOwner();
     }
 
-    /** Sends the source client a request for {@link #fetchTarget}. Called under the server lock. */
+    /**
+     * Sends the source client a request for {@link #fetchTarget}. Called under the server lock.
+     */
     private void askOwner() {
         XResource resource = server.resources().get(fetchWindow);
         if (!(resource instanceof XWindow source) || source.owner() == null) {
@@ -560,6 +623,9 @@ public final class ClipboardBridge {
                 .build());
     }
 
+    /**
+     * 清空Fetch
+     */
     private void clearFetch() {
         fetchWindow = 0;
         fetchRequestor = null;
@@ -568,6 +634,12 @@ public final class ClipboardBridge {
         fetched.reset();
     }
 
+    /**
+     * 判断是否为文本目标
+     *
+     * @param target 目标
+     * @return 是否满足条件
+     */
     private boolean isTextTarget(int target) {
         for (int textAtom : textAtoms) {
             if (textAtom == target) {
@@ -584,6 +656,9 @@ public final class ClipboardBridge {
      * definition, but is what a client that has no {@code UTF8_STRING} uses, and many of them put
      * UTF-8 in it anyway - so it is read as UTF-8 when it is valid UTF-8 and as Latin-1 when it is
      * not, which is the only reading that gets both kinds of client right.
+     *
+     * @param type 类型
+     * @param data 数据
      */
     private static String decode(int type, byte[] data) {
         if (type == 0 || data.length == 0) {
@@ -595,6 +670,12 @@ public final class ClipboardBridge {
         return new String(data, StandardCharsets.ISO_8859_1);
     }
 
+    /**
+     * 判断是否为ValidUtf8
+     *
+     * @param data 数据
+     * @return 是否满足条件
+     */
     private static boolean isValidUtf8(byte[] data) {
         try {
             StandardCharsets.UTF_8.newDecoder()
@@ -607,16 +688,42 @@ public final class ClipboardBridge {
         }
     }
 
+    /**
+     * 设置属性
+     *
+     * @param target 目标
+     * @param property 属性
+     * @param type 类型
+     * @param format 格式
+     * @param data 数据
+     */
     private void setProperty(XWindow target, int property, int type, int format, byte[] data) {
         target.properties().put(property, new XProperty(property, type, format, data));
         server.atomHandlers().notifyProperty(target, property,
                 cn.oyzh.fx.xserver.handler.AtomHandlers.NEW_VALUE);
     }
 
+    /**
+     * 执行refuse处理
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param time 时间
+     */
     private void refuse(XWindow requestor, int selection, int target, int time) {
         notify(requestor, selection, target, 0, time);
     }
 
+    /**
+     * 通知
+     *
+     * @param requestor 参数
+     * @param selection 参数
+     * @param target 目标
+     * @param property 属性
+     * @param time 时间
+     */
     private void notify(XWindow requestor, int selection, int target, int property, int time) {
         ClientConnection owner = requestor.owner();
         if (owner == null) {
@@ -634,12 +741,23 @@ public final class ClipboardBridge {
                 .build());
     }
 
-    /** An atom's name for a log line, or its number when it has none. */
+    /**
+     * An atom's name for a log line, or its number when it has none.
+     *
+     * @param atom 参数
+     */
     private String name(int atom) {
         String name = server.atoms().name(atom);
         return name != null ? name : (atom == 0 ? "None" : "atom " + atom);
     }
 
+    /**
+     * 放入BigEndian
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private static void putBigEndian(byte[] bytes, int offset, int value) {
         bytes[offset] = (byte) (value >> 24);
         bytes[offset + 1] = (byte) (value >> 16);

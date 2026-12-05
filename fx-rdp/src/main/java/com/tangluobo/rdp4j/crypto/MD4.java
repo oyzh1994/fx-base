@@ -8,11 +8,19 @@ public class MD4 extends MessageDigest implements Cloneable {
 	private byte[] buffer = new byte[64];
 	private int[] X = new int[16];
 
+	/**
+	 * 构造MD4实例
+	 */
 	public MD4() {
 		super("MD4");
 		engineReset();
 	}
 
+	/**
+	 * 构造MD4实例
+	 *
+	 * @param md 参数
+	 */
 	private MD4(MD4 md) {
 		this();
 		this.count = md.count;
@@ -87,6 +95,12 @@ public class MD4 extends MessageDigest implements Cloneable {
 		return result;
 	}
 
+	/**
+	 * 转换
+	 *
+	 * @param block 参数
+	 * @param offset 偏移量
+	 */
 	private void transform(byte[] block, int offset) {
 		for (int i = 0; i < 16; i++) {
 			this.X[i] = (block[(offset++)] & 0xFF | (block[(offset++)] & 0xFF) << 8 | (block[(offset++)] & 0xFF) << 16
@@ -150,16 +164,49 @@ public class MD4 extends MessageDigest implements Cloneable {
 		this.context[3] += D;
 	}
 
+	/**
+	 * 获取FF
+	 *
+	 * @param a 
+	 * @param b 参数
+	 * @param c 参数
+	 * @param d 参数
+	 * @param x 参数
+	 * @param s 参数
+	 * @return 处理结果
+	 */
 	private int FF(int a, int b, int c, int d, int x, int s) {
 		int t = a + (b & c | (b ^ 0xFFFFFFFF) & d) + x;
 		return t << s | t >>> 32 - s;
 	}
 
+	/**
+	 * 获取GG
+	 *
+	 * @param a 
+	 * @param b 参数
+	 * @param c 参数
+	 * @param d 参数
+	 * @param x 参数
+	 * @param s 参数
+	 * @return 处理结果
+	 */
 	private int GG(int a, int b, int c, int d, int x, int s) {
 		int t = a + (b & (c | d) | c & d) + x + 1518500249;
 		return t << s | t >>> 32 - s;
 	}
 
+	/**
+	 * 获取HH
+	 *
+	 * @param a 
+	 * @param b 参数
+	 * @param c 参数
+	 * @param d 参数
+	 * @param x 参数
+	 * @param s 参数
+	 * @return 处理结果
+	 */
 	private int HH(int a, int b, int c, int d, int x, int s) {
 		int t = a + (b ^ c ^ d) + x + 1859775393;
 		return t << s | t >>> 32 - s;

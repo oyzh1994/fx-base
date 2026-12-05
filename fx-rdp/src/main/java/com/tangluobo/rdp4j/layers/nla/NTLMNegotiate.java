@@ -10,6 +10,11 @@ import java.io.IOException;
 public class NTLMNegotiate implements com.tangluobo.rdp4j.layers.nla.PacketPayload {
 	private com.tangluobo.rdp4j.layers.nla.NTLMState state;
 
+	/**
+	 * 构造NTLMNegotiate实例
+	 *
+	 * @param state 状态
+	 */
 	public NTLMNegotiate(NTLMState state) {
 		this.state = state;
 	}

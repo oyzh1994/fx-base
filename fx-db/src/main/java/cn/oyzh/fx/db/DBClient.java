@@ -137,6 +137,7 @@ public interface DBClient {
      * 供单作用域重载向双入参重载转调时使用：库级方言取库，模式级方言取模式，
      * 缺失时回退到另一个参数。
      *
+     * @param scope 作用域
      * @return 主作用域名称
      */
     default String scopeOf(DBScope scope) {
@@ -324,6 +325,7 @@ public interface DBClient {
     /**
      * 查询库列表
      *
+     * @param <T> 泛型类型
      * @return 库列表
      */
     default <T extends DBDatabase> List<T> selectDatabases() {
@@ -333,6 +335,7 @@ public interface DBClient {
     /**
      * 查询模式列表
      *
+     * @param <T> 泛型类型
      * @return 模式列表
      */
     default <T extends DBSchema> List<T> selectSchemas() {
@@ -343,6 +346,7 @@ public interface DBClient {
      * 查询指定库下的模式列表
      *
      * @param database 库名称，为空时使用当前库
+     * @param <T> 泛型类型
      * @return 模式列表
      */
     default <T extends DBSchema> List<T> selectSchemas(String database) {
@@ -355,6 +359,7 @@ public interface DBClient {
      * 通用实现：从 {@link #selectDatabases()} 中按名称匹配，方言无需重复实现。
      *
      * @param name 数据库名称
+     * @param <T> 泛型类型
      * @return 数据库对象
      */
     default <T extends DBDatabase> T database(String name) {
@@ -397,6 +402,8 @@ public interface DBClient {
      * 通用实现：从 {@link #selectSchemas(String)} 中按名称匹配，方言无需重复实现。
      *
      * @param schema 模式名称
+     * @param <T> 泛型类型
+     * @param dbName 数据库名称
      * @return 模式对象
      */
     default <T extends DBSchema> T schema(String dbName, String schema) {
@@ -528,6 +535,7 @@ public interface DBClient {
      * 查询单个表（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 表
      */
     default <T extends DBTable> T selectTable(DBTableSelectParam param) {
@@ -557,6 +565,7 @@ public interface DBClient {
      * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
+     * @param <T> 泛型类型
      * @return 表
      */
     default <T extends DBTable> T selectTableSimple(String database, String schema, String tableName) {
@@ -575,6 +584,7 @@ public interface DBClient {
      * {@code full} 决定是否补建表语句等重量级信息。
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 表列表
      */
     default <T extends DBTable> List<T> selectTables(DBTableSelectParam param) {
@@ -586,6 +596,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 表列表
      */
     default <T extends DBTable> List<T> selectTables(String database, String schema) {
@@ -611,6 +622,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 表列表
      */
     default <T extends DBTable> List<T> selectTablesSimple(String database, String schema) {
@@ -656,6 +668,7 @@ public interface DBClient {
      * @param tableName     表名称
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
+     * @param dbName 数据库名称
      * @return 克隆表名称
      */
     default String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
@@ -868,6 +881,7 @@ public interface DBClient {
      * 查询单个视图（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 视图
      */
     default <T extends DBView> T selectView(DBViewSelectParam param) {
@@ -921,6 +935,7 @@ public interface DBClient {
      * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
+     * @param <T> 泛型类型
      * @return 视图
      */
     default <T extends DBView> T selectViewSimple(String database, String schema, String viewName) {
@@ -935,6 +950,7 @@ public interface DBClient {
      * 查询视图列表（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViews(DBViewSelectParam param) {
@@ -946,6 +962,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViews(String database, String schema) {
@@ -971,6 +988,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 视图列表
      */
     default <T extends DBView> List<T> selectViewsSimple(String database, String schema) {
@@ -1245,6 +1263,7 @@ public interface DBClient {
      * 查询表或视图的字段（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 字段列表
      */
     default <T extends DBColumn> List<T> selectColumns(DBColumnSelectParam param) {
@@ -1306,6 +1325,8 @@ public interface DBClient {
      *
      * @param schema    模式名称
      * @param tableName 表名称
+     * @param <T> 泛型类型
+     * @param database 数据库
      * @return 检查约束列表
      */
     default <T extends DBCheck> List<T> selectChecks(String database, String schema, String tableName) {
@@ -1321,6 +1342,7 @@ public interface DBClient {
      * 方言实现不得把可空条件写成固定的 {@code TABLE_NAME = ?}，否则空参数会静默查出 0 行。
      *
      * @param param 参数
+     * @param <T> 泛型类型
      * @return 检查约束列表
      */
     default <T extends DBCheck> List<T> selectChecks(DBCheckSelectParam param) {
@@ -1476,6 +1498,7 @@ public interface DBClient {
      * {@code indexName} 非空时收窄到指定索引。
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 索引列表
      */
     default <T extends DBIndex> List<T> selectIndexes(DBIndexSelectParam param) {
@@ -1500,6 +1523,7 @@ public interface DBClient {
      * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
+     * @param <T> 泛型类型
      * @return 索引列表
      */
     default <T extends DBIndex> List<T> selectIndexes(String database, String schema, String tableName) {
@@ -1750,6 +1774,7 @@ public interface DBClient {
      * {@code triggerName} 非空时收窄到指定触发器。
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 触发器列表
      */
     default <T extends DBTrigger> List<T> selectTriggers(DBTriggerSelectParam param) {
@@ -1990,6 +2015,7 @@ public interface DBClient {
      * MySQL、PostgreSQL、SQL Server、H2、SQLite 保持默认空列表。
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 类型列表
      */
     default <T extends DBTypeDefinition> List<T> selectTypes(DBTypeSelectParam param) {
@@ -2046,10 +2072,10 @@ public interface DBClient {
     /**
      * 重命名类型
      *
-     * @param dbName
-     * @param schema
-     * @param oldName
-     * @param newName
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @param oldName 旧名称
+     * @param newName new名称
      */
     default void renameType(String dbName, String schema, String oldName, String newName) {
 
@@ -2058,10 +2084,10 @@ public interface DBClient {
     /**
      * 克隆类型
      *
-     * @param dbName
-     * @param schema
-     * @param oldName
-     * @param newName
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @param oldName 旧名称
+     * @param newName new名称
      */
     default void cloneType(String dbName, String schema, String oldName, String newName) {
 
@@ -2261,6 +2287,7 @@ public interface DBClient {
      * Oracle、PostgreSQL、SQL Server、DB2、H2、达梦按需实现。
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 序列列表
      */
     default <T extends DBSequence> List<T> selectSequences(DBSequenceSelectParam param) {
@@ -2272,6 +2299,7 @@ public interface DBClient {
      *
      * @param database 数据库
      * @param schema   模式
+     * @param <T> 泛型类型
      * @return 结果
      */
     default <T extends DBSequence> List<T> selectSequencesSimple(String database, String schema) {
@@ -2483,6 +2511,7 @@ public interface DBClient {
      * 查询单个函数（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 函数
      */
     default <T extends DBFunction> T selectFunction(DBFunctionSelectParam param) {
@@ -2495,6 +2524,7 @@ public interface DBClient {
      * @param database     库名称
      * @param schema       模式名称
      * @param functionName 函数名称
+     * @param <T> 泛型类型
      * @return 函数
      */
     default <T extends DBFunction> T selectFunction(String database, String schema, String functionName) {
@@ -2523,6 +2553,7 @@ public interface DBClient {
      * @param database     库名称
      * @param schema       模式名称
      * @param functionName 函数名称
+     * @param <T> 泛型类型
      * @return 函数
      */
     default <T extends DBFunction> T selectFunctionSimple(String database, String schema, String functionName) {
@@ -2537,6 +2568,7 @@ public interface DBClient {
      * 查询函数列表（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 函数列表
      */
     default <T extends DBFunction> List<T> selectFunctions(DBFunctionSelectParam param) {
@@ -2548,6 +2580,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 函数列表
      */
     default <T extends DBFunction> List<T> selectFunctions(String database, String schema) {
@@ -2573,6 +2606,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 函数列表
      */
     default <T extends DBFunction> List<T> selectFunctionsSimple(String database, String schema) {
@@ -2597,6 +2631,7 @@ public interface DBClient {
      * 查询单个存储过程（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 存储过程
      */
     default <T extends DBProcedure> T selectProcedure(DBProcedureSelectParam param) {
@@ -2609,6 +2644,7 @@ public interface DBClient {
      * @param database      库名称
      * @param schema        模式名称
      * @param procedureName 存储过程名称
+     * @param <T> 泛型类型
      * @return 存储过程
      */
     default <T extends DBProcedure> T selectProcedure(String database, String schema, String procedureName) {
@@ -2637,6 +2673,7 @@ public interface DBClient {
      * @param database      库名称
      * @param schema        模式名称
      * @param procedureName 存储过程名称
+     * @param <T> 泛型类型
      * @return 存储过程
      */
     default <T extends DBProcedure> T selectProcedureSimple(String database, String schema, String procedureName) {
@@ -2663,6 +2700,7 @@ public interface DBClient {
      * 查询存储过程列表（方言实现）
      *
      * @param param 查询参数
+     * @param <T> 泛型类型
      * @return 存储过程列表
      */
     default <T extends DBProcedure> List<T> selectProcedures(DBProcedureSelectParam param) {
@@ -2674,6 +2712,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 存储过程列表
      */
     default <T extends DBProcedure> List<T> selectProcedures(String database, String schema) {
@@ -2699,6 +2738,7 @@ public interface DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
+     * @param <T> 泛型类型
      * @return 存储过程列表
      */
     default <T extends DBProcedure> List<T> selectProceduresSimple(String database, String schema) {
@@ -2714,6 +2754,7 @@ public interface DBClient {
      * @param schema      模式名称
      * @param routineName 例程名称
      * @param routineType 例程类型
+     * @param dbName 数据库名称
      * @return 例程参数列表
      * @throws Exception 异常
      */
@@ -2739,6 +2780,7 @@ public interface DBClient {
      *
      * @param schema        模式名称
      * @param procedureName 过程名称
+     * @param dbName 数据库名称
      * @return 参数列表
      * @throws Exception 异常
      */
@@ -2821,6 +2863,7 @@ public interface DBClient {
      * @param schema          数据库
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
+     * @param dbName 数据库名称
      */
     default void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
 
@@ -3181,6 +3224,7 @@ public interface DBClient {
      * @param schema        模式名称
      * @param sqlList       SQL列表
      * @param newConnection 是否使用新连接
+     * @param database 数据库
      * @return 受影响的行数
      */
     default int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
@@ -3196,6 +3240,7 @@ public interface DBClient {
      *
      * @param schema 模式名称
      * @param sql    SQL语句
+     * @param dbName 数据库名称
      * @return 执行结果
      */
     default DBExecuteResult<?, ?> executeSingleSql(String dbName, String schema, String sql) {
@@ -3373,6 +3418,7 @@ public interface DBClient {
      *
      * @param schema 模式名称
      * @param sql    SQL语句
+     * @param dbName 数据库名称
      * @return 执行计划结果
      */
     default DBQueryResults<? extends DBQueryResult> explainSql(String dbName, String schema, String sql) {
@@ -4032,9 +4078,6 @@ public interface DBClient {
     /**
      * 查询建事件语句
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
      * @return 建事件语句
      * @deprecated 零散参数不可控，改用 {@link #showCreateEvent(DBEvent)}
      */

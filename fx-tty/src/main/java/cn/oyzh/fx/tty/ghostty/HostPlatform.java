@@ -3,6 +3,11 @@ package cn.oyzh.fx.tty.ghostty;
 record HostPlatform(OS os, Arch arch) {
     static final HostPlatform CURRENT = detect();
 
+    /**
+     * 获取detect
+     *
+     * @return 处理结果
+     */
     private static HostPlatform detect() {
         var osName = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
         var os = osName.contains("mac") || osName.contains("darwin")

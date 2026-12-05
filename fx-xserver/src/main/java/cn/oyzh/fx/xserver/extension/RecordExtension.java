@@ -148,6 +148,8 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
          * pair of minor ones, so an extension range covers a rectangle of major and minor opcodes. The
          * core slots are the same shape with one byte each, and the last six bytes are the delivered
          * events, the device events, the errors and the two flags for a client arriving and leaving.
+         *
+         * @param in 参数
          */
         static Range read(X11Input in) throws IOException {
             int coreRequestFirst = in.readCard8();
@@ -177,6 +179,13 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
                     clientDied);
         }
 
+        /**
+         * 写入
+         *
+         * @param bytes 字节数组
+         * @param at 位置
+         * @param bigEndian bigEndian
+         */
         void write(byte[] bytes, int at, boolean bigEndian) {
             bytes[at] = (byte) coreRequestFirst;
             bytes[at + 1] = (byte) coreRequestLast;
@@ -200,7 +209,14 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
             bytes[at + 23] = (byte) (clientDied ? 1 : 0);
         }
 
-        /** Whether a request/reply/event/error of this shape is inside the range. */
+        /**
+         * Whether a request/reply/event/error of this shape is inside the range.
+         *
+         * @param category 参数
+         * @param opcode 参数
+         * @param minorOpcode minorOpcode
+         * @param code 代码
+         */
         boolean allows(int category, int opcode, int minorOpcode, int code) {
             return switch (category) {
                 case FROM_CLIENT -> opcode < 128
@@ -221,6 +237,14 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
             };
         }
 
+        /**
+         * 判断是否between
+         *
+         * @param value 值
+         * @param first 参数
+         * @param last 参数
+         * @return 是否满足条件
+         */
         private static boolean between(int value, int first, int last) {
             return value >= first && value <= last;
         }
@@ -264,12 +288,22 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         private volatile boolean enabled;
         private short enabledSequence;
 
+        /**
+         * 构造Context实例
+         *
+         * @param recorder 参数
+         * @param elementHeader 元素头信息
+         */
         Context(ClientConnection recorder, int elementHeader) {
             this.recorder = recorder;
             this.elementHeader = elementHeader;
         }
 
-        /** The recorded client's spec: its own if it has one, otherwise the one for future clients. */
+        /**
+         * The recorded client's spec: its own if it has one, otherwise the one for future clients.
+         *
+         * @param client 客户端
+         */
         synchronized ClientSpec specFor(ClientConnection client) {
             ClientSpec future = null;
             for (ClientSpec spec : specs.values()) {
@@ -283,15 +317,27 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
             return future;
         }
 
+        /**
+         * 判断是否为Enabled
+         *
+         * @return 是否满足条件
+         */
         synchronized boolean isEnabled() {
             return enabled;
         }
 
+        /**
+         * 添加
+         *
+         * @param item 参数
+         */
         synchronized void add(Item item) {
             pending.add(item);
         }
 
-        /** Takes the batch to be sent, or null when there is nothing waiting. */
+        /**
+         * Takes the batch to be sent, or null when there is nothing waiting.
+         */
         synchronized List<Item> takePending() {
             if (pending.isEmpty()) {
                 return null;
@@ -301,6 +347,9 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
             return taken;
         }
 
+        /**
+         * 清空Pending
+         */
         synchronized void clearPending() {
             pending.clear();
         }
@@ -348,12 +397,6 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
     // Requests
     // ------------------------------------------------------------------
 
-    /**
-     * Every RECORD request is decoded here: the library generates no module for this extension, and
-     * the eight requests are small enough that the offsets are clearer than a generated reader would
-     * be. Each reader consumes the four header bytes the dispatcher has already looked at, so the
-     * stream is left where the next request begins.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, X11Input in) throws IOException {
         int minor = minorOpcode & 0xFF;
@@ -399,6 +442,10 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
      * client's spec into a range. Measured with {@code tools/RecordProbe} against Xvfb: a context
      * created over {@code CurrentClients} came back with seven specs, each echoing the range the
      * probe sent - which it could only do if the specs were read from where the probe wrote them.
+     *
+     * @param in 参数
+     * @param numClientSpecs 数值客户端Specs
+     * @param numRanges 数值Ranges
      */
     private static List<ClientSpec> readSpecs(X11Input in, int numClientSpecs, int numRanges)
             throws IOException {
@@ -470,6 +517,13 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         throw new IllegalArgumentException("unhandled RECORD request " + request.getClass());
     }
 
+    /**
+     * 创建上下文
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createContext(XServer server, ClientConnection client, RegisterClients request) {
         int id = request.context();
         if (contexts.containsKey(id)) {
@@ -484,6 +538,13 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         contexts.put(id, context);
     }
 
+    /**
+     * 注册Clients
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void registerClients(XServer server, ClientConnection client, RegisterClients request) {
         Context context = context(client, request.context());
         synchronized (context) {
@@ -502,6 +563,9 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
      * made over {@code CurrentClients} holds the clients that were connected when it was made, and
      * one made over {@code FutureClients} holds the literal 2, which matches every client that
      * connects later. That is the measured shape of a reference's {@code GetContext} reply.
+     *
+     * @param recorder 参数
+     * @param specs 参数
      */
     private List<ClientSpec> resolve(ClientConnection recorder, List<ClientSpec> specs) {
         List<ClientSpec> resolved = new ArrayList<>();
@@ -525,7 +589,12 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return resolved;
     }
 
-    /** A context this client owns, or the refusal the protocol defines for one it does not. */
+    /**
+     * A context this client owns, or the refusal the protocol defines for one it does not.
+     *
+     * @param client 客户端
+     * @param id 标识
+     */
     private Context context(ClientConnection client, int id) {
         Context context = contexts.get(id);
         if (context == null || context.recorder != client) {
@@ -546,6 +615,10 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
      * <p>A second {@code EnableContext} on a context that is already enabled does nothing - measured:
      * the reference kept streaming and sent no second StartOfData, and no EndOfData for the enable it
      * did not perform.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
      */
     private void enable(XServer server, ClientConnection client, int id) {
         Context context = context(client, id);
@@ -562,6 +635,8 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
     /**
      * Ends a stream. The batch still waiting goes out first, and then nothing: a reference sends no
      * EndOfData for either way of ending one, so neither does this server.
+     *
+     * @param context 上下文
      */
     private void disable(Context context) {
         synchronized (context) {
@@ -681,7 +756,12 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         }
     }
 
-    /** Whether any of a client's ranges asks for started ({@code true}) or died elements. */
+    /**
+     * Whether any of a client's ranges asks for started ({@code true}) or died elements.
+     *
+     * @param spec 参数
+     * @param started 参数
+     */
     private static boolean declared(ClientSpec spec, boolean started) {
         for (Range range : spec.ranges()) {
             if (started ? range.clientStarted() : range.clientDied()) {
@@ -700,7 +780,12 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         contexts.values().removeIf(context -> context.recorder == client);
     }
 
-    /** Whether this context records this client at all, and is streaming. */
+    /**
+     * Whether this context records this client at all, and is streaming.
+     *
+     * @param context 上下文
+     * @param client 客户端
+     */
     private boolean records(Context context, ClientConnection client) {
         if (!context.isEnabled() || context.recorder == client) {
             return false;
@@ -709,7 +794,16 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return spec != null && !spec.ranges().isEmpty();
     }
 
-    /** Whether any of the client's ranges covers this message. */
+    /**
+     * Whether any of the client's ranges covers this message.
+     *
+     * @param context 上下文
+     * @param client 客户端
+     * @param category 参数
+     * @param opcode 参数
+     * @param minorOpcode minorOpcode
+     * @param code 代码
+     */
     private boolean allows(Context context, ClientConnection client, int category, int opcode,
                            int minorOpcode, int code) {
         ClientSpec spec = context.specFor(client);
@@ -724,6 +818,13 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return false;
     }
 
+    /**
+     * 获取swapped
+     *
+     * @param context 上下文
+     * @param client 客户端
+     * @return 处理结果
+     */
     private int swapped(Context context, ClientConnection client) {
         return client.isBigEndian() == context.recorder.isBigEndian() ? 0 : 1;
     }
@@ -737,6 +838,8 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
      *
      * <p>Called after a FromServer item - which is a datum of its own, so the batch in front of it is
      * closed first - and when the context is disabled or freed.
+     *
+     * @param context 上下文
      */
     private void flush(Context context) {
         List<Item> items = context.takePending();
@@ -760,7 +863,12 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
                 first.sequence(), first.swapped(), data);
     }
 
-    /** How many stamp bytes one item carries, which is what the element header asked for. */
+    /**
+     * How many stamp bytes one item carries, which is what the element header asked for.
+     *
+     * @param context 上下文
+     * @param item 参数
+     */
     private int stamps(Context context, Item item) {
         if (item.category() == FROM_SERVER) {
             return (context.elementHeader & FROM_SERVER_TIME) == 0 ? 0 : 4;
@@ -769,6 +877,15 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return bytes + ((context.elementHeader & FROM_CLIENT_SEQUENCE) == 0 ? 0 : 4);
     }
 
+    /**
+     * 写入Stamps
+     *
+     * @param context 上下文
+     * @param item 参数
+     * @param data 数据
+     * @param at 位置
+     * @return 处理结果
+     */
     private int writeStamps(Context context, Item item, byte[] data, int at) {
         boolean big = context.recorder.isBigEndian();
         if (item.category() == FROM_SERVER) {
@@ -789,7 +906,17 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return at;
     }
 
-    /** Queues one datum, which is a reply-shaped message on the recorder's own connection. */
+    /**
+     * Queues one datum, which is a reply-shaped message on the recorder's own connection.
+     *
+     * @param context 上下文
+     * @param category 参数
+     * @param clientBase 客户端Base
+     * @param serverTime 服务端时间
+     * @param recordedSequence recordedSequence
+     * @param clientSwapped 客户端Swapped
+     * @param data 数据
+     */
     private void sendDatum(Context context, int category, int clientBase, int serverTime,
                            int recordedSequence, int clientSwapped, byte[] data) {
         ClientConnection recorder = context.recorder;
@@ -820,6 +947,9 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
 
     /**
      * A {@code GetContext} reply: what the context holds, which is the client's own request echoed.
+     *
+     * @param client 客户端
+     * @param context 上下文
      */
     private byte[] getContextReply(ClientConnection client, Context context) {
         List<ClientSpec> specs;
@@ -851,6 +981,14 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         return bytes;
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -861,6 +999,14 @@ public final class RecordExtension implements Extension, ProtocolRecorder {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);

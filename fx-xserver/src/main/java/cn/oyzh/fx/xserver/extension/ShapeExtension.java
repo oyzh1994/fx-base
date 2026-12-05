@@ -150,13 +150,20 @@ public final class ShapeExtension implements Extension {
     /**
      * The SHAPE state of a window, or null when the window has no shape or SHAPE is not registered.
      * This is how the input path reaches the shape without depending on the extension directly.
+     *
+     * @param server 服务端
+     * @param window 窗口
      */
     public static ShapeState inputStateFor(XServer server, XWindow window) {
         ShapeExtension shape = of(server);
         return shape == null ? null : shape.stateIfPresent(window);
     }
 
-    /** The SHAPE extension registered with {@code server}, or null if it is not. */
+    /**
+     * The SHAPE extension registered with {@code server}, or null if it is not.
+     *
+     * @param server 服务端
+     */
     public static ShapeExtension of(XServer server) {
         Extension extension = server.extensions().byName("SHAPE");
         return extension instanceof ShapeExtension shape ? shape : null;
@@ -169,6 +176,8 @@ public final class ShapeExtension implements Extension {
      *
      * @param screenX pointer x in screen coordinates
      * @param screenY pointer y in screen coordinates
+     * @param server 服务端
+     * @param window 窗口
      */
     public static boolean acceptsPointer(XServer server, XWindow window, int screenX, int screenY) {
         ShapeState state = inputStateFor(server, window);
@@ -184,6 +193,8 @@ public final class ShapeExtension implements Extension {
      * <p>Nothing to hand over when a shape is unset - which is the common case and the reason the
      * window's field is null there rather than "the whole rectangle": a null is a reference test per
      * request, an all-covering rectangle list is an intersection per request.
+     *
+     * @param window 窗口
      */
     private void pushShapes(XWindow window) {
         ShapeState state = stateIfPresent(window);
@@ -198,13 +209,23 @@ public final class ShapeExtension implements Extension {
         window.setClipShape(clip.isSet() ? clip.absoluteRectangles() : null);
     }
 
-    /** Whether a window relative point reaches the window through its shape. */
+    /**
+     * Whether a window relative point reaches the window through its shape.
+     *
+     * @param window 窗口
+     * @param x 参数
+     * @param y 参数
+     */
     public boolean acceptsWindowPoint(XWindow window, int x, int y) {
         ShapeState state = stateIfPresent(window);
         return state == null || state.contains(x, y);
     }
 
-    /** The state of a window, created on first use. */
+    /**
+     * The state of a window, created on first use.
+     *
+     * @param window 窗口
+     */
     public ShapeState state(XWindow window) {
         anyShapes = true;
         synchronized (states) {
@@ -212,6 +233,12 @@ public final class ShapeExtension implements Extension {
         }
     }
 
+    /**
+     * 获取状态IfPresent
+     *
+     * @param window 窗口
+     * @return 处理结果
+     */
     private ShapeState stateIfPresent(XWindow window) {
         if (!anyShapes) {
             return null;
@@ -224,6 +251,9 @@ public final class ShapeExtension implements Extension {
     /**
      * The shape of a window as rectangles in window coordinates, or the window's own rectangle when
      * it has no shape of that kind. XFIXES uses this to turn a window's shape into a region.
+     *
+     * @param window 窗口
+     * @param kind 参数
      */
     public List<Rectangle> shapeRectangles(XWindow window, int kind) {
         ShapeState.Shape shape = state(window).shape(kind);
@@ -236,6 +266,13 @@ public final class ShapeExtension implements Extension {
     /**
      * Replaces one of a window's shapes with a rectangle list. This is how XFIXES'
      * {@code SetWindowShapeRegion} hands its regions over.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     * @param kind 参数
+     * @param rectangles 参数
+     * @param xOffset x偏移量
+     * @param yOffset y偏移量
      */
     public void setShape(XServer server, XWindow window, int kind, List<Rectangle> rectangles,
                          int xOffset, int yOffset) {
@@ -248,6 +285,11 @@ public final class ShapeExtension implements Extension {
     // Requests
     // ------------------------------------------------------------------
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     */
     private void queryVersion(ClientConnection client) {
         client.sendReply(QueryVersionReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -256,33 +298,6 @@ public final class ShapeExtension implements Extension {
                 .build());
     }
 
-    /**
-     * {@code ShapeRectangles} is decoded here, and the reason is the one
-     * {@link cn.oyzh.fx.xserver.protocol.VariableLengthDecoders} gives for the sixteen core
-     * requests it covers: the generated reader sizes its rectangle list with
-     * {@code withInitialCapacity(length - javaStart)}, where {@code length} is the request length in
-     * *four byte units* and {@code javaStart} a byte offset. For this request the fixed part is
-     * sixteen bytes, so any request shorter than sixteen units - **five rectangles or fewer** - gets
-     * a negative capacity and is refused with {@code BadRequest} before the handler ever sees it.
-     *
-     * <p>Measured 2026-09-26 against a live server from the kit's hand-written client: one rectangle
-     * is refused ({@code java.lang.IllegalArgumentException: initial capacity cannot be less than 0}
-     * in the log), ten are accepted. So a client that shapes a window with a handful of rectangles -
-     * the ordinary case, and what {@code XShapeCombineRectangles} sends - was told its request was
-     * malformed, and the reason it was written down as "unexplained" in the kit's README (A2) is
-     * that the generated readers are right in every respect except this arithmetic.
-     *
-     * <p>Nothing else is hand-decoded here: {@code Combine}, {@code Mask}, {@code Offset} and the
-     * rest carry no trailing list, and the reply readers are the client's side of the wire.
-     *
-     * <p>One limitation comes with the extension path rather than with this reader: the request's
-     * length is the sixteen bit field, which a BIG-REQUEST over 64K cannot describe ({@code
-     * RequestDispatcher} writes the capped value into the stream the decoders read). A shape with
-     * more than about eight thousand rectangles would therefore be read short. The core requests get
-     * the true byte count from the dispatcher ({@code VariableLengthDecoders.decode}'s
-     * {@code requestBytes}); extension requests have no such parameter, so any extension list this
-     * long is short by the same amount.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, com.github.moaxcp.x11.protocol.X11Input in)
             throws IOException {
@@ -296,6 +311,8 @@ public final class ShapeExtension implements Extension {
      * {@code ShapeRectangles} as it arrives: the fixed part, then as many rectangles as the request's
      * own length leaves. Nothing inside the request says how many there are - the count comes from
      * the length, which is what the generated reader gets wrong.
+     *
+     * @param in 参数
      */
     private static Rectangles readRectangles(com.github.moaxcp.x11.protocol.X11Input in)
             throws IOException {
@@ -325,6 +342,13 @@ public final class ShapeExtension implements Extension {
                 .build();
     }
 
+    /**
+     * 执行rectangles处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void rectangles(XServer server, ClientConnection client, Rectangles request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         int kind = unsigned(request.getDestinationKind());
@@ -338,6 +362,13 @@ public final class ShapeExtension implements Extension {
                 ShapeState.Shape.ofRectangles(rectangles, request.getXOffset(), request.getYOffset()));
     }
 
+    /**
+     * 执行mask处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void mask(XServer server, ClientConnection client, Mask request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         int kind = unsigned(request.getDestinationKind());
@@ -359,6 +390,13 @@ public final class ShapeExtension implements Extension {
                 ShapeState.Shape.ofMask(bitmap, request.getXOffset(), request.getYOffset()));
     }
 
+    /**
+     * 执行combine处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void combine(XServer server, ClientConnection client, Combine request) {
         XWindow destination = requireWindow(server, client, request.getDestinationWindow());
         int destinationKind = unsigned(request.getDestinationKind());
@@ -388,6 +426,13 @@ public final class ShapeExtension implements Extension {
         apply(server, destination, destinationKind, operation, source);
     }
 
+    /**
+     * 执行偏移量处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void offset(XServer server, ClientConnection client, Offset request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         int kind = unsigned(request.getDestinationKind());
@@ -402,6 +447,13 @@ public final class ShapeExtension implements Extension {
         changed(server, window, kind);
     }
 
+    /**
+     * 查询Extents
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void queryExtents(XServer server, ClientConnection client, QueryExtents request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         ShapeState state = state(window);
@@ -424,6 +476,13 @@ public final class ShapeExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 查询输入
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void selectInput(XServer server, ClientConnection client, SelectInput request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         synchronized (notifyClients) {
@@ -443,6 +502,13 @@ public final class ShapeExtension implements Extension {
         }
     }
 
+    /**
+     * 执行输入Selected处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void inputSelected(XServer server, ClientConnection client, InputSelected request) {
         XWindow window = requireWindow(server, client, request.getDestinationWindow());
         boolean enabled;
@@ -470,6 +536,10 @@ public final class ShapeExtension implements Extension {
      * <p>A mask is decomposed into its own rectangles here (it used to be answered as one big
      * rectangle, "the closest honest answer"), which is both more of the truth and already banded by
      * construction.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void getRectangles(XServer server, ClientConnection client, GetRectangles request) {
         XWindow window = requireWindow(server, client, request.getWindow());
@@ -502,6 +572,8 @@ public final class ShapeExtension implements Extension {
     /**
      * Sorts a rectangle list into the yx-banded form and merges what that form considers one
      * rectangle: same band (same y and height) and overlapping or touching x ranges.
+     *
+     * @param rectangles 参数
      */
     private static List<Rectangle> band(List<Rectangle> rectangles) {
         List<Rectangle> banded = new ArrayList<>();
@@ -537,6 +609,12 @@ public final class ShapeExtension implements Extension {
      * Combines {@code source} into the window's shape of {@code kind} and tells everyone who cares.
      * Both operands are materialized in window coordinates first, so a shape that used an offset or
      * a mask combines correctly with one that did not.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     * @param kind 参数
+     * @param operation 参数
+     * @param source 来源
      */
     private void apply(XServer server, XWindow window, int kind, int operation,
                        ShapeState.Shape source) {
@@ -560,7 +638,13 @@ public final class ShapeExtension implements Extension {
         changed(server, window, kind);
     }
 
-    /** A shape changed: repaint, and notify the clients that asked for shape events. */
+    /**
+     * A shape changed: repaint, and notify the clients that asked for shape events.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     * @param kind 参数
+     */
     private void changed(XServer server, XWindow window, int kind) {
         if (kind == ShapeState.BOUNDING) {
             // A bounding shape changes what the window occupies, so it owes the two halves a move
@@ -629,6 +713,11 @@ public final class ShapeExtension implements Extension {
      * outside the window's own coordinate origin), and the clip shape, which no client may enlarge,
      * does not. With a border of nought - the case this server answered correctly by accident - the
      * two conventions agree, which is why nothing noticed.
+     *
+     * @param shape 参数
+     * @param window 窗口
+     * @param bounding 参数
+     * @param rectangles 参数
      */
     private static Rectangle extents(ShapeState.Shape shape, XWindow window, boolean bounding,
                                      boolean rectangles) {
@@ -641,26 +730,56 @@ public final class ShapeExtension implements Extension {
                 window.width() + 2 * border - shrink, window.height() + 2 * border - shrink);
     }
 
+    /**
+     * 校验窗口
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private static XWindow requireWindow(XServer server, ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
 
+    /**
+     * 检查Kind
+     *
+     * @param kind 参数
+     */
     private static void checkKind(int kind) {
         if (kind < ShapeState.BOUNDING || kind > ShapeState.INPUT) {
             throw ProtocolException.badValue(kind);
         }
     }
 
+    /**
+     * 检查Operation
+     *
+     * @param operation 参数
+     */
     private static void checkOperation(int operation) {
         if (operation < ShapeState.OP_SET || operation > ShapeState.OP_INVERT) {
             throw ProtocolException.badValue(operation);
         }
     }
 
+    /**
+     * 获取unsigned
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int unsigned(byte value) {
         return Byte.toUnsignedInt(value);
     }
 
+    /**
+     * 转换为Awt
+     *
+     * @param source 来源
+     * @return 结果集合
+     */
     private static List<Rectangle> toAwt(
             List<com.github.moaxcp.x11.protocol.xproto.Rectangle> source) {
         List<Rectangle> rectangles = new ArrayList<>(source.size());
@@ -672,6 +791,12 @@ public final class ShapeExtension implements Extension {
         return rectangles;
     }
 
+    /**
+     * 转换为Protocol
+     *
+     * @param rectangle 参数
+     * @return 处理结果
+     */
     private static com.github.moaxcp.x11.protocol.xproto.Rectangle toProtocol(Rectangle rectangle) {
         return com.github.moaxcp.x11.protocol.xproto.Rectangle.builder()
                 .x((short) rectangle.x)

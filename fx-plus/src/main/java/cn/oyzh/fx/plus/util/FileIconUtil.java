@@ -174,6 +174,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * @since 2023-10-09
  */
 public class FileIconUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FileIconUtil() {
+    }
 
     /**
      * 图标转为fx图片

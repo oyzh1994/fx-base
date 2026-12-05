@@ -78,6 +78,11 @@ import javafx.scene.control.SeparatorMenuItem;
  * @since 2024-07-01
  */
 public class MenuItemHelper {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private MenuItemHelper() {
+    }
 
     /**
      * 菜单
@@ -2697,26 +2702,62 @@ public class MenuItemHelper {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.moreInfo(), new MoreSVGGlyph(), action);
     }
 
+    /**
+     * 获取designSequence
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem designSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.designSequence(), new DesignSVGGlyph(), action);
     }
 
+    /**
+     * 重命名Sequence
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem renameSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.renameSequence(), new RenameSVGGlyph(), action);
     }
 
+    /**
+     * 删除Sequence
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem deleteSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.deleteSequence(), new DeleteSVGGlyph(), action);
     }
 
+    /**
+     * 获取cloneSequence
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem cloneSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.cloneSequence(), new CopySVGGlyph(), action);
     }
 
+    /**
+     * 获取sequence信息
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem sequenceInfo(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.sequenceInfo(), new InfoSVGGlyph(), action);
     }
 
+    /**
+     * 添加Sequence
+     *
+     * @param action 参数
+     * @return 处理结果
+     */
     public static FXMenuItem addSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.addSequence(), new AddSVGGlyph(), action);
     }

@@ -26,6 +26,9 @@ class CursorFontTest {
     /** XC_left_ptr: the standard arrow, the shape almost every client asks for. */
     private static final int LEFT_PTR = 68;
 
+    /**
+     * 执行StandardArrowIsArrowNot单元格处理
+     */
     @Test
     void theStandardArrowIsAnArrowAndNotACell() {
         XCursor cursor = XCursor.fromGlyph(1, null, null, LEFT_PTR, LEFT_PTR + 1, FOREGROUND,
@@ -51,6 +54,9 @@ class CursorFontTest {
         org.junit.jupiter.api.Assertions.assertTrue(foreground > 0, "and draws a shape in the foreground");
     }
 
+    /**
+     * 执行HotspotIsGlyphsOwn处理
+     */
     @Test
     void theHotspotIsTheGlyphsOwn() {
         XCursor cursor = XCursor.fromGlyph(1, null, null, LEFT_PTR, LEFT_PTR + 1, FOREGROUND,
@@ -104,6 +110,9 @@ class CursorFontTest {
         assertEquals(13, collision.height());
     }
 
+    /**
+     * 执行Shape表DoesNotHaveStillGetsCursor处理
+     */
     @Test
     void aShapeTheTableDoesNotHaveStillGetsACursor() {
         // The fallback is the approximation this used to be for everything: a client that invents a

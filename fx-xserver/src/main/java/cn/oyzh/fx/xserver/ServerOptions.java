@@ -28,6 +28,12 @@ public final class ServerOptions {
          */
         VNC;
 
+        /**
+         * 解析
+         *
+         * @param value 值
+         * @return 处理结果
+         */
         public static Backend parse(String value) {
             return switch (value.toLowerCase()) {
                 case "javafx", "fx" -> JAVAFX;
@@ -198,6 +204,11 @@ public final class ServerOptions {
      */
     private int vncWebSocketPort = -1;
 
+    /**
+     * 解析DropMount
+     *
+     * @param value 值
+     */
     private void parseDropMount(String value) {
         int equals = value.indexOf('=');
         if (equals <= 0 || equals == value.length() - 1) {
@@ -207,11 +218,19 @@ public final class ServerOptions {
         dropMounts.add(new String[] {value.substring(0, equals), value.substring(equals + 1)});
     }
 
-    /** The host-to-client path mappings for a drop, in the order they were given. */
+    /**
+     * The host-to-client path mappings for a drop, in the order they were given.
+     */
     public List<String[]> dropMounts() {
         return List.copyOf(dropMounts);
     }
 
+    /**
+     * 解析
+     *
+     * @param args 参数
+     * @return 处理结果
+     */
     public static ServerOptions parse(String[] args) {
         ServerOptions options = new ServerOptions();
         List<String> positional = new ArrayList<>();
@@ -296,7 +315,11 @@ public final class ServerOptions {
         return options;
     }
 
-    /** Accepts ":1", "1", ":1.0", "host:1". */
+    /**
+     * Accepts ":1", "1", ":1.0", "host:1".
+     *
+     * @param value 值
+     */
     static int parseDisplay(String value) {
         int colon = value.indexOf(':');
         String rest = colon >= 0 ? value.substring(colon + 1) : value;
@@ -311,7 +334,11 @@ public final class ServerOptions {
         }
     }
 
-    /** Accepts "1280x800" or "1280x800x24". */
+    /**
+     * Accepts "1280x800" or "1280x800x24".
+     *
+     * @param value 值
+     */
     void parseGeometry(String value) {
         String[] parts = value.toLowerCase().split("x");
         if (parts.length < 2) {
@@ -325,6 +352,13 @@ public final class ServerOptions {
         geometrySpecified = true;
     }
 
+    /**
+     * 获取下一个
+     *
+     * @param args 参数
+     * @param index 索引
+     * @return 结果字符串
+     */
     private static String next(String[] args, int index) {
         if (index >= args.length) {
             throw new IllegalArgumentException("missing value for " + args[index - 1]);
@@ -332,6 +366,9 @@ public final class ServerOptions {
         return args[index];
     }
 
+    /**
+     * 打印Usage
+     */
     private static void printUsage() {
         System.out.println("""
                 fx-xserver - a modern X11 display server
@@ -425,89 +462,185 @@ public final class ServerOptions {
     }
 
     /** True when the caller asked for an explicit size. */
-    /** Whether a click moves the input focus to the window it lands in (on unless disabled; see the field). */
+    /**
+     * Whether a click moves the input focus to the window it lands in (on unless disabled; see the field).
+     */
     public boolean focusOnClick() {
         return focusOnClick;
     }
 
+    /**
+     * 判断是否为GeometrySpecified
+     *
+     * @return 是否满足条件
+     */
     public boolean isGeometrySpecified() {
         return geometrySpecified;
     }
 
+    /**
+     * 获取display数值
+     *
+     * @return 处理结果
+     */
     public int displayNumber() {
         return displayNumber;
     }
 
+    /**
+     * 获取tcp端口
+     *
+     * @return 处理结果
+     */
     public int tcpPort() {
         return 6000 + displayNumber;
     }
 
+    /**
+     * 获取宽度
+     *
+     * @return 处理结果
+     */
     public int width() {
         return width;
     }
 
+    /**
+     * 获取高度
+     *
+     * @return 处理结果
+     */
     public int height() {
         return height;
     }
 
+    /**
+     * 获取depth
+     *
+     * @return 处理结果
+     */
     public int depth() {
         return depth;
     }
 
+    /**
+     * 获取后端
+     *
+     * @return 处理结果
+     */
     public Backend backend() {
         return backend;
     }
 
+    /**
+     * 设置后端
+     *
+     * @param backend 后端
+     */
     public void setBackend(Backend backend) {
         this.backend = backend;
     }
 
+    /**
+     * 判断是否tcp
+     *
+     * @return 是否满足条件
+     */
     public boolean tcp() {
         return tcp;
     }
 
+    /**
+     * 判断是否unixSocket
+     *
+     * @return 是否满足条件
+     */
     public boolean unixSocket() {
         return unixSocket;
     }
 
+    /**
+     * 判断是否listenAll
+     *
+     * @return 是否满足条件
+     */
     public boolean listenAll() {
         return listenAll;
     }
 
+    /**
+     * 获取最大值Clients
+     *
+     * @return 处理结果
+     */
     public int maxClients() {
         return maxClients;
     }
 
+    /**
+     * 判断是否authRequired
+     *
+     * @return 是否满足条件
+     */
     public boolean authRequired() {
         return authRequired || xserverCookieValue != null;
     }
 
+    /**
+     * 获取auth文件
+     *
+     * @return 处理结果
+     */
     public File authFile() {
         return authFile;
     }
 
-    /** Whether the legacy Xauthority-file cookie mode was explicitly enabled. */
+    /**
+     * Whether the legacy Xauthority-file cookie mode was explicitly enabled.
+     */
     public boolean authFileRequired() {
         return authRequired;
     }
 
-    /** Whether a direct MIT-MAGIC-COOKIE-1 value was configured instead of an Xauthority file. */
+    /**
+     * Whether a direct MIT-MAGIC-COOKIE-1 value was configured instead of an Xauthority file.
+     */
     public boolean xserverCookieRequired() {
         return xserverCookieValue != null;
     }
 
+    /**
+     * 获取title
+     *
+     * @return 结果字符串
+     */
     public String title() {
         return title;
     }
 
+    /**
+     * 记录Requests
+     *
+     * @return 是否满足条件
+     */
     public boolean logRequests() {
         return logRequests;
     }
 
+    /**
+     * 重置OnLastClose
+     *
+     * @return 是否满足条件
+     */
     public boolean resetOnLastClose() {
         return !noResetOnLastClose;
     }
 
+    /**
+     * 获取tick比率
+     *
+     * @return 处理结果
+     */
     public int tickRate() {
         return tickRate;
     }
@@ -516,15 +649,27 @@ public final class ServerOptions {
      * True when every client connection gets a screen and a window of its own, which is the default:
      * a forwarded application then appears as its own window, sized to what it draws.
      */
-    /** The largest a screen may be grown to, which a drag past the screen is capped at. */
+    /**
+     * The largest a screen may be grown to, which a drag past the screen is capped at.
+     */
     public int maxScreenWidth() {
         return maxScreenWidth;
     }
 
+    /**
+     * 获取最大值Screen高度
+     *
+     * @return 处理结果
+     */
     public int maxScreenHeight() {
         return maxScreenHeight;
     }
 
+    /**
+     * 解析最大值Screen
+     *
+     * @param value 值
+     */
     private void parseMaxScreen(String value) {
         String[] parts = value.toLowerCase(java.util.Locale.ROOT).split("x");
         if (parts.length != 2) {
@@ -534,26 +679,39 @@ public final class ServerOptions {
         maxScreenHeight = Math.min(65535, Integer.parseInt(parts[1].trim()));
     }
 
-    /** Whether the host clipboard should be bridged to the X CLIPBOARD selection. */
+    /**
+     * Whether the host clipboard should be bridged to the X CLIPBOARD selection.
+     */
     public boolean noClipboard() {
         return !clipboard;
     }
 
-    /** Whether the notification area is served - the tray a forwarded application's icon docks in. */
+    /**
+     * Whether the notification area is served - the tray a forwarded application's icon docks in.
+     */
     public boolean noTray() {
         return !tray;
     }
 
+    /**
+     * 判断是否per客户端Windows
+     *
+     * @return 是否满足条件
+     */
     public boolean perClientWindows() {
         return !singleWindow;
     }
 
-    /** Whether GLX is advertised; on unless {@code --no-glx} turned it off. See the field. */
+    /**
+     * Whether GLX is advertised; on unless {@code --no-glx} turned it off. See the field.
+     */
     public boolean glx() {
         return glx;
     }
 
-    /** How many framebuffer pixels a logical pixel is. */
+    /**
+     * How many framebuffer pixels a logical pixel is.
+     */
     public int scale() {
         return scale;
     }
@@ -583,11 +741,18 @@ public final class ServerOptions {
         }
     }
 
-    /** Screen width in framebuffer pixels, which is what a client is told and draws into. */
+    /**
+     * Screen width in framebuffer pixels, which is what a client is told and draws into.
+     */
     public int pixelWidth() {
         return width * scale;
     }
 
+    /**
+     * 获取pixel高度
+     *
+     * @return 处理结果
+     */
     public int pixelHeight() {
         return height * scale;
     }
@@ -596,6 +761,8 @@ public final class ServerOptions {
      * Keeps the scale to whole numbers a display can actually be: a fractional one would leave the
      * framebuffer and the window unable to line up pixel for pixel, which is the only thing this
      * option is for.
+     *
+     * @param value 值
      */
     private static int parseScale(String value) {
         if ("auto".equalsIgnoreCase(value.trim())) {
@@ -616,27 +783,37 @@ public final class ServerOptions {
         return scale;
     }
 
-    /** How long a client has to close its windows itself once the host window has closed. */
+    /**
+     * How long a client has to close its windows itself once the host window has closed.
+     */
     public int closeGraceMillis() {
         return closeGraceMillis;
     }
 
-    /** Whether closing the host window leaves the clients running instead of ending the session. */
+    /**
+     * Whether closing the host window leaves the clients running instead of ending the session.
+     */
     public boolean detachOnClose() {
         return detachOnClose;
     }
 
-    /** The loopback port the control commands are answered on, or 0 when there is none. */
+    /**
+     * The loopback port the control commands are answered on, or 0 when there is none.
+     */
     public int controlPort() {
         return controlPort;
     }
 
-    /** The port the VNC backend serves on, or 0 for any free one. */
+    /**
+     * The port the VNC backend serves on, or 0 for any free one.
+     */
     public int vncPort() {
         return vncPort;
     }
 
-    /** The port the browser path serves on, or -1 when there is none. */
+    /**
+     * The port the browser path serves on, or -1 when there is none.
+     */
     public int vncWebSocketPort() {
         return vncWebSocketPort;
     }

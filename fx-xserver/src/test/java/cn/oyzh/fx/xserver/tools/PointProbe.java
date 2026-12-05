@@ -22,6 +22,12 @@ package cn.oyzh.fx.xserver.tools;
  */
 public final class PointProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: PointProbe <host> <port> [x y]");
@@ -55,6 +61,14 @@ public final class PointProbe {
         }
     }
 
+    /**
+     * 查询Pointer
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] queryPointer(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 38;                            // QueryPointer
@@ -72,6 +86,9 @@ public final class PointProbe {
         }
     }
 
+    /**
+     * 构造PointProbe实例
+     */
     private PointProbe() {
     }
 }

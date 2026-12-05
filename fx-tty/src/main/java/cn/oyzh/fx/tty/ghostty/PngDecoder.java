@@ -17,8 +17,21 @@ final class PngDecoder {
     private static final int MAX_DIMENSION = 10_000;
     private static final int MAX_DECODED_BYTES = 64 * 1024 * 1024;
 
+    /**
+     * 构造PngDecoder实例
+     */
     private PngDecoder() {}
 
+    /**
+     * 解码
+     *
+     * @param userdata 参数
+     * @param allocator 参数
+     * @param data 数据
+     * @param dataLength 数据长度
+     * @param outAddress out地址
+     * @return 是否满足条件
+     */
     static boolean decode(
             MemorySegment userdata,
             MemorySegment allocator,

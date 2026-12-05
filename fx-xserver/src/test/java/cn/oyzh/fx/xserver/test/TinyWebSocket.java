@@ -28,13 +28,25 @@ public final class TinyWebSocket implements AutoCloseable {
     private final OutputStream out;
     private final Random random = new Random(20260926L);
 
+    /**
+     * 构造TinyWebSocket实例
+     *
+     * @param socket 参数
+     * @param in 参数
+     * @param out 参数
+     */
     private TinyWebSocket(Socket socket, InputStream in, OutputStream out) {
         this.socket = socket;
         this.in = in;
         this.out = out;
     }
 
-    /** Connects, sends {@code GET} with a key, and checks the accept the server answered with. */
+    /**
+     * Connects, sends {@code GET} with a key, and checks the accept the server answered with.
+     *
+     * @param host 主机
+     * @param port 端口
+     */
     public static TinyWebSocket connect(String host, int port) throws IOException {
         Socket socket = new Socket();
         socket.connect(new InetSocketAddress(host, port), 4000);
@@ -65,21 +77,40 @@ public final class TinyWebSocket implements AutoCloseable {
         return new TinyWebSocket(socket, in, out);
     }
 
-    /** One masked binary frame, whatever the length. */
+    /**
+     * One masked binary frame, whatever the length.
+     *
+     * @param payload 负载
+     */
     public void sendBinary(byte[] payload) throws IOException {
         sendFrame(0x2, payload, true);
     }
 
-    /** One frame of a fragmented message; {@code last} marks the end of it. */
+    /**
+     * One frame of a fragmented message; {@code last} marks the end of it.
+     *
+     * @param payload 负载
+     * @param last 参数
+     */
     public void sendFragment(byte[] payload, boolean last) throws IOException {
         sendFrame(last ? 0x0 : 0x0, payload, last);
     }
 
-    /** The first frame of a fragmented message (opcode binary, not last). */
+    /**
+     * The first frame of a fragmented message (opcode binary, not last).
+     *
+     * @param payload 负载
+     */
     public void sendFirstFragment(byte[] payload) throws IOException {
         sendFrame(0x2, payload, false);
     }
 
+    /**
+     * 发送Ping
+     *
+     * @param payload 负载
+     * @throws IOException 异常
+     */
     public void sendPing(byte[] payload) throws IOException {
         sendFrame(0x9, payload, true);
     }
@@ -90,6 +121,8 @@ public final class TinyWebSocket implements AutoCloseable {
      * <p>Written here rather than by a raw socket in the test: the refusal only happens inside an
      * upgraded connection, so the frame has to arrive after the handshake - and a socket that skips
      * the handshake looks to the server like a client that has not finished asking.
+     *
+     * @param payload 负载
      */
     public void sendUnmaskedFrame(byte[] payload) throws IOException {
         out.write(0x82);
@@ -98,10 +131,23 @@ public final class TinyWebSocket implements AutoCloseable {
         out.flush();
     }
 
+    /**
+     * 发送Close
+     *
+     * @throws IOException 异常
+     */
     public void sendClose() throws IOException {
         sendFrame(0x8, new byte[0], true);
     }
 
+    /**
+     * 发送帧
+     *
+     * @param opcode 参数
+     * @param payload 负载
+     * @param last 参数
+     * @throws IOException 异常
+     */
     private void sendFrame(int opcode, byte[] payload, boolean last) throws IOException {
         out.write((last ? 0x80 : 0x00) | opcode);
         if (payload.length < 126) {
@@ -127,7 +173,9 @@ public final class TinyWebSocket implements AutoCloseable {
         out.flush();
     }
 
-    /** The next frame: its opcode and its payload. */
+    /**
+     * The next frame: its opcode and its payload.
+     */
     public Frame readFrame() throws IOException {
         int first = in.read();
         int second = in.read();
@@ -171,7 +219,11 @@ public final class TinyWebSocket implements AutoCloseable {
         private final java.io.ByteArrayOutputStream buffered = new java.io.ByteArrayOutputStream();
         private int at;
 
-        /** Exactly {@code count} bytes, reading as many frames as that takes. */
+        /**
+         * Exactly {@code count} bytes, reading as many frames as that takes.
+         *
+         * @param count 数量
+         */
         public byte[] read(int count) throws IOException {
             byte[] result = new byte[count];
             int read = 0;
@@ -195,6 +247,13 @@ public final class TinyWebSocket implements AutoCloseable {
             return result;
         }
 
+        /**
+         * 读取Ascii
+         *
+         * @param count 数量
+         * @return 结果字符串
+         * @throws IOException 异常
+         */
         public String readAscii(int count) throws IOException {
             return new String(read(count), StandardCharsets.US_ASCII);
         }
@@ -202,12 +261,21 @@ public final class TinyWebSocket implements AutoCloseable {
 
     /** One frame: what it is, and what it carried. */
     public record Frame(int opcode, byte[] payload) {
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         public String text() {
             return new String(payload, StandardCharsets.UTF_8);
         }
     }
 
-    /** The read timeout for the next byte, in milliseconds. */
+    /**
+     * The read timeout for the next byte, in milliseconds.
+     *
+     * @param millis 参数
+     */
     public void readTimeout(int millis) throws IOException {
         socket.setSoTimeout(millis);
     }
@@ -217,6 +285,13 @@ public final class TinyWebSocket implements AutoCloseable {
         socket.close();
     }
 
+    /**
+     * 读取头信息Block
+     *
+     * @param in 参数
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readHeaderBlock(InputStream in) throws IOException {
         StringBuilder header = new StringBuilder();
         int matched = 0;

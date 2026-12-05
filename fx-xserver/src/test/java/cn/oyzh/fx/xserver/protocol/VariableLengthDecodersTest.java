@@ -53,6 +53,11 @@ class VariableLengthDecodersTest {
     private static final int DRAWABLE = 0x00ABCDEF;
     private static final int GC = 0x00FEDCBA;
 
+    /**
+     * 执行poly点RoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyPointRoundTrips() throws IOException {
         PolyPoint decoded = roundTrip(PolyPoint.builder()
@@ -66,6 +71,11 @@ class VariableLengthDecodersTest {
         assertEquals((byte) 1, decoded.getCoordinateMode());
     }
 
+    /**
+     * 执行poly行RoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyLineRoundTrips() throws IOException {
         PolyLine decoded = roundTrip(PolyLine.builder()
@@ -78,7 +88,9 @@ class VariableLengthDecodersTest {
         assertEquals(10, decoded.getPoints().get(1).getY());
     }
 
-    /** A short list is the case the generated decoder used to size negatively. */
+    /**
+     * A short list is the case the generated decoder used to size negatively.
+     */
     @Test
     void shortPolyLineRoundTrips() throws IOException {
         PolyLine decoded = roundTrip(PolyLine.builder()
@@ -90,6 +102,11 @@ class VariableLengthDecodersTest {
         assertEquals(1, decoded.getPoints().size());
     }
 
+    /**
+     * 执行poly片段RoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polySegmentRoundTrips() throws IOException {
         PolySegment decoded = roundTrip(PolySegment.builder()
@@ -105,6 +122,11 @@ class VariableLengthDecodersTest {
         assertEquals(8, decoded.getSegments().get(1).getY2());
     }
 
+    /**
+     * 执行polyRectangleRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyRectangleRoundTrips() throws IOException {
         PolyRectangle decoded = roundTrip(PolyRectangle.builder()
@@ -118,6 +140,11 @@ class VariableLengthDecodersTest {
         assertEquals(3, decoded.getRectangles().get(0).getWidth());
     }
 
+    /**
+     * 执行polyArcRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyArcRoundTrips() throws IOException {
         PolyArc decoded = roundTrip(PolyArc.builder()
@@ -129,6 +156,11 @@ class VariableLengthDecodersTest {
         assertEquals(180, decoded.getArcs().get(0).getAngle2());
     }
 
+    /**
+     * 执行fillPolyRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void fillPolyRoundTrips() throws IOException {
         FillPoly decoded = roundTrip(FillPoly.builder()
@@ -143,6 +175,11 @@ class VariableLengthDecodersTest {
         assertEquals(5, decoded.getPoints().get(2).getY());
     }
 
+    /**
+     * 执行polyFillRectangleRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyFillRectangleRoundTrips() throws IOException {
         PolyFillRectangle decoded = roundTrip(PolyFillRectangle.builder()
@@ -155,6 +192,11 @@ class VariableLengthDecodersTest {
         assertEquals(9, decoded.getRectangles().get(0).getWidth());
     }
 
+    /**
+     * 执行polyFillArcRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyFillArcRoundTrips() throws IOException {
         PolyFillArc decoded = roundTrip(PolyFillArc.builder()
@@ -165,6 +207,11 @@ class VariableLengthDecodersTest {
         assertEquals(90, decoded.getArcs().get(0).getAngle1());
     }
 
+    /**
+     * 设置ClipRectanglesRoundTrips
+     *
+     * @throws IOException 异常
+     */
     @Test
     void setClipRectanglesRoundTrips() throws IOException {
         SetClipRectangles decoded = roundTrip(SetClipRectangles.builder()
@@ -181,6 +228,11 @@ class VariableLengthDecodersTest {
         assertEquals(3, decoded.getClipXOrigin());
     }
 
+    /**
+     * 执行storeColorsRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void storeColorsRoundTrips() throws IOException {
         StoreColors decoded = roundTrip(StoreColors.builder()
@@ -197,6 +249,11 @@ class VariableLengthDecodersTest {
         assertEquals(0x3333, decoded.getItems().get(0).getBlue() & 0xFFFF);
     }
 
+    /**
+     * 查询文本ExtentsRoundTrips
+     *
+     * @throws IOException 异常
+     */
     @Test
     void queryTextExtentsRoundTrips() throws IOException {
         QueryTextExtents decoded = roundTrip(QueryTextExtents.builder()
@@ -210,6 +267,11 @@ class VariableLengthDecodersTest {
         assertEquals('C', decoded.getString().get(2).getByte2());
     }
 
+    /**
+     * 查询ColorsRoundTrips
+     *
+     * @throws IOException 异常
+     */
     @Test
     void queryColorsRoundTrips() throws IOException {
         QueryColors decoded = roundTrip(QueryColors.builder()
@@ -220,6 +282,11 @@ class VariableLengthDecodersTest {
         assertEquals(0x404040, decoded.getPixels()[3]);
     }
 
+    /**
+     * 执行freeColorsRoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void freeColorsRoundTrips() throws IOException {
         FreeColors decoded = roundTrip(FreeColors.builder()
@@ -230,6 +297,11 @@ class VariableLengthDecodersTest {
         assertEquals(3, decoded.getPixels().length);
     }
 
+    /**
+     * 执行polyText8RoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyText8RoundTrips() throws IOException {
         // One text item: length byte, characters, then the delta for the next item.
@@ -247,6 +319,11 @@ class VariableLengthDecodersTest {
         assertEquals('a', decoded.getItems()[1] & 0xFF);
     }
 
+    /**
+     * 执行polyText16RoundTrips处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void polyText16RoundTrips() throws IOException {
         byte[] items = {2, 0, 'x', 0, 'y', 1, 0};
@@ -260,6 +337,11 @@ class VariableLengthDecodersTest {
         assertEquals(0, decoded.getItems()[items.length] & 0xFF);
     }
 
+    /**
+     * 放入图片RoundTrips
+     *
+     * @throws IOException 异常
+     */
     @Test
     void putImageRoundTrips() throws IOException {
         byte[] data = new byte[4 * 2 * 3];
@@ -390,6 +472,9 @@ class VariableLengthDecodersTest {
      * Encodes a request with the generated writer and decodes it with the server's decoder. The
      * decoder expects the input to start just after the opcode byte, which is how the request loop
      * hands it over.
+     *
+     * @param <T> 泛型类型
+     * @param request 请求
      */
     @SuppressWarnings("unchecked")
     private static <T extends XRequest> T roundTrip(T request) throws IOException {
@@ -408,6 +493,12 @@ class VariableLengthDecodersTest {
         return (T) decoded;
     }
 
+    /**
+     * 获取points
+     *
+     * @param coords 参数
+     * @return 结果集合
+     */
     private static List<Point> points(int... coords) {
         List<Point> points = new ArrayList<>();
         for (int i = 0; i < coords.length; i += 2) {
@@ -416,6 +507,11 @@ class VariableLengthDecodersTest {
         return List.copyOf(points);
     }
 
+    /**
+     * 获取arc
+     *
+     * @return 处理结果
+     */
     private static Arc arc() {
         return Arc.builder()
                 .x((short) 1)

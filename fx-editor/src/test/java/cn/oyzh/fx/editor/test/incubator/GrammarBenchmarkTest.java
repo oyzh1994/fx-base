@@ -250,6 +250,11 @@ public class GrammarBenchmarkTest {
      */
     private static final Set<EditorFormatType> NEW_FORMATS = new HashSet<>(SAMPLES.keySet());
 
+    /**
+     * 基准测试
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void benchmark() throws Exception {
         List<Result> results = new ArrayList<>();
@@ -279,6 +284,13 @@ public class GrammarBenchmarkTest {
         assertTrue("未收集到基准结果", !results.isEmpty());
     }
 
+    /**
+     * 基准测试
+     *
+     * @param type 类型
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Result benchmark(EditorFormatType type) throws Exception {
         String resource = "/tm4javafx/grammars/" + type.getFullSyntaxesName();
         long bytes = resourceBytes(resource);
@@ -312,6 +324,13 @@ public class GrammarBenchmarkTest {
         return new Result(type.name(), NEW_FORMATS.contains(type), bytes, loadMs, firstTokenizeMs, genericLps, sampleLps);
     }
 
+    /**
+     * 获取tokenizeOnce
+     *
+     * @param grammar 参数
+     * @param lines 参数
+     * @return 处理结果
+     */
     private static int tokenizeOnce(IGrammar grammar, List<String> lines) {
         int tokens = 0;
         IStateStack state = null;
@@ -323,6 +342,13 @@ public class GrammarBenchmarkTest {
         return tokens;
     }
 
+    /**
+     * 获取throughput
+     *
+     * @param grammar 参数
+     * @param lines 参数
+     * @return 处理结果
+     */
     private static double throughput(IGrammar grammar, List<String> lines) {
         int passes = 0;
         long count = 0;
@@ -341,22 +367,47 @@ public class GrammarBenchmarkTest {
         return (passes * (double) lines.size()) / seconds;
     }
 
+    /**
+     * 获取resource字节数组
+     *
+     * @param resource 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static long resourceBytes(String resource) throws Exception {
         try (var stream = EditorFormatType.class.getResourceAsStream(resource)) {
             return stream == null ? -1 : stream.readAllBytes().length;
         }
     }
 
+    /**
+     * 获取millis
+     *
+     * @param startNanos startNanos
+     * @return 处理结果
+     */
     private static double millis(long startNanos) {
         return (System.nanoTime() - startNanos) / 1_000_000.0;
     }
 
+    /**
+     * 获取median
+     *
+     * @param values 值列表
+     * @return 处理结果
+     */
     private static double median(double[] values) {
         double[] copy = values.clone();
         java.util.Arrays.sort(copy);
         return copy[copy.length / 2];
     }
 
+    /**
+     * 写入CSV
+     *
+     * @param results 参数
+     * @throws Exception 异常
+     */
     private static void writeCsv(List<Result> results) throws Exception {
         StringBuilder csv = new StringBuilder("format,new,bytes,load_ms,first_tokenize_ms,generic_lines_per_sec,sample_lines_per_sec\n");
         for (Result r : results) {
@@ -374,6 +425,13 @@ public class GrammarBenchmarkTest {
         System.out.println("BENCH_CSV\t" + out.toAbsolutePath());
     }
 
+    /**
+     * 打印Summary
+     *
+     * @param results 参数
+     * @param failures 参数
+     * @param elapsedMs elapsedMs
+     */
     private static void printSummary(List<Result> results, int failures, long elapsedMs) {
         System.out.println("BENCH_SUMMARY\tformats=" + results.size()
                 + "\tnew=" + results.stream().filter(Result::isNew).count()

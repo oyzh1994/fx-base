@@ -69,6 +69,7 @@ public final class WebSocketListener {
     private volatile int boundPort;
 
     /**
+     *
      * @param port         the port to listen on, or 0 for any free one
      * @param loopbackOnly true to bind loopback only
      * @param onConnection what to do with an upgraded connection; called on its own thread, and
@@ -81,7 +82,9 @@ public final class WebSocketListener {
         this.onConnection = onConnection;
     }
 
-    /** Binds the port and accepts connections in the background. */
+    /**
+     * Binds the port and accepts connections in the background.
+     */
     public void start() throws IOException {
         ServerSocket bound = new ServerSocket();
         bound.setReuseAddress(true);
@@ -94,10 +97,18 @@ public final class WebSocketListener {
         acceptThread.start();
     }
 
+    /**
+     * 获取bound端口
+     *
+     * @return 处理结果
+     */
     public int boundPort() {
         return boundPort;
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running.set(false);
         ServerSocket open = socket;
@@ -110,6 +121,9 @@ public final class WebSocketListener {
         }
     }
 
+    /**
+     * 接受
+     */
     private void accept() {
         while (running.get()) {
             try {
@@ -123,7 +137,11 @@ public final class WebSocketListener {
         }
     }
 
-    /** The upgrade, and then the caller's connection handler on this client's own thread. */
+    /**
+     * The upgrade, and then the caller's connection handler on this client's own thread.
+     *
+     * @param client 客户端
+     */
     private void upgrade(Socket client) {
         Connection connection = null;
         try {
@@ -155,6 +173,9 @@ public final class WebSocketListener {
      * The HTTP upgrade. Returns false when the request is not a WebSocket upgrade, in which case a
      * plain answer has already been sent - a browser that opens the port by hand gets a sentence
      * rather than a dropped connection.
+     *
+     * @param in 参数
+     * @param out 参数
      */
     private boolean handshake(InputStream in, OutputStream out) throws IOException {
         String request = readHeaderBlock(in);
@@ -190,6 +211,8 @@ public final class WebSocketListener {
      * <p>Public because a client that wants to verify a server - a test, or a tool - should not have
      * to reimplement it, and because getting it wrong is the one handshake failure a browser reports
      * as "the server does not speak WebSocket".
+     *
+     * @param key 键
      */
     public static String accept(String key) {
         try {
@@ -202,7 +225,11 @@ public final class WebSocketListener {
         }
     }
 
-    /** Reads up to the blank line that ends an HTTP header block, or null at end of stream. */
+    /**
+     * Reads up to the blank line that ends an HTTP header block, or null at end of stream.
+     *
+     * @param in 参数
+     */
     private static String readHeaderBlock(InputStream in) throws IOException {
         StringBuilder header = new StringBuilder();
         int matched = 0;
@@ -239,27 +266,47 @@ public final class WebSocketListener {
         private final OutputStream frames = new FrameOutputStream();
         private volatile boolean closed;
 
+        /**
+         * 构造Connection实例
+         *
+         * @param socket 参数
+         * @param in 参数
+         * @param out 参数
+         */
         Connection(Socket socket, InputStream in, OutputStream out) {
             this.socket = socket;
             this.in = in;
             this.out = out;
         }
 
+        /**
+         * 获取peer
+         *
+         * @return 结果字符串
+         */
         public String peer() {
             return String.valueOf(socket.getRemoteSocketAddress());
         }
 
-        /** The bytes the client sent, with the framing taken off. */
+        /**
+         * The bytes the client sent, with the framing taken off.
+         */
         public InputStream in() {
             return payloads;
         }
 
-        /** The bytes to send; a flush turns them into one binary frame. */
+        /**
+         * The bytes to send; a flush turns them into one binary frame.
+         */
         public OutputStream out() {
             return frames;
         }
 
-        /** A read timeout for the underlying socket, in milliseconds; 0 for none. */
+        /**
+         * A read timeout for the underlying socket, in milliseconds; 0 for none.
+         *
+         * @param millis 参数
+         */
         public void readTimeout(int millis) throws IOException {
             socket.setSoTimeout(millis);
         }
@@ -305,6 +352,12 @@ public final class WebSocketListener {
                 return count;
             }
 
+            /**
+             * 判断是否more
+             *
+             * @return 是否满足条件
+             * @throws IOException 异常
+             */
             private boolean more() throws IOException {
                 while (at >= payload.length) {
                     if (!nextFrame()) {
@@ -400,7 +453,9 @@ public final class WebSocketListener {
                 }
             }
 
-            /** The continuation frames that finish the message a first frame began. */
+            /**
+             * The continuation frames that finish the message a first frame began.
+             */
             private byte[] readRest() throws IOException {
                 java.io.ByteArrayOutputStream collected = new java.io.ByteArrayOutputStream();
                 while (true) {
@@ -439,6 +494,12 @@ public final class WebSocketListener {
                 }
             }
 
+            /**
+             * 读取Fully
+             *
+             * @param target 目标
+             * @throws IOException 异常
+             */
             private void readFully(byte[] target) throws IOException {
                 int read = 0;
                 while (read < target.length) {
@@ -455,7 +516,9 @@ public final class WebSocketListener {
                 }
             }
 
-            /** One byte of a frame that has already started: a timeout is not an error here. */
+            /**
+             * One byte of a frame that has already started: a timeout is not an error here.
+             */
             private int readInFrame() throws IOException {
                 while (true) {
                     try {
@@ -466,6 +529,12 @@ public final class WebSocketListener {
                 }
             }
 
+            /**
+             * 执行pong处理
+             *
+             * @param data 数据
+             * @throws IOException 异常
+             */
             private void pong(byte[] data) throws IOException {
                 send(OP_PONG, data);
             }
@@ -497,7 +566,12 @@ public final class WebSocketListener {
             }
         }
 
-        /** One frame, unmasked - a server must not mask - with the shortest length encoding. */
+        /**
+         * One frame, unmasked - a server must not mask - with the shortest length encoding.
+         *
+         * @param opcode 参数
+         * @param data 数据
+         */
         private void send(int opcode, byte[] data) throws IOException {
             synchronized (out) {
                 out.write(0x80 | opcode);

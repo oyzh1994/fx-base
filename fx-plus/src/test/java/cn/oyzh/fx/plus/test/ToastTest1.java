@@ -17,6 +17,11 @@ public class ToastTest1 extends Application {
         MessageBox.okToast("xx123456", primaryStage);
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -24,6 +29,11 @@ public class ToastTest1 extends Application {
 
 class ToastTest1Main {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         ToastTest1.main(args);
     }

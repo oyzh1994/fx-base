@@ -56,6 +56,12 @@ public final class PolyProbe {
     private static final int XLOGO_Y = 60;
     private static final int XLOGO_SIZE = 220;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: PolyProbe <host> <port> [xlogo]  (xlogo: its window, its border, its polygons)");
@@ -113,7 +119,16 @@ public final class PolyProbe {
         }
     }
 
-    /** Prints a rectangle of the read-back image: '#' where the fill landed, '.' where it did not. */
+    /**
+     * Prints a rectangle of the read-back image: '#' where the fill landed, '.' where it did not.
+     *
+     * @param reply 参数
+     * @param width 宽度
+     * @param x0 参数
+     * @param w 参数
+     * @param y0 参数
+     * @param h 参数
+     */
     private static void printRows(byte[] reply, int width, int x0, int w, int y0, int h) {
         for (int y = y0; y < y0 + h; y++) {
             StringBuilder line = new StringBuilder();
@@ -131,6 +146,10 @@ public final class PolyProbe {
      *
      * <p>Every one of them starts two pixels in and stops two pixels short of the cell's edge, so no
      * shape touches its neighbour and the clipping is never what a difference is about.
+     *
+     * @param cell 单元格
+     * @param ox 参数
+     * @param oy 参数
      */
     private static int[] polygon(int cell, int ox, int oy) {
         return switch (cell) {
@@ -159,6 +178,14 @@ public final class PolyProbe {
         };
     }
 
+    /**
+     * 获取points
+     *
+     * @param ox 参数
+     * @param oy 参数
+     * @param coordinates 参数
+     * @return 结果集合
+     */
     private static int[] points(int ox, int oy, int... coordinates) {
         int[] shape = coordinates.clone();
         for (int i = 0; i < shape.length; i += 2) {
@@ -168,7 +195,14 @@ public final class PolyProbe {
         return shape;
     }
 
-    /** A regular polygon of {@code sides} sides, which is how a filled circle is drawn. */
+    /**
+     * A regular polygon of {@code sides} sides, which is how a filled circle is drawn.
+     *
+     * @param cx 参数
+     * @param cy 参数
+     * @param radius 参数
+     * @param sides 参数
+     */
     private static int[] circle(int cx, int cy, int radius, int sides) {
         int[] shape = new int[sides * 2];
         for (int i = 0; i < sides; i++) {

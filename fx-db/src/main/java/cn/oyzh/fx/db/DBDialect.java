@@ -97,6 +97,15 @@ public enum DBDialect {
      */
     private final boolean indexDropOnTable;
 
+    /**
+     * 构造DBDialect实例
+     *
+     * @param database 数据库
+     * @param schema 参数
+     * @param connectionScope 连接作用域
+     * @param scopeLevel 作用域级别
+     * @param indexDropOnTable 索引DropOn表
+     */
     DBDialect(boolean database, boolean schema,
               DBConnectionScope connectionScope, DBScopeLevel scopeLevel,
               boolean indexDropOnTable) {

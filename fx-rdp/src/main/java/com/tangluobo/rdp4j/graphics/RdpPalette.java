@@ -82,7 +82,11 @@ public final class RdpPalette {
         }
     }
 
-    /** Mixes the key so that low RGB bits do not collide in the low address bits. */
+    /**
+     * Mixes the key so that low RGB bits do not collide in the low address bits.
+     *
+     * @param key 键
+     */
     private static int spread(int key) {
         int h = key * 0x9E3779B1;
         return h ^ (h >>> 15);
@@ -136,6 +140,8 @@ public final class RdpPalette {
     /**
      * Fallback for values that are not in the palette: smallest squared RGB
      * distance, lowest index winning ties.
+     *
+     * @param key 键
      */
     private int nearestIndex(int key) {
         int red = (key >>> 16) & 0xff;
@@ -157,7 +163,9 @@ public final class RdpPalette {
         return best;
     }
 
-    /** Number of valid entries. */
+    /**
+     * Number of valid entries.
+     */
     public int size() {
         return rgb.length;
     }

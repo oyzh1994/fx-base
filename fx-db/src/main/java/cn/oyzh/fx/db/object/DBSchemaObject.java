@@ -9,7 +9,7 @@ import cn.oyzh.common.util.StringUtil;
  * 未使用的键保持 {@code null}，不影响变更判断。</p>
  *
  * @author oyzh
- * @since 2026-12-01
+ * @since 2026-12-02
  */
 public interface DBSchemaObject extends DBBaseObject {
 

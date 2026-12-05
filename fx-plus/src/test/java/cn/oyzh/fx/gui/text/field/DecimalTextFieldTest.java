@@ -18,6 +18,11 @@ import static org.junit.Assert.assertTrue;
 
 public class DecimalTextFieldTest {
 
+    /**
+     * 启动JavaFx
+     *
+     * @throws Exception 异常
+     */
     @BeforeClass
     public static void startJavaFx() throws Exception {
         CountDownLatch startup = new CountDownLatch(1);
@@ -30,6 +35,11 @@ public class DecimalTextFieldTest {
                 startup.await(20, TimeUnit.SECONDS));
     }
 
+    /**
+     * 执行acceptsDecimal点DuringEditing处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void acceptsDecimalPointDuringEditing() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -54,6 +64,11 @@ public class DecimalTextFieldTest {
         }
     }
 
+    /**
+     * 执行acceptsDecimal点FromKeyboard事件处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void acceptsDecimalPointFromKeyboardEvent() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();
@@ -86,6 +101,11 @@ public class DecimalTextFieldTest {
         }
     }
 
+    /**
+     * 执行countsPrecisionWithoutSignDecimal点处理
+     *
+     * @throws Throwable 异常
+     */
     @Test
     public void countsPrecisionWithoutSignAndDecimalPoint() throws Throwable {
         AtomicReference<Throwable> error = new AtomicReference<>();

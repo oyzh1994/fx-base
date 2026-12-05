@@ -33,7 +33,11 @@ class WebSocketTest {
     private static WebSocketListener listener;
     private static final BlockingQueue<String> received = new LinkedBlockingQueue<>();
 
-    /** Everything the server has read so far, once at least {@code size} bytes of it have arrived. */
+    /**
+     * Everything the server has read so far, once at least {@code size} bytes of it have arrived.
+     *
+     * @param size 大小
+     */
     private static String awaitText(int size) throws InterruptedException {
         StringBuilder text = new StringBuilder();
         long deadline = System.currentTimeMillis() + 5000;
@@ -46,11 +50,20 @@ class WebSocketTest {
         return text.toString();
     }
 
-    /** Just the byte count, for the sizes whose text is not worth comparing twice. */
+    /**
+     * Just the byte count, for the sizes whose text is not worth comparing twice.
+     *
+     * @param size 大小
+     */
     private static int awaitBytes(int size) throws InterruptedException {
         return awaitText(size).length();
     }
 
+    /**
+     * 启动监听器
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startListener() throws IOException {
         // Echo, plus a line in a queue per message: the test asserts on what the server *read*, which
@@ -73,6 +86,9 @@ class WebSocketTest {
         listener.start();
     }
 
+    /**
+     * 停止监听器
+     */
     @AfterAll
     static void stopListener() {
         if (listener != null) {
@@ -80,6 +96,11 @@ class WebSocketTest {
         }
     }
 
+    /**
+     * 执行HandshakeAnswers键BrowserSent处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theHandshakeAnswersTheKeyTheBrowserSent() throws Exception {
         // The accept value is checked inside TinyWebSocket.connect, against this server's own
@@ -93,6 +114,11 @@ class WebSocketTest {
         }
     }
 
+    /**
+     * 执行消息Any长度ArrivesEchoesBack处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aMessageOfAnyLengthArrivesAndEchoesBack() throws Exception {
         try (TinyWebSocket client = TinyWebSocket.connect("127.0.0.1", listener.boundPort())) {
@@ -135,6 +161,11 @@ class WebSocketTest {
         }
     }
 
+    /**
+     * 执行PingIsAnsweredPong处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aPingIsAnsweredWithAPong() throws Exception {
         try (TinyWebSocket client = TinyWebSocket.connect("127.0.0.1", listener.boundPort())) {
@@ -145,6 +176,11 @@ class WebSocketTest {
         }
     }
 
+    /**
+     * 将帧客户端Forgot转换为MaskIsRefused
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aFrameTheClientForgotToMaskIsRefused() throws Exception {
         try (TinyWebSocket client = TinyWebSocket.connect("127.0.0.1", listener.boundPort())) {

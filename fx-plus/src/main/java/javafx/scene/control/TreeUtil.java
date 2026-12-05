@@ -36,7 +36,20 @@ import java.util.NoSuchElementException;
  * the level of code duplication.
  */
 class TreeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TreeUtil() {
+    }
 
+    /**
+     * 获取ExpandedDescendant数量
+     *
+     * @param <T> 泛型类型
+     * @param node 节点
+     * @param treeItemCountDirty 树Item数量Dirty
+     * @return 获取到的ExpandedDescendant数量
+     */
     static <T> int getExpandedDescendantCount(TreeItem<T> node, boolean treeItemCountDirty) {
         if (node == null) return 0;
         if (node.isLeaf()) return 1;
@@ -44,6 +57,14 @@ class TreeUtil {
         return node.getExpandedDescendentCount(treeItemCountDirty);
     }
 
+    /**
+     * 更新ExpandedItem数量
+     *
+     * @param treeItem 树Item
+     * @param treeItemCountDirty 树Item数量Dirty
+     * @param isShowRoot isShow根
+     * @return 处理结果
+     */
     static int updateExpandedItemCount(TreeItem treeItem, boolean treeItemCountDirty, boolean isShowRoot) {
         if (treeItem == null) {
             return 0;
@@ -57,6 +78,16 @@ class TreeUtil {
         }
     }
 
+    /**
+     * 获取行
+     *
+     * @param <T> 泛型类型
+     * @param item 参数
+     * @param root 根
+     * @param treeItemCountDirty 树Item数量Dirty
+     * @param isShowRoot isShow根
+     * @return 获取到的行
+     */
     static <T> int getRow(TreeItem<T> item, TreeItem<T> root, boolean treeItemCountDirty, boolean isShowRoot) {
         if (item == null) {
             return -1;
@@ -117,6 +148,9 @@ class TreeUtil {
      /**
      * Returns an Iterable that traverses all expanded TreeItems in
      * pre-order depth-first order, starting from root.
+     *
+     * @param <T> 泛型类型
+     * @param root 根
      */
     static <T> Iterable<TreeItem<T>> getItems(TreeItem<T> root) {
         return () -> new Iterator<>() {

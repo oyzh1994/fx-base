@@ -4,9 +4,14 @@ package cn.oyzh.fx.db.util;
  * 终端工具类
  *
  * @author oyzh
- * @since 2024-12-30
+ * @since 2026-10-19
  */
 public class DBTerminalUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DBTerminalUtil() {
+    }
 
     /**
      * 修正参数

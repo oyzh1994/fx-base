@@ -45,6 +45,13 @@ public final class XFont extends XResource {
     private int maxWidth;
     private boolean fixedPitch;
 
+    /**
+     * 构造XFont实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param name 名称
+     */
     public XFont(int id, ClientConnection owner, String name) {
         this(id, owner, name, null);
     }
@@ -53,6 +60,11 @@ public final class XFont extends XResource {
      * The same, with a font already read from somewhere else - a file on the font path, which is what
      * the built-in tables cannot answer (D3). Null means "look the name up in the tables", which is
      * what the one argument form above does.
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param name 名称
+     * @param font 字体
      */
     public XFont(int id, ClientConnection owner, String name, BitmapFont.Font font) {
         super(id, CLASS_FONT, owner);
@@ -85,12 +97,16 @@ public final class XFont extends XResource {
         computeMetrics();
     }
 
-    /** The character a code the font does not have draws as - {@code QueryFont}'s default-char. */
+    /**
+     * The character a code the font does not have draws as - {@code QueryFont}'s default-char.
+     */
     public int defaultChar() {
         return bitmap != null ? bitmap.defaultChar() : '?';
     }
 
-    /** The real font behind this name, or null when only the Java approximation has it. */
+    /**
+     * The real font behind this name, or null when only the Java approximation has it.
+     */
     public BitmapFont.Font bitmap() {
         return bitmap;
     }
@@ -118,12 +134,18 @@ public final class XFont extends XResource {
     /**
      * The glyph the font itself has for a character, or null when it has none - a space, a control
      * code, or a name that fell back to the Java approximation.
+     *
+     * @param ch 参数
      */
     public BitmapFont.Glyph bitmapGlyph(int ch) {
         return bitmap == null ? null : bitmap.glyph(ch);
     }
 
-    /** The font's own bounds, which {@code QueryFont} reports as min-bounds and max-bounds. */
+    /**
+     * The font's own bounds, which {@code QueryFont} reports as min-bounds and max-bounds.
+     *
+     * @param minBounds 最小值Bounds
+     */
     public BitmapFont.Metric bitmapBounds(boolean minBounds) {
         if (bitmap == null) {
             return null;
@@ -131,16 +153,27 @@ public final class XFont extends XResource {
         return minBounds ? bitmap.minBounds() : bitmap.maxBounds();
     }
 
-    /** The character's own metrics, as {@code QueryFont} reports them, or null for no table. */
+    /**
+     * The character's own metrics, as {@code QueryFont} reports them, or null for no table.
+     *
+     * @param ch 参数
+     */
     public BitmapFont.Metric charMetric(int ch) {
         return bitmap == null ? null : bitmap.metric(ch);
     }
 
-    /** The font's own first and last character codes, which {@code QueryFont} reports. */
+    /**
+     * The font's own first and last character codes, which {@code QueryFont} reports.
+     */
     public int minChar() {
         return bitmap == null ? MIN_CHAR : bitmap.minChar();
     }
 
+    /**
+     * 获取最大值字符
+     *
+     * @return 处理结果
+     */
     public int maxChar() {
         return bitmap == null ? MAX_CHAR : bitmap.maxChar();
     }
@@ -148,6 +181,8 @@ public final class XFont extends XResource {
     /**
      * Maps an X font name onto a Java font. Both short aliases ("fixed", "9x15") and long XLFD
      * names ("-misc-fixed-medium-r-normal--13-120-75-75-c-70-iso10646-1") are understood.
+     *
+     * @param name 名称
      */
     public static Font resolveFont(String name) {
         String lower = name == null ? "" : name.toLowerCase(Locale.ROOT);
@@ -176,6 +211,12 @@ public final class XFont extends XResource {
         return new Font(family, style, size);
     }
 
+    /**
+     * 解析Pixel大小
+     *
+     * @param lower 参数
+     * @return 处理结果
+     */
     private static int parsePixelSize(String lower) {
         if (!lower.startsWith("-")) {
             return -1;
@@ -195,6 +236,9 @@ public final class XFont extends XResource {
         return -1;
     }
 
+    /**
+     * 计算指标
+     */
     private void computeMetrics() {
         fontAscent = metrics.getAscent();
         fontDescent = metrics.getDescent();
@@ -220,18 +264,39 @@ public final class XFont extends XResource {
         maxRightBearing = maxW;
     }
 
+    /**
+     * 获取字体名称
+     *
+     * @return 结果字符串
+     */
     public String fontName() {
         return name;
     }
 
+    /**
+     * 获取awt字体
+     *
+     * @return 处理结果
+     */
     public Font awtFont() {
         return awtFont;
     }
 
+    /**
+     * 获取字体指标
+     *
+     * @return 处理结果
+     */
     public FontMetrics fontMetrics() {
         return metrics;
     }
 
+    /**
+     * 获取字符宽度
+     *
+     * @param ch 参数
+     * @return 处理结果
+     */
     public int charWidth(int ch) {
         if (ch < MIN_CHAR || ch > MAX_CHAR) {
             return metrics.charWidth((char) ch);
@@ -239,7 +304,13 @@ public final class XFont extends XResource {
         return charWidths[ch];
     }
 
-    /** Width of a Latin-1 byte string, which is what {@code PolyText8} measures. */
+    /**
+     * Width of a Latin-1 byte string, which is what {@code PolyText8} measures.
+     *
+     * @param chars 参数
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public int stringWidth8(byte[] chars, int offset, int length) {
         int total = 0;
         for (int i = 0; i < length; i++) {
@@ -248,7 +319,13 @@ public final class XFont extends XResource {
         return total;
     }
 
-    /** Width of a 16-bit character string, which is what {@code PolyText16} measures. */
+    /**
+     * Width of a 16-bit character string, which is what {@code PolyText16} measures.
+     *
+     * @param chars 参数
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public int stringWidth16(char[] chars, int offset, int length) {
         int total = 0;
         for (int i = 0; i < length; i++) {
@@ -257,30 +334,65 @@ public final class XFont extends XResource {
         return total;
     }
 
+    /**
+     * 获取ascent
+     *
+     * @return 处理结果
+     */
     public int ascent() {
         return fontAscent;
     }
 
+    /**
+     * 获取descent
+     *
+     * @return 处理结果
+     */
     public int descent() {
         return fontDescent;
     }
 
+    /**
+     * 获取最小值宽度
+     *
+     * @return 处理结果
+     */
     public int minWidth() {
         return minWidth;
     }
 
+    /**
+     * 获取最大值宽度
+     *
+     * @return 处理结果
+     */
     public int maxWidth() {
         return maxWidth;
     }
 
+    /**
+     * 获取最小值LeftBearing
+     *
+     * @return 处理结果
+     */
     public int minLeftBearing() {
         return minLeftBearing;
     }
 
+    /**
+     * 获取最大值RightBearing
+     *
+     * @return 处理结果
+     */
     public int maxRightBearing() {
         return maxRightBearing;
     }
 
+    /**
+     * 判断是否为FixedPitch
+     *
+     * @return 是否满足条件
+     */
     public boolean isFixedPitch() {
         return fixedPitch;
     }
@@ -312,7 +424,9 @@ public final class XFont extends XResource {
         return properties;
     }
 
-    /** Properties whose value is a string; the caller interns each one as an atom. */
+    /**
+     * Properties whose value is a string; the caller interns each one as an atom.
+     */
     public List<TextProperty> textProperties() {
         List<TextProperty> properties = new ArrayList<>();
         if (bitmap != null) {
@@ -328,6 +442,11 @@ public final class XFont extends XResource {
         return properties;
     }
 
+    /**
+     * 获取family名称
+     *
+     * @return 结果字符串
+     */
     private String familyName() {
         String family = awtFont.getFamily();
         // X family names are lower case.

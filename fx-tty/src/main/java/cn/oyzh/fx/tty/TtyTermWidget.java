@@ -356,6 +356,11 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         this.applyGhosttyFontSize(this.ghosttyBaseFontSize);
     }
 
+    /**
+     * 应用Ghostty字体大小
+     *
+     * @param size 大小
+     */
     private void applyGhosttyFontSize(float size) {
         var view = this.ghosttyView;
         if (view == null) {
@@ -373,6 +378,8 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
 
     /**
      * 安装 Ghostty 快捷键，使用 easyshell 的快捷键配置，与 JediTerm 保持一致。
+     *
+     * @param view 视图
      */
     private void installGhosttyShortcuts(TerminalView view) {
         var provider = this.getSettingsProvider();
@@ -404,6 +411,15 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         }
     }
 
+    /**
+     * 添加GhosttyShortcuts
+     *
+     * @param shortcuts 参数
+     * @param index 索引
+     * @param presentation 参数
+     * @param action 参数
+     * @return 处理结果
+     */
     private int addGhosttyShortcuts(java.util.List<TerminalShortcut> shortcuts, int index,
                                     TerminalActionPresentation presentation, BooleanSupplier action) {
         if (presentation instanceof FXTerminalActionPresentation fxPresentation) {
@@ -416,6 +432,8 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
 
     /**
      * 安装 Ghostty 右键菜单，动作与 JediTerm 的终端右键菜单一致。
+     *
+     * @param view 视图
      */
     private void installGhosttyContextMenu(TerminalView view) {
         var menu = ContextMenuManager.createNewContextMenu(java.util.List.<javafx.scene.control.MenuItem>of());
@@ -465,6 +483,13 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         });
     }
 
+    /**
+     * 执行showGhostty上下文Menu处理
+     *
+     * @param view 视图
+     * @param screenX screenX
+     * @param screenY screenY
+     */
     private void showGhosttyContextMenu(TerminalView view, double screenX, double screenY) {
         var menu = this.ghosttyContextMenu;
         if (menu != null && !menu.isShowing()) {
@@ -473,10 +498,20 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         }
     }
 
+    /**
+     * 获取Ghostty上下文Menu
+     *
+     * @return 获取到的Ghostty上下文Menu
+     */
     ContextMenu getGhosttyContextMenu() {
         return this.ghosttyContextMenu;
     }
 
+    /**
+     * 执行populateGhostty上下文Menu处理
+     *
+     * @param menu 参数
+     */
     void populateGhosttyContextMenu(ContextMenu menu) {
         var view = this.ghosttyView;
         if (view == null) {
@@ -537,6 +572,16 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         });
     }
 
+    /**
+     * 添加GhosttyAction
+     *
+     * @param actions 参数
+     * @param presentation 参数
+     * @param action 参数
+     * @param enabled 参数
+     * @param separatorBefore 分隔符Before
+     * @param mnemonicKey mnemonic键
+     */
     private static void addGhosttyAction(List<TerminalAction> actions, TerminalActionPresentation presentation,
                                          BooleanSupplier action, BooleanSupplier enabled,
                                          boolean separatorBefore, KeyCode mnemonicKey) {

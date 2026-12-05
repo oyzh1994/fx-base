@@ -20,6 +20,9 @@ public final class DBDb2Pagination {
 
     private static final Pattern VERSION = Pattern.compile("(\\d+)\\.(\\d+)");
 
+    /**
+     * 构造DBDb2Pagination实例
+     */
     private DBDb2Pagination() {
     }
 

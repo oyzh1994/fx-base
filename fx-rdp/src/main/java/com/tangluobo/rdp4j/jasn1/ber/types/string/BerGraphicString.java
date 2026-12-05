@@ -16,9 +16,17 @@ public class BerGraphicString extends BerOctetString {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.GRAPHIC_STRING_TAG);
 
+    /**
+     * 构造BerGraphicString实例
+     */
     public BerGraphicString() {
     }
 
+    /**
+     * 构造BerGraphicString实例
+     *
+     * @param value 值
+     */
     public BerGraphicString(byte[] value) {
         this.value = value;
     }

@@ -40,6 +40,11 @@ class BitmapFontTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -47,6 +52,9 @@ class BitmapFontTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -77,7 +85,9 @@ class BitmapFontTest {
         }
     }
 
-    /** {@code QueryFont} of a font with a table: the reference's bounds, ascent and metrics. */
+    /**
+     * {@code QueryFont} of a font with a table: the reference's bounds, ascent and metrics.
+     */
     @Test
     void aFontWithATableAnswersWithTheReferencesMetrics() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -107,7 +117,9 @@ class BitmapFontTest {
         }
     }
 
-    /** {@code QueryTextExtents}: the string's own ascent and descent, and its edges. */
+    /**
+     * {@code QueryTextExtents}: the string's own ascent and descent, and its edges.
+     */
     @Test
     void aStringIsMeasuredTheWayTheReferenceMeasuresIt() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -138,7 +150,9 @@ class BitmapFontTest {
         }
     }
 
-    /** The drawn glyphs are the reference's shapes, not a Java font's. */
+    /**
+     * The drawn glyphs are the reference's shapes, not a Java font's.
+     */
     @Test
     void theGlyphsDrawnAreTheFontsOwn() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -260,6 +274,13 @@ class BitmapFontTest {
         }
     }
 
+    /**
+     * 获取指标
+     *
+     * @param reply 参数
+     * @param at 位置
+     * @return 结果字符串
+     */
     private static String metric(byte[] reply, int at) {
         return String.format("lb=%d rb=%d width=%d asc=%d desc=%d",
                 (short) RawXClient.readShort(reply, at), (short) RawXClient.readShort(reply, at + 2),
@@ -268,7 +289,15 @@ class BitmapFontTest {
                 (short) RawXClient.readShort(reply, at + 8));
     }
 
-    /** A rectangle of the image as text: {@code #} where the glyph drew, {@code .} where it did not. */
+    /**
+     * A rectangle of the image as text: {@code #} where the glyph drew, {@code .} where it did not.
+     *
+     * @param image 图片
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     */
     private static String glyph(byte[] image, int x, int y, int width, int height) {
         int stride = WINDOW * 4;
         StringBuilder out = new StringBuilder();

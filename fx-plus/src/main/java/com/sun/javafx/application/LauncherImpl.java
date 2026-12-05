@@ -493,10 +493,24 @@ public class LauncherImpl {
         launchApplication(appClass, preClass, args);
     }
 
+    /**
+     * 将文件转换为URL
+     *
+     * @param file 文件
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static URL fileToURL(File file) throws IOException {
         return file.getCanonicalFile().toURI().toURL();
     }
 
+    /**
+     * 初始化JavaFX类Loader
+     *
+     * @param appJar appJar
+     * @param fxClassPath fx类路径
+     * @return 处理结果
+     */
     private static ClassLoader setupJavaFXClassLoader(File appJar, String fxClassPath) {
         try {
             File baseDir = appJar.getParentFile();
@@ -580,10 +594,22 @@ public class LauncherImpl {
         return null;
     }
 
+    /**
+     * 解码Base64
+     *
+     * @param inp 参数
+     * @return 结果字符串
+     */
     private static String decodeBase64(String inp) {
         return new String(Base64.getDecoder().decode(inp));
     }
 
+    /**
+     * 获取AppArguments
+     *
+     * @param attrs 参数
+     * @return 获取到的AppArguments
+     */
     private static String[] getAppArguments(Attributes attrs) {
         List args = new LinkedList();
 
@@ -627,6 +653,12 @@ public class LauncherImpl {
         System.exit(1);
     }
 
+    /**
+     * 获取Jar属性
+     *
+     * @param jarPath jar路径
+     * @return 获取到的Jar属性
+     */
     private static Attributes getJarAttributes(String jarPath) {
         JarFile jarFile = null;
         try {
@@ -646,6 +678,11 @@ public class LauncherImpl {
         return null;
     }
 
+    /**
+     * 启动Toolkit
+     *
+     * @throws InterruptedException 异常
+     */
     private static void startToolkit() throws InterruptedException {
         if (toolkitStarted.getAndSet(true)) {
             return;
@@ -670,6 +707,14 @@ public class LauncherImpl {
     private static volatile Throwable startError = null;
     private static volatile Throwable stopError = null;
 
+    /**
+     * 执行launchApplication1处理
+     *
+     * @param appClass app类
+     * @param preloaderClass preloader类
+     * @param args 参数
+     * @throws Exception 异常
+     */
     private static void launchApplication1(final Class<? extends Application> appClass,
             final Class<? extends Preloader> preloaderClass,
             final String[] args) throws Exception {
@@ -912,6 +957,13 @@ public class LauncherImpl {
         }
     }
 
+    /**
+     * 通知状态Change
+     *
+     * @param preloader 参数
+     * @param type 类型
+     * @param app 参数
+     */
     private static void notifyStateChange(final Preloader preloader,
             final StateChangeNotification.Type type,
             final Application app) {
@@ -920,11 +972,24 @@ public class LauncherImpl {
             new StateChangeNotification(type, app)));
     }
 
+    /**
+     * 通知Progress
+     *
+     * @param preloader 参数
+     * @param d 参数
+     */
     private static void notifyProgress(final Preloader preloader, final double d) {
         PlatformImpl.runAndWait(() -> preloader.handleProgressNotification(
                 new Preloader.ProgressNotification(d)));
     }
 
+    /**
+     * 通知错误
+     *
+     * @param msg 消息
+     * @param constructorError 异常
+     * @return 是否满足条件
+     */
     private static boolean notifyError(final String msg, final Throwable constructorError) {
         final AtomicBoolean result = new AtomicBoolean(false);
         PlatformImpl.runAndWait(() -> {
@@ -942,6 +1007,11 @@ public class LauncherImpl {
         return result.get();
     }
 
+    /**
+     * 通知当前Preloader
+     *
+     * @param pe 参数
+     */
     private static void notifyCurrentPreloader(final PreloaderNotification pe) {
         PlatformImpl.runAndWait(() -> {
             if (currentPreloader != null) {
@@ -950,6 +1020,12 @@ public class LauncherImpl {
         });
     }
 
+    /**
+     * 通知Preloader
+     *
+     * @param app 参数
+     * @param info 信息
+     */
     public static void notifyPreloader(Application app, final PreloaderNotification info) {
         if (launchCalled.get()) {
             // Standalone launcher mode

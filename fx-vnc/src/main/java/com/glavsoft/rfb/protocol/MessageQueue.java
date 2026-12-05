@@ -36,10 +36,18 @@ import java.util.concurrent.TimeUnit;
 public class MessageQueue {
 	private final BlockingQueue<ClientToServerMessage> queue;
 
+	/**
+	 * 构造MessageQueue实例
+	 */
 	public MessageQueue() {
 		queue = new LinkedBlockingQueue<ClientToServerMessage>();
 	}
 
+	/**
+	 * 放入
+	 *
+	 * @param message 消息
+	 */
 	public void put(ClientToServerMessage message) {
 		if ( ! queue.offer(message)) {
             JulLog.error("Cannot put message into message queue. Skip: " + message);
@@ -50,6 +58,7 @@ public class MessageQueue {
      * Retrieves and removes the head of this queue, waiting if necessary until an element becomes available.
      * Retrieves and removes the head of this queue, waiting up to the certain wait time if necessary for
      * an element to become available.
+     *
      * @return the head of this queue, or null if the specified waiting time elapses before an element is available
      * @throws InterruptedException - if interrupted while waiting
      */

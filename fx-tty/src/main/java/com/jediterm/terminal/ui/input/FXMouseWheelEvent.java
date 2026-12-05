@@ -10,6 +10,11 @@ import org.jetbrains.annotations.NotNull;
 public final class FXMouseWheelEvent extends MouseWheelEvent {
     private final ScrollEvent myFxMouseWheelEvent;
 
+    /**
+     * 构造FXMouseWheelEvent实例
+     *
+     * @param e 参数
+     */
     public FXMouseWheelEvent(@NotNull ScrollEvent e) {
         super(createButtonCode(e), getModifierKeys(e), (int) FXTerminalPanel.getUnitsToScroll(e));
         myFxMouseWheelEvent = e;
@@ -20,6 +25,12 @@ public final class FXMouseWheelEvent extends MouseWheelEvent {
         return myFxMouseWheelEvent.toString();
     }
 
+    /**
+     * 创建Button代码
+     *
+     * @param fxMouseEvent fx鼠标事件
+     * @return 处理结果
+     */
     private static int createButtonCode(@NotNull ScrollEvent fxMouseEvent) {
         // if (fxMouseEvent.getDeltaY() > 0) {
         //     return MouseButtonCodes.SCROLLUP;
@@ -35,6 +46,12 @@ public final class FXMouseWheelEvent extends MouseWheelEvent {
         }
     }
 
+    /**
+     * 获取ModifierKeys
+     *
+     * @param fxMouseEvent fx鼠标事件
+     * @return 获取到的ModifierKeys
+     */
     private static int getModifierKeys(@NotNull ScrollEvent fxMouseEvent) {
         int modifier = 0;
         if (fxMouseEvent.isControlDown()) {

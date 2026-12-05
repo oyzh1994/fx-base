@@ -32,6 +32,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyKittyGraphicsPlacementRenderInfo {
 
+    /**
+     * 构造GhosttyKittyGraphicsPlacementRenderInfo实例
+     */
     GhosttyKittyGraphicsPlacementRenderInfo() {
         // Should not be called directly
     }
@@ -89,6 +92,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -99,6 +104,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * size_t size
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -133,6 +141,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t pixel_width
      * }
+     *
+     * @param struct 参数
      */
     public static int pixel_width(MemorySegment struct) {
         return struct.get(pixel_width$LAYOUT, pixel_width$OFFSET);
@@ -143,6 +153,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t pixel_width
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void pixel_width(MemorySegment struct, int fieldValue) {
         struct.set(pixel_width$LAYOUT, pixel_width$OFFSET, fieldValue);
@@ -177,6 +190,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t pixel_height
      * }
+     *
+     * @param struct 参数
      */
     public static int pixel_height(MemorySegment struct) {
         return struct.get(pixel_height$LAYOUT, pixel_height$OFFSET);
@@ -187,6 +202,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t pixel_height
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void pixel_height(MemorySegment struct, int fieldValue) {
         struct.set(pixel_height$LAYOUT, pixel_height$OFFSET, fieldValue);
@@ -221,6 +239,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t grid_cols
      * }
+     *
+     * @param struct 参数
      */
     public static int grid_cols(MemorySegment struct) {
         return struct.get(grid_cols$LAYOUT, grid_cols$OFFSET);
@@ -231,6 +251,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t grid_cols
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void grid_cols(MemorySegment struct, int fieldValue) {
         struct.set(grid_cols$LAYOUT, grid_cols$OFFSET, fieldValue);
@@ -265,6 +288,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t grid_rows
      * }
+     *
+     * @param struct 参数
      */
     public static int grid_rows(MemorySegment struct) {
         return struct.get(grid_rows$LAYOUT, grid_rows$OFFSET);
@@ -275,6 +300,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t grid_rows
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void grid_rows(MemorySegment struct, int fieldValue) {
         struct.set(grid_rows$LAYOUT, grid_rows$OFFSET, fieldValue);
@@ -309,6 +337,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * int32_t viewport_col
      * }
+     *
+     * @param struct 参数
      */
     public static int viewport_col(MemorySegment struct) {
         return struct.get(viewport_col$LAYOUT, viewport_col$OFFSET);
@@ -319,6 +349,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * int32_t viewport_col
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_col(MemorySegment struct, int fieldValue) {
         struct.set(viewport_col$LAYOUT, viewport_col$OFFSET, fieldValue);
@@ -353,6 +386,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * int32_t viewport_row
      * }
+     *
+     * @param struct 参数
      */
     public static int viewport_row(MemorySegment struct) {
         return struct.get(viewport_row$LAYOUT, viewport_row$OFFSET);
@@ -363,6 +398,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * int32_t viewport_row
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_row(MemorySegment struct, int fieldValue) {
         struct.set(viewport_row$LAYOUT, viewport_row$OFFSET, fieldValue);
@@ -397,6 +435,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * _Bool viewport_visible
      * }
+     *
+     * @param struct 参数
      */
     public static boolean viewport_visible(MemorySegment struct) {
         return struct.get(viewport_visible$LAYOUT, viewport_visible$OFFSET);
@@ -407,6 +447,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * _Bool viewport_visible
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void viewport_visible(MemorySegment struct, boolean fieldValue) {
         struct.set(viewport_visible$LAYOUT, viewport_visible$OFFSET, fieldValue);
@@ -441,6 +484,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_x
      * }
+     *
+     * @param struct 参数
      */
     public static int source_x(MemorySegment struct) {
         return struct.get(source_x$LAYOUT, source_x$OFFSET);
@@ -451,6 +496,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_x
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void source_x(MemorySegment struct, int fieldValue) {
         struct.set(source_x$LAYOUT, source_x$OFFSET, fieldValue);
@@ -485,6 +533,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_y
      * }
+     *
+     * @param struct 参数
      */
     public static int source_y(MemorySegment struct) {
         return struct.get(source_y$LAYOUT, source_y$OFFSET);
@@ -495,6 +545,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_y
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void source_y(MemorySegment struct, int fieldValue) {
         struct.set(source_y$LAYOUT, source_y$OFFSET, fieldValue);
@@ -529,6 +582,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_width
      * }
+     *
+     * @param struct 参数
      */
     public static int source_width(MemorySegment struct) {
         return struct.get(source_width$LAYOUT, source_width$OFFSET);
@@ -539,6 +594,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_width
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void source_width(MemorySegment struct, int fieldValue) {
         struct.set(source_width$LAYOUT, source_width$OFFSET, fieldValue);
@@ -573,6 +631,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_height
      * }
+     *
+     * @param struct 参数
      */
     public static int source_height(MemorySegment struct) {
         return struct.get(source_height$LAYOUT, source_height$OFFSET);
@@ -583,6 +643,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
      * {@snippet lang=c :
      * uint32_t source_height
      * }
+     *
+     * @param struct 参数
+     * @param fieldValue 字段值
      */
     public static void source_height(MemorySegment struct, int fieldValue) {
         struct.set(source_height$LAYOUT, source_height$OFFSET, fieldValue);
@@ -591,6 +654,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
+     *
+     * @param array 数组
+     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -603,6 +669,8 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
+     *
+     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -611,6 +679,9 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
+     *
+     * @param elementCount 元素数量
+     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -619,6 +690,10 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -627,6 +702,11 @@ public class GhosttyKittyGraphicsPlacementRenderInfo {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
+     *
+     * @param addr 参数
+     * @param elementCount 元素数量
+     * @param arena 参数
+     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

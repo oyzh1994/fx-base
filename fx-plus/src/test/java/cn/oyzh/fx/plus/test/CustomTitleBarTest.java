@@ -20,6 +20,11 @@ import javafx.stage.StageStyle;
  */
 public class CustomTitleBarTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("javafx.enablePreview", "true");
         System.setProperty("javafx.suppressPreviewWarning", "true");
@@ -86,6 +91,11 @@ public class CustomTitleBarTest extends Application {
     }
 
     public static class CustomTitleBarStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             CustomTitleBarTest.main(args);
         }

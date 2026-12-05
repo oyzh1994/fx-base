@@ -15,22 +15,36 @@ import cn.oyzh.fx.xserver.resource.XWindow;
  */
 public interface Extension {
 
-    /** Protocol name as reported by {@code QueryExtension}, for example {@code SHAPE}. */
+    /**
+     * Protocol name as reported by {@code QueryExtension}, for example {@code SHAPE}.
+     */
     String name();
 
-    /** Major opcode assigned when the extension was registered. */
+    /**
+     * Major opcode assigned when the extension was registered.
+     */
     byte majorOpcode();
 
-    /** First event code reserved for this extension. */
+    /**
+     * First event code reserved for this extension.
+     */
     byte firstEvent();
 
-    /** First error code reserved for this extension. */
+    /**
+     * First error code reserved for this extension.
+     */
     byte firstError();
 
-    /** The generated protocol plugin used to decode requests. */
+    /**
+     * The generated protocol plugin used to decode requests.
+     */
     XProtocolPlugin plugin();
 
-    /** Called once after registration, so the extension can allocate its resources. */
+    /**
+     * Called once after registration, so the extension can allocate its resources.
+     *
+     * @param server 服务端
+     */
     default void init(XServer server) {
     }
 
@@ -40,16 +54,30 @@ public interface Extension {
      * <p>Some generated readers size their last list from the request length with the wrong
      * arithmetic and throw on perfectly valid requests. An extension that has such a request says so
      * here; see {@code VariableLengthDecoders} for the full explanation.
+     *
+     * @param minorOpcode minorOpcode
+     * @param in 参数
      */
     default XRequest decodeRequest(int minorOpcode, com.github.moaxcp.x11.protocol.X11Input in)
             throws java.io.IOException {
         return null;
     }
 
-    /** Handles one decoded request. */
+    /**
+     * Handles one decoded request.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     void handleRequest(XServer server, ClientConnection client, XRequest request);
 
-    /** Lets an extension drop state belonging to a client that has gone away. */
+    /**
+     * Lets an extension drop state belonging to a client that has gone away.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     */
     default void clientDisconnected(XServer server, ClientConnection client) {
     }
 
@@ -62,6 +90,11 @@ public interface Extension {
      * the window is resized (measured). Nothing else in the protocol tells an extension about a
      * {@code ConfigureWindow}, and catching up on the next request of its own would leave a client
      * that resizes and draws before it swaps with a buffer of the wrong size.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     * @param oldWidth 旧宽度
+     * @param oldHeight 旧高度
      */
     default void windowResized(XServer server, XWindow window, int oldWidth, int oldHeight) {
     }

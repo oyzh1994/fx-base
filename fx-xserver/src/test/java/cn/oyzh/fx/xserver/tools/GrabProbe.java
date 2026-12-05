@@ -56,6 +56,12 @@ public final class GrabProbe {
     private static int armed;
     private static int cover;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 3) {
             System.out.println("usage: GrabProbe <host> <port> button|key [ownerEvents] [modifiers] "
@@ -151,12 +157,24 @@ public final class GrabProbe {
         }
     }
 
-    /** Both connections, so a press that went to the cover client is not mistaken for one that did not. */
+    /**
+     * Both connections, so a press that went to the cover client is not mistaken for one that did not.
+     *
+     * @param graber 参数
+     * @param other 参数
+     */
     private static void drain(Wire graber, Wire other) throws Exception {
         drainFrom(graber, "grabbing client");
         drainFrom(other, "other client");
     }
 
+    /**
+     * 清空From
+     *
+     * @param wire 参数
+     * @param label 参数
+     * @throws Exception 异常
+     */
     private static void drainFrom(Wire wire, String label) throws Exception {
         wire.readTimeoutMillis(400);
         for (byte[] message = wire.readMessage(); message != null; message = wire.readMessage()) {
@@ -165,6 +183,12 @@ public final class GrabProbe {
         wire.readTimeoutMillis(3000);
     }
 
+    /**
+     * 执行describe处理
+     *
+     * @param message 消息
+     * @param label 参数
+     */
     private static void describe(byte[] message, String label) {
         int type = message[0] & 0x7F;
         if (type == 1) {
@@ -196,10 +220,22 @@ public final class GrabProbe {
         }
     }
 
+    /**
+     * 获取模式
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String mode(int value) {
         return value < MODES.length ? MODES[value] : "mode" + value;
     }
 
+    /**
+     * 获取名称
+     *
+     * @param window 窗口
+     * @return 结果字符串
+     */
     private static String name(int window) {
         if (window == armed) {
             return "armed";
@@ -212,6 +248,18 @@ public final class GrabProbe {
 
     // --- requests ---
 
+    /**
+     * 创建窗口
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws Exception 异常
+     */
     private static void createWindow(Wire wire, int window, int parent, int x, int y, int width,
                                      int height) throws Exception {
         byte[] request = new byte[36];
@@ -229,6 +277,13 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行映射处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void map(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -237,6 +292,13 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行stackOnTop处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void stackOnTop(Wire wire, int window) throws Exception {
         byte[] request = new byte[16];
         request[0] = 12;                            // ConfigureWindow
@@ -247,6 +309,14 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param revertTo revertTo
+     * @throws Exception 异常
+     */
     private static void setInputFocus(Wire wire, int window, int revertTo) throws Exception {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -257,6 +327,14 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询输入
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param mask 参数
+     * @throws Exception 异常
+     */
     private static void selectInput(Wire wire, int window, int mask) throws Exception {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -267,6 +345,17 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行grabButton处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param modifiers 参数
+     * @param button 参数
+     * @param eventMask 事件Mask
+     * @throws Exception 异常
+     */
     private static void grabButton(Wire wire, int window, boolean ownerEvents, int modifiers,
                                    int button, int eventMask) throws Exception {
         byte[] request = new byte[24];
@@ -285,6 +374,15 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行ungrabButton处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param modifiers 参数
+     * @param button 参数
+     * @throws Exception 异常
+     */
     private static void ungrabButton(Wire wire, int window, int modifiers, int button)
             throws Exception {
         // button(1), length(2), window(4), modifiers(2), pad(2): the button is the byte right after
@@ -298,6 +396,17 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行grab键处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param ownerEvents ownerEvents
+     * @param modifiers 参数
+     * @param key 键
+     * @param eventMask 事件Mask
+     * @throws Exception 异常
+     */
     private static void grabKey(Wire wire, int window, boolean ownerEvents, int modifiers, int key,
                                 int eventMask) throws Exception {
         byte[] request = new byte[16];
@@ -312,6 +421,15 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行ungrab键处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param modifiers 参数
+     * @param key 键
+     * @throws Exception 异常
+     */
     private static void ungrabKey(Wire wire, int window, int modifiers, int key) throws Exception {
         byte[] request = new byte[12];
         request[0] = 34;                            // UngrabKey
@@ -322,15 +440,42 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fakeMotion处理
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeMotion(Wire wire, int xtest, int x, int y) throws Exception {
         fakeInput(wire, xtest, 6, 0, x, y);
     }
 
+    /**
+     * 执行fakeButton处理
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param button 参数
+     * @param pressed 参数
+     * @throws Exception 异常
+     */
     private static void fakeButton(Wire wire, int xtest, int button, boolean pressed)
             throws Exception {
         fakeInput(wire, xtest, pressed ? 4 : 5, button, 0, 0);
     }
 
+    /**
+     * 执行fake键处理
+     *
+     * @param wire 参数
+     * @param xtest 参数
+     * @param keycode 参数
+     * @param pressed 参数
+     * @throws Exception 异常
+     */
     private static void fakeKey(Wire wire, int xtest, int keycode, boolean pressed)
             throws Exception {
         byte[] request = new byte[36];
@@ -342,6 +487,17 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeInput(Wire wire, int opcode, int type, int detail, int x, int y)
             throws Exception {
         byte[] request = new byte[36];
@@ -355,6 +511,14 @@ public final class GrabProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -375,6 +539,9 @@ public final class GrabProbe {
         }
     }
 
+    /**
+     * 构造GrabProbe实例
+     */
     private GrabProbe() {
     }
 }

@@ -33,6 +33,11 @@ import java.util.Set;
  */
 public class CustomTitleBarTest1 extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("javafx.enablePreview", "true");
         // System.setProperty("javafx.suppressPreviewWarning", "true");
@@ -104,6 +109,11 @@ public class CustomTitleBarTest1 extends Application {
     }
 
     public static class CustomTitleBar1Starter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             CustomTitleBarTest1.main(args);
         }

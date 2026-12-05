@@ -54,6 +54,11 @@ public class TableTestController extends StageController {
     @FXML
     private FXTableColumn<String, Double> latitude;
 
+    /**
+     * 执行test1处理
+     *
+     * @param actionEvent action事件
+     */
     public void test1(ActionEvent actionEvent) {
         value.setText("成员名称");
         value.setFlexWidth("50%");
@@ -62,6 +67,11 @@ public class TableTestController extends StageController {
         longitude.setVisible(false);
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param actionEvent action事件
+     */
     public void test2(ActionEvent actionEvent) {
         value.setText("坐标名称");
         value.setFlexWidth("30%");
@@ -70,42 +80,80 @@ public class TableTestController extends StageController {
         longitude.setVisible(true);
     }
 
+    /**
+     * 执行theme1处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme1(ActionEvent actionEvent) {
         // this.stage.switchPrimerLightTheme();
         ThemeManager.apply(Themes.PRIMER_LIGHT);
     }
 
+    /**
+     * 执行theme2处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme2(ActionEvent actionEvent) {
         // this.stage.switchPrimerDarkTheme();
         ThemeManager.apply(Themes.PRIMER_DARK);
     }
 
+    /**
+     * 执行theme3处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme3(ActionEvent actionEvent) {
         // this.stage.switchNordLightTheme();
         ThemeManager.apply(Themes.NORD_LIGHT);
     }
 
+    /**
+     * 执行theme4处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme4(ActionEvent actionEvent) {
         // this.stage.switchNordDarkTheme();
         ThemeManager.apply(Themes.NORD_DARK);
     }
 
+    /**
+     * 执行theme5处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme5(ActionEvent actionEvent) {
         // this.stage.switchCupertinoLightTheme();
         ThemeManager.apply(Themes.CUPERTINO_LIGHT);
     }
 
+    /**
+     * 执行theme6处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme6(ActionEvent actionEvent) {
         // this.stage.switchCupertinoDarkTheme();
         ThemeManager.apply(Themes.CUPERTINO_DARK);
     }
 
+    /**
+     * 执行theme7处理
+     *
+     * @param actionEvent action事件
+     */
     public void theme7(ActionEvent actionEvent) {
         // this.stage.switchDraculaTheme();
         ThemeManager.apply(Themes.DRACULA);
     }
 
 
+    /**
+     * 测试
+     */
     public void test() {
         Pagination pagination;
     }

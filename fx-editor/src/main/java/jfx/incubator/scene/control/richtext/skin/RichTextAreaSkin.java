@@ -113,6 +113,7 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
 
     /**
      * Constructs the skin.
+     *
      * @param control the owner
      */
     public RichTextAreaSkin(RichTextArea control) {
@@ -164,8 +165,7 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
 
         if (rta.getInputMethodRequests() == null) {
             inputMethodRequests = new InputMethodRequests() {
-                // returns the lower left corner of the character bounds
-                // content is relative to the start of selection
+
                 @Override
                 public Point2D getTextLocation(int offset) {
                     SelectionSegment sel = rta.getSelection();
@@ -236,6 +236,11 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
         }
     }
 
+    /**
+     * 处理输入方法事件
+     *
+     * @param ev 参数
+     */
     private void handleInputMethodEvent(InputMethodEvent ev) {
         RichTextArea rta = getSkinnable();
         if (RichUtils.canEdit(rta) && !rta.isDisabled()) {
@@ -292,6 +297,14 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
         }
     }
 
+    /**
+     * 追加ImeShapes
+     *
+     * @param shapes 参数
+     * @param highlight 参数
+     * @param start 参数
+     * @param end 参数
+     */
     private void appendImeShapes(List<Shape> shapes, InputMethodHighlight highlight, TextPos start, TextPos end) {
         double minX = 0.0;
         double maxX = 0.0;
@@ -364,15 +377,32 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
         }
     }
 
+    /**
+     * 获取ime颜色
+     *
+     * @return 处理结果
+     */
     private Color imeColor() {
         return RichUtils.isDarkScheme(getSkinnable()) ? Color.WHITE : Color.BLACK;
     }
 
+    /**
+     * 获取ime选择颜色
+     *
+     * @return 处理结果
+     */
     private Color imeSelectColor() {
         // TODO might depend on the color scheme
         return Color.BLUE;
     }
 
+    /**
+     * 处理模型Change
+     *
+     * @param src 参数
+     * @param old 旧
+     * @param m 参数
+     */
     private void handleModelChange(Object src, StyledTextModel old, StyledTextModel m) {
         if (old != null) {
             old.removeListener(vflow);
@@ -405,12 +435,18 @@ public class RichTextAreaSkin extends SkinBase<RichTextArea> {
         return new ScrollBar();
     }
 
+    /**
+     * 获取VFlow
+     *
+     * @return 获取到的VFlow
+     */
     private VFlow getVFlow() {
         return vflow;
     }
 
     /**
      * Returns the skin's {@link StyleResolver}.
+     *
      * @return style resolver instance
      */
     public StyleResolver getStyleResolver() {

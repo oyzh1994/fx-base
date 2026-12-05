@@ -29,10 +29,23 @@ import java.io.InputStream;
 public class BerInputStream extends FilterInputStream {
 	private boolean eof;
 
+	/**
+	 * 构造BerInputStream实例
+	 *
+	 * @param in 参数
+	 */
 	public BerInputStream(InputStream in) {
 		super(in);
 	}
 
+	/**
+	 * 获取下一个
+	 *
+	 * @param <T> 泛型类型
+	 * @param typeClass 类型类
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 */
 	@SuppressWarnings("unchecked")
 	public <T extends BerType> T next(Class<T> typeClass) throws IOException {
 		BerType t = next();
@@ -41,6 +54,12 @@ public class BerInputStream extends FilterInputStream {
 		throw new IllegalArgumentException("Unexpected type");
 	}
 
+	/**
+	 * 获取下一个
+	 *
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 */
 	public BerType next() throws IOException {
 		com.tangluobo.rdp4j.jasn1.ber.BerTag tag = new com.tangluobo.rdp4j.jasn1.ber.BerTag();
 		try {

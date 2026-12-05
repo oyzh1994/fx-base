@@ -9,6 +9,9 @@ package cn.oyzh.fx.xserver.input;
  */
 public final class Keysyms {
 
+    /**
+     * 构造Keysyms实例
+     */
     private Keysyms() {
     }
 
@@ -109,7 +112,11 @@ public final class Keysyms {
     public static final int F11 = 0xFFC8;
     public static final int F12 = 0xFFC9;
 
-    /** Applies the Shift modifier to a keysym, for the cases where a layout has no second symbol. */
+    /**
+     * Applies the Shift modifier to a keysym, for the cases where a layout has no second symbol.
+     *
+     * @param keysym 参数
+     */
     public static int toUpper(int keysym) {
         if (keysym >= 0x61 && keysym <= 0x7A) {
             return keysym - 32;
@@ -140,7 +147,11 @@ public final class Keysyms {
         };
     }
 
-    /** Human readable name, used only for diagnostics. */
+    /**
+     * Human readable name, used only for diagnostics.
+     *
+     * @param keysym 参数
+     */
     public static String name(int keysym) {
         if (keysym >= 0x20 && keysym < 0x7F) {
             return String.valueOf((char) keysym);

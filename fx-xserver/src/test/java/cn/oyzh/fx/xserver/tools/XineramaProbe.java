@@ -18,6 +18,12 @@ package cn.oyzh.fx.xserver.tools;
  */
 public final class XineramaProbe {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: XineramaProbe <host> <port>");
@@ -38,7 +44,12 @@ public final class XineramaProbe {
         }
     }
 
-    /** {@code QueryVersion}: a request with a length of two units and the client's version in it. */
+    /**
+     * {@code QueryVersion}: a request with a length of two units and the client's version in it.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     */
     private static void version(Wire wire, int opcode) throws Exception {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -54,6 +65,13 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 判断是否为Active
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void isActive(Wire wire, int opcode) throws Exception {
         byte[] reply = simple(wire, opcode, 4, "IsActive");
         if (reply != null) {
@@ -62,6 +80,13 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 获取状态
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void getState(Wire wire, int opcode) throws Exception {
         byte[] reply = aboutRoot(wire, opcode, 1, "GetState");
         if (reply != null && !skip(reply)) {
@@ -70,6 +95,13 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 获取Screen数量
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void getScreenCount(Wire wire, int opcode) throws Exception {
         byte[] reply = aboutRoot(wire, opcode, 2, "GetScreenCount");
         if (reply != null && !skip(reply)) {
@@ -77,6 +109,13 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 获取Screen大小
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void getScreenSize(Wire wire, int opcode) throws Exception {
         byte[] reply = aboutRoot(wire, opcode, 3, "GetScreenSize");
         if (reply != null && !skip(reply)) {
@@ -85,6 +124,13 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 查询Screens
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @throws Exception 异常
+     */
     private static void queryScreens(Wire wire, int opcode) throws Exception {
         byte[] reply = simple(wire, opcode, 5, "QueryScreens");
         if (reply == null || skip(reply)) {
@@ -105,6 +151,11 @@ public final class XineramaProbe {
      * their requests are eight bytes rather than four. Sending four gets {@code BadLength} from a
      * reference server, which is what the first version of this probe measured and read as "the
      * extension does not implement them".
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param what 参数
      */
     private static byte[] aboutRoot(Wire wire, int opcode, int minor, String what) throws Exception {
         byte[] request = new byte[8];
@@ -116,7 +167,14 @@ public final class XineramaProbe {
         return reply(wire, what);
     }
 
-    /** A request with no arguments but a length in units, and its reply. */
+    /**
+     * A request with no arguments but a length in units, and its reply.
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param minor 参数
+     * @param what 参数
+     */
     private static byte[] simple(Wire wire, int opcode, int minor, String what) throws Exception {
         byte[] request = new byte[4];
         request[0] = (byte) opcode;
@@ -126,11 +184,23 @@ public final class XineramaProbe {
         return reply(wire, what);
     }
 
-    /** True when {@code reply} is the marker a refused request leaves behind. */
+    /**
+     * True when {@code reply} is the marker a refused request leaves behind.
+     *
+     * @param reply 参数
+     */
     private static boolean skip(byte[] reply) {
         return reply.length == 0;
     }
 
+    /**
+     * 获取reply
+     *
+     * @param wire 参数
+     * @param what 参数
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     private static byte[] reply(Wire wire, String what) throws Exception {
         wire.readTimeoutMillis(1000);
         while (true) {
@@ -152,6 +222,14 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -172,6 +250,9 @@ public final class XineramaProbe {
         }
     }
 
+    /**
+     * 构造XineramaProbe实例
+     */
     private XineramaProbe() {
     }
 }

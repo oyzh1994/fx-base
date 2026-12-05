@@ -34,6 +34,11 @@ class HostWindowTest {
     private static final int STRUCTURE_NOTIFY = 1 << 17;
     private static final int CONFIGURE_NOTIFY = 22;
 
+    /**
+     * 执行主机窗口ShowsTitle客户端Publishes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theHostWindowShowsTheTitleTheClientPublishes() throws Exception {
         Server server = new Server(DISPLAY);
@@ -63,6 +68,11 @@ class HostWindowTest {
         }
     }
 
+    /**
+     * 执行主机窗口ShowsTitle命令行客户端Publishes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theHostWindowShowsTheTitleACommandLineClientPublishes() throws Exception {
         Server server = new Server(DISPLAY);
@@ -83,6 +93,11 @@ class HostWindowTest {
         }
     }
 
+    /**
+     * 执行主机窗口Shows图标客户端Publishes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theHostWindowShowsTheIconTheClientPublishes() throws Exception {
         Server server = new Server(DISPLAY);
@@ -109,6 +124,11 @@ class HostWindowTest {
         }
     }
 
+    /**
+     * 执行resizing主机窗口ResizesClients窗口处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void resizingTheHostWindowResizesTheClientsWindow() throws Exception {
         Server server = new Server(DISPLAY);
@@ -286,6 +306,11 @@ class HostWindowTest {
         }
     }
 
+    /**
+     * 执行ResizeGrowsScreenRatherThanBeingCapped位置It处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aResizeGrowsTheScreenRatherThanBeingCappedAtIt() throws Exception {
         Server server = new Server(DISPLAY);
@@ -319,6 +344,9 @@ class HostWindowTest {
      *
      * <p>Other notices arrive first - the window was mapped, and something has to be drawn - so the
      * one that matters is picked out rather than assumed to be next.
+     *
+     * @param client 客户端
+     * @param width 宽度
      */
     private static byte[] configureOfWidth(RawXClient client, int width) throws Exception {
         for (int i = 0; i < 20; i++) {
@@ -344,6 +372,12 @@ class HostWindowTest {
         final XServer xserver;
         final List<TestBackend> windows = new CopyOnWriteArrayList<>();
 
+        /**
+         * 构造Server实例
+         *
+         * @param display 参数
+         * @throws Exception 异常
+         */
         Server(int display) throws Exception {
             this.xserver = new XServer(ServerOptions.parse(new String[]{"--display", ":" + display,
                     "--backend", "headless", "--no-unix"}));
@@ -356,6 +390,9 @@ class HostWindowTest {
             xserver.startEventLoop();
         }
 
+        /**
+         * 停止
+         */
         void stop() {
             xserver.stop();
         }
@@ -421,6 +458,13 @@ class HostWindowTest {
         }
     }
 
+    /**
+     * 等待Until
+     *
+     * @param condition 条件
+     * @param message 消息
+     * @throws InterruptedException 异常
+     */
     private static void waitUntil(BooleanSupplier condition, String message)
             throws InterruptedException {
         long deadline = System.currentTimeMillis() + 5000;
@@ -439,6 +483,9 @@ class HostWindowTest {
      * <p>Separate from {@link #waitUntil} because the size a test is waiting for is only meaningful
      * in the failure message: building that message at the call site reads the frame before anything
      * has had a chance to happen, and reports the size the test started from.
+     *
+     * @param backend 后端
+     * @param expected 参数
      */
     private static void waitForFrame(TestBackend backend, Rectangle expected)
             throws InterruptedException {

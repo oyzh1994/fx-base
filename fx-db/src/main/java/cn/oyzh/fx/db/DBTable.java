@@ -239,9 +239,6 @@ public interface DBTable extends DBNameObject, DBDatabaseObject, DBSchemaObject 
         return this.getTableSpace() != null;
     }
 
-    /**
-     * 初始化公共表属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

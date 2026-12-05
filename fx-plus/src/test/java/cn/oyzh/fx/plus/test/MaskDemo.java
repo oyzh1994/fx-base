@@ -73,6 +73,11 @@ public class MaskDemo extends Application {
         return maskLayer;
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -80,6 +85,12 @@ public class MaskDemo extends Application {
 
     public static class MaskDemoApp {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             MaskDemo.main(args);
         }

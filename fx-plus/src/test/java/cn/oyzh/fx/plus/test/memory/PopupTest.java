@@ -20,6 +20,11 @@ import javafx.stage.Stage;
  */
 public class PopupTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(PopupTest.class, args);
     }
@@ -32,6 +37,11 @@ public class PopupTest extends Application {
         stage.setTitle("popup");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         ObjectWatcherManager.enable();
         Button button = new Button("新页面");
@@ -56,6 +66,11 @@ public class PopupTest extends Application {
 
     public static class PopupTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             PopupTest.main(args);
         }

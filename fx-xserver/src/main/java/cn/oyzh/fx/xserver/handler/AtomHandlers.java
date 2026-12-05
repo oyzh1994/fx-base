@@ -60,6 +60,11 @@ public final class AtomHandlers {
 
     private final XServer server;
 
+    /**
+     * 构造AtomHandlers实例
+     *
+     * @param server 服务端
+     */
     public AtomHandlers(XServer server) {
         this.server = server;
     }
@@ -68,6 +73,12 @@ public final class AtomHandlers {
     // Atoms
     // ------------------------------------------------------------------
 
+    /**
+     * 执行internAtom处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void internAtom(ClientConnection client, InternAtom r) {
         String name = ascii(r.getName());
         if (name.isEmpty()) {
@@ -80,6 +91,12 @@ public final class AtomHandlers {
                 .build());
     }
 
+    /**
+     * 获取Atom名称
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getAtomName(ClientConnection client, GetAtomName r) {
         String name = server.atoms().name(r.getAtom());
         if (name == null) {
@@ -95,6 +112,12 @@ public final class AtomHandlers {
     // Properties
     // ------------------------------------------------------------------
 
+    /**
+     * 执行change属性处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeProperty(ClientConnection client, ChangeProperty r) {
         XWindow window = window(client, r.getWindow());
         cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, window,
@@ -143,6 +166,12 @@ public final class AtomHandlers {
         notifyProperty(window, property, NEW_VALUE);
     }
 
+    /**
+     * 删除属性
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void deleteProperty(ClientConnection client, DeleteProperty r) {
         XWindow window = window(client, r.getWindow());
         if (window.properties().remove(r.getProperty()) != null) {
@@ -150,6 +179,12 @@ public final class AtomHandlers {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getProperty(ClientConnection client, GetProperty r) {
         XWindow window = window(client, r.getWindow());
         cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, window,
@@ -224,6 +259,12 @@ public final class AtomHandlers {
                 .build());
     }
 
+    /**
+     * 执行列表Properties处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void listProperties(ClientConnection client, ListProperties r) {
         XWindow window = window(client, r.getWindow());
         List<Integer> atoms = new ArrayList<>(window.properties().keySet());
@@ -234,6 +275,12 @@ public final class AtomHandlers {
                 .build());
     }
 
+    /**
+     * 执行rotateProperties处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void rotateProperties(ClientConnection client, RotateProperties r) {
         XWindow window = window(client, r.getWindow());
         List<Integer> atoms = new ArrayList<>();
@@ -277,6 +324,9 @@ public final class AtomHandlers {
      *
      * <p>Only the window's own state is kept: this server is not a window manager and has no other
      * state to arbitrate, so the message is applied rather than decided on.
+     *
+     * @param bytes 字节数组
+     * @param bigEndian bigEndian
      */
     private void applyWindowStateMessage(byte[] bytes, boolean bigEndian) {
         if ((bytes[1] & 0xFF) != 32) {
@@ -305,6 +355,14 @@ public final class AtomHandlers {
         }
     }
 
+    /**
+     * 应用状态
+     *
+     * @param states 参数
+     * @param action 参数
+     * @param atom 参数
+     * @return 是否满足条件
+     */
     private static boolean applyState(List<Integer> states, int action, int atom) {
         if (atom == 0) {
             return false;
@@ -339,7 +397,12 @@ public final class AtomHandlers {
         return false;
     }
 
-    /** The states a window currently carries, read from its {@code _NET_WM_STATE} list. */
+    /**
+     * The states a window currently carries, read from its {@code _NET_WM_STATE} list.
+     *
+     * @param window 窗口
+     * @param stateAtom 状态Atom
+     */
     private static List<Integer> readState(XWindow window, int stateAtom) {
         XProperty property = window.properties().get(stateAtom);
         if (property == null || property.format() != XProperty.FORMAT_32) {
@@ -352,7 +415,13 @@ public final class AtomHandlers {
         return states;
     }
 
-    /** Writes the list back, which is how the client is told its request was granted. */
+    /**
+     * Writes the list back, which is how the client is told its request was granted.
+     *
+     * @param window 窗口
+     * @param stateAtom 状态Atom
+     * @param states 参数
+     */
     private void writeState(XWindow window, int stateAtom, List<Integer> states) {
         byte[] data = new byte[states.size() * 4];
         for (int i = 0; i < states.size(); i++) {
@@ -371,6 +440,10 @@ public final class AtomHandlers {
      * <p>Public because the bridge writes properties on windows that are not its own clients': it is
      * acting as a selection owner, and an owner that changes a property owes the window the same
      * notification a client's {@code ChangeProperty} would produce.
+     *
+     * @param window 窗口
+     * @param atom 参数
+     * @param state 状态
      */
     public void notifyProperty(XWindow window, int atom, byte state) {
         // A title or an icon is an ordinary property, and the host window shows them, so whoever
@@ -400,6 +473,9 @@ public final class AtomHandlers {
      * hear a {@code SelectionNotify} - including the subscribers of a selection that had no owner
      * and of one whose owner did not actually change, because a reference server was measured
      * sending both.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void setSelectionOwner(ClientConnection client, SetSelectionOwner r) {
         // A selection is shared state rather than a drawable, so this is refused outright for an
@@ -434,6 +510,12 @@ public final class AtomHandlers {
         }
     }
 
+    /**
+     * 获取SelectionOwner
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getSelectionOwner(ClientConnection client, GetSelectionOwner r) {
         client.sendReply(GetSelectionOwnerReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -447,6 +529,9 @@ public final class AtomHandlers {
      * <p>The server does not mediate the data transfer: it hands the request to the owner, which
      * answers the requestor directly with a {@code SelectionNotify}. That is how X works, and it
      * is what lets a clipboard manager own the selection without the server holding any data.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void convertSelection(ClientConnection client, ConvertSelection r) {
         XWindow requestor = window(client, r.getRequestor());
@@ -496,6 +581,12 @@ public final class AtomHandlers {
                 .build());
     }
 
+    /**
+     * 获取selection名称
+     *
+     * @param atom 参数
+     * @return 结果字符串
+     */
     private String selectionName(int atom) {
         String name = server.atoms().name(atom);
         if (name == null) {
@@ -504,6 +595,12 @@ public final class AtomHandlers {
         return name;
     }
 
+    /**
+     * 判断是否为NewerThan当前
+     *
+     * @param time 时间
+     * @return 是否满足条件
+     */
     private boolean isNewerThanCurrent(int time) {
         // Timestamps are only compared to reject clearly stale requests; without a global
         // ordering of client times the current owner always loses a tie.
@@ -532,6 +629,12 @@ public final class AtomHandlers {
     /** Offset of {@code SelectionNotify}'s property field, which says where the data was put. */
     private static final int SELECTION_NOTIFY_PROPERTY = 20;
 
+    /**
+     * 发送事件
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void sendEvent(ClientConnection client, SendEvent r) {
         XWindow destination;
         if (r.getDestination() == 0) {
@@ -629,6 +732,14 @@ public final class AtomHandlers {
                 (recipient, w, child, x, y) -> rawEvent(recipient, bytes, senderBigEndian));
     }
 
+    /**
+     * 获取raw事件
+     *
+     * @param recipient 参数
+     * @param bytes 字节数组
+     * @param senderBigEndian senderBigEndian
+     * @return 处理结果
+     */
     private com.github.moaxcp.x11.protocol.XEvent rawEvent(ClientConnection recipient, byte[] bytes,
                                                            boolean senderBigEndian) {
         boolean recipientBigEndian = recipient.isBigEndian();
@@ -639,7 +750,11 @@ public final class AtomHandlers {
         return new RawEvent(translated, recipient.sequenceNumber(), recipientBigEndian);
     }
 
-    /** Swaps every multi byte field of a core event into the opposite byte order. */
+    /**
+     * Swaps every multi byte field of a core event into the opposite byte order.
+     *
+     * @param bytes 字节数组
+     */
     private static byte[] translateEvent(byte[] bytes) {
         byte[] out = bytes.clone();
         int eventCode = out[0] & 0x7F;
@@ -675,6 +790,11 @@ public final class AtomHandlers {
         return out;
     }
 
+    /**
+     * 构建事件字段表
+     *
+     * @return 结果集合
+     */
     private static int[][] buildEventFieldTable() {
         int[][] table = new int[35][];
         int[] keyLike = {2, 2, 4, 4, 8, 4, 12, 4, 16, 4, 20, 2, 22, 2, 24, 2, 26, 2, 28, 2};
@@ -713,6 +833,11 @@ public final class AtomHandlers {
         return table;
     }
 
+    /**
+     * 构建事件窗口Offsets
+     *
+     * @return 结果集合
+     */
     private static int[] buildEventWindowOffsets() {
         int[] offsets = new int[35];
         java.util.Arrays.fill(offsets, -1);
@@ -736,6 +861,14 @@ public final class AtomHandlers {
         return offsets;
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, short value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -746,6 +879,14 @@ public final class AtomHandlers {
         }
     }
 
+    /**
+     * 读取Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param bigEndian bigEndian
+     * @return 处理结果
+     */
     private static int readCard32(byte[] bytes, int offset, boolean bigEndian) {
         if (bigEndian) {
             return ((bytes[offset] & 0xFF) << 24) | ((bytes[offset + 1] & 0xFF) << 16)
@@ -755,6 +896,14 @@ public final class AtomHandlers {
                 | ((bytes[offset + 2] & 0xFF) << 16) | ((bytes[offset + 3] & 0xFF) << 24);
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -825,6 +974,13 @@ public final class AtomHandlers {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取窗口
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow window(ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }
@@ -832,6 +988,10 @@ public final class AtomHandlers {
     /**
      * Converts a property value between the client's byte order and the canonical big-endian
      * storage order. Swapping is its own inverse, so the same call works in both directions.
+     *
+     * @param data 数据
+     * @param format 格式
+     * @param alreadyBigEndian alreadyBigEndian
      */
     private static byte[] normalize(byte[] data, int format, boolean alreadyBigEndian) {
         if (format == 8 || alreadyBigEndian) {
@@ -849,11 +1009,22 @@ public final class AtomHandlers {
         return out;
     }
 
+    /**
+     * 获取ascii
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String ascii(byte[] bytes) {
         return new String(bytes, StandardCharsets.ISO_8859_1);
     }
 
-    /** True when a property exists on the window; used by diagnostics. */
+    /**
+     * True when a property exists on the window; used by diagnostics.
+     *
+     * @param window 窗口
+     * @param atom 参数
+     */
     public boolean hasProperty(XWindow window, int atom) {
         Map<Integer, XProperty> properties = window.properties();
         return properties.containsKey(atom);

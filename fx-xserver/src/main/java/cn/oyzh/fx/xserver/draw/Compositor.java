@@ -59,12 +59,16 @@ public final class Compositor {
      * A diagnostic: nothing in the server's behaviour depends on either.
      */
     private int written;
-    /** Pixels the last request wrote, for a caller that reports what a request did. */
+    /**
+     * Pixels the last request wrote, for a caller that reports what a request did.
+     */
     public int written() {
         return written;
     }
 
-    /** Pixels the last request left alone because the destination would not take them. */
+    /**
+     * Pixels the last request left alone because the destination would not take them.
+     */
     public int blocked() {
         return blocked;
     }
@@ -82,6 +86,11 @@ public final class Compositor {
 
     private final XServer server;
 
+    /**
+     * 构造Compositor实例
+     *
+     * @param server 服务端
+     */
     public Compositor(XServer server) {
         this.server = server;
     }
@@ -97,7 +106,12 @@ public final class Compositor {
     @FunctionalInterface
     public interface Sampler {
 
-        /** Non-premultiplied ARGB at a region-relative coordinate. */
+        /**
+         * Non-premultiplied ARGB at a region-relative coordinate.
+         *
+         * @param x 参数
+         * @param y 参数
+         */
         int argbAt(int x, int y);
     }
 
@@ -121,6 +135,15 @@ public final class Compositor {
         private final int alphaX;
         private final int alphaY;
 
+        /**
+         * 构造PictureSampler实例
+         *
+         * @param picture 参数
+         * @param registeredX registeredX
+         * @param registeredY registeredY
+         * @param baseX baseX
+         * @param baseY baseY
+         */
         PictureSampler(Picture picture, int registeredX, int registeredY, int baseX, int baseY) {
             this.picture = picture;
             this.offsetX = registeredX;
@@ -206,6 +229,19 @@ public final class Compositor {
     /**
      * {@code Composite}: combine a source with a destination through an operator, attenuated by an
      * optional mask.
+     *
+     * @param op 操作
+     * @param src 参数
+     * @param mask 参数
+     * @param dst 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param maskX maskX
+     * @param maskY maskY
+     * @param dstX dstX
+     * @param dstY dstY
+     * @param width 宽度
+     * @param height 高度
      */
     public void composite(int op, Picture src, Picture mask, Picture dst, int srcX, int srcY,
                           int maskX, int maskY, int dstX, int dstY, int width, int height) {
@@ -235,6 +271,12 @@ public final class Compositor {
      * always outside the request. The window's clip and the picture's origin are printed with it
      * because those are the two things that decide it, and the region is printed whenever anything
      * was refused, which is the case worth reading.
+     *
+     * @param dst 参数
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     private void report(Picture dst, int x, int y, int width, int height) {
         if (dst.window() == null || !JulLog.isDebugEnabled()) {
@@ -255,6 +297,11 @@ public final class Compositor {
      * {@code FillRectangles}: fill rectangles with a constant colour. The colour travels in the
      * request rather than in the picture, so the same picture can be filled a different way each
      * time without a round trip through {@code ChangePicture}.
+     *
+     * @param op 操作
+     * @param dst 参数
+     * @param argb 参数
+     * @param rectangles 参数
      */
     public void fillRectangles(int op, Picture dst, int argb, List<Rectangle> rectangles) {
         prepare(dst);
@@ -305,6 +352,12 @@ public final class Compositor {
      *                      and triangles alike is the floor of the first polygon's top left corner
      * @param accumulate    true when every polygon should first be merged into one coverage image
      * @param sharp         true when the edges should be one bit of coverage rather than fractional
+     * @param op 操作
+     * @param src 参数
+     * @param dst 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param registrationY registrationY
      */
     public void polygons(int op, Picture src, Picture dst, List<Shape> shapes, int srcX, int srcY,
                          int registrationX, int registrationY, boolean accumulate, boolean sharp) {
@@ -360,6 +413,8 @@ public final class Compositor {
      * what makes it usable for composing a mask a piece at a time, which is its whole purpose.
      *
      * @param picture the destination, which the caller has already checked is alpha-only
+     * @param shapes 参数
+     * @param sharp 参数
      */
     public void addTraps(Picture picture, List<Shape> shapes, boolean sharp) {
         prepare(picture);
@@ -398,6 +453,15 @@ public final class Compositor {
      * composited once, matching the protocol's mask-format path; otherwise each glyph is composited
      * on its own, which is the path the protocol takes when the request has no mask format and is
      * what lets overlapping glyphs build up under {@code PictOpAdd}.
+     *
+     * @param op 操作
+     * @param src 参数
+     * @param dst 参数
+     * @param offsetX 偏移量X
+     * @param offsetY 偏移量Y
+     * @param glyphs 参数
+     * @param accumulate 参数
+     * @param componentAlpha componentAlpha
      */
     public void glyphs(int op, Picture src, Picture dst, int offsetX, int offsetY,
                        List<PlacedGlyph> glyphs, boolean accumulate, boolean componentAlpha) {
@@ -441,7 +505,12 @@ public final class Compositor {
         finish(dst);
     }
 
-    /** Extracts a glyph image as a coverage patch clipped to {@code region}. */
+    /**
+     * Extracts a glyph image as a coverage patch clipped to {@code region}.
+     *
+     * @param placed 参数
+     * @param region 参数
+     */
     private static int[] glyphCoverage(PlacedGlyph placed, Rectangle region) {
         int[] coverage = new int[region.width * region.height];
         GlyphSet.Glyph glyph = placed.glyph();
@@ -455,6 +524,13 @@ public final class Compositor {
         return coverage;
     }
 
+    /**
+     * 获取glyphBounds
+     *
+     * @param glyphs 参数
+     * @param dst 参数
+     * @return 处理结果
+     */
     private static Rectangle glyphBounds(List<PlacedGlyph> glyphs, Picture dst) {
         Rectangle total = null;
         for (PlacedGlyph placed : glyphs) {
@@ -467,6 +543,15 @@ public final class Compositor {
         return total == null ? new Rectangle() : total;
     }
 
+    /**
+     * 获取clip
+     *
+     * @param glyph 参数
+     * @param dst 参数
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private static Rectangle clip(GlyphSet.Glyph glyph, Picture dst, int x, int y) {
         return clip(new Rectangle2D.Double(x, y, glyph.width(), glyph.height()), dst);
     }
@@ -478,6 +563,16 @@ public final class Compositor {
     /**
      * The one place pixels are blended. Every request above reduces to a source, an optional mask
      * and a rectangle.
+     *
+     * @param op 操作
+     * @param src 参数
+     * @param mask 参数
+     * @param componentAlpha componentAlpha
+     * @param dst 参数
+     * @param regionX regionX
+     * @param regionY regionY
+     * @param width 宽度
+     * @param height 高度
      */
     private void draw(int op, Sampler src, Sampler mask, boolean componentAlpha, Picture dst,
                       int regionX, int regionY, int width, int height) {
@@ -533,11 +628,25 @@ public final class Compositor {
      * pixels are composited by exactly the arithmetic everything else in this server composites with
      * - including the fast paths, whose identity with the general form is what {@code
      * BlendFastPathTest} holds.
+     *
+     * @param srcArgb srcArgb
+     * @param dstArgb dstArgb
      */
     public static int compositeOver(int srcArgb, int dstArgb) {
         return blend(OVER, srcArgb, dstArgb, 0, 255, false);
     }
 
+    /**
+     * 获取blend
+     *
+     * @param op 操作
+     * @param srcArgb srcArgb
+     * @param dstArgb dstArgb
+     * @param maskArgb maskArgb
+     * @param maskAlpha maskAlpha
+     * @param componentAlpha componentAlpha
+     * @return 处理结果
+     */
     static int blend(int op, int srcArgb, int dstArgb, int maskArgb, int maskAlpha,
                      boolean componentAlpha) {
         // The two cases that are a copy, and they are most of what a desktop draws: an opaque source
@@ -577,7 +686,16 @@ public final class Compositor {
         return blendGeneral(op, srcArgb, dstArgb, maskArgb, maskAlpha, componentAlpha);
     }
 
-    /** The blend, in the general form the fast paths above are checked against. */
+    /**
+     * The blend, in the general form the fast paths above are checked against.
+     *
+     * @param op 操作
+     * @param srcArgb srcArgb
+     * @param dstArgb dstArgb
+     * @param maskArgb maskArgb
+     * @param maskAlpha maskAlpha
+     * @param componentAlpha componentAlpha
+     */
     static int blendGeneral(int op, int srcArgb, int dstArgb, int maskArgb, int maskAlpha,
                             boolean componentAlpha) {
         double sr = ((srcArgb >> 16) & 0xFF) / 255.0;
@@ -772,6 +890,14 @@ public final class Compositor {
      * The separable blend modes of RENDER 0.11. They modify the source colour before the usual
      * over-composition, so the caller applies them and then treats the operator as source-over.
      * The four HSL modes are not separable and are left alone, which makes them source-over.
+     *
+     * @param op 操作
+     * @param sr 参数
+     * @param sg 参数
+     * @param sb 参数
+     * @param dr 参数
+     * @param dg 参数
+     * @param db 数据库
      */
     private static double[] blendMode(int op, double sr, double sg, double sb,
                                       double dr, double dg, double db) {
@@ -816,14 +942,35 @@ public final class Compositor {
         }
     }
 
+    /**
+     * 获取screen
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double screen(double s, double d) {
         return s + d - s * d;
     }
 
+    /**
+     * 获取overlay
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double overlay(double s, double d) {
         return d <= 0.5 ? 2 * s * d : 1 - 2 * (1 - s) * (1 - d);
     }
 
+    /**
+     * 获取颜色Dodge
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double colorDodge(double s, double d) {
         if (d <= 0) {
             return 0;
@@ -834,6 +981,13 @@ public final class Compositor {
         return Math.min(1, d / (1 - s));
     }
 
+    /**
+     * 获取颜色Burn
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double colorBurn(double s, double d) {
         if (d >= 1) {
             return 1;
@@ -844,10 +998,24 @@ public final class Compositor {
         return 1 - Math.min(1, (1 - d) / s);
     }
 
+    /**
+     * 获取hardLight
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double hardLight(double s, double d) {
         return overlay(d, s);
     }
 
+    /**
+     * 获取softLight
+     *
+     * @param s 参数
+     * @param d 参数
+     * @return 处理结果
+     */
     private static double softLight(double s, double d) {
         if (s <= 0.5) {
             return d - (1 - 2 * s) * d * (1 - d);
@@ -856,11 +1024,22 @@ public final class Compositor {
         return d + (2 * s - 1) * (factor - d);
     }
 
-    /** The specification defines division by zero as positive infinity, not as an error. */
+    /**
+     * The specification defines division by zero as positive infinity, not as an error.
+     *
+     * @param numerator 参数
+     * @param denominator 参数
+     */
     private static double divide(double numerator, double denominator) {
         return denominator == 0 ? Double.POSITIVE_INFINITY : numerator / denominator;
     }
 
+    /**
+     * 获取限制
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static double limit(double value) {
         if (value < 0) {
             return 0;
@@ -882,6 +1061,7 @@ public final class Compositor {
      *
      * @param region  where the patch sits in destination coordinates, also its size
      * @param sharp   true for one-bit coverage, as {@code PolyEdgeSharp} and depth-1 masks ask for
+     * @param shape 参数
      */
     static int[] rasterize(Shape shape, Rectangle region, boolean sharp) {
         int[] pixels = new int[region.width * region.height];
@@ -916,6 +1096,11 @@ public final class Compositor {
      * Adds one coverage patch at its place in a larger accumulating patch, saturating at full
      * coverage. This is the protocol's {@code Combine (Add, tmp, triangle, None)}: without the
      * saturation two triangles meeting along an edge would leave a visible seam.
+     *
+     * @param target 目标
+     * @param targetRegion 目标Region
+     * @param patch 参数
+     * @param patchRegion patchRegion
      */
     private static void addCoverage(int[] target, Rectangle targetRegion, int[] patch,
                                     Rectangle patchRegion) {
@@ -938,7 +1123,12 @@ public final class Compositor {
         }
     }
 
-    /** Bounding box of a set of polygons, clipped to whatever the destination can reach. */
+    /**
+     * Bounding box of a set of polygons, clipped to whatever the destination can reach.
+     *
+     * @param shapes 参数
+     * @param dst 参数
+     */
     private static Rectangle bounds(List<Shape> shapes, Picture dst) {
         Rectangle total = null;
         for (Shape shape : shapes) {
@@ -957,6 +1147,9 @@ public final class Compositor {
      * <p>Fixed point polygon coordinates can be enormous - a trapezoid clipped by a window edge is
      * routinely specified with edges far outside it - so the box has to be trimmed before anything
      * is allocated for it, or a client could ask for a gigabyte of coverage image.
+     *
+     * @param box 参数
+     * @param dst 参数
      */
     private static Rectangle clip(Rectangle2D box, Picture dst) {
         double x0 = Math.max(0, Math.floor(box.getMinX()));
@@ -973,6 +1166,8 @@ public final class Compositor {
      * Reports that a drawing request finished on a window. Writing pixels already tells the
      * framebuffer which rows changed; this additionally marks the whole screen, which is what the
      * display backends latch on to before the next repaint.
+     *
+     * @param dst 参数
      */
     private void finish(Picture dst) {
         if (dst.window() == null || server == null) {
@@ -997,6 +1192,8 @@ public final class Compositor {
      * is consulted once per pixel, so it is worth computing once per request - and the request is
      * the right scope, because the server holds its lock for the whole of one and the window tree
      * cannot move underneath it.
+     *
+     * @param pictures 参数
      */
     private static void prepare(Picture... pictures) {
         for (Picture picture : pictures) {

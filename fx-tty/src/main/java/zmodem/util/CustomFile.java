@@ -12,6 +12,11 @@ import java.io.OutputStream;
 public class CustomFile implements FileAdapter {
     private File file = null;
 
+    /**
+     * 构造CustomFile实例
+     *
+     * @param file 文件
+     */
     public CustomFile(File file) {
         super();
         this.file = file;

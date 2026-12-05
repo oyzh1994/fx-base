@@ -37,11 +37,18 @@ public final class HostWindowStore {
     private final Properties entries = new Properties();
     private boolean loaded;
 
+    /**
+     * 构造HostWindowStore实例
+     *
+     * @param file 文件
+     */
     private HostWindowStore(Path file) {
         this.file = file;
     }
 
-    /** The store in the user's home directory. */
+    /**
+     * The store in the user's home directory.
+     */
     public static HostWindowStore open() {
         String configured = System.getProperty("fx-xserver.hostWindows");
         if (configured != null && !configured.isEmpty()) {
@@ -50,7 +57,11 @@ public final class HostWindowStore {
         return at(Path.of(System.getProperty("user.home", "."), DEFAULT_PATH));
     }
 
-    /** The store in a given file, which is how a test gets one of its own. */
+    /**
+     * The store in a given file, which is how a test gets one of its own.
+     *
+     * @param file 文件
+     */
     public static HostWindowStore at(Path file) {
         return new HostWindowStore(file);
     }
@@ -62,6 +73,8 @@ public final class HostWindowStore {
      * display that has been unplugged, or a laptop docked to a different monitor, moves the usable
      * area out from under a remembered position. Clamping is the backends' business, because only
      * they know what is on screen - see {@link #clamp}.
+     *
+     * @param key 键
      */
     public synchronized Point position(String key) {
         if (key == null) {
@@ -82,7 +95,13 @@ public final class HostWindowStore {
         }
     }
 
-    /** Records where a client's window is now, writing the file when that is news. */
+    /**
+     * Records where a client's window is now, writing the file when that is news.
+     *
+     * @param key 键
+     * @param x 参数
+     * @param y 参数
+     */
     public synchronized void rememberPosition(String key, int x, int y) {
         if (key == null) {
             return;
@@ -106,6 +125,9 @@ public final class HostWindowStore {
      * its top left corner, which is the part that carries the title bar and the controls.
      *
      * @param usable the part of the display windows may occupy, in the platform's own coordinates
+     * @param position 位置
+     * @param width 宽度
+     * @param height 高度
      */
     public static Point clamp(Point position, int width, int height, Rectangle usable) {
         int maxX = Math.max(usable.x, usable.x + usable.width - width);
@@ -114,11 +136,16 @@ public final class HostWindowStore {
                 Math.min(Math.max(position.y, usable.y), maxY));
     }
 
-    /** The file the positions are kept in, for a log line or a test. */
+    /**
+     * The file the positions are kept in, for a log line or a test.
+     */
     public Path file() {
         return file;
     }
 
+    /**
+     * 加载
+     */
     private void load() {
         if (loaded) {
             return;
@@ -135,6 +162,9 @@ public final class HostWindowStore {
         }
     }
 
+    /**
+     * 保存
+     */
     private void save() {
         try {
             Path parent = file.getParent();

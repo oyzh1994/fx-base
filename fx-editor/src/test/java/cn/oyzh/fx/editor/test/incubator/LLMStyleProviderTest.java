@@ -40,6 +40,9 @@ public class LLMStyleProviderTest {
      */
     private static final String DARK_THEME = "/tm4javafx/themes/github-dark-default.json";
 
+    /**
+     * 执行lightThemeColors处理
+     */
     @Test
     public void lightThemeColors() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -65,6 +68,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#1F2328"), textColor(plain));
     }
 
+    /**
+     * 执行darkThemeColors处理
+     */
     @Test
     public void darkThemeColors() {
         LLMStyleProvider provider = this.provider(DARK_THEME);
@@ -80,6 +86,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#D2A8FF"), textColor(path));
     }
 
+    /**
+     * 执行schemeLessLinkMarkdownLink处理
+     */
     @Test
     public void schemeLessLinkAndMarkdownLink() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -106,6 +115,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#0969DA"), textColor(titled));
     }
 
+    /**
+     * 执行dangerous命令IsRed处理
+     */
     @Test
     public void dangerousCommandIsRed() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -115,6 +127,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#CF222E"), textColor(danger));
     }
 
+    /**
+     * 记录LevelsStacktrace
+     */
     @Test
     public void logLevelsAndStacktrace() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -137,6 +152,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#0550AE"), textColor(find(tokens, "123")));
     }
 
+    /**
+     * 执行access日志状态处理
+     */
     @Test
     public void accessLogStatus() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -150,6 +168,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#116329"), textColor(find(tokens, "200")));
     }
 
+    /**
+     * 执行代码BlockColors处理
+     */
     @Test
     public void codeBlockColors() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -169,6 +190,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#CF222E"), textColor(find(tokens, "true")));
     }
 
+    /**
+     * 执行markdownEmphasisHeading处理
+     */
     @Test
     public void markdownEmphasisAndHeading() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -184,6 +208,9 @@ public class LLMStyleProviderTest {
         assertTrue(Boolean.TRUE.equals(heading.style().get(StyleAttributeMap.BOLD)));
     }
 
+    /**
+     * 执行markdownEmphasisVariants处理
+     */
     @Test
     public void markdownEmphasisVariants() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -206,6 +233,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#6E7781"), textColor(strike));
     }
 
+    /**
+     * 执行markdownInline代码NestedBackticks处理
+     */
     @Test
     public void markdownInlineCodeWithNestedBackticks() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -216,6 +246,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#1F2328"), textColor(find(tokens, " 代码")));
     }
 
+    /**
+     * 执行markdown表Html处理
+     */
     @Test
     public void markdownTableAndHtml() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -231,6 +264,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#116329"), textColor(find(provider.tokenize("A&nbsp;B"), "&nbsp;")));
     }
 
+    /**
+     * 执行markdown任务列表状态处理
+     */
     @Test
     public void markdownTaskListState() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -239,6 +275,9 @@ public class LLMStyleProviderTest {
         assertEquals(Color.web("#9A6700"), textColor(find(provider.tokenize("- [ ] 待办"), "[ ]")));
     }
 
+    /**
+     * 执行命令结果Markers处理
+     */
     @Test
     public void commandResultMarkers() {
         LLMStyleProvider provider = this.provider(LIGHT_THEME);
@@ -251,6 +290,8 @@ public class LLMStyleProviderTest {
 
     /**
      * 构造指定主题的样式提供者
+     *
+     * @param theme 参数
      */
     private LLMStyleProvider provider(String theme) {
         LLMStyleProvider provider = new LLMStyleProvider();
@@ -261,6 +302,8 @@ public class LLMStyleProviderTest {
 
     /**
      * 获取文本颜色
+     *
+     * @param token 令牌
      */
     private static Color textColor(StyledToken token) {
         assertNotNull("token样式不能为空", token.style());
@@ -269,6 +312,9 @@ public class LLMStyleProviderTest {
 
     /**
      * 按文本查找token
+     *
+     * @param tokens 参数
+     * @param text 文本
      */
     private static StyledToken find(List<StyledToken> tokens, String text) {
         for (StyledToken token : tokens) {

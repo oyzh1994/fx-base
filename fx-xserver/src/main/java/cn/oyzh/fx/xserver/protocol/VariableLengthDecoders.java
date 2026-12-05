@@ -89,10 +89,17 @@ public final class VariableLengthDecoders {
     private static final int STORE_COLORS = 89;
     private static final int QUERY_COLORS = 91;
 
+    /**
+     * 构造VariableLengthDecoders实例
+     */
     private VariableLengthDecoders() {
     }
 
-    /** True when this opcode needs the custom decoder. */
+    /**
+     * True when this opcode needs the custom decoder.
+     *
+     * @param opcode 参数
+     */
     public static boolean handles(int opcode) {
         return switch (opcode) {
             case QUERY_TEXT_EXTENTS, SET_CLIP_RECTANGLES, POLY_POINT, POLY_LINE, POLY_SEGMENT,
@@ -106,6 +113,10 @@ public final class VariableLengthDecoders {
     /**
      * Decodes one of the affected requests. The opcode byte has already been consumed; the input
      * starts at the request's data byte.
+     *
+     * @param opcode 参数
+     * @param in 参数
+     * @param requestBytes 请求字节数组
      */
     public static XRequest decode(int opcode, X11Input in, int requestBytes) throws IOException {
         return decode(opcode, in, requestBytes, null);
@@ -121,6 +132,11 @@ public final class VariableLengthDecoders {
      * window, and reading it a byte at a time was measured at about 16 ms for a 1300x800 frame
      * against 0.5 ms for the copy. A null {@code request} (the decoder's own tests) falls back to
      * the byte loop, which stays the reference for what the tail means.
+     *
+     * @param opcode 参数
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @param request 请求
      */
     public static XRequest decode(int opcode, X11Input in, int requestBytes, byte[] request)
             throws IOException {
@@ -154,6 +170,15 @@ public final class VariableLengthDecoders {
     /** Bytes of a {@code PutImage} before its image data, in the decoder's own view (no opcode). */
     private static final int PUT_IMAGE_HEADER = 23;
 
+    /**
+     * 读取Put图片
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @param request 请求
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PutImage readPutImage(X11Input in, int requestBytes, byte[] request)
             throws IOException {
         byte format = in.readByte();
@@ -200,6 +225,9 @@ public final class VariableLengthDecoders {
      *
      * <p>Read as a {@code CARD8} here. The string is at a fixed offset, so nothing else about the
      * request has to be guessed.
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
      */
     private static ImageText8 readImageText8(X11Input in, int requestBytes) throws IOException {
         // `readCard8` hands back a **byte**, so it sign-extends: a length of 130 arrives as -126 and
@@ -220,7 +248,12 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
-    /** {@code ImageText16}: the same, with two bytes per character (the count is the CARD8). */
+    /**
+     * {@code ImageText16}: the same, with two bytes per character (the count is the CARD8).
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     */
     private static ImageText16 readImageText16(X11Input in, int requestBytes) throws IOException {
         int length = in.readCard8() & 0xFF;
         in.readCard16();
@@ -241,6 +274,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyText8
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyText8 readPolyText8(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -258,6 +299,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyText16
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyText16 readPolyText16(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -279,6 +328,14 @@ public final class VariableLengthDecoders {
     // Pixel lists
     // ------------------------------------------------------------------
 
+    /**
+     * 读取FreeColors
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static FreeColors readFreeColors(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -296,6 +353,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取查询Colors
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static QueryColors readQueryColors(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -311,6 +376,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取字节数组
+     *
+     * @param in 参数
+     * @param count 数量
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static byte[] readBytes(X11Input in, int count) throws IOException {
         byte[] bytes = new byte[count];
         for (int i = 0; i < count; i++) {
@@ -323,6 +396,14 @@ public final class VariableLengthDecoders {
     // Geometry lists
     // ------------------------------------------------------------------
 
+    /**
+     * 读取Poly点
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyPoint readPolyPoint(X11Input in, int requestBytes) throws IOException {
         byte coordinateMode = in.readByte();
         in.readCard16();
@@ -337,6 +418,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取Poly行
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyLine readPolyLine(X11Input in, int requestBytes) throws IOException {
         byte coordinateMode = in.readByte();
         in.readCard16();
@@ -351,6 +440,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取Poly片段
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolySegment readPolySegment(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -373,6 +470,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyRectangle
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyRectangle readPolyRectangle(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -395,6 +500,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyArc
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyArc readPolyArc(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -412,6 +525,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取FillPoly
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static FillPoly readFillPoly(X11Input in, int requestBytes) throws IOException {
         // FillPoly is the odd one out: its shape and coordinate mode come after the drawable and
         // the GC rather than in the data byte.
@@ -432,6 +553,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyFillRectangle
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyFillRectangle readPolyFillRectangle(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -454,6 +583,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取PolyFillArc
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static PolyFillArc readPolyFillArc(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -471,6 +608,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取SetClipRectangles
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static SetClipRectangles readSetClipRectangles(X11Input in, int requestBytes) throws IOException {
         byte ordering = in.readByte();
         in.readCard16();
@@ -496,6 +641,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取StoreColors
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static StoreColors readStoreColors(X11Input in, int requestBytes) throws IOException {
         in.readPad(1);
         in.readCard16();
@@ -517,6 +670,14 @@ public final class VariableLengthDecoders {
                 .build();
     }
 
+    /**
+     * 读取查询文本Extents
+     *
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static QueryTextExtents readQueryTextExtents(X11Input in, int requestBytes) throws IOException {
         // The data byte flags an odd string length. That is what tells the server one byte of the
         // request is padding rather than half a character: a three character string occupies seven
@@ -554,6 +715,10 @@ public final class VariableLengthDecoders {
      * would draw a fraction of its rows and a PolyText8 would draw part of its string, with no error
      * anywhere to say so. The size that arrives beside the field is always the truth, whatever the
      * header length was.
+     *
+     * @param requestBytes 请求字节数组
+     * @param headerBytes 头信息字节数组
+     * @param elementBytes 元素字节数组
      */
     private static int count(int requestBytes, int headerBytes, int elementBytes) {
         int available = requestBytes - headerBytes;
@@ -563,6 +728,14 @@ public final class VariableLengthDecoders {
         return available / elementBytes;
     }
 
+    /**
+     * 读取Points
+     *
+     * @param in 参数
+     * @param count 数量
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static List<Point> readPoints(X11Input in, int count) throws IOException {
         List<Point> points = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
@@ -571,6 +744,13 @@ public final class VariableLengthDecoders {
         return points;
     }
 
+    /**
+     * 读取Arc
+     *
+     * @param in 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Arc readArc(X11Input in) throws IOException {
         return Arc.builder()
                 .x(in.readInt16())

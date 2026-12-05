@@ -46,6 +46,11 @@ public final class MiscHandlers {
 
     private final XServer server;
 
+    /**
+     * 构造MiscHandlers实例
+     *
+     * @param server 服务端
+     */
     public MiscHandlers(XServer server) {
         this.server = server;
     }
@@ -54,6 +59,12 @@ public final class MiscHandlers {
     // Extensions
     // ------------------------------------------------------------------
 
+    /**
+     * 查询Extension
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryExtension(ClientConnection client, QueryExtension r) {
         String name = ascii(r.getName());
         Extension extension = server.extensions().byName(name);
@@ -75,6 +86,12 @@ public final class MiscHandlers {
                 .build());
     }
 
+    /**
+     * 执行列表Extensions处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void listExtensions(ClientConnection client, ListExtensions r) {
         List<Str> names = new ArrayList<>();
         for (String name : client.isTrusted() ? server.extensions().names()
@@ -89,7 +106,9 @@ public final class MiscHandlers {
                 .build());
     }
 
-    /** The extensions an untrusted client may see - two on a reference, measured (F7). */
+    /**
+     * The extensions an untrusted client may see - two on a reference, measured (F7).
+     */
     private List<String> visibleToUntrusted() {
         List<String> names = new ArrayList<>();
         for (Extension extension : server.extensions().all()) {
@@ -104,17 +123,35 @@ public final class MiscHandlers {
     // Connection control
     // ------------------------------------------------------------------
 
+    /**
+     * 执行grab服务端处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void grabServer(ClientConnection client, GrabServer r) {
         // The request is already running with the lock held; the grab takes one more hold so it
         // survives this request and blocks every other client until UngrabServer.
         server.acquireServerGrab(client);
     }
 
+    /**
+     * 执行ungrab服务端处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void ungrabServer(ClientConnection client, UngrabServer r) {
         // A client that never grabbed, or one that has already released every hold, is ignored.
         server.releaseServerGrab(client);
     }
 
+    /**
+     * 设置CloseDown模式
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setCloseDownMode(ClientConnection client, SetCloseDownMode r) {
         int mode = r.getMode();
         if (mode < 0 || mode > 2) {
@@ -123,6 +160,12 @@ public final class MiscHandlers {
         client.setCloseDownMode(mode);
     }
 
+    /**
+     * 执行kill客户端处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void killClient(ClientConnection client, KillClient r) {
         int resource = r.getResource();
         if (resource == 0) {
@@ -147,10 +190,22 @@ public final class MiscHandlers {
     // Screen saver, pointer and keyboard tuning
     // ------------------------------------------------------------------
 
+    /**
+     * 执行bell处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void bell(ClientConnection client, Bell r) {
         server.input().ringBell(r.getPercent());
     }
 
+    /**
+     * 获取Pointer控件
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getPointerControl(ClientConnection client, GetPointerControl r) {
         client.sendReply(GetPointerControlReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -160,6 +215,12 @@ public final class MiscHandlers {
                 .build());
     }
 
+    /**
+     * 执行changePointer控件处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changePointerControl(ClientConnection client, ChangePointerControl r) {
         int numerator = r.getAccelerationNumerator();
         int denominator = r.getAccelerationDenominator();
@@ -179,6 +240,9 @@ public final class MiscHandlers {
      * its own change took - the same rule {@code GetKeyboardControl} follows for auto-repeat. The
      * defaults are X's own (600 seconds), which is what a client that never calls
      * {@code SetScreenSaver} is entitled to.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void getScreenSaver(ClientConnection client, GetScreenSaver r) {
         ScreenSaverState state = server.screenSaver();
@@ -195,6 +259,9 @@ public final class MiscHandlers {
      * Keeps the settings, and does not act on them: what would blank is the host window, and on this
      * platform the system's own screen saver is what does it. They are kept because MIT-SCREEN-SAVER
      * reports them (and counts down against them), and because a client reads them back.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void setScreenSaver(ClientConnection client, SetScreenSaver r) {
         if (r.getTimeout() < -1 || r.getInterval() < -1) {
@@ -211,6 +278,9 @@ public final class MiscHandlers {
      * <p>It does not blank: there is no saver window to map, and a client that subscribed is told the
      * state changed rather than told about a window that never appeared. That is the honest report for
      * a server whose display belongs to the host window.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void forceScreenSaver(ClientConnection client, ForceScreenSaver r) {
         int mode = r.getMode();
@@ -228,6 +298,12 @@ public final class MiscHandlers {
         }
     }
 
+    /**
+     * 获取Keyboard控件
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getKeyboardControl(ClientConnection client, GetKeyboardControl r) {
         InputState input = server.inputFor(client);
         // One bit per keycode, least significant bit of each byte first. The answer is what the
@@ -258,6 +334,9 @@ public final class MiscHandlers {
      * mode in the first byte, then up to three keycodes - and no keycode at all means the whole
      * keyboard's repeat, which is a different thing from every key's bit (see
      * {@link InputState#setAutoRepeat}, where the measurement is).
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void changeKeyboardControl(ClientConnection client, ChangeKeyboardControl r) {
         if (!Kb.AUTO_REPEAT_MODE.isEnabled(r.getValueMask())) {
@@ -283,6 +362,12 @@ public final class MiscHandlers {
     // Access control
     // ------------------------------------------------------------------
 
+    /**
+     * 执行changeHosts处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeHosts(ClientConnection client, ChangeHosts r) {
         // Host based access control is not what this server does: the display is either open or it
         // wants a cookie, and a host rule would not change that. A reference answers `BadAccess`
@@ -292,6 +377,12 @@ public final class MiscHandlers {
         refuseHostRules();
     }
 
+    /**
+     * 执行列表Hosts处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void listHosts(ClientConnection client, ListHosts r) {
         List<Host> hosts = new ArrayList<>();
         if (server.options().listenAll()) {
@@ -307,6 +398,12 @@ public final class MiscHandlers {
                 .build());
     }
 
+    /**
+     * 设置Access控件
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setAccessControl(ClientConnection client, SetAccessControl r) {
         if (r.getMode() != 0 && r.getMode() != 1) {
             throw ProtocolException.badValue(r.getMode());
@@ -314,7 +411,9 @@ public final class MiscHandlers {
         refuseHostRules();
     }
 
-    /** The refusal {@code ChangeHosts}/{@code SetAccessControl} deserve when a cookie is required. */
+    /**
+     * The refusal {@code ChangeHosts}/{@code SetAccessControl} deserve when a cookie is required.
+     */
     private void refuseHostRules() {
         if (server.options().authRequired()) {
             throw new ProtocolException(ProtocolException.ACCESS, 0,
@@ -323,6 +422,12 @@ public final class MiscHandlers {
         }
     }
 
+    /**
+     * 获取ascii
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String ascii(byte[] bytes) {
         return new String(bytes, StandardCharsets.ISO_8859_1);
     }

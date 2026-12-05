@@ -21,7 +21,7 @@ import java.util.List;
  * 该逻辑只属于 LLM 编辑器，不会影响公共 {@link EditorStyleProvider} 和其它格式。
  *
  * @author oyzh
- * @since 2026-11-23
+ * @since 2026-11-06
  */
 public class LLMStyleProvider extends EditorStyleProvider {
 
@@ -68,9 +68,6 @@ public class LLMStyleProvider extends EditorStyleProvider {
      */
     private @Nullable Color foreground;
 
-    /**
-     * 重置主题配色缓存
-     */
     @Override
     public void flush() {
         super.flush();

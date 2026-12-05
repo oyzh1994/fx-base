@@ -25,13 +25,26 @@ public class BerReal implements Serializable, BerType {
 
     public double value;
 
+    /**
+     * 构造BerReal实例
+     */
     public BerReal() {
     }
 
+    /**
+     * 构造BerReal实例
+     *
+     * @param code 代码
+     */
     public BerReal(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 构造BerReal实例
+     *
+     * @param value 值
+     */
     public BerReal(double value) {
         this.value = value;
     }
@@ -65,6 +78,13 @@ public class BerReal implements Serializable, BerType {
         return codeLength;
     }
 
+    /**
+     * 编码值
+     *
+     * @param os 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private int encodeValue(BerByteArrayOutputStream os) throws IOException {
 
         // explained in Annex C and Ch. 8.5 of X.690
@@ -229,6 +249,12 @@ public class BerReal implements Serializable, BerType {
         return codeLength;
     }
 
+    /**
+     * 编码保存
+     *
+     * @param encodingSizeGuess 编码大小Guess
+     * @throws IOException 异常
+     */
     public void encodeAndSave(int encodingSizeGuess) throws IOException {
         BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
         encode(os, false);

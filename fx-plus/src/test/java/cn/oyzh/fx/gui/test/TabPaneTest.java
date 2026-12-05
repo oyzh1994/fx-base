@@ -27,6 +27,11 @@ public class TabPaneTest extends Application {
        test2(primaryStage);
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param primaryStage primary阶段
+     */
     private void test2(Stage primaryStage) {
         FXVBox root = new FXVBox();
         RichTabPane tabPane = new RichTabPane();
@@ -58,12 +63,23 @@ public class TabPaneTest extends Application {
         });
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
     public static class TabPaneTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             TabPaneTest.main(args);
         }

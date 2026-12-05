@@ -247,9 +247,6 @@ public interface DBTypeDefinition extends DBNameObject, DBDatabaseObject, DBSche
                 || StringUtil.isBlank(this.getCreateDefinition());
     }
 
-    /**
-     * 初始化公共类型定义属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

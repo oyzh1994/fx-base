@@ -180,6 +180,11 @@ public class TableViewSelectionRectangleExample extends Application {
 
     }
 
+    /**
+     * 执行onSelection处理
+     *
+     * @param rectangle 参数
+     */
     private void onSelection(Rectangle rectangle) {
 
 //        System.out.println(tableView.getRowFactory().call(this.tableView).getHeight());
@@ -250,26 +255,53 @@ public class TableViewSelectionRectangleExample extends Application {
         private final SimpleStringProperty firstName;
         private final SimpleStringProperty lastName;
 
+        /**
+         * 构造Person实例
+         *
+         * @param firstName first名称
+         * @param lastName last名称
+         */
         public Person(String firstName, String lastName) {
             this.firstName = new SimpleStringProperty(firstName);
             this.lastName = new SimpleStringProperty(lastName);
         }
 
+        /**
+         * 获取first名称属性
+         *
+         * @return 结果字符串
+         */
         public SimpleStringProperty firstNameProperty() {
             return firstName;
         }
 
+        /**
+         * 获取last名称属性
+         *
+         * @return 结果字符串
+         */
         public SimpleStringProperty lastNameProperty() {
             return lastName;
         }
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
 
     public static class TableViewSelectionRectangleExampleApp {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         * @throws URISyntaxException 异常
+         */
         public static void main(String[] args) throws URISyntaxException {
             TableViewSelectionRectangleExample.main(args);
         }

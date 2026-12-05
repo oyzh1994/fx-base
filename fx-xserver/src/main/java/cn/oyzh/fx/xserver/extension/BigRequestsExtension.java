@@ -60,6 +60,13 @@ public final class BigRequestsExtension implements Extension {
         throw new IllegalArgumentException("unhandled BIG-REQUESTS request " + request.getClass());
     }
 
+    /**
+     * 启用
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void enable(XServer server, ClientConnection client, Enable request) {
         client.enableBigRequests();
         client.sendReply(EnableReply.builder()
@@ -67,10 +74,7 @@ public final class BigRequestsExtension implements Extension {
                 .maximumRequestLength(MAXIMUM_REQUEST_LENGTH)
                 .build());
     }
-    /**
-     * Visible to an untrusted client: this extension only asks the server about itself, which is
-     * what a reference leaves visible to one (measured - see {@code SecurityExtension}).
-     */
+
     @Override
     public boolean visibleToUntrustedClients() {
         return true;

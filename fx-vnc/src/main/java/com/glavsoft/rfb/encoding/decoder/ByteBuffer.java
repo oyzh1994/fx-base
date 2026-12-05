@@ -36,18 +36,31 @@ public class ByteBuffer {
     };
 	private byte [] buffer = new byte[0];
 
+	/**
+	 * 构造ByteBuffer实例
+	 */
 	private ByteBuffer() { /*empty*/ }
 
+	/**
+	 * 获取实例
+	 *
+	 * @return 获取到的实例
+	 */
 	public static ByteBuffer getInstance() {
 		return threadLocal.get();
 	}
 
+    /**
+     * 删除实例
+     */
     public static void removeInstance() {
         threadLocal.remove();
     }
 
 	/**
 	 * Checks for buffer capacity is enougth ( &lt; length) and enlarge it if not
+	 *
+	 * @param length 长度
 	 */
 	public void correctBufferCapacity(int length) {
 		// procondition: buffer != null
@@ -57,6 +70,12 @@ public class ByteBuffer {
 		}
 	}
 
+	/**
+	 * 获取缓冲区
+	 *
+	 * @param length 长度
+	 * @return 获取到的缓冲区
+	 */
 	public byte[] getBuffer(int length) {
 		correctBufferCapacity(length);
 		return buffer;

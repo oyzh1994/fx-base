@@ -27,7 +27,11 @@ class AlphaMaskTest {
     private static final int A8_DEPTH = 8;
     private static final int A8_MASK = 0xFF;
 
-    /** A one pixel wide A8 pixmap whose single pixel holds {@code coverage}. */
+    /**
+     * A one pixel wide A8 pixmap whose single pixel holds {@code coverage}.
+     *
+     * @param coverage 参数
+     */
     private static Picture mask(int coverage) {
         XPixmap pixmap = new XPixmap(1, null, null, 1, 1, A8_DEPTH, null);
         // What a depth 8 PutImage stores: the coverage in the low byte, the alpha left opaque.
@@ -36,6 +40,9 @@ class AlphaMaskTest {
                 null, pixmap, 0, 0, null);
     }
 
+    /**
+     * 执行A8MasksCoverageIsItsAlpha处理
+     */
     @Test
     void anA8MasksCoverageIsItsAlpha() {
         assertEquals(0x40000000, mask(0x40).pixelAt(0, 0),
@@ -69,6 +76,9 @@ class AlphaMaskTest {
         assertEquals(0xFF000000, opaque.pixelAt(0, 0), "and full alpha is full coverage");
     }
 
+    /**
+     * 执行ColourPictureIsNotDecodedTwice处理
+     */
     @Test
     void aColourPictureIsNotDecodedTwice() {
         VisualInfo argb32 = VisualInfo.argb32(0x200);

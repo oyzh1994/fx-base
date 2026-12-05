@@ -12,6 +12,13 @@ import javafx.scene.input.KeyEvent;
  */
 public class xx2 {
 
+    /**
+     * 检查
+     *
+     * @param event 事件
+     * @param text 文本
+     * @return 是否满足条件
+     */
     public boolean check(KeyEvent event, String text) {
         StringBuilder textNew = new StringBuilder();
         if (StringUtil.isNotEmpty(event.getText())) {

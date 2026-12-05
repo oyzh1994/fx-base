@@ -33,6 +33,11 @@ class XgeTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -40,6 +45,9 @@ class XgeTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -47,7 +55,9 @@ class XgeTest {
         }
     }
 
-    /** It is advertised, and it claims no event or error codes because it defines none. */
+    /**
+     * It is advertised, and it claims no event or error codes because it defines none.
+     */
     @Test
     void itIsAdvertisedWithoutEventOrErrorCodes() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -59,7 +69,9 @@ class XgeTest {
         }
     }
 
-    /** The version is the server's: a client is told 1.0 whatever it asked for. */
+    /**
+     * The version is the server's: a client is told 1.0 whatever it asked for.
+     */
     @Test
     void theVersionIsTheServers() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -97,6 +109,16 @@ class XgeTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] queryVersion(RawXClient client, int opcode, int major, int minor)
             throws IOException {
         byte[] request = new byte[8];
@@ -110,6 +132,13 @@ class XgeTest {
         return new int[]{RawXClient.readShort(reply, 8), RawXClient.readShort(reply, 10)};
     }
 
+    /**
+     * 获取opcode
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int opcode(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("Generic Event Extension");
         assertTrue(info[0] != 0, "the extension has to be advertised");

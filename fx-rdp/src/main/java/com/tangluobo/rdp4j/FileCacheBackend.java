@@ -17,15 +17,33 @@ public class FileCacheBackend implements CacheBackend {
 	int g_stamp;
 	private com.tangluobo.rdp4j.State state;
 
+	/**
+	 * 启动
+	 *
+	 * @param state 状态
+	 */
 	public void start(com.tangluobo.rdp4j.State state) {
 		this.state = state;
 	}
 
+	/**
+	 * 判断是否为PERSISTENT
+	 *
+	 * @param id 标识
+	 * @return 是否满足条件
+	 */
 	public boolean IS_PERSISTENT(int id) {
 		return (id < 8 && g_pstcache_fd[id] != null);
 	}
 
 	/* Update usage info for a bitmap */
+	/**
+	 * 执行touchBitmap处理
+	 *
+	 * @param cache_id 缓存标识
+	 * @param cache_idx 缓存idx
+	 * @param stamp 参数
+	 */
 	public void touchBitmap(int cache_id, int cache_idx, int stamp) {
 		JulLog.info("PstCache.touchBitmap");
 		FileOutputStream fd;
@@ -45,6 +63,16 @@ public class FileCacheBackend implements CacheBackend {
 	}
 
 	/* list the bitmaps from the persistent cache file */
+	/**
+	 * 获取pstcacheenumerate
+	 *
+	 * @param state 状态
+	 * @param cache_id 缓存标识
+	 * @param idlist 参数
+	 * @return 处理结果
+	 * @throws IOException 异常
+	 * @throws com.tangluobo.rdp4j.RdesktopException 异常
+	 */
 	public int pstcache_enumerate(com.tangluobo.rdp4j.State state, int cache_id, int[] idlist) throws IOException, com.tangluobo.rdp4j.RdesktopException {
 		JulLog.info("PstCache.pstcache_enumerate");
 		FileInputStream fd;
@@ -96,6 +124,12 @@ public class FileCacheBackend implements CacheBackend {
 	}
 
 	/* initialise the persistent bitmap cache */
+	/**
+	 * 初始化
+	 *
+	 * @param cache_id 缓存标识
+	 * @return 是否满足条件
+	 */
 	public boolean init(int cache_id) {
 		// int fd;
 		String filename;
@@ -132,6 +166,16 @@ public class FileCacheBackend implements CacheBackend {
 	}
 
 	/* Load a bitmap from the persistent cache */
+	/**
+	 * 判断是否pstcache加载bitmap
+	 *
+	 * @param state 状态
+	 * @param cache_id 缓存标识
+	 * @param cache_idx 缓存idx
+	 * @return 是否满足条件
+	 * @throws IOException 异常
+	 * @throws RdesktopException 异常
+	 */
 	public boolean pstcache_load_bitmap(com.tangluobo.rdp4j.State state, int cache_id, int cache_idx) throws IOException, RdesktopException {
 		JulLog.info("PstCache.pstcache_load_bitmap");
 		byte[] celldata = null;
@@ -164,6 +208,20 @@ public class FileCacheBackend implements CacheBackend {
 	}
 
 	/* Store a bitmap in the persistent cache */
+	/**
+	 * 判断是否pstcacheputbitmap
+	 *
+	 * @param state 状态
+	 * @param cache_id 缓存标识
+	 * @param cache_idx 缓存idx
+	 * @param bitmap_id bitmap标识
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param length 长度
+	 * @param data 数据
+	 * @return 是否满足条件
+	 * @throws IOException 异常
+	 */
 	public boolean pstcache_put_bitmap(State state, int cache_id, int cache_idx, byte[] bitmap_id, int width, int height,
                                        int length, byte[] data) throws IOException {
 		JulLog.info("PstCache.pstcache_put_bitmap");
@@ -188,6 +246,12 @@ public class FileCacheBackend implements CacheBackend {
 		return true;
 	}
 
+	/**
+	 * 转换为BigEndian32
+	 *
+	 * @param value 值
+	 * @return 结果集合
+	 */
 	private static byte[] toBigEndian32(int value) {
 		byte[] out = new byte[4];
 		out[0] = (byte) (value & 0xFF);
@@ -204,9 +268,17 @@ public class FileCacheBackend implements CacheBackend {
 		int stamp; // int32
 		int width, height; // int8
 
+		/**
+		 * 构造CELLHEADER实例
+		 */
 		public CELLHEADER() {
 		}
 
+		/**
+		 * 构造CELLHEADER实例
+		 *
+		 * @param data 数据
+		 */
 		public CELLHEADER(byte[] data) {
 			for (int i = 0; i < bitmap_id.length; i++)
 				bitmap_id[i] = data[i];
@@ -217,10 +289,20 @@ public class FileCacheBackend implements CacheBackend {
 					+ data[bitmap_id.length + 7];
 		}
 
+		/**
+		 * 转换为字节数组
+		 *
+		 * @return 结果集合
+		 */
 		public byte[] toBytes() {
 			return null;
 		}
 
+		/**
+		 * 获取元素数量
+		 *
+		 * @return 处理结果
+		 */
 		static int size() {
 			return 8 * 8 + 8 * 2 + 16 + 32;
 		}

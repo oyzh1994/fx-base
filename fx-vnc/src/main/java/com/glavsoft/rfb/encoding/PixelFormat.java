@@ -52,6 +52,12 @@ public class PixelFormat {
 	public byte greenShift;
 	public byte blueShift;
 
+	/**
+	 * 执行fill处理
+	 *
+	 * @param transport 参数
+	 * @throws TransportException 异常
+	 */
 	public void fill(Transport transport) throws TransportException {
 		bitsPerPixel = transport.readByte();
 		depth = transport.readByte();
@@ -66,6 +72,12 @@ public class PixelFormat {
 	    transport.readBytes(3); // skip padding bytes
 	}
 
+    /**
+     * 发送
+     *
+     * @param transport 参数
+     * @throws TransportException 异常
+     */
     public void send(Transport transport) throws TransportException {
     	transport.write(bitsPerPixel)
                 .write(depth)
@@ -81,6 +93,12 @@ public class PixelFormat {
     	        .writeByte(0); // padding bytes
     }
 
+    /**
+     * 获取create24bit颜色DepthPixel格式
+     *
+     * @param bigEndianFlag bigEndian标志
+     * @return 处理结果
+     */
     public static PixelFormat create24bitColorDepthPixelFormat(int bigEndianFlag) {
     	final PixelFormat pixelFormat = new PixelFormat();
     	pixelFormat.bigEndianFlag = (byte) bigEndianFlag;
@@ -98,6 +116,8 @@ public class PixelFormat {
 
     /**
      * specifies 65536 colors, 5bit per Red, 6bit per Green, 5bit per Blue
+     *
+     * @param bigEndianFlag bigEndian标志
      */
     public static PixelFormat create16bitColorDepthPixelFormat(int bigEndianFlag) {
     	final PixelFormat pixelFormat = new PixelFormat();
@@ -116,6 +136,8 @@ public class PixelFormat {
 
     /**
      * specifies 256 colors, 2bit per Blue, 3bit per Green &amp; Red
+     *
+     * @param bigEndianFlag bigEndian标志
      */
     public static PixelFormat create8bitColorDepthBGRPixelFormat(int bigEndianFlag) {
     	final PixelFormat pixelFormat = new PixelFormat();
@@ -134,6 +156,8 @@ public class PixelFormat {
 
     /**
      * specifies 64 colors, 2bit per Red, Green &amp; Blue
+     *
+     * @param bigEndianFlag bigEndian标志
      */
     public static PixelFormat create6bitColorDepthPixelFormat(int bigEndianFlag) {
     	final PixelFormat pixelFormat = new PixelFormat();
@@ -152,6 +176,8 @@ public class PixelFormat {
 
     /**
      * specifies 8 colors, 1bit per Red, Green &amp; Blue
+     *
+     * @param bigEndianFlag bigEndian标志
      */
     public static PixelFormat create3bitColorDepthPixelFormat(int bigEndianFlag) {
     	final PixelFormat pixelFormat = new PixelFormat();

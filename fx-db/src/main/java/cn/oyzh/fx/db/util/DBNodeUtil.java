@@ -33,6 +33,11 @@ import jfx.incubator.scene.control.richtext.CodeArea;
  * @since 2026-09-06
  */
 public class DBNodeUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private DBNodeUtil() {
+    }
 
     /**
      * 获取节点值

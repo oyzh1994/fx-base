@@ -103,10 +103,26 @@ public final class ClientConnection implements Runnable {
     private Class<?> currentRequest;
     private boolean loggedDisconnect;
 
+    /**
+     * 构造ClientConnection实例
+     *
+     * @param server 服务端
+     * @param socket 参数
+     * @param index 索引
+     * @throws IOException 异常
+     */
     public ClientConnection(XServer server, Socket socket, int index) throws IOException {
         this(server, socket, null, index);
     }
 
+    /**
+     * 构造ClientConnection实例
+     *
+     * @param server 服务端
+     * @param channel 通道
+     * @param index 索引
+     * @throws IOException 异常
+     */
     public ClientConnection(XServer server, SocketChannel channel, int index) throws IOException {
         this(server, null, channel, index);
     }
@@ -114,6 +130,15 @@ public final class ClientConnection implements Runnable {
     /** The screen and window this connection owns, or null when every client shares the master one. */
     private ScreenSession session;
 
+    /**
+     * 构造ClientConnection实例
+     *
+     * @param server 服务端
+     * @param socket 参数
+     * @param channel 通道
+     * @param index 索引
+     * @throws IOException 异常
+     */
     private ClientConnection(XServer server, Socket socket, SocketChannel channel, int index)
             throws IOException {
         this.server = server;
@@ -135,6 +160,12 @@ public final class ClientConnection implements Runnable {
         }
     }
 
+    /**
+     * 获取输入流
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private InputStream inputStream() throws IOException {
         if (socket != null) {
             return socket.getInputStream();
@@ -142,55 +173,117 @@ public final class ClientConnection implements Runnable {
         return java.nio.channels.Channels.newInputStream(channel);
     }
 
+    /**
+     * 获取会话
+     *
+     * @return 处理结果
+     */
     public ScreenSession session() {
         return session;
     }
 
+    /**
+     * 设置会话
+     *
+     * @param session 会话
+     */
     public void setSession(ScreenSession session) {
         this.session = session;
     }
 
+    /**
+     * 获取索引
+     *
+     * @return 处理结果
+     */
     public int index() {
         return index;
     }
 
+    /**
+     * 获取peer
+     *
+     * @return 结果字符串
+     */
     public String peer() {
         return peer;
     }
 
+    /**
+     * 获取resource标识Base
+     *
+     * @return 处理结果
+     */
     public int resourceIdBase() {
         return resourceIdBase;
     }
 
+    /**
+     * 获取resource标识Mask
+     *
+     * @return 处理结果
+     */
     public int resourceIdMask() {
         return RESOURCE_MASK;
     }
 
+    /**
+     * 判断是否为BigEndian
+     *
+     * @return 是否满足条件
+     */
     public boolean isBigEndian() {
         return bigEndian;
     }
 
+    /**
+     * 获取sequence数值
+     *
+     * @return 处理结果
+     */
     public short sequenceNumber() {
         return sequenceNumber;
     }
 
+    /**
+     * 获取输出
+     *
+     * @return 处理结果
+     */
     public ClientOutput output() {
         return output;
     }
 
+    /**
+     * 获取当前Opcode
+     *
+     * @return 处理结果
+     */
     public byte currentOpcode() {
         return currentOpcode;
     }
 
+    /**
+     * 获取当前MinorOpcode
+     *
+     * @return 处理结果
+     */
     public byte currentMinorOpcode() {
         return currentMinorOpcode;
     }
 
+    /**
+     * 判断是否为ShuttingDown
+     *
+     * @return 是否满足条件
+     */
     public boolean isShuttingDown() {
         return shuttingDown;
     }
 
-    /** True unless this connection authenticated with an untrusted authorization. */
+    /**
+     * True unless this connection authenticated with an untrusted authorization.
+     */
     public boolean isTrusted() {
         return trusted;
     }
@@ -198,30 +291,54 @@ public final class ClientConnection implements Runnable {
     /**
      * Marks this connection as belonging to an authorization: {@code trusted} is the level the
      * authorization was created with, and the id is what {@code SecurityRevokeAuthorization} acts on.
+     *
+     * @param authorizationId authorization标识
+     * @param trusted 参数
      */
     public void authenticatedBy(int authorizationId, boolean trusted) {
         this.authorizationId = authorizationId;
         this.trusted = trusted;
     }
 
-    /** The authorization this connection authenticated with, or zero. */
+    /**
+     * The authorization this connection authenticated with, or zero.
+     */
     public int authorizationId() {
         return authorizationId;
     }
 
+    /**
+     * 判断是否为Closed
+     *
+     * @return 是否满足条件
+     */
     public boolean isClosed() {
         return closed;
     }
 
+    /**
+     * 关闭Down模式
+     *
+     * @return 处理结果
+     */
     public int closeDownMode() {
         return closeDownMode;
     }
 
+    /**
+     * 设置CloseDown模式
+     *
+     * @param closeDownMode closeDown模式
+     */
     public void setCloseDownMode(int closeDownMode) {
         this.closeDownMode = closeDownMode;
     }
 
-    /** True when {@code id} falls inside this client's resource id range. */
+    /**
+     * True when {@code id} falls inside this client's resource id range.
+     *
+     * @param id 标识
+     */
     public boolean ownsIdRange(int id) {
         return (id & ~RESOURCE_MASK) == resourceIdBase;
     }
@@ -277,6 +394,8 @@ public final class ClientConnection implements Runnable {
      * Explains why a connection ended, and what it had been doing. A client that disconnects
      * abruptly is one of the hardest things to diagnose from the server side, so the last few
      * requests it sent are kept and reported here.
+     *
+     * @param reason 参数
      */
     private void logDisconnect(String reason) {
         if (loggedDisconnect) {
@@ -294,7 +413,9 @@ public final class ClientConnection implements Runnable {
 
     private final Class<?>[] recentRequests = new Class<?>[RECENT_REQUEST_COUNT];
 
-    /** Names of the last few requests, oldest first, for the disconnect JulLog. */
+    /**
+     * Names of the last few requests, oldest first, for the disconnect JulLog.
+     */
     private String recentRequests() {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < RECENT_REQUEST_COUNT; i++) {
@@ -310,12 +431,21 @@ public final class ClientConnection implements Runnable {
         return text.length() == 0 ? "none" : text.toString();
     }
 
+    /**
+     * 获取当前请求名称
+     *
+     * @return 结果字符串
+     */
     private String currentRequestName() {
         Class<?> current = currentRequest;
         return current == null ? "the request loop" : current.getSimpleName();
     }
 
-    /** Records the request now being handled, for the disconnect JulLog. */
+    /**
+     * Records the request now being handled, for the disconnect JulLog.
+     *
+     * @param type 类型
+     */
     public void recordRequest(Class<?> type) {
         currentRequest = type;
         recentRequests[recentRequestIndex] = type;
@@ -323,7 +453,9 @@ public final class ClientConnection implements Runnable {
         requestCount++;
     }
 
-    /** How many requests this client has sent, used in the disconnect JulLog. */
+    /**
+     * How many requests this client has sent, used in the disconnect JulLog.
+     */
     public int requestCount() {
         return requestCount;
     }
@@ -332,6 +464,11 @@ public final class ClientConnection implements Runnable {
     // Connection setup
     // ------------------------------------------------------------------
 
+    /**
+     * 执行handshake处理
+     *
+     * @throws IOException 异常
+     */
     private void handshake() throws IOException {
         PushbackInputStream pushback = new PushbackInputStream(
                 new BufferedInputStream(inputStream(), 64 * 1024), 1);
@@ -358,6 +495,11 @@ public final class ClientConnection implements Runnable {
     // Request loop
     // ------------------------------------------------------------------
 
+    /**
+     * 执行请求Loop处理
+     *
+     * @throws IOException 异常
+     */
     private void requestLoop() throws IOException {
         while (!closed && !shuttingDown) {
             int opcode = in.readByte() & 0xFF;
@@ -429,6 +571,14 @@ public final class ClientConnection implements Runnable {
         }
     }
 
+    /**
+     * 执行dispatch处理
+     *
+     * @param opcode 参数
+     * @param data 数据
+     * @param lengthUnits 长度Units
+     * @param body 内容
+     */
     private void dispatch(int opcode, int data, int lengthUnits, byte[] body) {
         // Rebuild the request without its opcode byte, which is the shape the generated decoders
         // expect: they read the data byte, the length and then the payload.
@@ -459,6 +609,10 @@ public final class ClientConnection implements Runnable {
      * <p>A socket read can return fewer bytes than asked for, so this loops; a read of {@code -1}
      * before the body is complete means the client went away mid-request, which is an
      * {@link EOFException} and not a request to decode.
+     *
+     * @param target 目标
+     * @param offset 偏移量
+     * @param length 长度
      */
     private void readFully(byte[] target, int offset, int length) throws IOException {
         int read = 0;
@@ -480,6 +634,8 @@ public final class ClientConnection implements Runnable {
      * the <em>next</em> request's header where the client put it. Read in chunks: the request that
      * triggers this is, by definition, as large as a client can ask for - sixteen megabytes for the
      * biggest BIG-REQUESTS request - and this allocation is not worth making.
+     *
+     * @param length 长度
      */
     private void discard(long length) throws IOException {
         byte[] scratch = new byte[Math.min(1 << 16, (int) Math.max(1, Math.min(length, 1 << 16)))];
@@ -493,7 +649,15 @@ public final class ClientConnection implements Runnable {
         }
     }
 
-    /** One request as it arrived, header and body: what a recorder is given. */
+    /**
+     * One request as it arrived, header and body: what a recorder is given.
+     *
+     * @param opcode 参数
+     * @param data 数据
+     * @param lengthUnits 长度Units
+     * @param headerBytes 头信息字节数组
+     * @param body 内容
+     */
     private byte[] requestBytes(int opcode, int data, int lengthUnits, int headerBytes, byte[] body) {
         byte[] bytes = new byte[headerBytes + body.length];
         bytes[0] = (byte) opcode;
@@ -508,6 +672,13 @@ public final class ClientConnection implements Runnable {
         return bytes;
     }
 
+    /**
+     * 放入Card16
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void putCard16(byte[] bytes, int offset, int value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -518,6 +689,13 @@ public final class ClientConnection implements Runnable {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     */
     private void putCard32(byte[] bytes, int offset, int value) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -532,7 +710,14 @@ public final class ClientConnection implements Runnable {
         }
     }
 
-    /** Decodes a request with a generated plugin, returning null if the opcode is not supported. */
+    /**
+     * Decodes a request with a generated plugin, returning null if the opcode is not supported.
+     *
+     * @param plugin 参数
+     * @param majorOpcode majorOpcode
+     * @param minorOpcode minorOpcode
+     * @param in 参数
+     */
     public com.github.moaxcp.x11.protocol.XRequest decode(XProtocolPlugin plugin, byte majorOpcode,
                                                           byte minorOpcode, X11Input in) {
         try {
@@ -546,7 +731,11 @@ public final class ClientConnection implements Runnable {
     // Outbound protocol messages
     // ------------------------------------------------------------------
 
-    /** Sends a reply to the request currently being processed. */
+    /**
+     * Sends a reply to the request currently being processed.
+     *
+     * @param reply 参数
+     */
     public void sendReply(com.github.moaxcp.x11.protocol.XReply reply) {
         if (shuttingDown) {
             return;
@@ -560,6 +749,12 @@ public final class ClientConnection implements Runnable {
         }
     }
 
+    /**
+     * 发送错误
+     *
+     * @param errorCode 错误代码
+     * @param badValue bad值
+     */
     public void sendError(byte errorCode, int badValue) {
         if (shuttingDown) {
             return;
@@ -583,19 +778,32 @@ public final class ClientConnection implements Runnable {
         output.flush();
     }
 
+    /**
+     * 启用BigRequests
+     */
     public void enableBigRequests() {
         this.bigRequestsEnabled = true;
     }
 
+    /**
+     * 判断是否为BigRequestsEnabled
+     *
+     * @return 是否满足条件
+     */
     public boolean isBigRequestsEnabled() {
         return bigRequestsEnabled;
     }
 
-    /** Largest request the client may send, in 4 byte units. */
+    /**
+     * Largest request the client may send, in 4 byte units.
+     */
     public int maximumRequestUnits() {
         return bigRequestsEnabled ? MAX_BIG_REQUEST_UNITS : MAX_REQUEST_UNITS;
     }
 
+    /**
+     * 关闭
+     */
     public void close() {
         if (closed) {
             return;
@@ -615,6 +823,9 @@ public final class ClientConnection implements Runnable {
         }
     }
 
+    /**
+     * 关闭
+     */
     private void shutdown() {
         shuttingDown = true;
         server.removeClient(this);

@@ -20,6 +20,11 @@ import static org.junit.Assert.assertNotNull;
  */
 public class EditorThemeResolutionTest {
 
+    /**
+     * 解析ThemeResources
+     *
+     * @throws Exception 异常
+     */
     @Test
     public void resolveThemeResources() throws Exception {
         for (ThemeStyle style : Themes.themes()) {

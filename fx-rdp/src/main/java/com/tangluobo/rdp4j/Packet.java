@@ -33,17 +33,32 @@ public class Packet {
 	private ByteBuffer bb = null;
 	private int size = 0;
 
+	/**
+	 * 构造Packet实例
+	 *
+	 * @param capacity 容量
+	 */
 	public Packet(int capacity) {
 		bb = ByteBuffer.allocateDirect(capacity);
 		size = capacity;
 	}
 
+	/**
+	 * 构造Packet实例
+	 *
+	 * @param data 数据
+	 */
 	public Packet(byte[] data) {
 		bb = ByteBuffer.allocateDirect(data.length);
 		size = data.length;
 		bb.put(data);
 	}
 
+	/**
+	 * 获取字节数组
+	 *
+	 * @return 获取到的字节数组
+	 */
 	public byte[] getBytes() {
 		byte[] packet = new byte[getEnd()];
 		copyToByteArray(packet, 0, 0, packet.length);
@@ -433,6 +448,11 @@ public class Packet {
 		// this.setStart(this.getPosition());
 	}
 
+	/**
+	 * 重置
+	 *
+	 * @param length 长度
+	 */
 	public void reset(int length) {
 		// JulLog.info("RdpPacket_Localised.reset(" + length + "), capacity = "
 		// + bb.capacity());
@@ -677,6 +697,12 @@ public class Packet {
 		return HexDump.dump(getBytes(), "Packet" + hashCode());
 	}
 
+	/**
+	 * 设置数组
+	 *
+	 * @param data 数据
+	 * @return 处理结果
+	 */
 	public int setArray(byte[] data) {
 		copyFromByteArray(data, 0, bb.position(), data.length);
 		incrementPosition(data.length);

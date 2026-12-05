@@ -2,16 +2,36 @@ package com.tangluobo.rdp4j.jasn1.util;
 
 public class HexConverter {
 
+    /**
+     * 转换为Hex字符串
+     *
+     * @param b 参数
+     * @return 结果字符串
+     */
     public static String toHexString(byte b) {
         StringBuilder builder = new StringBuilder();
         appendHexString(b, builder);
         return builder.toString();
     }
 
+    /**
+     * 转换为Hex字符串
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     public static String toHexString(byte[] bytes) {
         return toHexString(bytes, 0, bytes.length);
     }
 
+    /**
+     * 转换为Hex字符串
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果字符串
+     */
     public static String toHexString(byte[] bytes, int offset, int length) {
         StringBuilder builder = new StringBuilder();
 
@@ -37,7 +57,7 @@ public class HexConverter {
      * Returns the integer value as hex string filled with leading zeros. If you do not want leading zeros use
      * Integer.toHexString(int i) instead.
      * 
-     * @param i
+     * @param i 参数
      *            the integer value to be converted
      * @return the hex string
      */
@@ -50,7 +70,7 @@ public class HexConverter {
      * Returns the long value as hex string filled with leading zeros. If you do not want leading zeros use
      * Long.toHexString(long i) instead.
      * 
-     * @param l
+     * @param l 参数
      *            the long value to be converted
      * @return the hex string
      */
@@ -63,7 +83,7 @@ public class HexConverter {
     /**
      * Returns the byte as a hex string. If b is less than 16 the hex string returned contains a leading zero.
      * 
-     * @param b
+     * @param b 参数
      *            the byte to be converted
      * @return the byte as a hex string.
      */
@@ -73,10 +93,24 @@ public class HexConverter {
 
     private final static char[] hexArray = "0123456789ABCDEF".toCharArray();
 
+    /**
+     * 转换为ShortHex字符串
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     public static String toShortHexString(byte[] bytes) {
         return toShortHexString(bytes, 0, bytes.length);
     }
 
+    /**
+     * 转换为ShortHex字符串
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param length 长度
+     * @return 结果字符串
+     */
     public static String toShortHexString(byte[] bytes, int offset, int length) {
         char[] hexChars = new char[length * 2];
         for (int j = offset; j < (offset + length); j++) {
@@ -87,6 +121,13 @@ public class HexConverter {
         return new String(hexChars);
     }
 
+    /**
+     * 从ShortHex字符串
+     *
+     * @param shortHexString shortHex字符串
+     * @return 结果集合
+     * @throws NumberFormatException 异常
+     */
     public static byte[] fromShortHexString(String shortHexString) throws NumberFormatException {
 
         validate(shortHexString);
@@ -107,19 +148,47 @@ public class HexConverter {
         return data;
     }
 
+    /**
+     * 追加ShortHex字符串
+     *
+     * @param b 参数
+     * @param builder 构建器
+     */
     public static void appendShortHexString(byte b, StringBuilder builder) {
         builder.append(toShortHexString(b));
     }
 
+    /**
+     * 追加ShortHex字符串
+     *
+     * @param builder 构建器
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public static void appendShortHexString(StringBuilder builder, byte[] bytes, int offset, int length) {
         builder.append(toShortHexString(bytes, offset, length));
     }
 
+    /**
+     * 追加Hex字符串
+     *
+     * @param b 参数
+     * @param builder 构建器
+     */
     public static void appendHexString(byte b, StringBuilder builder) {
         builder.append("0x");
         appendShortHexString(b, builder);
     }
 
+    /**
+     * 追加Hex字符串
+     *
+     * @param builder 构建器
+     * @param byteArray 字节数组
+     * @param offset 偏移量
+     * @param length 长度
+     */
     public static void appendHexString(StringBuilder builder, byte[] byteArray, int offset, int length) {
         int l = 1;
         for (int i = offset; i < (offset + length); i++) {
@@ -137,6 +206,11 @@ public class HexConverter {
         }
     }
 
+    /**
+     * 校验
+     *
+     * @param s 参数
+     */
     private static void validate(String s) {
         if (s == null) {
             throw new IllegalArgumentException("string s may not be null");

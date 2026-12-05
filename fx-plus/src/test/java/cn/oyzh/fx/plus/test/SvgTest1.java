@@ -29,6 +29,11 @@ public class SvgTest1 extends Application {
         primaryStage.show();
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(args);
     }
@@ -36,6 +41,11 @@ public class SvgTest1 extends Application {
 
 class SvgTest1Main {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         SvgTest1.main(args);
     }

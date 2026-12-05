@@ -24,6 +24,12 @@ public final class ChangeCursorProbe {
     private static final int CHANGE_CURSOR = 26;
     private static final int SELECT_CURSOR_INPUT = 3;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         try (RawXClient client = RawXClient.connect(args[0], Integer.parseInt(args[1]))) {
             int[] xfixes = client.queryExtensionInfo("XFIXES");
@@ -106,7 +112,14 @@ public final class ChangeCursorProbe {
         }
     }
 
-    /** XFixesChangeCursorByName(cursor, name), then the cursor that window shows. */
+    /**
+     * XFixesChangeCursorByName(cursor, name), then the cursor that window shows.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @param name 名称
+     */
     private static void byName(RawXClient client, int opcode, int window, String name)
             throws Exception {
         byte[] bytes = name.getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
@@ -168,7 +181,11 @@ public final class ChangeCursorProbe {
         client.queryTree(client.root());
     }
 
-    /** The cursor this probe gave that window: the second one it made. */
+    /**
+     * The cursor this probe gave that window: the second one it made.
+     *
+     * @param window 窗口
+     */
     private static int cursorOf(int window) {
         return window == windowTwo ? secondCursor : firstCursor;
     }
@@ -177,7 +194,14 @@ public final class ChangeCursorProbe {
     private static int firstCursor;
     private static int secondCursor;
 
-    /** XFixesGetCursorImage for the cursor the given window's pointer shows. */
+    /**
+     * XFixesGetCursorImage for the cursor the given window's pointer shows.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @param what 参数
+     */
     private static void show(RawXClient client, int opcode, int window, String what)
             throws Exception {
         client.warpPointer(window, 30, 30);
@@ -199,6 +223,9 @@ public final class ChangeCursorProbe {
                 RawXClient.readInt(reply, 20), shape);
     }
 
+    /**
+     * 构造ChangeCursorProbe实例
+     */
     private ChangeCursorProbe() {
     }
 }

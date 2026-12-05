@@ -101,6 +101,8 @@ public class DBBaseSqlParser extends DBSqlParser {
 
     /**
      * 将 SQL 字面量外的换行压缩为空格，保留字符串和引用标识符中的原始内容。
+     *
+     * @param sql SQL
      */
     private String normalizeLineBreaks(String sql) {
         StringBuilder result = new StringBuilder(sql.length());

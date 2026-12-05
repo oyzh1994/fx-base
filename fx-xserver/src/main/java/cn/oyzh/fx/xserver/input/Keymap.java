@@ -189,13 +189,29 @@ public final class Keymap {
         modifiers = MODIFIERS;
     }
 
+    /**
+     * 构造Keymap实例
+     */
     private Keymap() {
     }
 
+    /**
+     * 获取pair
+     *
+     * @param a 
+     * @return 结果集合
+     */
     private static int[] pair(int a) {
         return new int[] {a, a};
     }
 
+    /**
+     * 获取pair
+     *
+     * @param a 
+     * @param b 参数
+     * @return 结果集合
+     */
     private static int[] pair(int a, int b) {
         return new int[] {a, b};
     }
@@ -204,6 +220,9 @@ public final class Keymap {
      * Gives a keycode the keysyms a client's {@code ChangeKeyboardMapping}, or this server, wants it
      * to carry. The caller is responsible for telling clients to refresh - see
      * {@code XServer.broadcastMappingNotify}.
+     *
+     * @param keycode 参数
+     * @param keysyms 参数
      */
     public static void assign(int keycode, int[] keysyms) {
         ASSIGNED.put(keycode, keysyms.clone());
@@ -217,6 +236,8 @@ public final class Keymap {
      * every Chinese character, every accented letter outside Latin-1 - is expressed the way X
      * expresses it, {@code 0x01000000 | codepoint}, and a client that asks for the character gets
      * its UTF-8 bytes back.
+     *
+     * @param character 参数
      */
     public static int keysymFor(char character) {
         if (character < 0x20) {
@@ -262,6 +283,8 @@ public final class Keymap {
      * character is typed, and a different one for a different character - see {@link #CLAIMED} for
      * why the second half matters. The first claim is {@link #syntheticKeycode()}, so a single
      * composed character goes exactly where it always did.
+     *
+     * @param keysym 参数
      */
     public static synchronized int claimKeycodeFor(int keysym) {
         Integer claimed = CLAIMED.get(keysym);
@@ -282,12 +305,20 @@ public final class Keymap {
         return candidate;
     }
 
-    /** True for a keycode the server claimed for a composed character, rather than a key's own. */
+    /**
+     * True for a keycode the server claimed for a composed character, rather than a key's own.
+     *
+     * @param keycode 参数
+     */
     public static boolean isClaimed(int keycode) {
         return CLAIMED.containsValue(keycode);
     }
 
-    /** The keycode carrying a keysym, or 0 when no key does. */
+    /**
+     * The keycode carrying a keysym, or 0 when no key does.
+     *
+     * @param keysym 参数
+     */
     public static int keycodeForKeysym(int keysym) {
         for (int keycode = MIN_KEYCODE & 0xFF; keycode <= (MAX_KEYCODE & 0xFF); keycode++) {
             if (keysym(keycode, 0) == keysym || keysym(keycode, 1) == keysym) {
@@ -297,7 +328,12 @@ public final class Keymap {
         return 0;
     }
 
-    /** Keysym for a keycode at a shift level, or {@link Keysyms#NONE} when unassigned. */
+    /**
+     * Keysym for a keycode at a shift level, or {@link Keysyms#NONE} when unassigned.
+     *
+     * @param keycode 参数
+     * @param level 级别
+     */
     public static int keysym(int keycode, int level) {
         if (keycode < 0 || keycode > 255) {
             return Keysyms.NONE;
@@ -327,6 +363,8 @@ public final class Keymap {
      * {@code b} is 56. Counting off from {@code a} therefore puts seven letters on the wrong
      * keycode - the ones from {@code s} to {@code k} - and a client, which resolves keycodes
      * through {@code GetKeyboardMapping}, then types the letter that keycode really carries.
+     *
+     * @param letter 参数
      */
     public static int keycodeForLetter(char letter) {
         return switch (Character.toLowerCase(letter)) {
@@ -360,7 +398,11 @@ public final class Keymap {
         };
     }
 
-    /** All keysyms for a keycode, exactly {@link #width} entries. */
+    /**
+     * All keysyms for a keycode, exactly {@link #width} entries.
+     *
+     * @param keycode 参数
+     */
     public static int[] keysymsFor(int keycode) {
         int[] result = new int[width];
         for (int level = 0; level < width; level++) {
@@ -391,6 +433,7 @@ public final class Keymap {
      * by name is a client that would otherwise have to compile it itself - which {@code setxkbmap}
      * tries, and which this server does not implement far enough for it to work (B1's entry).
      *
+     * @param name 名称
      * @return false when this server has no such layout, which the caller answers honestly
      */
     public static synchronized boolean useLayout(String name) {
@@ -408,28 +451,47 @@ public final class Keymap {
         return true;
     }
 
-    /** Whether this server has a layout under that name, for a request that names one. */
+    /**
+     * Whether this server has a layout under that name, for a request that names one.
+     *
+     * @param name 名称
+     */
     public static boolean hasLayout(String name) {
         return name != null && Layouts.table(name) != null;
     }
 
-    /** Puts the built-in two-level keymap back, which is what a server starts with. */
+    /**
+     * Puts the built-in two-level keymap back, which is what a server starts with.
+     */
     public static synchronized void useBuiltinLayout() {
         ASSIGNED.clear();
         width = KEYSYMS_PER_KEYCODE;
         modifiers = MODIFIERS;
     }
 
-    /** Keycodes assigned to each modifier row, as reported by {@code GetModifierMapping}. */
+    /**
+     * Keycodes assigned to each modifier row, as reported by {@code GetModifierMapping}.
+     *
+     * @param index 索引
+     */
     public static int[] modifierRow(int index) {
         return modifiers[index].clone();
     }
 
+    /**
+     * 获取modifier数量
+     *
+     * @return 处理结果
+     */
     public static int modifierCount() {
         return MODIFIER_COUNT;
     }
 
-    /** Which modifier bit a keycode sets on press, or 0 when it is not a modifier. */
+    /**
+     * Which modifier bit a keycode sets on press, or 0 when it is not a modifier.
+     *
+     * @param keycode 参数
+     */
     public static int modifierMaskForKeycode(int keycode) {
         int mask = 0;
         for (int row = 0; row < modifiers.length; row++) {
@@ -443,17 +505,29 @@ public final class Keymap {
         return mask;
     }
 
-    /** True when the keycode is the left or right Shift key. */
+    /**
+     * True when the keycode is the left or right Shift key.
+     *
+     * @param keycode 参数
+     */
     public static boolean isShift(int keycode) {
         return keycode == 50 || keycode == 62;
     }
 
-    /** True when the keycode is Caps Lock. */
+    /**
+     * True when the keycode is Caps Lock.
+     *
+     * @param keycode 参数
+     */
     public static boolean isCapsLock(int keycode) {
         return keycode == 66;
     }
 
-    /** True when the keycode is a Num Lock or Scroll Lock style latch. */
+    /**
+     * True when the keycode is a Num Lock or Scroll Lock style latch.
+     *
+     * @param keycode 参数
+     */
     public static boolean isLatch(int keycode) {
         return keycode == 77 || keycode == 78;
     }

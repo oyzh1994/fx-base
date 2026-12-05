@@ -47,6 +47,14 @@ public final class RequestDispatcher {
     /**
      * The handler instances are created by the server rather than here, so that requests handled in
      * one area can call into another (drawing asks windows to repaint, for instance).
+     *
+     * @param server 服务端
+     * @param windows 参数
+     * @param draw 参数
+     * @param resources 参数
+     * @param atoms 参数
+     * @param input 输入
+     * @param misc 参数
      */
     public RequestDispatcher(XServer server, WindowHandlers windows, DrawHandlers draw,
                              ResourceHandlers resources, AtomHandlers atoms, InputHandlers input,
@@ -60,6 +68,16 @@ public final class RequestDispatcher {
         this.misc = misc;
     }
 
+    /**
+     * 执行dispatch处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minorOpcode minorOpcode
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @param request 请求
+     */
     public void dispatch(ClientConnection client, byte opcode, byte minorOpcode, X11Input in,
                          int requestBytes, byte[] request) {
         // Named before anything can throw, so a request that fails to *decode* is still reported
@@ -89,6 +107,17 @@ public final class RequestDispatcher {
         return currentRequest;
     }
 
+    /**
+     * 解码Core
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minorOpcode minorOpcode
+     * @param in 参数
+     * @param requestBytes 请求字节数组
+     * @param request 请求
+     * @return 处理结果
+     */
     private XRequest decodeCore(ClientConnection client, byte opcode, byte minorOpcode,
                                 X11Input in, int requestBytes, byte[] request) {
         try {
@@ -118,6 +147,14 @@ public final class RequestDispatcher {
         }
     }
 
+    /**
+     * 执行dispatchExtension处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minorOpcode minorOpcode
+     * @param in 参数
+     */
     private void dispatchExtension(ClientConnection client, byte opcode, byte minorOpcode,
                                    X11Input in) {
         Extension extension = server.extensions().byOpcode(opcode);
@@ -165,6 +202,12 @@ public final class RequestDispatcher {
      */
     private String currentRequest = "?";
 
+    /**
+     * 执行route处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void route(ClientConnection client, XRequest request) {
         currentRequest = request.getClass().getSimpleName();
         client.recordRequest(request.getClass());
@@ -387,6 +430,8 @@ public final class RequestDispatcher {
      * <p>Windows are destroyed through the normal path so that clients selecting
      * {@code SubstructureNotify} still see them go away, and in bottom-up order so a child is
      * always destroyed before its parent.
+     *
+     * @param client 客户端
      */
     public void destroyClientResources(ClientConnection client) {
         for (Extension extension : server.extensions().all()) {

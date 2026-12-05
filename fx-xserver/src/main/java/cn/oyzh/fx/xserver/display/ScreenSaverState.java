@@ -61,6 +61,11 @@ public final class ScreenSaverState {
         lastInputMillis = System.currentTimeMillis();
     }
 
+    /**
+     * 获取millisSince输入
+     *
+     * @return 处理结果
+     */
     public long millisSinceInput() {
         return Math.max(0, System.currentTimeMillis() - lastInputMillis);
     }
@@ -77,18 +82,38 @@ public final class ScreenSaverState {
         return Math.max(0, timeoutSeconds * 1000L - millisSinceInput());
     }
 
+    /**
+     * 获取超时时间Seconds
+     *
+     * @return 处理结果
+     */
     public int timeoutSeconds() {
         return timeoutSeconds;
     }
 
+    /**
+     * 获取间隔Seconds
+     *
+     * @return 处理结果
+     */
     public int intervalSeconds() {
         return intervalSeconds;
     }
 
+    /**
+     * 判断是否preferBlanking
+     *
+     * @return 是否满足条件
+     */
     public boolean preferBlanking() {
         return preferBlanking;
     }
 
+    /**
+     * 判断是否allowExposures
+     *
+     * @return 是否满足条件
+     */
     public boolean allowExposures() {
         return allowExposures;
     }
@@ -100,6 +125,11 @@ public final class ScreenSaverState {
      * <p>A timeout of zero disables the saver, which MIT-SCREEN-SAVER reports as a state of its own
      * rather than as "off with no timeout" - the difference is what tells a client whether asking is
      * worth it.
+     *
+     * @param timeoutSeconds 超时时间Seconds
+     * @param intervalSeconds 间隔Seconds
+     * @param preferBlanking preferBlanking
+     * @param allowExposures allowExposures
      */
     public void setSettings(int timeoutSeconds, int intervalSeconds, boolean preferBlanking,
                             boolean allowExposures) {
@@ -114,15 +144,29 @@ public final class ScreenSaverState {
         }
     }
 
+    /**
+     * 获取状态
+     *
+     * @return 处理结果
+     */
     public int state() {
         return state;
     }
 
+    /**
+     * 判断是否forced
+     *
+     * @return 是否满足条件
+     */
     public boolean forced() {
         return forced;
     }
 
-    /** {@code ForceScreenSaver}: the one state change this server has, since it does not blank. */
+    /**
+     * {@code ForceScreenSaver}: the one state change this server has, since it does not blank.
+     *
+     * @param active 参数
+     */
     public void setActive(boolean active) {
         this.state = active ? ON : (timeoutSeconds == 0 ? DISABLED : OFF);
         this.forced = true;
@@ -131,10 +175,20 @@ public final class ScreenSaverState {
     /** A client asked for the saver to be suspended - a video player's "do not blank" - which is kept. */
     private boolean suspended;
 
+    /**
+     * 判断是否suspended
+     *
+     * @return 是否满足条件
+     */
     public boolean suspended() {
         return suspended;
     }
 
+    /**
+     * 设置Suspended
+     *
+     * @param suspended 参数
+     */
     public void setSuspended(boolean suspended) {
         this.suspended = suspended;
     }
@@ -143,36 +197,78 @@ public final class ScreenSaverState {
     // DPMS
     // ------------------------------------------------------------------
 
+    /**
+     * 获取standbySeconds
+     *
+     * @return 处理结果
+     */
     public int standbySeconds() {
         return standbySeconds;
     }
 
+    /**
+     * 获取suspendSeconds
+     *
+     * @return 处理结果
+     */
     public int suspendSeconds() {
         return suspendSeconds;
     }
 
+    /**
+     * 获取offSeconds
+     *
+     * @return 处理结果
+     */
     public int offSeconds() {
         return offSeconds;
     }
 
+    /**
+     * 设置DpmsTimeouts
+     *
+     * @param standbySeconds standbySeconds
+     * @param suspendSeconds suspendSeconds
+     * @param offSeconds offSeconds
+     */
     public void setDpmsTimeouts(int standbySeconds, int suspendSeconds, int offSeconds) {
         this.standbySeconds = standbySeconds;
         this.suspendSeconds = suspendSeconds;
         this.offSeconds = offSeconds;
     }
 
+    /**
+     * 判断是否dpmsEnabled
+     *
+     * @return 是否满足条件
+     */
     public boolean dpmsEnabled() {
         return dpmsEnabled;
     }
 
+    /**
+     * 设置DpmsEnabled
+     *
+     * @param dpmsEnabled dpmsEnabled
+     */
     public void setDpmsEnabled(boolean dpmsEnabled) {
         this.dpmsEnabled = dpmsEnabled;
     }
 
+    /**
+     * 获取power级别
+     *
+     * @return 处理结果
+     */
     public int powerLevel() {
         return powerLevel;
     }
 
+    /**
+     * 设置Power级别
+     *
+     * @param powerLevel power级别
+     */
     public void setPowerLevel(int powerLevel) {
         this.powerLevel = powerLevel;
     }

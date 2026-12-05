@@ -159,6 +159,9 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
     /**
      * CSV 文件头自动识别常见分隔符，兼容历史导出的逗号 CSV。
      * TXT 读取器仍使用显式配置的分隔符。
+     *
+     * @param file 文件
+     * @param config 配置
      */
     private static String detectFieldSeparator(File file, DBDataImportConfig config)
             throws IOException {
@@ -187,6 +190,13 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
         return detected;
     }
 
+    /**
+     * 读取头信息
+     *
+     * @param reader 读取器
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String readHeader(Reader reader) throws IOException {
         StringBuilder header = new StringBuilder();
         int value;
@@ -200,6 +210,14 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
         return header.isEmpty() ? null : header.toString();
     }
 
+    /**
+     * 统计Unquoted
+     *
+     * @param value 值
+     * @param delimiter 分隔符
+     * @param quoteValue quote值
+     * @return 处理结果
+     */
     private static int countUnquoted(String value, String delimiter, String quoteValue) {
         if (delimiter == null || delimiter.isEmpty()) {
             return 0;

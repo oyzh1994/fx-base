@@ -31,9 +31,17 @@ public class LazyLoaded<T> {
     private T lazyObj;
     private Loader<T> loader;
 
+    /**
+     * 构造LazyLoaded实例
+     */
     private LazyLoaded() {
     }
 
+    /**
+     * 获取
+     *
+     * @return 获取到的结果
+     */
     public T get() {
         if (isLoaded) {
             return lazyObj;
@@ -48,6 +56,11 @@ public class LazyLoaded<T> {
         }
     }
 
+    /**
+     * 构造LazyLoaded实例
+     *
+     * @param loader 参数
+     */
     public LazyLoaded(Loader<T> loader) {
         this.loader = loader;
     }

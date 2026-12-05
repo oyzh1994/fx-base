@@ -117,6 +117,14 @@ public final class DamageExtension implements Extension {
          */
         private boolean reportAfterSubtract;
 
+        /**
+         * 构造Watcher实例
+         *
+         * @param id 标识
+         * @param owner 参数
+         * @param drawable 参数
+         * @param level 级别
+         */
         Watcher(int id, ClientConnection owner, XResource drawable, int level) {
             super(id, WATCHER_CLASS, owner);
             this.drawable = drawable;
@@ -193,6 +201,12 @@ public final class DamageExtension implements Extension {
     // Requests
     // ------------------------------------------------------------------
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void queryVersion(ClientConnection client, QueryVersion request) {
         int major = (int) Math.min(MAJOR_VERSION,
                 Integer.toUnsignedLong(request.getClientMajorVersion()));
@@ -206,6 +220,13 @@ public final class DamageExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 创建
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void create(XServer server, ClientConnection client, Create request) {
         XResource drawable = server.resources().requireDrawable(client, request.getDrawable());
         int level = request.getLevel() & 0xFF;
@@ -233,6 +254,10 @@ public final class DamageExtension implements Extension {
      * rectangles themselves, which is the only way a client ever sees them, since a notify carries a
      * bounding box. {@code parts}, when it names one, keeps only the damage inside it. Either way the
      * damage is cleared and the next change is reported once, which is what a reference server does.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void subtract(XServer server, ClientConnection client, Subtract request) {
         Watcher watcher = requireWatcher(server, client, request.getDamage());
@@ -253,6 +278,10 @@ public final class DamageExtension implements Extension {
     /**
      * {@code DamageAdd}: a client that drew into a drawable where this server cannot see it - a
      * shared-memory buffer, an offscreen renderer, a video decoder - says what it changed.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void add(XServer server, ClientConnection client, Add request) {
         XResource drawable = server.resources().requireDrawable(client, request.getDrawable());
@@ -270,6 +299,10 @@ public final class DamageExtension implements Extension {
      * the request wrote in <em>screen</em> coordinates - the space the rasteriser records in, and the
      * space the screen's own damage is marked in. A damage object's region is kept in the drawable's
      * own coordinates, which is the space a client reads a notify's area in.
+     *
+     * @param server 服务端
+     * @param drawable 参数
+     * @param bounds 参数
      */
     public static void drew(XServer server, XResource drawable, Rectangle bounds) {
         DamageExtension damage = of(server);
@@ -284,7 +317,12 @@ public final class DamageExtension implements Extension {
         damage.damageAdded(server, drawable, List.of(own));
     }
 
-    /** Called when a drawable goes away: a damage object does not outlive what it watched. */
+    /**
+     * Called when a drawable goes away: a damage object does not outlive what it watched.
+     *
+     * @param server 服务端
+     * @param drawable 参数
+     */
     public static void drawableGone(XServer server, XResource drawable) {
         DamageExtension damage = of(server);
         if (damage != null && damage.watching) {
@@ -297,11 +335,24 @@ public final class DamageExtension implements Extension {
         }
     }
 
+    /**
+     * 获取
+     *
+     * @param server 服务端
+     * @return 处理结果
+     */
     private static DamageExtension of(XServer server) {
         Extension extension = server.extensions().byName("DAMAGE");
         return extension instanceof DamageExtension damage ? damage : null;
     }
 
+    /**
+     * 执行damageAdded处理
+     *
+     * @param server 服务端
+     * @param drawable 参数
+     * @param rectangles 参数
+     */
     private void damageAdded(XServer server, XResource drawable, List<Rectangle> rectangles) {
         List<Watcher> onIt = byDrawable.get(drawable);
         if (onIt == null || onIt.isEmpty()) {
@@ -324,6 +375,13 @@ public final class DamageExtension implements Extension {
         }
     }
 
+    /**
+     * 通知Damage
+     *
+     * @param server 服务端
+     * @param watcher 参数
+     * @param area 区域
+     */
     private void notifyDamage(XServer server, Watcher watcher, Rectangle area) {
         XResource drawable = watcher.drawable;
         boolean isWindow = drawable instanceof XWindow;
@@ -346,6 +404,12 @@ public final class DamageExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取rectangle
+     *
+     * @param area 区域
+     * @return 处理结果
+     */
     private static com.github.moaxcp.x11.protocol.xproto.Rectangle rectangle(Rectangle area) {
         return com.github.moaxcp.x11.protocol.xproto.Rectangle.builder()
                 .x((short) area.x)
@@ -355,7 +419,11 @@ public final class DamageExtension implements Extension {
                 .build();
     }
 
-    /** The bounding box of a list of rectangles, which is what a notify carries. */
+    /**
+     * The bounding box of a list of rectangles, which is what a notify carries.
+     *
+     * @param rectangles 参数
+     */
     private static Rectangle boundsOf(List<Rectangle> rectangles) {
         Rectangle bounds = null;
         for (Rectangle rectangle : rectangles) {
@@ -368,6 +436,12 @@ public final class DamageExtension implements Extension {
     // Bookkeeping
     // ------------------------------------------------------------------
 
+    /**
+     * 执行forget处理
+     *
+     * @param drawable 参数
+     * @param watcher 参数
+     */
     private void forget(XResource drawable, Watcher watcher) {
         List<Watcher> list = byDrawable.get(drawable);
         if (list != null) {
@@ -379,12 +453,26 @@ public final class DamageExtension implements Extension {
         watching = !byDrawable.isEmpty();
     }
 
+    /**
+     * 校验Watcher
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private Watcher requireWatcher(XServer server, ClientConnection client, int id) {
         XResource resource = server.resources().require(client, id, WATCHER_CLASS, false);
         return (Watcher) resource;
     }
 
-    /** A region of the client's, which is the XFIXES extension's resource. */
+    /**
+     * A region of the client's, which is the XFIXES extension's resource.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param id 标识
+     */
     private static RegionResource region(XServer server, ClientConnection client,
                                                          int id) {
         XResource resource = server.resources().require(client, id, RegionResource.CLASS,

@@ -278,9 +278,6 @@ public interface DBRoutineSchema extends DBNameObject, DBDatabaseObject, DBSchem
         return StringUtil.isBlank(this.getName());
     }
 
-    /**
-     * 初始化公共程序属性的当前值和原始快照。
-     */
     @Override
     default void initStatus() {
         this.setName(this.getName());

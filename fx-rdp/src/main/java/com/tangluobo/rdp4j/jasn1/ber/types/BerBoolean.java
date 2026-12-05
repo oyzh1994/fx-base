@@ -23,13 +23,26 @@ public class BerBoolean implements Serializable, BerType {
 
     public boolean value;
 
+    /**
+     * 构造BerBoolean实例
+     */
     public BerBoolean() {
     }
 
+    /**
+     * 构造BerBoolean实例
+     *
+     * @param code 代码
+     */
     public BerBoolean(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 构造BerBoolean实例
+     *
+     * @param value 值
+     */
     public BerBoolean(boolean value) {
         this.value = value;
     }
@@ -107,6 +120,12 @@ public class BerBoolean implements Serializable, BerType {
         return codeLength;
     }
 
+    /**
+     * 编码保存
+     *
+     * @param encodingSizeGuess 编码大小Guess
+     * @throws IOException 异常
+     */
     public void encodeAndSave(int encodingSizeGuess) throws IOException {
         BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
         encode(os, false);

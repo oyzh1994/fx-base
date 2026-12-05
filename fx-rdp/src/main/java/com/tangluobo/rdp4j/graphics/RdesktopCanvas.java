@@ -94,6 +94,13 @@ public class RdesktopCanvas {
         state.setCanvas(this);
     }
 
+    /**
+     * 执行backingStoreResize处理
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param clientInitiated 客户端Initiated
+     */
     public void backingStoreResize(int width, int height, boolean clientInitiated) {
         this.width = width;
         this.height = height;
@@ -101,6 +108,19 @@ public class RdesktopCanvas {
         context.screenResized(width, height, clientInitiated);
     }
 
+    /**
+     * 创建Cursor
+     *
+     * @param nXDst nXDst
+     * @param nYDst nYDst
+     * @param nWidth n宽度
+     * @param nHeight n高度
+     * @param andMask Mask
+     * @param xorMask xorMask
+     * @param cache_idx 缓存idx
+     * @param xorBpp xorBpp
+     * @return 处理结果
+     */
     public com.tangluobo.rdp4j.graphics.RdpCursor createCursor(int nXDst, int nYDst, int nWidth, int nHeight, byte[] andMask, byte[] xorMask, int cache_idx,
                                                                int xorBpp) {
         if (nWidth <= 0 || nHeight <= 0 || (long) nWidth * nHeight > MAX_CURSOR_PIXELS) {
@@ -249,6 +269,15 @@ public class RdesktopCanvas {
         return createCustomCursor(pixels, nWidth, nHeight, nXDst, nYDst, cache_idx);
     }
 
+    /**
+     * 判断是否包含NonZero32BitAlpha
+     *
+     * @param xorMask xorMask
+     * @param xorStep xor步骤
+     * @param width 宽度
+     * @param height 高度
+     * @return 是否满足条件
+     */
     private static boolean hasNonZero32BitAlpha(byte[] xorMask, int xorStep, int width, int height) {
         for (int row = 0; row < height; row++) {
             int rowOffset = row * xorStep;
@@ -319,6 +348,14 @@ public class RdesktopCanvas {
     /**
      * Draw a rectangular view of a larger source raster without first copying it
      * into a tightly packed temporary array.
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param scanWidth scan宽度
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
      */
     public void displayImageRegion(int[] data, int offset, int scanWidth,
                                    int x, int y, int width, int height) throws RdesktopException {
@@ -872,6 +909,11 @@ public class RdesktopCanvas {
             input.gainedFocus();
     }
 
+    /**
+     * 获取Display
+     *
+     * @return 获取到的Display
+     */
     public Display getDisplay() {
         return backstore;
     }
@@ -903,6 +945,11 @@ public class RdesktopCanvas {
         return (input);
     }
 
+    /**
+     * 设置输入
+     *
+     * @param input 输入
+     */
     public void setInput(RdpInput input) {
         if (this.input != null) {
             throw new IllegalStateException("RDP input is already configured");
@@ -918,6 +965,12 @@ public class RdesktopCanvas {
             input.lostFocus();
     }
 
+    /**
+     * 移动Pointer
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void movePointer(int x, int y) {
         backstore.movePointer(x, y);
     }
@@ -1020,6 +1073,12 @@ public class RdesktopCanvas {
      * Store a brush received in a Cache Brush secondary order. Legacy RDP
      * servers use the monochrome 8x8 form for window backgrounds and
      * scrollbars; other formats are not needed by the supported drawing paths.
+     *
+     * @param cacheIndex 缓存索引
+     * @param format 格式
+     * @param width 宽度
+     * @param height 高度
+     * @param data 数据
      */
     public void cacheBrush(int cacheIndex, int format, int width, int height, byte[] data) {
         if (cacheIndex < 0 || cacheIndex >= cachedBrushPatterns.length) {
@@ -1152,6 +1211,13 @@ public class RdesktopCanvas {
         return backstore.createCursor("", hotspotX, hotspotY, pixels, width, height);
     }
 
+    /**
+     * 获取Inverted颜色
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 获取到的Inverted颜色
+     */
     private int getInvertedColor(int x, int y) {
         return ((x + y) & 1) != 0 ? 0xFFFFFFFF : 0xFF000000;
     }
@@ -1159,8 +1225,8 @@ public class RdesktopCanvas {
     /**
      * Parse a delta co-ordinate in polyline order form
      *
-     * @param buffer
-     * @param offset
+     * @param buffer 缓冲区
+     * @param offset 偏移量
      * @return delta
      */
     static int parse_delta(byte[] buffer, int[] offset) {

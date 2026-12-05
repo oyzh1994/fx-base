@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGLabel;
  * 展开列表svg面板
  *
  * @author oyzh
- * @since 2025-01-04
+ * @since 2026-10-18
  */
 public class ExpandListSVGLabel extends SVGLabel {
 

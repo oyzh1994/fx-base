@@ -107,14 +107,29 @@ public class ScrollBar extends Control {
      * value less than or equal to {@link #maxProperty max}. Default value is 0.
      */
     private DoubleProperty min;
+    /**
+     * 设置最小值
+     *
+     * @param value 值
+     */
     public final void setMin(double value) {
         minProperty().set(value);
     }
 
+    /**
+     * 获取最小值
+     *
+     * @return 获取到的最小值
+     */
     public final double getMin() {
         return min == null ? 0 : min.get();
     }
 
+    /**
+     * 获取最小值属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty minProperty() {
         if (min == null) {
             min = new SimpleDoubleProperty(this, "min");
@@ -126,14 +141,29 @@ public class ScrollBar extends Control {
      * value greater than or equal to {@link #minProperty min}. Default value is 100.
      */
     private DoubleProperty max;
+    /**
+     * 设置最大值
+     *
+     * @param value 值
+     */
     public final void setMax(double value) {
         maxProperty().set(value);
     }
 
+    /**
+     * 获取最大值
+     *
+     * @return 获取到的最大值
+     */
     public final double getMax() {
         return max == null ? 100 : max.get();
     }
 
+    /**
+     * 获取最大值属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty maxProperty() {
         if (max == null) {
             max = new SimpleDoubleProperty(this, "max", 100);
@@ -145,14 +175,29 @@ public class ScrollBar extends Control {
      * be between {@link #minProperty min} and {@link #maxProperty max}, inclusive.
      */
     private DoubleProperty value;
+    /**
+     * 设置值
+     *
+     * @param value 值
+     */
     public final void setValue(double value) {
         valueProperty().set(value);
     }
 
+    /**
+     * 获取值
+     *
+     * @return 获取到的值
+     */
     public final double getValue() {
         return value == null ? 0 : value.get();
     }
 
+    /**
+     * 获取值属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty valueProperty() {
         if (value == null) {
             value = new SimpleDoubleProperty(this, "value");
@@ -164,14 +209,29 @@ public class ScrollBar extends Control {
      * or {@link javafx.geometry.Orientation#VERTICAL VERTICAL}.
      */
     private ObjectProperty<Orientation> orientation;
+    /**
+     * 设置Orientation
+     *
+     * @param value 值
+     */
     public final void setOrientation(Orientation value) {
         orientationProperty().set(value);
     }
 
+    /**
+     * 获取Orientation
+     *
+     * @return 获取到的Orientation
+     */
     public final Orientation getOrientation() {
         return orientation == null ? Orientation.HORIZONTAL : orientation.get();
     }
 
+    /**
+     * 获取orientation属性
+     *
+     * @return 处理结果
+     */
     public final ObjectProperty<Orientation> orientationProperty() {
         if (orientation == null) {
             orientation = new StyleableObjectProperty<Orientation>(Orientation.HORIZONTAL) {
@@ -205,14 +265,29 @@ public class ScrollBar extends Control {
      * {@link #decrement() decrement} methods are called.
      */
     private DoubleProperty unitIncrement;
+    /**
+     * 设置UnitIncrement
+     *
+     * @param value 值
+     */
     public final void setUnitIncrement(double value) {
         unitIncrementProperty().set(value);
     }
 
+    /**
+     * 获取UnitIncrement
+     *
+     * @return 获取到的UnitIncrement
+     */
     public final double getUnitIncrement() {
         return unitIncrement == null ? 1 : unitIncrement.get();
     }
 
+    /**
+     * 获取unitIncrement属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty unitIncrementProperty() {
         if (unitIncrement == null) {
             unitIncrement = new StyleableDoubleProperty(1) {
@@ -240,14 +315,29 @@ public class ScrollBar extends Control {
      * clicked.
      */
     private DoubleProperty blockIncrement;
+    /**
+     * 设置BlockIncrement
+     *
+     * @param value 值
+     */
     public final void setBlockIncrement(double value) {
         blockIncrementProperty().set(value);
     }
 
+    /**
+     * 获取BlockIncrement
+     *
+     * @return 获取到的BlockIncrement
+     */
     public final double getBlockIncrement() {
         return blockIncrement == null ? 10 : blockIncrement.get();
     }
 
+    /**
+     * 获取blockIncrement属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty blockIncrementProperty() {
         if (blockIncrement == null) {
             blockIncrement = new StyleableDoubleProperty(10) {
@@ -277,10 +367,20 @@ public class ScrollBar extends Control {
      */
     private static final DoubleProperty minVisibleAmount = new SimpleDoubleProperty(0.05);
 
+    /**
+     * 设置最小值VisibleAmount
+     *
+     * @param value 值
+     */
     public static void setMinVisibleAmount(double value) {
         minVisibleAmount.set(value);
     }
 
+    /**
+     * 获取最小值VisibleAmount
+     *
+     * @return 获取到的最小值VisibleAmount
+     */
     public static double getMinVisibleAmount() {
         return minVisibleAmount.get();
     }
@@ -291,16 +391,31 @@ public class ScrollBar extends Control {
      */
     private DoubleProperty visibleAmount;
 
+    /**
+     * 设置VisibleAmount
+     *
+     * @param value 值
+     */
     public final void setVisibleAmount(double value) {
         visibleAmountProperty().set(value);
     }
 
+    /**
+     * 获取VisibleAmount
+     *
+     * @return 获取到的VisibleAmount
+     */
     public final double getVisibleAmount() {
         //  TODO: 解决滚动条太小的问题
         double val = visibleAmount == null ? 15 : visibleAmount.get();
         return Math.max(val, getMinVisibleAmount());
     }
 
+    /**
+     * 获取visibleAmount属性
+     *
+     * @return 处理结果
+     */
     public final DoubleProperty visibleAmountProperty() {
         if (visibleAmount == null) {
             visibleAmount = new SimpleDoubleProperty(this, "visibleAmount");
@@ -328,6 +443,7 @@ public class ScrollBar extends Control {
      * Note: This function is intended to be used by experts, primarily
      *       by those implementing new Skins or Behaviors. It is not common
      *       for developers or designers to access this function directly.
+     *
      * @param position the position
      */
     public void adjustValue(double position) {
@@ -362,15 +478,20 @@ public class ScrollBar extends Control {
         setValue(Utils.clamp(getMin(), getValue() - getUnitIncrement(), getMax()));
     }
 
+    /**
+     * 执行blockIncrement处理
+     */
     private void blockIncrement() {
         adjustValue(getValue() + getBlockIncrement());
     }
 
+    /**
+     * 执行blockDecrement处理
+     */
     private void blockDecrement() {
         adjustValue(getValue() - getBlockIncrement());
     }
 
-    /** {@inheritDoc} */
     @Override protected Skin<?> createDefaultSkin() {
         return new ScrollBarSkin(this);
     }
@@ -458,6 +579,7 @@ public class ScrollBar extends Control {
     /**
      * Gets the {@code CssMetaData} associated with this class, which may include the
      * {@code CssMetaData} of its superclasses.
+     *
      * @return the {@code CssMetaData}
      * @since JavaFX 8.0
      */
@@ -465,10 +587,6 @@ public class ScrollBar extends Control {
         return StyleableProperties.STYLEABLES;
     }
 
-    /**
-     * {@inheritDoc}
-     * @since JavaFX 8.0
-     */
     @Override
     public List<CssMetaData<? extends Styleable, ?>> getControlCssMetaData() {
         return getClassCssMetaData();
@@ -486,14 +604,6 @@ public class ScrollBar extends Control {
     private static final PseudoClass HORIZONTAL_PSEUDOCLASS_STATE =
             PseudoClass.getPseudoClass("horizontal");
 
-    /**
-     * Returns the initial focus traversable state of this control, for use
-     * by the JavaFX CSS engine to correctly set its initial value. This method
-     * is overridden as by default UI controls have focus traversable set to true,
-     * but that is not appropriate for this control.
-     *
-     * @since 9
-     */
     @Override protected Boolean getInitialFocusTraversable() {
         return Boolean.FALSE;
     }
@@ -506,7 +616,6 @@ public class ScrollBar extends Control {
      *                                                                         *
      **************************************************************************/
 
-    /** {@inheritDoc} */
     @Override
     public Object queryAccessibleAttribute(AccessibleAttribute attribute, Object... parameters) {
         switch (attribute) {
@@ -518,7 +627,6 @@ public class ScrollBar extends Control {
         }
     }
 
-    /** {@inheritDoc} */
     @Override
     public void executeAccessibleAction(AccessibleAction action, Object... parameters) {
         switch (action) {

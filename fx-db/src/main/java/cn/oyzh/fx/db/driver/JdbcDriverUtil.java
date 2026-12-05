@@ -32,6 +32,9 @@ public final class JdbcDriverUtil {
     private static final Pattern VERSION_PATTERN =
             Pattern.compile("(\\d+(?:\\.\\d+){1,5}(?:[._-][A-Za-z0-9]+)*)\\.jar$");
 
+    /**
+     * 构造JdbcDriverUtil实例
+     */
     private JdbcDriverUtil() {
     }
 
@@ -265,6 +268,13 @@ public final class JdbcDriverUtil {
         }
     }
 
+    /**
+     * 判断是否matches模式
+     *
+     * @param pattern 模式
+     * @param url URL
+     * @return 是否满足条件
+     */
     private static boolean matchesPattern(String pattern, String url) {
         if (StringUtil.isBlank(pattern)) {
             return false;
@@ -298,6 +308,12 @@ public final class JdbcDriverUtil {
         return message.length() == 0 ? ex.getClass().getSimpleName() : message.toString();
     }
 
+    /**
+     * 获取firstNotBlank
+     *
+     * @param values 值列表
+     * @return 结果字符串
+     */
     private static String firstNotBlank(String... values) {
         for (String value : values) {
             if (!StringUtil.isBlank(value)) {

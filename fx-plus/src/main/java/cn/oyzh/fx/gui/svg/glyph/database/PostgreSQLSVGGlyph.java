@@ -6,7 +6,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * postgresql 数据库 SVG 图标控件
  *
  * @author oyzh
- * @since 2025-11-04
+ * @since 2026-11-06
  */
 public class PostgreSQLSVGGlyph extends SVGGlyph {
 

@@ -11,6 +11,11 @@ import javafx.scene.image.ImageView;
  * @since 2025-08-19
  */
 public class HeaderBarUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private HeaderBarUtil() {
+    }
 
     /**
      * 获取扩展标题栏

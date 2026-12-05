@@ -88,6 +88,11 @@ public final class WindowHandlers {
 
     private final XServer server;
 
+    /**
+     * 构造WindowHandlers实例
+     *
+     * @param server 服务端
+     */
     public WindowHandlers(XServer server) {
         this.server = server;
     }
@@ -96,6 +101,12 @@ public final class WindowHandlers {
     // Creation and destruction
     // ------------------------------------------------------------------
 
+    /**
+     * 创建
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void create(ClientConnection client, CreateWindow r) {
         XWindow parent = window(client, r.getParent());
         int wid = r.getWid();
@@ -186,6 +197,12 @@ public final class WindowHandlers {
                         .build());
     }
 
+    /**
+     * 执行change属性处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeAttributes(ClientConnection client, ChangeWindowAttributes r) {
         XWindow window = window(client, r.getWindow());
         applyAttributes(client, window, r.getValueMask(), r.getBackgroundPixmap(),
@@ -202,6 +219,25 @@ public final class WindowHandlers {
      * Applies a {@code CW} value mask shared by {@code CreateWindow} and
      * {@code ChangeWindowAttributes}. Only fields whose bit is set in the mask are meaningful, and
      * the generated decoder has already zeroed the rest.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param valueMask 值Mask
+     * @param backgroundPixmap backgroundPixmap
+     * @param backgroundPixel backgroundPixel
+     * @param borderPixmap borderPixmap
+     * @param borderPixel borderPixel
+     * @param bitGravity bitGravity
+     * @param winGravity winGravity
+     * @param backingStore backingStore
+     * @param backingPlanes backingPlanes
+     * @param backingPixel backingPixel
+     * @param overrideRedirect overrideRedirect
+     * @param saveUnder 保存Under
+     * @param eventMask 事件Mask
+     * @param doNotPropagateMask doNotPropagateMask
+     * @param colormap 参数
+     * @param cursor 参数
      */
     private void applyAttributes(ClientConnection client, XWindow window, int valueMask,
                                  int backgroundPixmap, int backgroundPixel, int borderPixmap,
@@ -311,6 +347,12 @@ public final class WindowHandlers {
         }
     }
 
+    /**
+     * 获取属性
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getAttributes(ClientConnection client, GetWindowAttributes r) {
         XWindow window = window(client, r.getWindow());
         client.sendReply(GetWindowAttributesReply.builder()
@@ -335,11 +377,23 @@ public final class WindowHandlers {
                 .build());
     }
 
+    /**
+     * 执行destroy处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void destroy(ClientConnection client, DestroyWindow r) {
         XWindow window = window(client, r.getWindow());
         destroyWindowTree(client, window);
     }
 
+    /**
+     * 执行destroySubwindows处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void destroySubwindows(ClientConnection client, DestroySubwindows r) {
         XWindow window = window(client, r.getWindow());
         for (XWindow child : new ArrayList<>(window.children())) {
@@ -350,6 +404,9 @@ public final class WindowHandlers {
     /**
      * Destroys {@code window} and everything below it, generating the destroy notifications in
      * bottom-up order so a client never sees a parent destroyed before its children.
+     *
+     * @param client 客户端
+     * @param window 窗口
      */
     public void destroyWindowTree(ClientConnection client, XWindow window) {
         if (window.isDestroyed()) {
@@ -416,6 +473,12 @@ public final class WindowHandlers {
         server.markScreenDirty(window);
     }
 
+    /**
+     * 执行change保存Set处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeSaveSet(ClientConnection client, ChangeSaveSet r) {
         int mode = r.getMode();
         if (mode != 0 && mode != 1) {
@@ -424,6 +487,12 @@ public final class WindowHandlers {
         window(client, r.getWindow());
     }
 
+    /**
+     * 执行reparent处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void reparent(ClientConnection client, ReparentWindow r) {
         XWindow window = window(client, r.getWindow());
         XWindow parent = window(client, r.getParent());
@@ -441,6 +510,11 @@ public final class WindowHandlers {
      * work {@code ReparentWindow} does, for a caller inside the server. The tray bridge reparents a
      * docked icon window into a tray window of its own (C9), and an XEmbed client is waiting for
      * this to happen - it is how the client learns that its icon is now somebody else's window.
+     *
+     * @param window 窗口
+     * @param parent 父级
+     * @param atX 位置X
+     * @param atY 位置Y
      */
     public void reparentTo(XWindow window, XWindow parent, int atX, int atY) {
         XWindow oldParent = window.parent();
@@ -469,7 +543,14 @@ public final class WindowHandlers {
         server.markScreenDirty(window);
     }
 
-    /** The event a reparent owes, reported against whatever window hears about it. */
+    /**
+     * The event a reparent owes, reported against whatever window hears about it.
+     *
+     * @param recipient 参数
+     * @param reported 参数
+     * @param window 窗口
+     * @param parent 父级
+     */
     private static ReparentNotifyEvent reparentNotify(ClientConnection recipient, XWindow reported,
                                                      XWindow window, XWindow parent) {
         return ReparentNotifyEvent.builder()
@@ -489,6 +570,12 @@ public final class WindowHandlers {
     // Mapping
     // ------------------------------------------------------------------
 
+    /**
+     * 执行映射处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void map(ClientConnection client, MapWindow r) {
         XWindow window = window(client, r.getWindow());
         if (window.isInputOnly() && !window.parent().isInputOnly()) {
@@ -504,6 +591,12 @@ public final class WindowHandlers {
         mapWindow(window);
     }
 
+    /**
+     * 执行映射Subwindows处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void mapSubwindows(ClientConnection client, MapSubwindows r) {
         XWindow window = window(client, r.getWindow());
         for (XWindow child : new ArrayList<>(window.children())) {
@@ -516,6 +609,8 @@ public final class WindowHandlers {
     /**
      * Maps a window and generates the notifications and exposes that go with becoming viewable.
      * Also used internally when a parent is remapped.
+     *
+     * @param window 窗口
      */
     public void mapWindow(XWindow window) {
         // Nothing of it showed before it was mapped, so everything it is about to cover is
@@ -524,6 +619,7 @@ public final class WindowHandlers {
     }
 
     /**
+     *
      * @param before the area the window showed before this call. For a window being mapped that is
      *     nothing, and it is nothing for its children too however long they have been mapped: what
      *     a window that has just become viewable shows is new at every depth below it.
@@ -532,6 +628,7 @@ public final class WindowHandlers {
      *     the moment the window above it is mapped - and a window that gained nothing is sent no
      *     Expose. A toolkit maps its children before the window that holds them, so that is a
      *     toolkit that never draws them: xclock, xeyes and xcalc come up black.
+     * @param window 窗口
      */
     private void mapWindow(XWindow window, List<Rectangle> before, boolean newlyVisible) {
         window.setMapped(true);
@@ -589,6 +686,12 @@ public final class WindowHandlers {
         server.inputFor(window.screen()).refreshPointerWindow();
     }
 
+    /**
+     * 执行unmap处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void unmap(ClientConnection client, UnmapWindow r) {
         XWindow window = window(client, r.getWindow());
         if (!window.isMapped()) {
@@ -598,6 +701,12 @@ public final class WindowHandlers {
         server.markScreenDirty(window);
     }
 
+    /**
+     * 执行unmapSubwindows处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void unmapSubwindows(ClientConnection client, UnmapSubwindows r) {
         XWindow window = window(client, r.getWindow());
         for (XWindow child : new ArrayList<>(window.children())) {
@@ -608,7 +717,12 @@ public final class WindowHandlers {
         server.markScreenDirty(window);
     }
 
-    /** Unmaps a window, optionally reporting it to the clients that selected for it. */
+    /**
+     * Unmaps a window, optionally reporting it to the clients that selected for it.
+     *
+     * @param window 窗口
+     * @param notify 参数
+     */
     public void unmapWindow(XWindow window, boolean notify) {
         // The area it covered goes back to the windows below, which have to draw it again: their
         // pixels there are the ones this window painted over. This happens even when the unmap is
@@ -667,6 +781,12 @@ public final class WindowHandlers {
     // Geometry and stacking
     // ------------------------------------------------------------------
 
+    /**
+     * 执行configure处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void configure(ClientConnection client, ConfigureWindow r) {
         XWindow target = window(client, r.getWindow());
         // Moving or resizing a window is not an untrusted connection's business when the window is
@@ -685,6 +805,10 @@ public final class WindowHandlers {
      * about the change - the area it stops covering, the repaint, the request a client that
      * redirects its children's configures would get - is the same work as any other configure, which
      * is why this goes through the same path rather than resizing the window behind its back.
+     *
+     * @param window 窗口
+     * @param width 宽度
+     * @param height 高度
      */
     public void resizeWindow(XWindow window, int width, int height) {
         if (width <= 0 || height <= 0 || window.isRoot()) {
@@ -707,6 +831,10 @@ public final class WindowHandlers {
      * display comes out as (see {@code XServer.fitContentOnScreen}, and EasyShell's own 1300x700
      * window on a 1280x800 screen). Those pixels do not exist, so the window is put back on the
      * screen with the same ConfigureNotify a window manager's placement would send.
+     *
+     * @param window 窗口
+     * @param x 参数
+     * @param y 参数
      */
     public void moveWindow(XWindow window, int x, int y) {
         if (window.isRoot()) {
@@ -720,9 +848,12 @@ public final class WindowHandlers {
     }
 
     /**
+     *
      * @param client the connection a rejected change is reported to, or null when the server is the
      *     one making it. Only the stacking path ever needs it, and no server-initiated change
      *     restacks anything.
+     * @param window 窗口
+     * @param r 参数
      */
     private void applyConfigure(XWindow window, ConfigureWindow r, ClientConnection client) {
         int mask = Short.toUnsignedInt(r.getValueMask());
@@ -818,6 +949,10 @@ public final class WindowHandlers {
      * <p>What moves is what was <em>visible</em>. This server keeps no per-window content, so the
      * parts another window covered are not there to move; the area the content leaves behind is
      * painted with the window's background and exposed, which is what a reveal leaves too.
+     *
+     * @param window 窗口
+     * @param oldWidth 旧宽度
+     * @param oldHeight 旧高度
      */
     private void applyBitGravity(XWindow window, int oldWidth, int oldHeight) {
         int deltaWidth = window.width() - oldWidth;
@@ -904,6 +1039,12 @@ public final class WindowHandlers {
      * area was made with. The regions are the window's own coordinates; what the client is told
      * (an {@code Expose} for what the contents left behind) still goes out with screen rectangles,
      * which is what {@code paintBackground} and {@code deliverExpose} take.
+     *
+     * @param window 窗口
+     * @param oldWidth 旧宽度
+     * @param oldHeight 旧高度
+     * @param deltaWidth delta宽度
+     * @param deltaHeight delta高度
      */
     private void applyBitGravityToStore(XWindow window, int oldWidth, int oldHeight,
                                         int deltaWidth, int deltaHeight) {
@@ -986,6 +1127,10 @@ public final class WindowHandlers {
      * back the area the child vacated, paints its new area with its own background and asks it to
      * draw. That is the one divergence here, and it is deliberate - the alternative is a child
      * showing whatever used to be under it.
+     *
+     * @param window 窗口
+     * @param deltaWidth delta宽度
+     * @param deltaHeight delta高度
      */
     private void applyWinGravity(XWindow window, int deltaWidth, int deltaHeight) {
         if (deltaWidth == 0 && deltaHeight == 0) {
@@ -1023,6 +1168,9 @@ public final class WindowHandlers {
      * How far a child moves on one axis, from its gravity's column (or row): the first third of the
      * grid keeps the distance to the near edge, the middle centres it, and the last keeps the distance
      * to the far edge - so the shift is none, half or all of the change.
+     *
+     * @param delta 参数
+     * @param third 参数
      */
     private static int shift(int delta, int third) {
         return third == 0 ? 0 : third == 1 ? delta / 2 : delta;
@@ -1034,6 +1182,15 @@ public final class WindowHandlers {
     /** {@code Forget}: not a place to keep the contents but the instruction to drop them. */
     private static final int FORGET_GRAVITY = 0;
 
+    /**
+     * 通知Configure
+     *
+     * @param window 窗口
+     * @param r 参数
+     * @param mask 参数
+     * @param moved 参数
+     * @param resized 参数
+     */
     private void notifyConfigure(XWindow window, ConfigureWindow r, int mask, boolean moved,
                                  boolean resized) {
         // The sibling directly above it now, which is how a client follows the stacking order; 0
@@ -1103,6 +1260,14 @@ public final class WindowHandlers {
         }
     }
 
+    /**
+     * 应用Stack模式
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param siblingId sibling标识
+     * @param stackMode stack模式
+     */
     private void applyStackMode(ClientConnection client, XWindow window, int siblingId,
                                 int stackMode) {
         XWindow parent = window.parent();
@@ -1151,6 +1316,12 @@ public final class WindowHandlers {
         }
     }
 
+    /**
+     * 执行circulate处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void circulate(ClientConnection client, CirculateWindow r) {
         XWindow parent = window(client, r.getWindow());
         int direction = r.getDirection();
@@ -1200,6 +1371,12 @@ public final class WindowHandlers {
         server.markScreenDirty(parent);
     }
 
+    /**
+     * 获取Geometry
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getGeometry(ClientConnection client, GetGeometry r) {
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         if (drawable instanceof XWindow window) {
@@ -1228,6 +1405,12 @@ public final class WindowHandlers {
         }
     }
 
+    /**
+     * 查询树
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryTree(ClientConnection client, QueryTree r) {
         XWindow window = window(client, r.getWindow());
         List<Integer> children = new ArrayList<>();
@@ -1242,6 +1425,12 @@ public final class WindowHandlers {
                 .build());
     }
 
+    /**
+     * 查询Best大小
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryBestSize(ClientConnection client, QueryBestSize r) {
         // Every size is acceptable: the framebuffer has no tiling constraints and the cursor is
         // drawn from an ARGB image rather than a hardware sprite.
@@ -1253,6 +1442,12 @@ public final class WindowHandlers {
                 .build());
     }
 
+    /**
+     * 执行translateCoordinates处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void translateCoordinates(ClientConnection client, TranslateCoordinates r) {
         XWindow src = window(client, r.getSrcWindow());
         XWindow dst = window(client, r.getDstWindow());
@@ -1280,6 +1475,9 @@ public final class WindowHandlers {
      * <p>The visible region is applied here rather than left to the caller: a window's background
      * painted over the area a window on top of it occupies is exactly the way a dialog gets erased,
      * and every caller - a map, a configure, a clear, a resize - would have to remember not to.
+     *
+     * @param window 窗口
+     * @param clip 参数
      */
     public void paintBackground(XWindow window, Rectangle clip) {
         paintBackground(window, List.of(clip));
@@ -1292,6 +1490,9 @@ public final class WindowHandlers {
      * shape taken from a mask is one rectangle per row. Each rectangle used to pay for a visible
      * region computation of its own, which is where a shape change on a maximised window spent tens
      * of seconds; the whole region is painted with one here.
+     *
+     * @param window 窗口
+     * @param clips 参数
      */
     public void paintBackground(XWindow window, List<Rectangle> clips) {
         if (window.isInputOnly() || clips.isEmpty()) {
@@ -1375,6 +1576,9 @@ public final class WindowHandlers {
      * band between the window's bounding region and its clip region, so a window with no border
      * width at all still has a border once a clip shape is set - oclock's black bezel is exactly
      * that band, painted with the clock widget's border pixel and six pixels thick.
+     *
+     * @param window 窗口
+     * @param clip 参数
      */
     private void paintBorder(XWindow window, Rectangle clip) {
         Rectangle outer = clip.intersection(window.absoluteBoundsWithBorder());
@@ -1386,7 +1590,11 @@ public final class WindowHandlers {
                 outer.height);
     }
 
-    /** Paints every piece of a window's border, which a shape or a reveal can change. */
+    /**
+     * Paints every piece of a window's border, which a shape or a reveal can change.
+     *
+     * @param window 窗口
+     */
     public void paintBorderRegion(XWindow window) {
         if (!window.isViewable() || window.isInputOnly()) {
             return;
@@ -1396,12 +1604,28 @@ public final class WindowHandlers {
         }
     }
 
+    /**
+     * 获取tile
+     *
+     * @param window 窗口
+     * @return 处理结果
+     */
     private XPixmap tileOf(XWindow window) {
         return window.isBorderPixmap() && window.borderPixmap() instanceof XPixmap pixmap
                 ? pixmap : null;
     }
 
-    /** Fills one border band, with the border pixmap when there is one and the pixel otherwise. */
+    /**
+     * Fills one border band, with the border pixmap when there is one and the pixel otherwise.
+     *
+     * @param framebuffer 参数
+     * @param tile 参数
+     * @param colour 参数
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     */
     private void fill(Framebuffer framebuffer, XPixmap tile, int colour, int x, int y, int w,
                       int h) {
         if (w <= 0 || h <= 0) {
@@ -1414,7 +1638,15 @@ public final class WindowHandlers {
         tileInto(framebuffer, tile, new Rectangle(x, y, w, h), 0, 0);
     }
 
-    /** Tiles a pixmap across an area, aligned so that (originX, originY) is tile position 0,0. */
+    /**
+     * Tiles a pixmap across an area, aligned so that (originX, originY) is tile position 0,0.
+     *
+     * @param framebuffer 参数
+     * @param tile 参数
+     * @param area 区域
+     * @param originX 原始值X
+     * @param originY 原始值Y
+     */
     private void tileInto(Framebuffer framebuffer, XPixmap tile, Rectangle area, int originX,
                           int originY) {
         if (tile.width() <= 0 || tile.height() <= 0) {
@@ -1437,6 +1669,9 @@ public final class WindowHandlers {
      * comes, with its window sitting unpainted. The server keeps no obscured-region tracking, so a
      * viewable window is reported as unobscured - which is right for the common case of a window
      * that is on top.
+     *
+     * @param window 窗口
+     * @param state 状态
      */
     public void deliverVisibilityNotify(XWindow window, int state) {
         if (!window.isViewable()) {
@@ -1457,6 +1692,9 @@ public final class WindowHandlers {
      *
      * <p>One change's worth on its own; a change that is more than one rectangle goes out as one
      * series through {@link #deliverExpose(XWindow, List)}.
+     *
+     * @param window 窗口
+     * @param rect 参数
      */
     public void deliverExpose(XWindow window, Rectangle rect) {
         deliverExpose(window, List.of(rect));
@@ -1485,6 +1723,9 @@ public final class WindowHandlers {
      * told to repaint a rectangle that lies outside it - a window at y=600 is told "repaint from
      * y=600" - and a client that believes the rectangle redraws nothing at all, leaving the window
      * as whatever the framebuffer held before: a black window that never paints.
+     *
+     * @param window 窗口
+     * @param rects 参数
      */
     public void deliverExpose(XWindow window, List<Rectangle> rects) {
         if (!window.isViewable()) {
@@ -1529,12 +1770,17 @@ public final class WindowHandlers {
      * until now. The parts it lost belong to the windows underneath, which have to be asked to draw
      * as well - nothing of theirs is kept anywhere, so a revealed area is restored by painting the
      * lower window's background and letting its client repaint the content.
+     *
+     * @param window 窗口
+     * @param before 参数
+     * @param after 参数
      */
     private void visibilityChanged(XWindow window, List<Rectangle> before, List<Rectangle> after) {
         visibilityChanged(window, before, after, false, false);
     }
 
     /**
+     *
      * @param moved true when the window itself moved rather than something about its stacking: a
      *     move leaves the window's own pixels behind - nothing here copies them along - so the whole
      *     of its new area has to be drawn again, not just the strip it gained. Without that a moved
@@ -1542,6 +1788,9 @@ public final class WindowHandlers {
      *     makes a dragged window look like it stopped working.
      * @param resized true when the window's size changed, which owes the client the *whole* window
      *     rather than the strip it gained - see the Expose below.
+     * @param window 窗口
+     * @param before 参数
+     * @param after 参数
      */
     private void visibilityChanged(XWindow window, List<Rectangle> before, List<Rectangle> after,
                                    boolean moved, boolean resized) {
@@ -1580,7 +1829,11 @@ public final class WindowHandlers {
         paintBorderRegion(window);
     }
 
-    /** The visible region of a window, or nothing when it is not on screen at all. */
+    /**
+     * The visible region of a window, or nothing when it is not on screen at all.
+     *
+     * @param window 窗口
+     */
     private List<Rectangle> visibleRegionOf(XWindow window) {
         return window != null && window.isViewable() && !window.isInputOnly()
                 ? window.visibleRegion() : List.of();
@@ -1594,6 +1847,8 @@ public final class WindowHandlers {
      * toplevel is a frame whose content window covers it entirely, so the frame's own region is
      * empty and giving back only that restores nothing at all. Read it before the window is
      * unmapped or moved - the answer is about where it was.
+     *
+     * @param window 窗口
      */
     private List<Rectangle> coveredRegionOf(XWindow window) {
         return window != null && window.isViewable() && !window.isInputOnly()
@@ -1609,6 +1864,10 @@ public final class WindowHandlers {
      * whatever is underneath again (its pixels are still the shaped window's - nothing copies window
      * contents along), and the area it gained has to be drawn by the client, which is told with an
      * {@code Expose}.
+     *
+     * @param window 窗口
+     * @param lost 参数
+     * @param gained 参数
      */
     public void shapeChanged(XWindow window, List<Rectangle> lost, List<Rectangle> gained) {
         if (!window.isViewable()) {
@@ -1646,6 +1905,7 @@ public final class WindowHandlers {
      * through {@link #shapeChanged}, whose lost area is handed back with {@code repaintUnder}.
      *
      * @param gained the part of the content that is newly inside the clip, in screen coordinates
+     * @param window 窗口
      */
     public void clipShapeChanged(XWindow window, List<Rectangle> gained) {
         if (!window.isViewable()) {
@@ -1675,6 +1935,9 @@ public final class WindowHandlers {
      * the whole shell, so the shell's own region is empty. Maximised, the eyes were never redrawn -
      * only their pupils moved, on the client's own timer - and the eyes stayed at the size they had
      * before (2026-10-13).
+     *
+     * @param window 窗口
+     * @param gained 参数
      */
     private void exposeInferiors(XWindow window, List<Rectangle> gained) {
         for (XWindow child : window.children()) {
@@ -1695,6 +1958,9 @@ public final class WindowHandlers {
      * <p>{@code XServer.compositeOwnPixels} works in the window's coordinates and clips to what
      * shows; every caller here has a screen rectangle, and some of it may be outside the window
      * entirely (a move's new area reaches beyond the window it came from), so it is trimmed first.
+     *
+     * @param window 窗口
+     * @param onScreen onScreen
      */
     private void compositeArea(XWindow window, Rectangle onScreen) {
         Rectangle area = onScreen.intersection(window.absoluteBounds());
@@ -1711,6 +1977,9 @@ public final class WindowHandlers {
      * <p>Walked bottom to top so the topmost window of the ones below is painted last, and clipped
      * to each window's own visible region, which is what keeps a window that is itself covered from
      * painting where it does not show.
+     *
+     * @param areas 参数
+     * @param window 窗口
      */
     private void repaintUnder(List<Rectangle> areas, XWindow window) {
         if (areas.isEmpty()) {
@@ -1770,7 +2039,12 @@ public final class WindowHandlers {
         }
     }
 
-    /** A region of screen rectangles, in a window's own coordinates. */
+    /**
+     * A region of screen rectangles, in a window's own coordinates.
+     *
+     * @param window 窗口
+     * @param parts 参数
+     */
     private static List<Rectangle> localParts(XWindow window, List<Rectangle> parts) {
         List<Rectangle> local = new ArrayList<>(parts.size());
         for (Rectangle part : parts) {
@@ -1780,13 +2054,23 @@ public final class WindowHandlers {
         return local;
     }
 
-    /** The windows of the tree, a parent before its children and siblings bottom to top. */
+    /**
+     * The windows of the tree, a parent before its children and siblings bottom to top.
+     *
+     * @param below 参数
+     */
     private List<XWindow> stackingOrder(XWindow below) {
         List<XWindow> order = new ArrayList<>();
         collectStackingOrder(below.root(), order);
         return order;
     }
 
+    /**
+     * 收集StackingOrder
+     *
+     * @param window 窗口
+     * @param order 参数
+     */
     private static void collectStackingOrder(XWindow window, List<XWindow> order) {
         order.add(window);
         for (XWindow child : window.children()) {
@@ -1797,6 +2081,8 @@ public final class WindowHandlers {
     /**
      * How much of a window is visible, for {@code VisibilityNotify}: invisible when nothing of it
      * shows, partially obscured when something covers part of it, unobscured otherwise.
+     *
+     * @param window 窗口
      */
     private int visibilityStateOf(XWindow window) {
         List<Rectangle> visible = window.visibleRegion();
@@ -1812,6 +2098,13 @@ public final class WindowHandlers {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取窗口
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow window(ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }

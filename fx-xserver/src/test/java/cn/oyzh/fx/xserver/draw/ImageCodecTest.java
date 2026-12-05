@@ -22,11 +22,22 @@ class ImageCodecTest {
     private static final VisualInfo TRUE_COLOR = VisualInfo.trueColor24(0x200);
     private static final VisualInfo THREE_THREE_TWO = VisualInfo.trueColor8(0x203);
 
+    /**
+     * 获取pixmap
+     *
+     * @param width 宽度
+     * @param height 高度
+     * @param depth 参数
+     * @param visual 参数
+     * @return 处理结果
+     */
     private static XPixmap pixmap(int width, int height, int depth, VisualInfo visual) {
         return new XPixmap(1, null, null, width, height, depth, visual);
     }
 
-    /** The width that overflowed: 33 pixels do not fit in the 8 bytes a row was given. */
+    /**
+     * The width that overflowed: 33 pixels do not fit in the 8 bytes a row was given.
+     */
     @Test
     void depthOneZPixmapDoesNotOverrunTheBuffer() {
         for (int width : new int[] {1, 7, 8, 9, 31, 32, 33, 63, 64, 65, 128, 512}) {
@@ -40,6 +51,9 @@ class ImageCodecTest {
         }
     }
 
+    /**
+     * 执行depthOnePixelsSurviveRoundTrip处理
+     */
     @Test
     void depthOnePixelsSurviveARoundTrip() {
         XPixmap source = pixmap(20, 3, 1, GRAY1);
@@ -67,6 +81,9 @@ class ImageCodecTest {
         }
     }
 
+    /**
+     * 执行true颜色ZPixmapRoundTripsExactly处理
+     */
     @Test
     void trueColorZPixmapRoundTripsExactly() {
         XPixmap source = pixmap(37, 5, 24, TRUE_COLOR);
@@ -90,6 +107,9 @@ class ImageCodecTest {
         }
     }
 
+    /**
+     * 执行xyBitmapRoundTrips处理
+     */
     @Test
     void xyBitmapRoundTrips() {
         XPixmap source = pixmap(20, 2, 1, GRAY1);
@@ -135,6 +155,9 @@ class ImageCodecTest {
         }
     }
 
+    /**
+     * 获取图片OutsideDrawableDoesNotThrow
+     */
     @Test
     void getImageOutsideTheDrawableDoesNotThrow() {
         XPixmap target = pixmap(10, 10, 1, GRAY1);
@@ -144,6 +167,11 @@ class ImageCodecTest {
         assertEquals(4 * 10, data.length);
     }
 
+    /**
+     * 获取plainGc
+     *
+     * @return 处理结果
+     */
     private static cn.oyzh.fx.xserver.resource.XGC plainGc() {
         var gc = new cn.oyzh.fx.xserver.resource.XGC(2, null, null);
         gc.setForegroundArgb(0xFF000000);
@@ -151,12 +179,20 @@ class ImageCodecTest {
         return gc;
     }
 
-    /** The scanline length the protocol specifies: rows padded to a multiple of four bytes. */
+    /**
+     * The scanline length the protocol specifies: rows padded to a multiple of four bytes.
+     *
+     * @param width 宽度
+     * @param bitsPerPixel bitsPerPixel
+     */
     private static int expectedScanlineBytes(int width, int bitsPerPixel) {
         int bits = width * bitsPerPixel;
         return (bits + 31) / 32 * 4;
     }
 
+    /**
+     * 执行encodesSomethingForEverySupported格式处理
+     */
     @Test
     void encodesSomethingForEverySupportedFormat() {
         XPixmap target = pixmap(8, 8, 1, GRAY1);

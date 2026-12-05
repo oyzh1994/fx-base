@@ -16,6 +16,11 @@ import java.io.IOException;
 
 public class ConnectionException extends IOException {
 
+	/**
+	 * 构造ConnectionException实例
+	 *
+	 * @param message 消息
+	 */
 	public ConnectionException(String message) {
 		super(message);
 	}

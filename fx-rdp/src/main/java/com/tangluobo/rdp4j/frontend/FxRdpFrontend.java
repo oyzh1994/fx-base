@@ -40,6 +40,13 @@ public final class FxRdpFrontend implements com.tangluobo.rdp4j.frontend.RdpFron
         }
     }
 
+    /**
+     * 创建OnFx线程
+     *
+     * @param context 上下文
+     * @param state 状态
+     * @return 处理结果
+     */
     private RdesktopCanvas createOnFxThread(IContext context, State state) {
         FxRdpDisplay nextDisplay = new FxRdpDisplay(state.getWidth(), state.getHeight(),
                 this::notifyServerPointerMoved);
@@ -52,18 +59,40 @@ public final class FxRdpFrontend implements com.tangluobo.rdp4j.frontend.RdpFron
         return canvas;
     }
 
+    /**
+     * 设置PointerMoved监听器
+     *
+     * @param listener 监听器
+     */
     public void setPointerMovedListener(BiConsumer<Integer, Integer> listener) {
         pointerMovedListener = listener == null ? (x, y) -> { } : listener;
     }
 
+    /**
+     * 通知PointerMoved
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private void notifyPointerMoved(int x, int y) {
         pointerMovedListener.accept(x, y);
     }
 
+    /**
+     * 设置服务端PointerMoved监听器
+     *
+     * @param listener 监听器
+     */
     public void setServerPointerMovedListener(BiConsumer<Integer, Integer> listener) {
         serverPointerMovedListener = listener == null ? (x, y) -> { } : listener;
     }
 
+    /**
+     * 通知服务端PointerMoved
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private void notifyServerPointerMoved(int x, int y) {
         serverPointerMovedListener.accept(x, y);
     }
@@ -73,20 +102,37 @@ public final class FxRdpFrontend implements com.tangluobo.rdp4j.frontend.RdpFron
         focusGainedListener = listener == null ? () -> { } : listener;
     }
 
+    /**
+     * 通知FocusGained
+     */
     void notifyFocusGained() {
         focusGainedListener.run();
     }
 
+    /**
+     * 获取视图
+     *
+     * @return 获取到的视图
+     */
     public Node getView() {
         FxRdpDisplay current = display;
         return current == null ? null : current.getView();
     }
 
+    /**
+     * 获取Display
+     *
+     * @return 获取到的Display
+     */
     public FxRdpDisplay getDisplay() {
         return display;
     }
 
-    /** Sends a full-screen Scene key event directly to the active RDP input. */
+    /**
+     * Sends a full-screen Scene key event directly to the active RDP input.
+     *
+     * @param event 事件
+     */
     public boolean forwardKeyEvent(KeyEvent event) {
         FxRdpInput current = input;
         if (current == null) {
@@ -96,11 +142,22 @@ public final class FxRdpFrontend implements com.tangluobo.rdp4j.frontend.RdpFron
         return true;
     }
 
+    /**
+     * 判断是否包含Keyboard输入
+     *
+     * @return 是否满足条件
+     */
     public boolean hasKeyboardInput() {
         return input != null;
     }
 
-    /** Queues a Windows hook scan code onto the JavaFX/RDP input thread. */
+    /**
+     * Queues a Windows hook scan code onto the JavaFX/RDP input thread.
+     *
+     * @param scanCode scan代码
+     * @param extended 参数
+     * @param release 参数
+     */
     public boolean forwardNativeKey(int scanCode, boolean extended, boolean release) {
         if (input == null) {
             return false;
@@ -114,6 +171,11 @@ public final class FxRdpFrontend implements com.tangluobo.rdp4j.frontend.RdpFron
         return true;
     }
 
+    /**
+     * 设置ScaleToFit
+     *
+     * @param scaleToFit scaleToFit
+     */
     public void setScaleToFit(boolean scaleToFit) {
         FxRdpDisplay current = display;
         if (current != null) {

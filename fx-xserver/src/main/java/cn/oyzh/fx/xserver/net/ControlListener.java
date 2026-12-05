@@ -49,12 +49,20 @@ public final class ControlListener {
     private volatile ServerSocket socket;
     private Thread thread;
 
+    /**
+     * 构造ControlListener实例
+     *
+     * @param server 服务端
+     * @param port 端口
+     */
     public ControlListener(XServer server, int port) {
         this.server = server;
         this.port = port;
     }
 
-    /** Binds the port and answers commands on its own thread. */
+    /**
+     * Binds the port and answers commands on its own thread.
+     */
     public void start() throws IOException {
         ServerSocket bound = new ServerSocket();
         bound.setReuseAddress(true);
@@ -67,12 +75,17 @@ public final class ControlListener {
         JulLog.info("control port on 127.0.0.1:{}: attach, detach, status", bound.getLocalPort());
     }
 
-    /** The port actually bound, which is what a test that asked for port 0 needs to know. */
+    /**
+     * The port actually bound, which is what a test that asked for port 0 needs to know.
+     */
     public int boundPort() {
         ServerSocket bound = socket;
         return bound == null ? port : bound.getLocalPort();
     }
 
+    /**
+     * 停止
+     */
     public void stop() {
         running.set(false);
         ServerSocket bound = socket;
@@ -89,6 +102,9 @@ public final class ControlListener {
         }
     }
 
+    /**
+     * 接受
+     */
     private void accept() {
         while (running.get()) {
             try (Socket client = socket.accept()) {
@@ -101,6 +117,12 @@ public final class ControlListener {
         }
     }
 
+    /**
+     * 执行answer处理
+     *
+     * @param client 客户端
+     * @throws IOException 异常
+     */
     private void answer(Socket client) throws IOException {
         BufferedReader in = new BufferedReader(new InputStreamReader(client.getInputStream(),
                 StandardCharsets.UTF_8));

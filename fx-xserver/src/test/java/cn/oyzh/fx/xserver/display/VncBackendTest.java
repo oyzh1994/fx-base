@@ -49,6 +49,11 @@ class VncBackendTest {
     private static final int RED = 0xFF0000;
     private static final int GREEN = 0x00FF00;
 
+    /**
+     * 执行ViewerSeesWhat客户端Drew处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aViewerSeesWhatTheClientDrew() throws Exception {
         try (Server server = new Server()) {
@@ -73,6 +78,11 @@ class VncBackendTest {
         }
     }
 
+    /**
+     * 执行Incremental请求WaitsForDamageInsteadSpinning处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void anIncrementalRequestWaitsForDamageInsteadOfSpinning() throws Exception {
         try (Server server = new Server()) {
@@ -109,6 +119,11 @@ class VncBackendTest {
         }
     }
 
+    /**
+     * 执行PhotographicRectangleGoesAsTightJpegFlatOneDoesNot处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aPhotographicRectangleGoesAsTightJpegAndAFlatOneDoesNot() throws Exception {
         // ZRLE is a palette-and-run encoding: for content where almost every pixel differs from its
@@ -161,7 +176,14 @@ class VncBackendTest {
         }
     }
 
-    /** Whether a JPEG rectangle is recognisably the picture that was drawn: mean channel error. */
+    /**
+     * Whether a JPEG rectangle is recognisably the picture that was drawn: mean channel error.
+     *
+     * @param photo 参数
+     * @param frame 帧
+     * @param width 宽度
+     * @param height 高度
+     */
     private static boolean jpegIsCloseTo(byte[] photo, Frame frame, int width, int height) {
         long error = 0;
         long counted = 0;
@@ -181,6 +203,11 @@ class VncBackendTest {
         return mean < 60;                            // noise at quality 8 measures about 20-30
     }
 
+    /**
+     * 执行ChangeInTwoCornersIsSentAs小型RectanglesNotOneBoxSpanningBoth处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aChangeInTwoCornersIsSentAsSmallRectanglesAndNotOneBoxSpanningBoth() throws Exception {
         // A25 made an update the box the difference is in; A31 cuts that box into the 64x64 tiles
@@ -232,6 +259,11 @@ class VncBackendTest {
         }
     }
 
+    /**
+     * 执行RedrawThatChangesNothingIsNotSentButChangeAfterItIs处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aRedrawThatChangesNothingIsNotSentButAChangeAfterItIs() throws Exception {
         try (Server server = new Server()) {
@@ -279,6 +311,11 @@ class VncBackendTest {
         }
     }
 
+    /**
+     * 执行CustomersOwnPixel格式IsHonoured处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theCustomersOwnPixelFormatIsHonoured() throws Exception {
         try (Server server = new Server()) {
@@ -300,6 +337,11 @@ class VncBackendTest {
         }
     }
 
+    /**
+     * 执行服务端密码RefusesWrongOneServesRightOne处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aServerWithAPasswordRefusesTheWrongOneAndServesTheRightOne() throws Exception {
         try (Server server = new Server("s3cret")) {
@@ -727,6 +769,11 @@ class VncBackendTest {
                 "the VNC challenge encrypted with the password as a bit-reversed DES key");
     }
 
+    /**
+     * 执行Pointer键FromViewerReach客户端处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aPointerAndAKeyFromTheViewerReachTheClient() throws Exception {
         try (Server server = new Server()) {
@@ -781,10 +828,21 @@ class VncBackendTest {
 
         final String password;
 
+        /**
+         * 构造Server实例
+         *
+         * @throws Exception 异常
+         */
         Server() throws Exception {
             this(null);
         }
 
+        /**
+         * 构造Server实例
+         *
+         * @param password 密码
+         * @throws Exception 异常
+         */
         Server(String password) throws Exception {
             this(password, false);
         }
@@ -793,12 +851,21 @@ class VncBackendTest {
          * The same, with the password handed over as {@code --vnc-password} rather than through a
          * file - the form a program that starts this server as a library uses, because it has the
          * password in hand and no file to put it in.
+         *
+         * @param password 密码
+         * @param asValue as值
          */
         Server(String password, boolean asValue) throws Exception {
             this(password, asValue, null);
         }
 
-        /** The same, with {@code --title} naming the desktop a viewer shows. */
+        /**
+         * The same, with {@code --title} naming the desktop a viewer shows.
+         *
+         * @param password 密码
+         * @param asValue as值
+         * @param title 参数
+         */
         Server(String password, boolean asValue, String title) throws Exception {
             this.password = password;
             // Through the real path: `--backend vnc` is parsed, implies single-window (which is what
@@ -834,6 +901,12 @@ class VncBackendTest {
             assertNotNull(backend, "the VNC backend should be listening before a client connects");
         }
 
+        /**
+         * 连接
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         VncClient connect() throws IOException {
             return new VncClient(backend.boundPort(), password);
         }
@@ -850,6 +923,10 @@ class VncBackendTest {
      * <p>Waiting for the *text* and not for "something": the clipboard already has the host's
      * contents when the test starts, so the first paste answers with those - and an assertion on the
      * first non-empty answer passes while testing nothing at all.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param expected 参数
      */
     private static String awaitPaste(RawXClient client, int window, String expected)
             throws Exception {
@@ -865,6 +942,14 @@ class VncBackendTest {
         return text;
     }
 
+    /**
+     * 获取paste
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @return 结果字符串
+     * @throws IOException 异常
+     */
     private static String paste(RawXClient client, int window) throws IOException {
         int property = client.internAtom("XSERVER_VNC_TEST_DATA");
         client.convertSelection(window, client.internAtom("CLIPBOARD"),
@@ -886,7 +971,13 @@ class VncBackendTest {
         return new String(reply, 32, length, StandardCharsets.UTF_8);
     }
 
-    /** Copies from inside the X session: take the selection and answer the bridge's fetch. */
+    /**
+     * Copies from inside the X session: take the selection and answer the bridge's fetch.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param text 文本
+     */
     private static void copy(RawXClient client, int window, String text) throws IOException {
         int selection = client.internAtom("CLIPBOARD");
         client.setSelectionOwner(window, selection, 0);
@@ -915,15 +1006,27 @@ class VncBackendTest {
 
         private String text;
 
+        /**
+         * 构造FakeClipboard实例
+         */
         FakeClipboard() {
             super("xserver-vnc-test");
         }
 
+        /**
+         * 获取文本
+         *
+         * @return 结果字符串
+         */
         synchronized String text() {
             return text;
         }
 
-        /** What the test puts on the "Mac's clipboard" before the bridge starts polling it. */
+        /**
+         * What the test puts on the "Mac's clipboard" before the bridge starts polling it.
+         *
+         * @param text 文本
+         */
         synchronized void setText(String text) {
             this.text = text;
         }
@@ -961,6 +1064,13 @@ class VncBackendTest {
 
     private record Frame(int x, int y, int width, int height, int bytesPerPixel, boolean bigEndian,
                          int encodedBytes, byte[] pixels) {
+        /**
+         * 获取pixel
+         *
+         * @param px 参数
+         * @param py 参数
+         * @return 处理结果
+         */
         int pixel(int px, int py) {
             int at = ((py - y) * width + (px - x)) * bytesPerPixel;
             int value = 0;
@@ -1002,10 +1112,20 @@ class VncBackendTest {
         /** The desktop name from the ServerInit: what a viewer puts in its own window's title. */
         String desktopName;
 
+        /**
+         * 判断是否lastWasJpeg
+         *
+         * @return 是否满足条件
+         */
         boolean lastWasJpeg() {
             return lastWasJpeg;
         }
 
+        /**
+         * 获取lastCursor
+         *
+         * @return 处理结果
+         */
         CursorRect lastCursor() {
             return lastCursor;
         }
@@ -1013,11 +1133,24 @@ class VncBackendTest {
 
         boolean wasRefused;
 
+        /**
+         * 构造VncClient实例
+         *
+         * @param port 端口
+         * @param password 密码
+         * @throws IOException 异常
+         */
         VncClient(int port, String password) throws IOException {
             this(port, password, false);
         }
 
-        /** {@code thirtyThree} announces RFB 003.003, the version Apple's client speaks. */
+        /**
+         * {@code thirtyThree} announces RFB 003.003, the version Apple's client speaks.
+         *
+         * @param port 端口
+         * @param password 密码
+         * @param thirtyThree thirtyThree
+         */
         VncClient(int port, String password, boolean thirtyThree) throws IOException {
             this(port, password, thirtyThree, false);
         }
@@ -1027,6 +1160,11 @@ class VncBackendTest {
          * it speaks 003.003, sends the challenge response, and then **waits for the four byte
          * SecurityResult** a 3.7 server would send before it sends ClientInit. Measured 2026-10-04
          * against the real client: a server that sends nothing there leaves it "connecting" for ever.
+         *
+         * @param port 端口
+         * @param password 密码
+         * @param thirtyThree thirtyThree
+         * @param apple33 参数
          */
         VncClient(int port, String password, boolean thirtyThree, boolean apple33)
                 throws IOException {
@@ -1038,6 +1176,14 @@ class VncBackendTest {
             runHandshake(password, thirtyThree, apple33);
         }
 
+        /**
+         * 运行Handshake
+         *
+         * @param password 密码
+         * @param thirtyThree thirtyThree
+         * @param apple33 参数
+         * @throws IOException 异常
+         */
         private void runHandshake(String password, boolean thirtyThree, boolean apple33)
                 throws IOException {
             String version = readAscii(12);
@@ -1092,7 +1238,11 @@ class VncBackendTest {
             desktopName = readAscii(nameLength);
         }
 
-        /** {@code SetEncodings}: what this viewer says it can decode, in its order of preference. */
+        /**
+         * {@code SetEncodings}: what this viewer says it can decode, in its order of preference.
+         *
+         * @param encodings 参数
+         */
         void setEncodings(int... encodings) throws IOException {
             out.write(2);
             out.write(0);
@@ -1103,6 +1253,21 @@ class VncBackendTest {
             out.flush();
         }
 
+        /**
+         * 设置Pixel格式
+         *
+         * @param bpp 参数
+         * @param depth 参数
+         * @param bigEndian bigEndian
+         * @param trueColour trueColour
+         * @param redMax red最大值
+         * @param greenMax green最大值
+         * @param blueMax blue最大值
+         * @param redShift redShift
+         * @param greenShift greenShift
+         * @param blueShift blueShift
+         * @throws IOException 异常
+         */
         void setPixelFormat(int bpp, int depth, boolean bigEndian, boolean trueColour, int redMax,
                             int greenMax, int blueMax, int redShift, int greenShift, int blueShift)
                 throws IOException {
@@ -1124,19 +1289,40 @@ class VncBackendTest {
             setPixelFormatBytes(format);
         }
 
+        /**
+         * 设置Pixel格式字节数组
+         *
+         * @param format 格式
+         */
         private void setPixelFormatBytes(byte[] format) {
             bytesPerPixel = Math.max(1, (format[0] & 0xFF) / 8);
             bigEndian = (format[2] & 0xFF) != 0;
         }
 
+        /**
+         * 执行请求Full帧处理
+         *
+         * @throws IOException 异常
+         */
         void requestFullFrame() throws IOException {
             request(false);
         }
 
+        /**
+         * 执行请求Incremental帧处理
+         *
+         * @throws IOException 异常
+         */
         void requestIncrementalFrame() throws IOException {
             request(true);
         }
 
+        /**
+         * 执行请求处理
+         *
+         * @param incremental 参数
+         * @throws IOException 异常
+         */
         private void request(boolean incremental) throws IOException {
             out.write(3);                                   // FramebufferUpdateRequest
             out.write(incremental ? 1 : 0);
@@ -1147,7 +1333,11 @@ class VncBackendTest {
             out.flush();
         }
 
-        /** {@code ClientCutText}: this viewer copied something. */
+        /**
+         * {@code ClientCutText}: this viewer copied something.
+         *
+         * @param text 文本
+         */
         void cutText(String text) throws IOException {
             byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
             out.write(6);
@@ -1157,7 +1347,9 @@ class VncBackendTest {
             out.flush();
         }
 
-        /** {@code ServerCutText}, which is how the server tells this viewer the clipboard changed. */
+        /**
+         * {@code ServerCutText}, which is how the server tells this viewer the clipboard changed.
+         */
         String readCutText() throws IOException {
             while (true) {
                 int type = in.read();
@@ -1179,6 +1371,14 @@ class VncBackendTest {
         }
 
 
+        /**
+         * 执行pointer处理
+         *
+         * @param buttonMask buttonMask
+         * @param x 参数
+         * @param y 参数
+         * @throws IOException 异常
+         */
         void pointer(int buttonMask, int x, int y) throws IOException {
             out.write(5);
             out.write(buttonMask);
@@ -1187,6 +1387,13 @@ class VncBackendTest {
             out.flush();
         }
 
+        /**
+         * 执行键处理
+         *
+         * @param down 参数
+         * @param character 参数
+         * @throws IOException 异常
+         */
         void key(boolean down, int character) throws IOException {
             out.write(4);
             out.write(down ? 1 : 0);
@@ -1195,13 +1402,21 @@ class VncBackendTest {
             out.flush();
         }
 
+        /**
+         * 读取帧
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         Frame readFrame() throws IOException {
             Frame frame = readFrameOrNull();
             assertNotNull(frame, "expected a frame, and the connection closed instead");
             return frame;
         }
 
-        /** Null when nothing arrived before the socket's own timeout, and null at end of stream. */
+        /**
+         * Null when nothing arrived before the socket's own timeout, and null at end of stream.
+         */
         Frame readFrameOrNull() throws IOException {
             int type;
             try {
@@ -1290,7 +1505,13 @@ class VncBackendTest {
             return (first & 0x7F) | (second & 0x7F) << 7 | third << 14;
         }
 
-        /** One JPEG rectangle, decoded into the client's own pixel format as {@link Frame} reads it. */
+        /**
+         * One JPEG rectangle, decoded into the client's own pixel format as {@link Frame} reads it.
+         *
+         * @param jpeg 参数
+         * @param width 宽度
+         * @param height 高度
+         */
         private byte[] decodeJpeg(byte[] jpeg, int width, int height) throws IOException {
             java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(
                     new java.io.ByteArrayInputStream(jpeg));
@@ -1322,6 +1543,10 @@ class VncBackendTest {
          * *protocol* says - the CPIXEL width, the tile boundaries, the run lengths and the zlib
          * stream. It handles the four subencodings this server emits and refuses anything else, so a
          * future encoder that invented one fails here rather than in somebody's viewer.
+         *
+         * @param compressed 参数
+         * @param width 宽度
+         * @param height 高度
          */
         private byte[] decodeZrle(byte[] compressed, int width, int height) throws IOException {
             java.util.zip.Inflater inflater = zrleInflater;
@@ -1364,7 +1589,16 @@ class VncBackendTest {
             return pixels;
         }
 
-        /** One tile, its 1..16 colours already unpacked into the client's pixels. */
+        /**
+         * One tile, its 1..16 colours already unpacked into the client's pixels.
+         *
+         * @param raw 参数
+         * @param at 位置
+         * @param out 参数
+         * @param width 宽度
+         * @param height 高度
+         * @param cpxel 参数
+         */
         private int decodeTile(byte[] raw, int at, java.io.ByteArrayOutputStream out, int width,
                                int height, int cpxel) throws IOException {
             int pixels = width * height;
@@ -1424,6 +1658,10 @@ class VncBackendTest {
          * One CPIXEL as the client's full pixel: a three byte CPIXEL gets the unused high byte back,
          * which is what {@code Frame} reads. The value is the same either way - the byte is not part
          * of any channel at a depth of 24 - so this is bookkeeping, not a colour decision.
+         *
+         * @param raw 参数
+         * @param at 位置
+         * @param cpxel 参数
          */
         private byte[] value(byte[] raw, int at, int cpxel) {
             byte[] pixel = new byte[bytesPerPixel];
@@ -1431,10 +1669,25 @@ class VncBackendTest {
             return pixel;
         }
 
+        /**
+         * 写入
+         *
+         * @param out 参数
+         * @param pixel 参数
+         */
         private void write(java.io.ByteArrayOutputStream out, byte[] pixel) {
             out.write(pixel, 0, pixel.length);
         }
 
+        /**
+         * 获取emit
+         *
+         * @param raw 参数
+         * @param at 位置
+         * @param out 参数
+         * @param cpxel 参数
+         * @return 处理结果
+         */
         private int emit(byte[] raw, int at, java.io.ByteArrayOutputStream out, int cpxel) {
             write(out, value(raw, at, cpxel));
             return at + cpxel;
@@ -1444,6 +1697,9 @@ class VncBackendTest {
          * The RFB challenge encrypted the way the protocol says, written out here rather than
          * called from the server: a test that used the server's own method would agree with it on
          * any mistake they shared. The bit reversal is the part that is easy to get wrong.
+         *
+         * @param challenge 参数
+         * @param password 密码
          */
         private static byte[] vncEncrypt(byte[] challenge, String password) throws IOException {
             byte[] key = new byte[8];
@@ -1466,7 +1722,11 @@ class VncBackendTest {
             }
         }
 
-        /** The read timeout for the next byte, on either transport. */
+        /**
+         * The read timeout for the next byte, on either transport.
+         *
+         * @param millis 参数
+         */
         void readTimeout(int millis) throws IOException {
             socket.setSoTimeout(millis);
         }
@@ -1479,6 +1739,12 @@ class VncBackendTest {
 
         // --- the wire, both directions -----------------------------------
 
+        /**
+         * 读取U16
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         private int readU16() throws IOException {
             int high = in.read();
             int low = in.read();
@@ -1488,6 +1754,12 @@ class VncBackendTest {
             return (high << 8) | low;
         }
 
+        /**
+         * 读取Int
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         private int readInt() throws IOException {
             int a = in.read();
             int b = in.read();
@@ -1499,26 +1771,61 @@ class VncBackendTest {
             return (a << 24) | (b << 16) | (c << 8) | d;
         }
 
+        /**
+         * 读取字节数组
+         *
+         * @param count 数量
+         * @return 结果集合
+         * @throws IOException 异常
+         */
         private byte[] readBytes(int count) throws IOException {
             byte[] bytes = new byte[count];
             in.readNBytes(bytes, 0, count);
             return bytes;
         }
 
+        /**
+         * 读取Ascii
+         *
+         * @param count 数量
+         * @return 结果字符串
+         * @throws IOException 异常
+         */
         private String readAscii(int count) throws IOException {
             return new String(readBytes(count), StandardCharsets.US_ASCII);
         }
 
+        /**
+         * 写入U16
+         *
+         * @param out 参数
+         * @param value 值
+         * @throws IOException 异常
+         */
         private static void writeU16(OutputStream out, int value) throws IOException {
             out.write((value >> 8) & 0xFF);
             out.write(value & 0xFF);
         }
 
+        /**
+         * 写入U16
+         *
+         * @param bytes 字节数组
+         * @param at 位置
+         * @param value 值
+         */
         private static void writeU16(byte[] bytes, int at, int value) {
             bytes[at] = (byte) (value >> 8);
             bytes[at + 1] = (byte) value;
         }
 
+        /**
+         * 写入Int
+         *
+         * @param out 参数
+         * @param value 值
+         * @throws IOException 异常
+         */
         private static void writeInt(OutputStream out, int value) throws IOException {
             out.write((value >> 24) & 0xFF);
             out.write((value >> 16) & 0xFF);

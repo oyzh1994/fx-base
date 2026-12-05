@@ -26,6 +26,12 @@ public final class GlyphCursorProbe {
     /** The XFIXES request that answers with the image of the cursor the pointer shows. */
     private static final int GET_CURSOR_IMAGE = 4;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: GlyphCursorProbe <host> <port> [font] [chars...]");
@@ -75,11 +81,18 @@ public final class GlyphCursorProbe {
         }
     }
 
-    /** The two colours, overridable so a measurement can tell which argument paints what. */
+    /**
+     * The two colours, overridable so a measurement can tell which argument paints what.
+     */
     private static int foreground() {
         return Integer.decode(System.getenv().getOrDefault("GLYPH_FG", "0xFFFFFF"));
     }
 
+    /**
+     * 获取background
+     *
+     * @return 处理结果
+     */
     private static int background() {
         return Integer.decode(System.getenv().getOrDefault("GLYPH_BG", "0x000000"));
     }
@@ -87,6 +100,10 @@ public final class GlyphCursorProbe {
     /**
      * XFixesSetCursorName and XFixesGetCursorName around one cursor: whether a name a client gives a
      * cursor can be read back, by that client or another.
+     *
+     * @param client 客户端
+     * @param xfixes 参数
+     * @param cursor 参数
      */
     private static void names(RawXClient client, int xfixes, int cursor) throws Exception {
         for (String name : new String[] {"my-cursor", ""}) {
@@ -119,7 +136,14 @@ public final class GlyphCursorProbe {
         }
     }
 
-    /** XFixesGetCursorImage: the size, the hotspot and the image, as text. */
+    /**
+     * XFixesGetCursorImage: the size, the hotspot and the image, as text.
+     *
+     * @param client 客户端
+     * @param xfixes 参数
+     * @param character 参数
+     * @param mask 参数
+     */
     private static void print(RawXClient client, int xfixes, char character, char mask)
             throws Exception {
         // One unit: XFixesGetCursorImage takes no arguments at all, and a request that claims two
@@ -162,6 +186,9 @@ public final class GlyphCursorProbe {
         }
     }
 
+    /**
+     * 构造GlyphCursorProbe实例
+     */
     private GlyphCursorProbe() {
     }
 }

@@ -25,6 +25,11 @@ import java.util.List;
  * @since 2023-10-09
  */
 public class FontUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private FontUtil() {
+    }
 
     /**
      * 获取font字体列表

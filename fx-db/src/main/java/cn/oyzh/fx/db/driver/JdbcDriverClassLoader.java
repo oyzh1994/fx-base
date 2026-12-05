@@ -31,14 +31,32 @@ public class JdbcDriverClassLoader extends URLClassLoader {
 
     private final Set<String> sharedWithParentClasses;
 
+    /**
+     * 构造JdbcDriverClassLoader实例
+     *
+     * @param urls 参数
+     */
     public JdbcDriverClassLoader(URL[] urls) {
         this(urls, Set.of(), Set.of());
     }
 
+    /**
+     * 构造JdbcDriverClassLoader实例
+     *
+     * @param urls 参数
+     * @param childFirstClasses 子级FirstClasses
+     */
     public JdbcDriverClassLoader(URL[] urls, Set<String> childFirstClasses) {
         this(urls, childFirstClasses, Set.of());
     }
 
+    /**
+     * 构造JdbcDriverClassLoader实例
+     *
+     * @param urls 参数
+     * @param childFirstClasses 子级FirstClasses
+     * @param sharedWithParentClasses shared父级Classes
+     */
     public JdbcDriverClassLoader(URL[] urls, Set<String> childFirstClasses,
                                  Set<String> sharedWithParentClasses) {
         super(urls, JdbcDriverClassLoader.class.getClassLoader());
@@ -100,6 +118,12 @@ public class JdbcDriverClassLoader extends URLClassLoader {
         return parent.loadClass(name);
     }
 
+    /**
+     * 判断是否为父级First
+     *
+     * @param name 名称
+     * @return 是否满足条件
+     */
     private static boolean isParentFirst(String name) {
         for (String prefix : PARENT_FIRST_PREFIXES) {
             if (name.startsWith(prefix)) {

@@ -70,20 +70,35 @@ public final class XCursor extends XResource {
      */
     private int name;
 
+    /**
+     * 获取名称
+     *
+     * @return 处理结果
+     */
     public int name() {
         return name;
     }
 
+    /**
+     * 设置名称
+     *
+     * @param name 名称
+     */
     public void setName(int name) {
         this.name = name;
     }
 
-    /** This cursor's XFixes serial, stable for the cursor's lifetime - until it is rewritten. */
+    /**
+     * This cursor's XFixes serial, stable for the cursor's lifetime - until it is rewritten.
+     */
     public int serial() {
         return serial;
     }
 
-    /** @see #imageVersion */
+    /**
+     *
+     * @see #imageVersion
+     */
     public int imageVersion() {
         return imageVersion;
     }
@@ -98,6 +113,8 @@ public final class XCursor extends XResource {
      * also measured that **no cursor notification is raised** for a rewrite - and this matches that
      * for free: the cursor the pointer is showing is the same cursor afterwards, so the display tick
      * sees nothing change.
+     *
+     * @param other 参数
      */
     public void adopt(XCursor other) {
         this.name = other.name;
@@ -110,6 +127,18 @@ public final class XCursor extends XResource {
         this.imageVersion++;
     }
 
+    /**
+     * 构造XCursor实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param hotspotX hotspotX
+     * @param hotspotY hotspotY
+     * @param pixels 参数
+     * @param recolorable 参数
+     */
     public XCursor(int id, ClientConnection owner, int width, int height, int hotspotX,
                    int hotspotY, int[] pixels, boolean recolorable) {
         super(id, CLASS_CURSOR, owner);
@@ -121,22 +150,49 @@ public final class XCursor extends XResource {
         this.recolorable = recolorable;
     }
 
+    /**
+     * 获取宽度
+     *
+     * @return 处理结果
+     */
     public int width() {
         return width;
     }
 
+    /**
+     * 获取高度
+     *
+     * @return 处理结果
+     */
     public int height() {
         return height;
     }
 
+    /**
+     * 获取hotspotX
+     *
+     * @return 处理结果
+     */
     public int hotspotX() {
         return hotspotX;
     }
 
+    /**
+     * 获取hotspotY
+     *
+     * @return 处理结果
+     */
     public int hotspotY() {
         return hotspotY;
     }
 
+    /**
+     * 获取pixel
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     public int pixel(int x, int y) {
         if (x < 0 || y < 0 || x >= width || y >= height) {
             return 0;
@@ -144,19 +200,40 @@ public final class XCursor extends XResource {
         return pixels[y * width + x];
     }
 
+    /**
+     * 判断是否为Recolorable
+     *
+     * @return 是否满足条件
+     */
     public boolean isRecolorable() {
         return recolorable;
     }
 
+    /**
+     * 设置Colors
+     *
+     * @param foreground 参数
+     * @param background 参数
+     */
     public void setColors(int foreground, int background) {
         this.foreground = foreground;
         this.background = background;
     }
 
+    /**
+     * 获取foreground
+     *
+     * @return 处理结果
+     */
     public int foreground() {
         return foreground;
     }
 
+    /**
+     * 获取background
+     *
+     * @return 处理结果
+     */
     public int background() {
         return background;
     }
@@ -164,6 +241,19 @@ public final class XCursor extends XResource {
     /**
      * Builds a cursor from a source pixmap and a mask pixmap, as {@code CreateCursor} does.
      * Source bits are drawn black, mask-only bits white, matching the core protocol.
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param source 来源
+     * @param mask 参数
+     * @param sourceX 来源X
+     * @param sourceY 来源Y
+     * @param maskX maskX
+     * @param maskY maskY
+     * @param width 宽度
+     * @param height 高度
+     * @param hotspotX hotspotX
+     * @param hotspotY hotspotY
      */
     public static XCursor fromBitmaps(int id, ClientConnection owner, XPixmap source, XPixmap mask,
                                       int sourceX, int sourceY, int maskX, int maskY, int width,
@@ -181,6 +271,14 @@ public final class XCursor extends XResource {
 
     /**
      * Builds a cursor from a font glyph, as {@code CreateGlyphCursor} does.
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param font 字体
+     * @param sourceChar 来源字符
+     * @param maskChar mask字符
+     * @param foreground 参数
+     * @param background 参数
      */
     public static XCursor fromGlyph(int id, ClientConnection owner, XFont font, int sourceChar,
                                     int maskChar, int foreground, int background) {
@@ -282,6 +380,8 @@ public final class XCursor extends XResource {
      * there and one of the cursor font's shapes here, because this server consulted the embedded
      * table by code whatever font was named. The two agree for the cursor font's own codes and
      * nowhere else, so the table is used only for the font it belongs to.
+     *
+     * @param font 字体
      */
     private static boolean isCursorFont(XFont font) {
         String name = font == null ? null : font.fontName();
@@ -295,6 +395,11 @@ public final class XCursor extends XResource {
      * says so, and the rasteriser reads them the same way), and the cursor's cell has the baseline
      * {@code ascent} of the way down - so the cell's row for a glyph row is
      * {@code originY + row + ascent}.
+     *
+     * @param glyph 参数
+     * @param font 字体
+     * @param x 参数
+     * @param y 参数
      */
     private static boolean inkAt(BitmapFont.Glyph glyph, XFont font, int x, int y) {
         if (glyph == null) {
@@ -308,7 +413,14 @@ public final class XCursor extends XResource {
         return glyph.bits()[my * glyph.width() + mx] != 0;
     }
 
-    /** One bit of a packed cursor bitmap: a row is padded to whole bytes, most significant bit first. */
+    /**
+     * One bit of a packed cursor bitmap: a row is padded to whole bytes, most significant bit first.
+     *
+     * @param rows 参数
+     * @param width 宽度
+     * @param x 参数
+     * @param y 参数
+     */
     private static boolean bit(byte[] rows, int width, int x, int y) {
         int stride = (width + 7) / 8;
         int index = y * stride + (x >> 3);
@@ -318,6 +430,13 @@ public final class XCursor extends XResource {
         return ((rows[index] >> (7 - (x & 7))) & 1) != 0;
     }
 
+    /**
+     * 获取cursorPixel
+     *
+     * @param source 来源
+     * @param mask 参数
+     * @return 处理结果
+     */
     private static int cursorPixel(boolean source, boolean mask) {
         if (source && mask) {
             return 0xFF000000;
@@ -328,6 +447,12 @@ public final class XCursor extends XResource {
         return 0;
     }
 
+    /**
+     * 获取luminance
+     *
+     * @param argb 参数
+     * @return 处理结果
+     */
     private static int luminance(int argb) {
         int r = (argb >> 16) & 0xFF;
         int g = (argb >> 8) & 0xFF;
@@ -335,7 +460,12 @@ public final class XCursor extends XResource {
         return (r * 299 + g * 587 + b * 114) / 1000;
     }
 
-    /** The cursor every window and the root start with when nothing else is set. */
+    /**
+     * The cursor every window and the root start with when nothing else is set.
+     *
+     * @param id 标识
+     * @param owner 参数
+     */
     public static XCursor defaultCursor(int id, ClientConnection owner) {
         int size = 16;
         int[] pixels = new int[size * size];

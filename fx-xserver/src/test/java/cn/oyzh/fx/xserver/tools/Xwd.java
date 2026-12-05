@@ -32,6 +32,12 @@ public class Xwd {
     static int blueMask;
     static int[] pixels;
 
+    /**
+     * 读取
+     *
+     * @param path 路径
+     * @throws Exception 异常
+     */
     static void read(String path) throws Exception {
         byte[] data = Files.readAllBytes(new File(path).toPath());
         // The header is written in the server's byte order, which nothing in the file states
@@ -80,6 +86,13 @@ public class Xwd {
                 depth, bitsPerPixel, redMask, greenMask, blueMask);
     }
 
+    /**
+     * 读取头信息
+     *
+     * @param data 数据
+     * @param h 参数
+     * @param bigEndian bigEndian
+     */
     static void readHeader(byte[] data, int[] h, boolean bigEndian) {
         for (int i = 0; i < 25; i++) {
             int at = i * 4;
@@ -91,12 +104,23 @@ public class Xwd {
         }
     }
 
-    /** The whole capture as ARGB, for tools that want to compare two of them. */
+    /**
+     * The whole capture as ARGB, for tools that want to compare two of them.
+     *
+     * @param path 路径
+     */
     static int[] load(String path) throws Exception {
         read(path);
         return pixels;
     }
 
+    /**
+     * 获取通道
+     *
+     * @param value 值
+     * @param mask 参数
+     * @return 处理结果
+     */
     static int channel(int value, int mask) {
         if (mask == 0) {
             return 0;
@@ -108,6 +132,12 @@ public class Xwd {
         return raw * 255 / full;
     }
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args[0].equals("png")) {
             read(args[1]);

@@ -85,6 +85,8 @@ public final class XineramaExtension implements Extension {
     /**
      * The reply is capped at the version the client asked for, as X defines it. A client that asks
      * for more than we have is told what we have, which is what the request is for.
+     *
+     * @param client 客户端
      */
     private void queryVersion(ClientConnection client) {
         client.sendReply(QueryVersionReply.builder()
@@ -94,7 +96,11 @@ public final class XineramaExtension implements Extension {
                 .build());
     }
 
-    /** Whether the display is several screens acting as one. It is not, and saying so is the answer. */
+    /**
+     * Whether the display is several screens acting as one. It is not, and saying so is the answer.
+     *
+     * @param client 客户端
+     */
     private void isActive(ClientConnection client) {
         client.sendReply(IsActiveReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -108,6 +114,9 @@ public final class XineramaExtension implements Extension {
      * <p>Answered even though {@link #isActive} says no, because a client is free to ask the list
      * without asking whether there is one - and one entry is the truthful list for a display that is
      * one screen.
+     *
+     * @param server 服务端
+     * @param client 客户端
      */
     private void queryScreens(XServer server, ClientConnection client) {
         ScreenInfo screen = ScreenInfo.builder()

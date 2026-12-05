@@ -38,33 +38,76 @@ public class BerEmbeddedPdv implements Serializable, BerType {
             private com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier abstract_ = null;
             private com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transfer = null;
 
+            /**
+             * 构造Syntaxes实例
+             */
             public Syntaxes() {
             }
 
+            /**
+             * 构造Syntaxes实例
+             *
+             * @param code 代码
+             */
             public Syntaxes(byte[] code) {
                 this.code = code;
             }
 
+            /**
+             * 设置Abstract
+             *
+             * @param abstract_ 参数
+             */
             public void setAbstract(com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier abstract_) {
                 this.abstract_ = abstract_;
             }
 
+            /**
+             * 获取Abstract
+             *
+             * @return 获取到的Abstract
+             */
             public com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier getAbstract() {
                 return abstract_;
             }
 
+            /**
+             * 设置Transfer
+             *
+             * @param transfer 参数
+             */
             public void setTransfer(com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transfer) {
                 this.transfer = transfer;
             }
 
+            /**
+             * 获取Transfer
+             *
+             * @return 获取到的Transfer
+             */
             public com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier getTransfer() {
                 return transfer;
             }
 
+            /**
+             * 编码
+             *
+             * @param os 参数
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int encode(BerByteArrayOutputStream os) throws IOException {
                 return encode(os, true);
             }
 
+            /**
+             * 编码
+             *
+             * @param os 参数
+             * @param withTag Tag
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int encode(BerByteArrayOutputStream os, boolean withTag) throws IOException {
 
                 if (code != null) {
@@ -98,10 +141,25 @@ public class BerEmbeddedPdv implements Serializable, BerType {
 
             }
 
+            /**
+             * 解码
+             *
+             * @param is 参数
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int decode(InputStream is) throws IOException {
                 return decode(is, true);
             }
 
+            /**
+             * 解码
+             *
+             * @param is 参数
+             * @param withTag Tag
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int decode(InputStream is, boolean withTag) throws IOException {
                 int codeLength = 0;
                 int subCodeLength = 0;
@@ -139,6 +197,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
 
             }
 
+            /**
+             * 编码保存
+             *
+             * @param encodingSizeGuess 编码大小Guess
+             * @throws IOException 异常
+             */
             public void encodeAndSave(int encodingSizeGuess) throws IOException {
                 BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
                 encode(os, false);
@@ -152,6 +216,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
                 return sb.toString();
             }
 
+            /**
+             * 追加As字符串
+             *
+             * @param sb 参数
+             * @param indentLevel indent级别
+             */
             public void appendAsString(StringBuilder sb, int indentLevel) {
 
                 sb.append("{");
@@ -196,33 +266,76 @@ public class BerEmbeddedPdv implements Serializable, BerType {
             private com.tangluobo.rdp4j.jasn1.ber.types.BerInteger presentationContextId = null;
             private com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transferSyntax = null;
 
+            /**
+             * 构造ContextNegotiation实例
+             */
             public ContextNegotiation() {
             }
 
+            /**
+             * 构造ContextNegotiation实例
+             *
+             * @param code 代码
+             */
             public ContextNegotiation(byte[] code) {
                 this.code = code;
             }
 
+            /**
+             * 设置Presentation上下文标识
+             *
+             * @param presentationContextId presentation上下文标识
+             */
             public void setPresentationContextId(com.tangluobo.rdp4j.jasn1.ber.types.BerInteger presentationContextId) {
                 this.presentationContextId = presentationContextId;
             }
 
+            /**
+             * 获取Presentation上下文标识
+             *
+             * @return 获取到的Presentation上下文标识
+             */
             public com.tangluobo.rdp4j.jasn1.ber.types.BerInteger getPresentationContextId() {
                 return presentationContextId;
             }
 
+            /**
+             * 设置TransferSyntax
+             *
+             * @param transferSyntax transferSyntax
+             */
             public void setTransferSyntax(com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transferSyntax) {
                 this.transferSyntax = transferSyntax;
             }
 
+            /**
+             * 获取TransferSyntax
+             *
+             * @return 获取到的TransferSyntax
+             */
             public com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier getTransferSyntax() {
                 return transferSyntax;
             }
 
+            /**
+             * 编码
+             *
+             * @param os 参数
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int encode(BerByteArrayOutputStream os) throws IOException {
                 return encode(os, true);
             }
 
+            /**
+             * 编码
+             *
+             * @param os 参数
+             * @param withTag Tag
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int encode(BerByteArrayOutputStream os, boolean withTag) throws IOException {
 
                 if (code != null) {
@@ -256,10 +369,25 @@ public class BerEmbeddedPdv implements Serializable, BerType {
 
             }
 
+            /**
+             * 解码
+             *
+             * @param is 参数
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int decode(InputStream is) throws IOException {
                 return decode(is, true);
             }
 
+            /**
+             * 解码
+             *
+             * @param is 参数
+             * @param withTag Tag
+             * @return 处理结果
+             * @throws IOException 异常
+             */
             public int decode(InputStream is, boolean withTag) throws IOException {
                 int codeLength = 0;
                 int subCodeLength = 0;
@@ -297,6 +425,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
 
             }
 
+            /**
+             * 编码保存
+             *
+             * @param encodingSizeGuess 编码大小Guess
+             * @throws IOException 异常
+             */
             public void encodeAndSave(int encodingSizeGuess) throws IOException {
                 BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
                 encode(os, false);
@@ -310,6 +444,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
                 return sb.toString();
             }
 
+            /**
+             * 追加As字符串
+             *
+             * @param sb 参数
+             * @param indentLevel indent级别
+             */
             public void appendAsString(StringBuilder sb, int indentLevel) {
 
                 sb.append("{");
@@ -351,61 +491,136 @@ public class BerEmbeddedPdv implements Serializable, BerType {
         private com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transferSyntax = null;
         private BerNull fixed = null;
 
+        /**
+         * 构造Identification实例
+         */
         public Identification() {
         }
 
+        /**
+         * 构造Identification实例
+         *
+         * @param code 代码
+         */
         public Identification(byte[] code) {
             this.code = code;
         }
 
+        /**
+         * 设置Syntaxes
+         *
+         * @param syntaxes 参数
+         */
         public void setSyntaxes(Syntaxes syntaxes) {
             this.syntaxes = syntaxes;
         }
 
+        /**
+         * 获取Syntaxes
+         *
+         * @return 获取到的Syntaxes
+         */
         public Syntaxes getSyntaxes() {
             return syntaxes;
         }
 
+        /**
+         * 设置Syntax
+         *
+         * @param syntax 参数
+         */
         public void setSyntax(com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier syntax) {
             this.syntax = syntax;
         }
 
+        /**
+         * 获取Syntax
+         *
+         * @return 获取到的Syntax
+         */
         public com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier getSyntax() {
             return syntax;
         }
 
+        /**
+         * 设置Presentation上下文标识
+         *
+         * @param presentationContextId presentation上下文标识
+         */
         public void setPresentationContextId(com.tangluobo.rdp4j.jasn1.ber.types.BerInteger presentationContextId) {
             this.presentationContextId = presentationContextId;
         }
 
+        /**
+         * 获取Presentation上下文标识
+         *
+         * @return 获取到的Presentation上下文标识
+         */
         public com.tangluobo.rdp4j.jasn1.ber.types.BerInteger getPresentationContextId() {
             return presentationContextId;
         }
 
+        /**
+         * 设置上下文Negotiation
+         *
+         * @param contextNegotiation 上下文Negotiation
+         */
         public void setContextNegotiation(ContextNegotiation contextNegotiation) {
             this.contextNegotiation = contextNegotiation;
         }
 
+        /**
+         * 获取上下文Negotiation
+         *
+         * @return 获取到的上下文Negotiation
+         */
         public ContextNegotiation getContextNegotiation() {
             return contextNegotiation;
         }
 
+        /**
+         * 设置TransferSyntax
+         *
+         * @param transferSyntax transferSyntax
+         */
         public void setTransferSyntax(com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier transferSyntax) {
             this.transferSyntax = transferSyntax;
         }
 
+        /**
+         * 获取TransferSyntax
+         *
+         * @return 获取到的TransferSyntax
+         */
         public com.tangluobo.rdp4j.jasn1.ber.types.BerObjectIdentifier getTransferSyntax() {
             return transferSyntax;
         }
 
+        /**
+         * 设置Fixed
+         *
+         * @param fixed 参数
+         */
         public void setFixed(BerNull fixed) {
             this.fixed = fixed;
         }
 
+        /**
+         * 获取Fixed
+         *
+         * @return 获取到的Fixed
+         */
         public BerNull getFixed() {
             return fixed;
         }
 
+        /**
+         * 编码
+         *
+         * @param os 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         public int encode(BerByteArrayOutputStream os) throws IOException {
 
             if (code != null) {
@@ -467,10 +682,25 @@ public class BerEmbeddedPdv implements Serializable, BerType {
             throw new IOException("Error encoding CHOICE: No element of CHOICE was selected.");
         }
 
+        /**
+         * 解码
+         *
+         * @param is 参数
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         public int decode(InputStream is) throws IOException {
             return decode(is, null);
         }
 
+        /**
+         * 解码
+         *
+         * @param is 参数
+         * @param berTag berTag
+         * @return 处理结果
+         * @throws IOException 异常
+         */
         public int decode(InputStream is, BerTag berTag) throws IOException {
 
             int codeLength = 0;
@@ -524,6 +754,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
             throw new IOException("Error decoding CHOICE: Tag " + berTag + " matched to no item.");
         }
 
+        /**
+         * 编码保存
+         *
+         * @param encodingSizeGuess 编码大小Guess
+         * @throws IOException 异常
+         */
         public void encodeAndSave(int encodingSizeGuess) throws IOException {
             BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
             encode(os);
@@ -537,6 +773,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
             return sb.toString();
         }
 
+        /**
+         * 追加As字符串
+         *
+         * @param sb 参数
+         * @param indentLevel indent级别
+         */
         public void appendAsString(StringBuilder sb, int indentLevel) {
 
             if (syntaxes != null) {
@@ -583,33 +825,71 @@ public class BerEmbeddedPdv implements Serializable, BerType {
     private BerObjectDescriptor dataValueDescriptor = null;
     private com.tangluobo.rdp4j.jasn1.ber.types.BerOctetString dataValue = null;
 
+    /**
+     * 构造BerEmbeddedPdv实例
+     */
     public BerEmbeddedPdv() {
     }
 
+    /**
+     * 构造BerEmbeddedPdv实例
+     *
+     * @param code 代码
+     */
     public BerEmbeddedPdv(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 设置Identification
+     *
+     * @param identification 参数
+     */
     public void setIdentification(Identification identification) {
         this.identification = identification;
     }
 
+    /**
+     * 获取Identification
+     *
+     * @return 获取到的Identification
+     */
     public Identification getIdentification() {
         return identification;
     }
 
+    /**
+     * 设置数据值Descriptor
+     *
+     * @param dataValueDescriptor 数据值Descriptor
+     */
     public void setDataValueDescriptor(BerObjectDescriptor dataValueDescriptor) {
         this.dataValueDescriptor = dataValueDescriptor;
     }
 
+    /**
+     * 获取数据值Descriptor
+     *
+     * @return 获取到的数据值Descriptor
+     */
     public BerObjectDescriptor getDataValueDescriptor() {
         return dataValueDescriptor;
     }
 
+    /**
+     * 设置数据值
+     *
+     * @param dataValue 数据值
+     */
     public void setDataValue(com.tangluobo.rdp4j.jasn1.ber.types.BerOctetString dataValue) {
         this.dataValue = dataValue;
     }
 
+    /**
+     * 获取数据值
+     *
+     * @return 获取到的数据值
+     */
     public com.tangluobo.rdp4j.jasn1.ber.types.BerOctetString getDataValue() {
         return dataValue;
     }
@@ -714,6 +994,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
 
     }
 
+    /**
+     * 编码保存
+     *
+     * @param encodingSizeGuess 编码大小Guess
+     * @throws IOException 异常
+     */
     public void encodeAndSave(int encodingSizeGuess) throws IOException {
         BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
         encode(os, false);
@@ -727,6 +1013,12 @@ public class BerEmbeddedPdv implements Serializable, BerType {
         return sb.toString();
     }
 
+    /**
+     * 追加As字符串
+     *
+     * @param sb 参数
+     * @param indentLevel indent级别
+     */
     public void appendAsString(StringBuilder sb, int indentLevel) {
 
         sb.append("{");

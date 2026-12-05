@@ -17,35 +17,71 @@ public class Pen {
 	private int style = 0;
 	private int width = 0;
 
+	/**
+	 * 构造Pen实例
+	 */
 	public Pen() {
 	}
 
+	/**
+	 * 获取颜色
+	 *
+	 * @return 获取到的颜色
+	 */
 	public int getColor() {
 		return this.color;
 	}
 
+	/**
+	 * 获取Style
+	 *
+	 * @return 获取到的Style
+	 */
 	public int getStyle() {
 		return this.style;
 	}
 
+	/**
+	 * 获取宽度
+	 *
+	 * @return 获取到的宽度
+	 */
 	public int getWidth() {
 		return this.width;
 	}
 
+	/**
+	 * 重置
+	 */
 	public void reset() {
 		style = 0;
 		width = 0;
 		color = 0;
 	}
 
+	/**
+	 * 设置颜色
+	 *
+	 * @param color 颜色
+	 */
 	public void setColor(int color) {
 		this.color = color;
 	}
 
+	/**
+	 * 设置Style
+	 *
+	 * @param style 参数
+	 */
 	public void setStyle(int style) {
 		this.style = style;
 	}
 
+	/**
+	 * 设置宽度
+	 *
+	 * @param width 宽度
+	 */
 	public void setWidth(int width) {
 		this.width = width;
 	}

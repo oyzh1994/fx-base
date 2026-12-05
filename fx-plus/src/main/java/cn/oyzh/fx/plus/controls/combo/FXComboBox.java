@@ -119,10 +119,20 @@ public class FXComboBox<T> extends ComboBox<T> implements FlexAdapter, NodeGroup
         FlexAdapter.super.initNode();
     }
 
+    /**
+     * 执行值处理
+     *
+     * @param value 值
+     */
     public void value(T value) {
         FXUtil.runWait(() -> super.setValue(value));
     }
 
+    /**
+     * 获取值
+     *
+     * @return 处理结果
+     */
     public T value() {
         return super.getValue();
     }

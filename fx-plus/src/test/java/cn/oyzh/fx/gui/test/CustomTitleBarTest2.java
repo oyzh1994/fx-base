@@ -33,6 +33,11 @@ import java.util.Set;
  */
 public class CustomTitleBarTest2 extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("javafx.enablePreview", "true");
         System.setProperty("javafx.suppressPreviewWarning", "true");
@@ -48,6 +53,11 @@ public class CustomTitleBarTest2 extends Application {
         // test2(stage);
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         HeaderBar headerBar = new HeaderBar();
         Button button1 = new Button("test1");
@@ -95,6 +105,11 @@ public class CustomTitleBarTest2 extends Application {
 
         };
         RichTreeItemValue rootValue = new RichTreeItemValue() {
+            /**
+             * 获取名称
+             *
+             * @return 结果字符串
+             */
             public String name() {
                 return "根节点";
             }
@@ -106,6 +121,11 @@ public class CustomTitleBarTest2 extends Application {
             int finalI = i;
             ParentTreeItem pItem1 = new ParentTreeItem(treeView);
             RichTreeItemValue pValue1 = new RichTreeItemValue() {
+                /**
+                 * 获取名称
+                 *
+                 * @return 结果字符串
+                 */
                 public String name() {
                     return "父节点" + finalI;
                 }
@@ -116,6 +136,11 @@ public class CustomTitleBarTest2 extends Application {
                 SubTreeItem sItem1 = new SubTreeItem(treeView);
                 int finalIndex = index;
                 RichTreeItemValue sValue1 = new RichTreeItemValue() {
+                    /**
+                     * 获取名称
+                     *
+                     * @return 结果字符串
+                     */
                     public String name() {
                         return "子节点" + finalIndex;
                     }
@@ -145,6 +170,11 @@ public class CustomTitleBarTest2 extends Application {
         });
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         HeaderBar headerBar = new HeaderBar();
         Button button1 = new Button("test1");
@@ -194,6 +224,11 @@ public class CustomTitleBarTest2 extends Application {
     }
 
     public static class CustomTitleBar2Starter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             CustomTitleBarTest2.main(args);
         }

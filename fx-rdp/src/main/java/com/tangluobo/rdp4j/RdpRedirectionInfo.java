@@ -38,40 +38,182 @@ public final class RdpRedirectionInfo {
     private byte[] targetCertificate;
     private final List<String> targetNetAddresses = new ArrayList<>();
 
+    /**
+     * 构造RdpRedirectionInfo实例
+     *
+     * @param sessionId 会话标识
+     * @param flags 参数
+     */
     public RdpRedirectionInfo(int sessionId, int flags) {
         this.sessionId = sessionId;
         this.flags = flags;
     }
 
+    /**
+     * 获取会话标识
+     *
+     * @return 获取到的会话标识
+     */
     public int getSessionId() { return sessionId; }
+    /**
+     * 获取Flags
+     *
+     * @return 获取到的Flags
+     */
     public int getFlags() { return flags; }
+    /**
+     * 判断是否包含标志
+     *
+     * @param flag 标志
+     * @return 是否满足条件
+     */
     public boolean hasFlag(int flag) { return (flags & flag) != 0; }
+    /**
+     * 判断是否为NoRedirect
+     *
+     * @return 是否满足条件
+     */
     public boolean isNoRedirect() { return hasFlag(LB_NOREDIRECT); }
+    /**
+     * 判断是否为密码PkEncrypted
+     *
+     * @return 是否满足条件
+     */
     public boolean isPasswordPkEncrypted() { return hasFlag(LB_PASSWORD_IS_PK_ENCRYPTED); }
 
+    /**
+     * 获取目标Net地址
+     *
+     * @return 获取到的目标Net地址
+     */
     public String getTargetNetAddress() { return targetNetAddress; }
+    /**
+     * 设置目标Net地址
+     *
+     * @param value 值
+     */
     public void setTargetNetAddress(String value) { targetNetAddress = value; }
+    /**
+     * 获取加载Balance信息
+     *
+     * @return 获取到的加载Balance信息
+     */
     public byte[] getLoadBalanceInfo() { return copy(loadBalanceInfo); }
+    /**
+     * 设置加载Balance信息
+     *
+     * @param value 值
+     */
     public void setLoadBalanceInfo(byte[] value) { loadBalanceInfo = copy(value); }
+    /**
+     * 获取Username
+     *
+     * @return 获取到的Username
+     */
     public String getUsername() { return username; }
+    /**
+     * 设置Username
+     *
+     * @param value 值
+     */
     public void setUsername(String value) { username = value; }
+    /**
+     * 获取Domain
+     *
+     * @return 获取到的Domain
+     */
     public String getDomain() { return domain; }
+    /**
+     * 设置Domain
+     *
+     * @param value 值
+     */
     public void setDomain(String value) { domain = value; }
+    /**
+     * 获取密码
+     *
+     * @return 获取到的密码
+     */
     public byte[] getPassword() { return copy(password); }
+    /**
+     * 设置密码
+     *
+     * @param value 值
+     */
     public void setPassword(byte[] value) { password = copy(value); }
+    /**
+     * 获取目标Fqdn
+     *
+     * @return 获取到的目标Fqdn
+     */
     public String getTargetFqdn() { return targetFqdn; }
+    /**
+     * 设置目标Fqdn
+     *
+     * @param value 值
+     */
     public void setTargetFqdn(String value) { targetFqdn = value; }
+    /**
+     * 获取目标Netbios名称
+     *
+     * @return 获取到的目标Netbios名称
+     */
     public String getTargetNetbiosName() { return targetNetbiosName; }
+    /**
+     * 设置目标Netbios名称
+     *
+     * @param value 值
+     */
     public void setTargetNetbiosName(String value) { targetNetbiosName = value; }
+    /**
+     * 获取TsvURL
+     *
+     * @return 获取到的TsvURL
+     */
     public byte[] getTsvUrl() { return copy(tsvUrl); }
+    /**
+     * 设置TsvURL
+     *
+     * @param value 值
+     */
     public void setTsvUrl(byte[] value) { tsvUrl = copy(value); }
+    /**
+     * 获取RedirectionGuid
+     *
+     * @return 获取到的RedirectionGuid
+     */
     public byte[] getRedirectionGuid() { return copy(redirectionGuid); }
+    /**
+     * 设置RedirectionGuid
+     *
+     * @param value 值
+     */
     public void setRedirectionGuid(byte[] value) { redirectionGuid = copy(value); }
+    /**
+     * 获取目标Certificate
+     *
+     * @return 获取到的目标Certificate
+     */
     public byte[] getTargetCertificate() { return copy(targetCertificate); }
+    /**
+     * 设置目标Certificate
+     *
+     * @param value 值
+     */
     public void setTargetCertificate(byte[] value) { targetCertificate = copy(value); }
+    /**
+     * 获取目标Net地址列表
+     *
+     * @return 获取到的目标Net地址列表
+     */
     public List<String> getTargetNetAddresses() {
         return Collections.unmodifiableList(targetNetAddresses);
     }
+    /**
+     * 添加目标Net地址
+     *
+     * @param value 值
+     */
     public void addTargetNetAddress(String value) { targetNetAddresses.add(value); }
 
     /**
@@ -96,7 +238,11 @@ public final class RdpRedirectionInfo {
         return decoded.toCharArray();
     }
 
-    /** Selects a target only when the packet does not use an opaque routing token. */
+    /**
+     * Selects a target only when the packet does not use an opaque routing token.
+     *
+     * @param currentHost 当前主机
+     */
     public String selectTargetHost(String currentHost) {
         if (loadBalanceInfo != null && loadBalanceInfo.length > 0) {
             return currentHost;
@@ -108,6 +254,12 @@ public final class RdpRedirectionInfo {
         return currentHost;
     }
 
+    /**
+     * 复制
+     *
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] copy(byte[] value) {
         return value == null ? null : value.clone();
     }

@@ -63,6 +63,11 @@ class RecordTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -70,6 +75,9 @@ class RecordTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -77,7 +85,9 @@ class RecordTest {
         }
     }
 
-    /** The version is the server's, and RECORD defines no events - so its event base is zero. */
+    /**
+     * The version is the server's, and RECORD defines no events - so its event base is zero.
+     */
     @Test
     void theVersionAndRangesAreTheServers() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -92,7 +102,9 @@ class RecordTest {
         }
     }
 
-    /** A context the client did not make, or one that does not exist, is BadContext. */
+    /**
+     * A context the client did not make, or one that does not exist, is BadContext.
+     */
     @Test
     void anUnknownContextIsRefused() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -105,7 +117,9 @@ class RecordTest {
         }
     }
 
-    /** A context belongs to the client that made it, and another client is told so. */
+    /**
+     * A context belongs to the client that made it, and another client is told so.
+     */
     @Test
     void anotherClientsContextIsRefused() throws Exception {
         try (RawXClient owner = RawXClient.connect(DISPLAY);
@@ -164,7 +178,9 @@ class RecordTest {
         }
     }
 
-    /** The three selectors resolve to the clients connected now, the future marker, or both. */
+    /**
+     * The three selectors resolve to the clients connected now, the future marker, or both.
+     */
     @Test
     void theSelectorsResolveToClientBases() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -305,7 +321,9 @@ class RecordTest {
         }
     }
 
-    /** A range that covers nothing records nothing but the start of data. */
+    /**
+     * A range that covers nothing records nothing but the start of data.
+     */
     @Test
     void aRangeDecidesWhatIsRecorded() throws Exception {
         try (RawXClient recorder = RawXClient.connect(DISPLAY)) {
@@ -341,7 +359,12 @@ class RecordTest {
                          byte[] data) {
     }
 
-    /** Whether one byte image ends with another, which is how a batch's last request is found. */
+    /**
+     * Whether one byte image ends with another, which is how a batch's last request is found.
+     *
+     * @param data 数据
+     * @param tail 参数
+     */
     private static boolean endsWith(byte[] data, byte[] tail) {
         if (data.length < tail.length) {
             return false;
@@ -357,11 +380,20 @@ class RecordTest {
      * datum carries four bytes of the server's time when {@code FromServerTime} is set - which is what
      * the probe measured on a reference, and what this test reads past: a datum's first byte is a
      * stamp, not the event's type.
+     *
+     * @param datum 参数
      */
     private static int messageStart(Datum datum) {
         return (datum.elementHeader & 0x01) == 0 ? 0 : 4;
     }
 
+    /**
+     * 读取Datum
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Datum readDatum(RawXClient client) throws IOException {
         byte[] header = client.readBytes(32);
         if ((header[0] & 0xFF) != 1) {
@@ -379,6 +411,16 @@ class RecordTest {
                 RawXClient.readInt(header, 20), data);
     }
 
+    /**
+     * 查询版本
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] queryVersion(RawXClient client, int opcode, int major, int minor)
             throws IOException {
         byte[] request = new byte[8];
@@ -395,6 +437,11 @@ class RecordTest {
     /** A context read back, decoded into the pieces the tests assert on. */
     private record Context(int enabled, int elementHeader, List<Spec> specs) {
 
+        /**
+         * 获取specResources
+         *
+         * @return 结果集合
+         */
         List<Integer> specResources() {
             List<Integer> resources = new ArrayList<>();
             for (Spec spec : specs) {
@@ -407,6 +454,15 @@ class RecordTest {
     private record Spec(int resource, int ranges) {
     }
 
+    /**
+     * 获取describe
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param context 上下文
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Context describe(RawXClient client, int opcode, int context) throws IOException {
         client.sendRequest(contextRequest(opcode, GET_CONTEXT, context));
         byte[] reply = client.readReply();
@@ -420,6 +476,14 @@ class RecordTest {
         return new Context(reply[1] & 0xFF, reply[8] & 0xFF, specs);
     }
 
+    /**
+     * 获取上下文请求
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param context 上下文
+     * @return 结果集合
+     */
     private static byte[] contextRequest(int opcode, int minor, int context) {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -433,6 +497,12 @@ class RecordTest {
      * A {@code CreateContext} over the given specs, which all share the one range - the shape the
      * protocol has: the specs come first on the wire, the ranges follow, and every spec holds the
      * whole list (measured against Xvfb - see {@code RecordExtension.readSpecs}).
+     *
+     * @param opcode 参数
+     * @param context 上下文
+     * @param elementHeader 元素头信息
+     * @param clients 参数
+     * @param ranges 参数
      */
     private static byte[] createContext(int opcode, int context, int elementHeader, int[] clients,
                                         byte[][] ranges) {
@@ -456,7 +526,9 @@ class RecordTest {
         return request;
     }
 
-    /** Everything a range can ask for: what the probe registers on both servers. */
+    /**
+     * Everything a range can ask for: what the probe registers on both servers.
+     */
     private static byte[] everything() {
         byte[] range = new byte[24];
         range[0] = 0;
@@ -482,7 +554,9 @@ class RecordTest {
         return range;
     }
 
-    /** A test that pins a difference rather than a shape says so where it is. */
+    /**
+     * A test that pins a difference rather than a shape says so where it is.
+     */
     @Test
     void registeringAndUnregisteringClientsIsAccepted() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {

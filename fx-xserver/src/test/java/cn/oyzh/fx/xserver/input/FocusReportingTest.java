@@ -62,6 +62,11 @@ class FocusReportingTest {
     private int c;
     private int xtest;
 
+    /**
+     * 启动服务端ThreeWindows
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndThreeWindows() throws Exception {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -86,6 +91,11 @@ class FocusReportingTest {
         quiet();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {
@@ -94,6 +104,11 @@ class FocusReportingTest {
         server.stop();
     }
 
+    /**
+     * 执行根窗口FocusedIs根窗口NotPointer根处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theRootWindowFocusedIsTheRootWindowAndNotPointerRoot() throws Exception {
         client.setInputFocus(client.root(), REVERT_TO_PARENT);
@@ -109,6 +124,11 @@ class FocusReportingTest {
         assertEquals(POINTER_ROOT, focusOf(), "and this is the state that says so in the reply");
     }
 
+    /**
+     * 执行FocusArrivingInsidePointerIsReportedPointerDetail处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aFocusArrivingInsideThePointerIsReportedWithPointerDetail() throws Exception {
         pointerInto(b);
@@ -123,6 +143,11 @@ class FocusReportingTest {
         assertQuiet();
     }
 
+    /**
+     * 执行FocusLeavingPointerIsReportedBefore窗口LosesIt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aFocusLeavingThePointerIsReportedBeforeTheWindowLosesIt() throws Exception {
         pointerInto(b);
@@ -141,6 +166,11 @@ class FocusReportingTest {
         assertQuiet();
     }
 
+    /**
+     * 将Change转换为Pointer根ReportsWholeChainOutermostFirst
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aChangeToPointerRootReportsTheWholeChainOutermostFirst() throws Exception {
         pointerInto(b);
@@ -159,6 +189,11 @@ class FocusReportingTest {
         assertQuiet();
     }
 
+    /**
+     * 将Change转换为根窗口叶子节点ChainInsideFocusAlone
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aChangeToTheRootWindowLeavesTheChainInsideTheFocusAlone() throws Exception {
         pointerInto(b);
@@ -175,6 +210,11 @@ class FocusReportingTest {
         assertQuiet();
     }
 
+    /**
+     * 将Change转换为根窗口TellsPointerChainThatIsNotInsideFocus
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aChangeToTheRootWindowTellsThePointerChainThatIsNotInsideTheFocus() throws Exception {
         pointerInto(b);
@@ -194,7 +234,11 @@ class FocusReportingTest {
 
     // ------------------------------------------------------------------
 
-    /** Moves the pointer into a window, so it is that window's subtree the focus implies. */
+    /**
+     * Moves the pointer into a window, so it is that window's subtree the focus implies.
+     *
+     * @param window 窗口
+     */
     private void pointerInto(int window) throws Exception {
         int x = window == b ? 50 : 500;
         int y = window == b ? 50 : 150;
@@ -206,7 +250,9 @@ class FocusReportingTest {
         quiet();
     }
 
-    /** {@code GetInputFocus}: the reply names the focus at byte 8. */
+    /**
+     * {@code GetInputFocus}: the reply names the focus at byte 8.
+     */
     private int focusOf() throws Exception {
         byte[] request = new byte[4];
         request[0] = 43;                            // GetInputFocus
@@ -219,6 +265,12 @@ class FocusReportingTest {
     private record Focus(int type, int window, int detail, int mode) {
     }
 
+    /**
+     * 读取Focus
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private Focus readFocus() throws Exception {
         byte[] event = client.readEvent();
         assertNotNull(event, "no focus event arrived");
@@ -228,7 +280,9 @@ class FocusReportingTest {
         return new Focus(type, RawXClient.readInt(event, 4), event[1] & 0xFF, event[8] & 0xFF);
     }
 
-    /** Asserts that nothing else is coming, which is how "and no more" is checked. */
+    /**
+     * Asserts that nothing else is coming, which is how "and no more" is checked.
+     */
     private void assertQuiet() throws Exception {
         client.readTimeoutMillis(QUIET_MILLIS);
         byte[] extra = client.readEvent();
@@ -236,7 +290,9 @@ class FocusReportingTest {
         assertNull(extra, "an event arrived that the reference server does not send");
     }
 
-    /** Reads and drops whatever is left, so a test only reads what its own request produced. */
+    /**
+     * Reads and drops whatever is left, so a test only reads what its own request produced.
+     */
     private void quiet() throws Exception {
         client.readTimeoutMillis(QUIET_MILLIS);
         while (client.readEvent() != null) {

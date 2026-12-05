@@ -32,11 +32,28 @@ class IncludeInferiorsTest {
     private static final int PARENT_COLOUR = 0xFF00FF00;
     private static final int CHILD_COLOUR = 0xFF0000FF;
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     private static Screen screen() {
         VisualInfo visual = VisualInfo.trueColor24(0x200);
         return new Screen(0, ROOT, ROOT, List.of(visual), 24, visual.id());
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         XWindow window = new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
@@ -49,6 +66,9 @@ class IncludeInferiorsTest {
      * A picture over a window, as {@code CreatePicture} builds one: on the window's own store, in the
      * window's own coordinates (B5). The store is where the window's own pixels live, which is what
      * makes {@code IncludeInferiors} a question about the children rather than about the screen.
+     *
+     * @param screen 参数
+     * @param window 窗口
      */
     private static Picture picture(Screen screen, XWindow window) {
         return new Picture(9, null, window,
@@ -61,7 +81,9 @@ class IncludeInferiorsTest {
     private XWindow parent;
     private XWindow child;
 
-    /** A parent with a child inside it, each painted a colour of its own. */
+    /**
+     * A parent with a child inside it, each painted a colour of its own.
+     */
     private void build() {
         screen = screen();
         root = window(screen, null, 1, 0, 0, ROOT, ROOT);
@@ -71,6 +93,12 @@ class IncludeInferiorsTest {
         picture(screen, child).writePixel(2, 2, CHILD_COLOUR);
     }
 
+    /**
+     * 获取over
+     *
+     * @param subwindowMode subwindow模式
+     * @return 处理结果
+     */
     private Picture over(int subwindowMode) {
         Picture picture = picture(screen, parent);
         picture.setSubwindowMode(subwindowMode);
@@ -78,11 +106,20 @@ class IncludeInferiorsTest {
         return picture;
     }
 
-    /** {@code picture.sample} takes a point, so a pixel is sampled at its centre. */
+    /**
+     * {@code picture.sample} takes a point, so a pixel is sampled at its centre.
+     *
+     * @param picture 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private static int sample(Picture picture, int x, int y) {
         return picture.sample(x + 0.5, y + 0.5);
     }
 
+    /**
+     * 执行默认值DoesNotSee子级处理
+     */
     @Test
     void theDefaultDoesNotSeeTheChild() {
         build();
@@ -94,6 +131,9 @@ class IncludeInferiorsTest {
                         + "window has nothing of its own to answer with");
     }
 
+    /**
+     * 执行includingInferiorsSees子级处理
+     */
     @Test
     void includingInferiorsSeesTheChild() {
         build();
@@ -104,6 +144,9 @@ class IncludeInferiorsTest {
                 "IncludeInferiors asks for what the window shows, and the child is part of that");
     }
 
+    /**
+     * 执行includingInferiorsStillStops位置WhatIsCovered处理
+     */
     @Test
     void includingInferiorsStillStopsAtWhatIsCovered() {
         build();
@@ -119,6 +162,9 @@ class IncludeInferiorsTest {
                 "an obscured window has no pixels of its own to read, children or not");
     }
 
+    /**
+     * 执行includingInferiorsStillStops位置窗口Edges处理
+     */
     @Test
     void includingInferiorsStillStopsAtTheWindowEdges() {
         build();

@@ -79,12 +79,6 @@ public final class XgeExtension implements Extension {
         return plugin;
     }
 
-    /**
-     * Decodes {@code QueryVersion} by hand, because there is no generated reader for XGE to delegate
-     * to. The four header bytes are consumed the way every generated reader consumes them (the minor
-     * opcode and the length, both already known to the dispatcher), so the stream is left exactly
-     * where the next request begins.
-     */
     @Override
     public XRequest decodeRequest(int minorOpcode, X11Input in) throws IOException {
         if ((minorOpcode & 0xFF) != QUERY_VERSION) {

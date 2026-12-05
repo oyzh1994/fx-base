@@ -58,12 +58,19 @@ final class TightEncoder {
     /** How many pixels the test above looks at, however large the rectangle is. */
     private static final int SAMPLE_PIXELS = 4096;
 
+    /**
+     * 构造TightEncoder实例
+     */
     private TightEncoder() {
     }
 
     /**
      * Whether a rectangle is one JPEG is the right tool for. Static and package-private so the rule can
      * be tested without a server or a window.
+     *
+     * @param argb 参数
+     * @param width 宽度
+     * @param height 高度
      */
     static boolean looksPhotographic(int[] argb, int width, int height) {
         int pixels = width * height;
@@ -84,6 +91,11 @@ final class TightEncoder {
     /**
      * One rectangle as a JFIF stream at {@code quality} (0..1), which is what
      * {@code JpegCompression} carries.
+     *
+     * @param argb 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param quality 参数
      */
     static byte[] jpeg(int[] argb, int width, int height, float quality) throws IOException {
         BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
@@ -110,6 +122,9 @@ final class TightEncoder {
      * The length of the {@code jpeg-data} that follows, in the protocol's compact form: seven bits in
      * the first byte, and a continuation bit that brings in seven more, and then eight more after
      * that - so up to 4194303 bytes, far more than a rectangle's worth.
+     *
+     * @param out 参数
+     * @param length 长度
      */
     static void writeCompactLength(java.io.OutputStream out, int length) throws IOException {
         if (length < 0x80) {

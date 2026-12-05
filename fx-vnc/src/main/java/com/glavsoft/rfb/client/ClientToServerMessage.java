@@ -27,5 +27,11 @@ import com.glavsoft.exceptions.TransportException;
 import com.glavsoft.transport.Transport;
 
 public interface ClientToServerMessage {
+	/**
+	 * 发送
+	 *
+	 * @param transport 参数
+	 * @throws TransportException 异常
+	 */
 	void send(Transport transport) throws TransportException;
 }

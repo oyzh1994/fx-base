@@ -8,11 +8,32 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public class Util {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private Util() {
+    }
 
+    /**
+     * 读取Fully
+     *
+     * @param is 参数
+     * @param buffer 缓冲区
+     * @throws IOException 异常
+     */
     public static void readFully(InputStream is, byte[] buffer) throws IOException {
         readFully(is, buffer, 0, buffer.length);
     }
 
+    /**
+     * 读取Fully
+     *
+     * @param is 参数
+     * @param buffer 缓冲区
+     * @param off 参数
+     * @param len 参数
+     * @throws IOException 异常
+     */
     public static void readFully(InputStream is, byte[] buffer, int off, int len) throws IOException {
         do {
             int bytesRead = is.read(buffer, off, len);

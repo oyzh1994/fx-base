@@ -67,6 +67,13 @@ public class RfbCapabilityInfo {
 	private String nameSignature;
 	private boolean enable;
 
+    /**
+     * 构造RfbCapabilityInfo实例
+     *
+     * @param code 代码
+     * @param vendorSignature vendorSignature
+     * @param nameSignature 名称Signature
+     */
     public RfbCapabilityInfo(int code, String vendorSignature, String nameSignature) {
 		this.code = code;
 		this.vendorSignature = vendorSignature;
@@ -74,10 +81,20 @@ public class RfbCapabilityInfo {
 		enable = true;
 	}
 
+    /**
+     * 构造RfbCapabilityInfo实例
+     */
     public RfbCapabilityInfo() {
         this(0, "", "");
     }
 
+    /**
+     * 读取From
+     *
+     * @param transport 参数
+     * @return 处理结果
+     * @throws TransportException 异常
+     */
     public RfbCapabilityInfo readFrom(Transport transport) throws TransportException {
         code = transport.readInt32();
         vendorSignature = transport.readString(4);
@@ -104,22 +121,47 @@ public class RfbCapabilityInfo {
         return result;
     }
 
+    /**
+     * 设置Enable
+     *
+     * @param enable 参数
+     */
     public void setEnable(boolean enable) {
 		this.enable = enable;
 	}
 
+	/**
+	 * 获取代码
+	 *
+	 * @return 获取到的代码
+	 */
 	public int getCode() {
 		return code;
 	}
 
+	/**
+	 * 获取VendorSignature
+	 *
+	 * @return 获取到的VendorSignature
+	 */
 	public String getVendorSignature() {
 		return vendorSignature;
 	}
 
+	/**
+	 * 获取名称Signature
+	 *
+	 * @return 获取到的名称Signature
+	 */
 	public String getNameSignature() {
 		return nameSignature;
 	}
 
+	/**
+	 * 判断是否为Enabled
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean isEnabled() {
 		return enable;
 	}

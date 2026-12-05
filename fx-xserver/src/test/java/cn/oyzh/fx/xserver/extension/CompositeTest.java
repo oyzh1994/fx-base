@@ -51,6 +51,11 @@ class CompositeTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -58,6 +63,9 @@ class CompositeTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -185,7 +193,11 @@ class CompositeTest {
         }
     }
 
-    /** The overlay's id, from {@code GetOverlayWindow}. */
+    /**
+     * The overlay's id, from {@code GetOverlayWindow}.
+     *
+     * @param client 客户端
+     */
     private static int overlayOf(RawXClient client) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode(client);
@@ -238,6 +250,15 @@ class CompositeTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 执行redirect处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minor 参数
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     private static void redirect(RawXClient client, int opcode, int minor, int window)
             throws IOException {
         byte[] request = new byte[12];
@@ -250,10 +271,27 @@ class CompositeTest {
         client.geometry(window);
     }
 
+    /**
+     * 执行unredirect处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @throws IOException 异常
+     */
     private static void unredirect(RawXClient client, int opcode, int window) throws IOException {
         redirect(client, opcode, UNREDIRECT_WINDOW, window);
     }
 
+    /**
+     * 执行名称窗口Pixmap处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param window 窗口
+     * @param pixmap 参数
+     * @throws IOException 异常
+     */
     private static void nameWindowPixmap(RawXClient client, int opcode, int window, int pixmap)
             throws IOException {
         byte[] request = new byte[12];
@@ -266,6 +304,13 @@ class CompositeTest {
         client.geometry(window);
     }
 
+    /**
+     * 获取opcode
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int opcode(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("Composite");
         assertTrue(info[0] != 0, "the extension has to be advertised");
@@ -284,10 +329,25 @@ class CompositeTest {
         return info[1];
     }
 
+    /**
+     * 获取screenPixel
+     *
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private static int screenPixel(int x, int y) {
         return server.screen().framebuffer().pixel(x, y) | 0xFF000000;
     }
 
+    /**
+     * 等待ForScreen颜色
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param expected 参数
+     * @param what 参数
+     */
     private static void waitForScreenColor(int x, int y, int expected, String what) {
         long deadline = System.currentTimeMillis() + 4000;
         int last = 0;

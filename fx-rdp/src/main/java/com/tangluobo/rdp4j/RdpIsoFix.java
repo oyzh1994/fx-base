@@ -34,14 +34,29 @@ public class RdpIsoFix {
     private static volatile String injectError = null;
     private static volatile boolean receiveCalled = false;
 
+    /**
+     * 判断是否为Injected
+     *
+     * @return 是否满足条件
+     */
     public static boolean isInjected() {
         return injected;
     }
 
+    /**
+     * 获取Inject错误
+     *
+     * @return 获取到的Inject错误
+     */
     public static String getInjectError() {
         return injectError;
     }
 
+    /**
+     * 判断是否为ReceiveCalled
+     *
+     * @return 是否满足条件
+     */
     public static boolean isReceiveCalled() {
         return receiveCalled;
     }
@@ -61,6 +76,13 @@ public class RdpIsoFix {
 
         private final State stateRef;
 
+        /**
+         * 构造RdpIso实例
+         *
+         * @param context 上下文
+         * @param state 状态
+         * @param mcs 参数
+         */
         public RdpIso(IContext context, State state, MCS mcs) {
             super(context, state, mcs);
             this.stateRef = state;

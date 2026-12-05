@@ -7,7 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
  * 不等于条件
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2026-11-30
  */
 public abstract class DBNotEqCondition extends DBCondition {
 
@@ -18,6 +18,12 @@ public abstract class DBNotEqCondition extends DBCondition {
         super(I18nHelper.notEq(), "!=");
     }
 
+    /**
+     * 获取
+     *
+     * @param dialect 参数
+     * @return 处理结果
+     */
     public static DBNotEqCondition of(DBDialect dialect) {
         return new DBNotEqCondition() {
             @Override

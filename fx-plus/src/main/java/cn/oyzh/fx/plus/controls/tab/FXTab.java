@@ -213,6 +213,11 @@ public class FXTab extends Tab implements FontAdapter, MenuItemAdapter, NodeGrou
         return this.getProp("appendText");
     }
 
+    /**
+     * 执行文本处理
+     *
+     * @param text 文本
+     */
     public void text(String text) {
         FXUtil.runWait(() -> super.setText(text));
     }

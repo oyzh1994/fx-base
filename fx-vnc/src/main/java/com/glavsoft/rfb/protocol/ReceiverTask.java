@@ -61,6 +61,15 @@ public class ReceiverTask implements Runnable {
     private PixelFormat pixelFormat;
     private volatile boolean needSendPixelFormat;
 
+    /**
+     * 构造ReceiverTask实例
+     *
+     * @param transport 参数
+     * @param repaintController repaintController
+     * @param clipboardController clipboardController
+     * @param protocol 参数
+     * @param baudrateMeter baudrateMeter
+     */
     public ReceiverTask(Transport transport,
                         IRepaintController repaintController, ClipboardController clipboardController,
                         Protocol protocol, BaudrateMeter baudrateMeter) {
@@ -120,6 +129,11 @@ public class ReceiverTask implements Runnable {
         JulLog.debug("Receiver task stopped");
     }
 
+    /**
+     * 设置颜色映射Entries
+     *
+     * @throws TransportException 异常
+     */
     private void setColorMapEntries() throws TransportException {
         transport.readByte();  // padding
         transport.readUInt16(); // first color index
@@ -131,6 +145,12 @@ public class ReceiverTask implements Runnable {
         }
     }
 
+    /**
+     * 执行服务端Cut文本处理
+     *
+     * @throws TransportException 异常
+     * @throws IOException 异常
+     */
     private void serverCutText() throws TransportException, IOException {
         transport.readByte();  // padding
         transport.readInt16(); // padding
@@ -144,6 +164,11 @@ public class ReceiverTask implements Runnable {
         }
     }
 
+    /**
+     * 执行framebuffer更新消息处理
+     *
+     * @throws CommonException 异常
+     */
     public void framebufferUpdateMessage() throws CommonException {
         transport.skip(1); // padding
         int numberOfRectangles = transport.readUInt16();
@@ -205,6 +230,11 @@ public class ReceiverTask implements Runnable {
         }
     }
 
+    /**
+     * 执行队列更新Pixel格式处理
+     *
+     * @param pf 参数
+     */
     public synchronized void queueUpdatePixelFormat(PixelFormat pf) {
         pixelFormat = pf;
         needSendPixelFormat = true;

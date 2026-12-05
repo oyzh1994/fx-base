@@ -3,7 +3,7 @@ package cn.oyzh.fx.db.data.handler;
 /**
  * 数据处理动作。
  *
- * @since 2026-11-28
+ * @since 2026-11-29
  */
 public interface DataAction {
 

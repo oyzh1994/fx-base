@@ -20,6 +20,11 @@ import java.util.concurrent.TimeUnit;
  */
 public class MemoryLeakTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(MemoryLeakTest.class, args);
     }
@@ -31,6 +36,11 @@ public class MemoryLeakTest extends Application {
         stage.setTitle("memory leak test");
     }
 
+    /**
+     * 执行watch处理
+     *
+     * @param o 参数
+     */
     private void watch(Object o) {
         WeakReference<?> reference = new WeakReference<>(o);
         new Thread(() -> {
@@ -49,6 +59,11 @@ public class MemoryLeakTest extends Application {
         }).start();
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
         Button button = new Button("new page");
         button.setOnAction(event -> {
@@ -75,6 +90,11 @@ public class MemoryLeakTest extends Application {
         stage.show();
     }
 
+    /**
+     * 执行test2处理
+     *
+     * @param stage 阶段
+     */
     private void test2(Stage stage) {
         Button button = new Button("new page");
         button.setOnAction(event -> {
@@ -103,6 +123,11 @@ public class MemoryLeakTest extends Application {
 
     public static class MemoryLeakTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             MemoryLeakTest.main(args);
         }

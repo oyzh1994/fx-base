@@ -45,6 +45,11 @@ class XvTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -52,6 +57,9 @@ class XvTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -59,7 +67,9 @@ class XvTest {
         }
     }
 
-    /** The extension is there, with its own version, two events and three errors. */
+    /**
+     * The extension is there, with its own version, two events and three errors.
+     */
     @Test
     void theExtensionAnswersItsOwnVersion() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -98,7 +108,9 @@ class XvTest {
         }
     }
 
-    /** Every request that names a port is refused with the extension's own error. */
+    /**
+     * Every request that names a port is refused with the extension's own error.
+     */
     @Test
     void aPortThatCannotExistIsBadPort() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -169,6 +181,15 @@ class XvTest {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取请求
+     *
+     * @param opcode 参数
+     * @param minor 参数
+     * @param units 参数
+     * @param value 值
+     * @return 结果集合
+     */
     private static byte[] request(int opcode, int minor, int units, int value) {
         byte[] request = new byte[units * 4];
         request[0] = (byte) opcode;
@@ -178,6 +199,14 @@ class XvTest {
         return request;
     }
 
+    /**
+     * 停止Video
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param drawable 参数
+     * @return 结果集合
+     */
     private static byte[] stopVideo(int opcode, int port, int drawable) {
         byte[] request = new byte[12];
         request[0] = (byte) opcode;
@@ -188,6 +217,15 @@ class XvTest {
         return request;
     }
 
+    /**
+     * 放入图片
+     *
+     * @param opcode 参数
+     * @param port 端口
+     * @param drawable 参数
+     * @param gc 参数
+     * @return 结果集合
+     */
     private static byte[] putImage(int opcode, int port, int drawable, int gc) {
         byte[] request = new byte[40];
         request[0] = (byte) opcode;
@@ -202,6 +240,13 @@ class XvTest {
         return request;
     }
 
+    /**
+     * 获取refusal
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int refusal(RawXClient client) throws IOException {
         byte[] error = client.readBytes(32);
         assertEquals(0, error[0] & 0xFF, "the next message is an error, not a reply or an event");

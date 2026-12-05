@@ -24,18 +24,39 @@ public class WindowVisibilityTest {
 
     private static final int ROOT = 100;
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     private static Screen screen() {
         VisualInfo visual = VisualInfo.trueColor24(0x200);
         return new Screen(0, ROOT, ROOT, List.of(visual), 24, visual.id());
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param screen 参数
+     * @param parent 父级
+     * @param id 标识
+     * @param x 参数
+     * @param y 参数
+     * @param w 参数
+     * @param h 参数
+     * @return 处理结果
+     */
     private static XWindow window(Screen screen, XWindow parent, int id, int x, int y, int w,
                                   int h) {
         return new XWindow(id, null, screen, parent, 24, XWindow.INPUT_OUTPUT,
                 screen.rootVisual(), x, y, w, h, 0);
     }
 
-    /** Total area of a region, which is what a clipped rectangle is worth asserting on. */
+    /**
+     * Total area of a region, which is what a clipped rectangle is worth asserting on.
+     *
+     * @param region 参数
+     */
     private static int area(List<Rectangle> region) {
         int total = 0;
         for (Rectangle rectangle : region) {
@@ -44,6 +65,9 @@ public class WindowVisibilityTest {
         return total;
     }
 
+    /**
+     * 执行窗口OnItsOwnIsItsOwnRectangle处理
+     */
     @Test
     void aWindowOnItsOwnIsItsOwnRectangle() {
         Screen screen = screen();
@@ -60,6 +84,9 @@ public class WindowVisibilityTest {
         assertFalse(ShapeState.containsPoint(region, 70, 70), "outside its own rectangle");
     }
 
+    /**
+     * 执行窗口OnTopTakesItsRectangleOutOneBelow处理
+     */
     @Test
     void aWindowOnTopTakesItsRectangleOutOfTheOneBelow() {
         Screen screen = screen();
@@ -81,6 +108,9 @@ public class WindowVisibilityTest {
         assertTrue(lower.isAbove(upper) == false && upper.isAbove(lower));
     }
 
+    /**
+     * 执行stackingThemOtherWayRoundSwapsWhatIsVisible处理
+     */
     @Test
     void stackingThemTheOtherWayRoundSwapsWhatIsVisible() {
         Screen screen = screen();
@@ -100,6 +130,9 @@ public class WindowVisibilityTest {
         assertTrue(lower.isAbove(upper));
     }
 
+    /**
+     * 执行Unmapped窗口CoversNothing处理
+     */
     @Test
     void anUnmappedWindowCoversNothing() {
         Screen screen = screen();
@@ -112,6 +145,9 @@ public class WindowVisibilityTest {
         assertEquals(60 * 60, area(lower.visibleRegion()));
     }
 
+    /**
+     * 执行AncestorScreenStillClipRegion处理
+     */
     @Test
     void anAncestorAndTheScreenStillClipTheRegion() {
         Screen screen = screen();

@@ -64,6 +64,11 @@ public final class SwingBackend implements DisplayBackend {
     private int pointerY;
     private int heldButtons;
 
+    /**
+     * 构造SwingBackend实例
+     *
+     * @param title 参数
+     */
     public SwingBackend(String title) {
         this.title = title;
     }
@@ -258,7 +263,11 @@ public final class SwingBackend implements DisplayBackend {
     // Window
     // ------------------------------------------------------------------
 
-    /** Runs on the event dispatch thread. */
+    /**
+     * Runs on the event dispatch thread.
+     *
+     * @param framebuffer 参数
+     */
     private void openWindow(Framebuffer framebuffer) {
         screenWidth = framebuffer.width();
         screenHeight = framebuffer.height();
@@ -416,6 +425,11 @@ public final class SwingBackend implements DisplayBackend {
         private BufferedImage cursorImage;
         private int[] cursorPixels;
 
+        /**
+         * 构造ScreenPanel实例
+         *
+         * @param framebuffer 参数
+         */
         ScreenPanel(Framebuffer framebuffer) {
             this.pixels = framebuffer.pixels();
             this.stride = framebuffer.stride();
@@ -427,7 +441,11 @@ public final class SwingBackend implements DisplayBackend {
             setFocusable(true);
         }
 
-        /** Rebuilds the image for a framebuffer that has changed size. Must run on the EDT. */
+        /**
+         * Rebuilds the image for a framebuffer that has changed size. Must run on the EDT.
+         *
+         * @param framebuffer 参数
+         */
         void resize(Framebuffer framebuffer) {
             this.pixels = framebuffer.pixels();
             this.stride = framebuffer.stride();
@@ -436,7 +454,9 @@ public final class SwingBackend implements DisplayBackend {
             blit(0, 0, framebuffer.width(), framebuffer.height());
         }
 
-        /** Sizes the window to the rectangle of the screen it shows. Must run on the EDT. */
+        /**
+         * Sizes the window to the rectangle of the screen it shows. Must run on the EDT.
+         */
         void applyViewport() {
             Rectangle shown = viewport.isEmpty()
                     ? new Rectangle(0, 0, image.getWidth(), image.getHeight()) : viewport;
@@ -447,7 +467,14 @@ public final class SwingBackend implements DisplayBackend {
             repaint();
         }
 
-        /** Copies a rectangle out of the framebuffer image. Must run on the EDT. */
+        /**
+         * Copies a rectangle out of the framebuffer image. Must run on the EDT.
+         *
+         * @param x 参数
+         * @param y 参数
+         * @param width 宽度
+         * @param height 高度
+         */
         void blit(int x, int y, int width, int height) {
             int x0 = Math.max(0, x);
             int y0 = Math.max(0, y);
@@ -489,6 +516,8 @@ public final class SwingBackend implements DisplayBackend {
          *
          * <p>The sprite's pixels are cached per cursor, so a moving pointer keeps handing over the
          * same array and only the position changes.
+         *
+         * @param g 参数
          */
         private void drawCursor(Graphics g) {
             CursorSprite sprite = cursor;
@@ -515,6 +544,11 @@ public final class SwingBackend implements DisplayBackend {
     // Input
     // ------------------------------------------------------------------
 
+    /**
+     * 执行pointerMoved处理
+     *
+     * @param event 事件
+     */
     private void pointerMoved(MouseEvent event) {
         int x = clamp(event.getX() + viewport.x, screenWidth);
         int y = clamp(event.getY() + viewport.y, screenHeight);
@@ -523,6 +557,12 @@ public final class SwingBackend implements DisplayBackend {
         input.pointerMoved(x, y);
     }
 
+    /**
+     * 执行鼠标Button处理
+     *
+     * @param event 事件
+     * @param pressed 参数
+     */
     private void mouseButton(MouseEvent event, boolean pressed) {
         int x = clamp(event.getX() + viewport.x, screenWidth);
         int y = clamp(event.getY() + viewport.y, screenHeight);
@@ -553,6 +593,11 @@ public final class SwingBackend implements DisplayBackend {
         }
     }
 
+    /**
+     * 执行scrolled处理
+     *
+     * @param event 事件
+     */
     private void scrolled(MouseWheelEvent event) {
         int x = clamp(event.getX() + viewport.x, screenWidth);
         int y = clamp(event.getY() + viewport.y, screenHeight);
@@ -566,11 +611,24 @@ public final class SwingBackend implements DisplayBackend {
         wheel(rotation < 0 ? 4 : 5, x, y);
     }
 
+    /**
+     * 执行wheel处理
+     *
+     * @param button 参数
+     * @param x 参数
+     * @param y 参数
+     */
     private void wheel(int button, int x, int y) {
         input.buttonChanged(button, true, x, y);
         input.buttonChanged(button, false, x, y);
     }
 
+    /**
+     * 执行键Changed处理
+     *
+     * @param event 事件
+     * @param pressed 参数
+     */
     private void keyChanged(KeyEvent event, boolean pressed) {
         int keycode = xKeycode(event);
         if (keycode == 0) {
@@ -580,7 +638,12 @@ public final class SwingBackend implements DisplayBackend {
         input.keyChanged(keycode, pressed, pointerX, pointerY);
     }
 
-    /** Clamps a component coordinate to the screen; a drag can leave it by a pixel or two. */
+    /**
+     * Clamps a component coordinate to the screen; a drag can leave it by a pixel or two.
+     *
+     * @param value 值
+     * @param limit 限制
+     */
     private static int clamp(double value, int limit) {
         return Math.max(0, Math.min(limit - 1, (int) value));
     }
@@ -596,6 +659,8 @@ public final class SwingBackend implements DisplayBackend {
      * server's {@link Keymap} describes. Letters are not contiguous there - {@code a} is 38 and
      * {@code z} is 52, with the punctuation keys of the home row in between - so they are looked
      * up by character rather than by their position in the alphabet.
+     *
+     * @param event 事件
      */
     static int xKeycode(KeyEvent event) {
         int code = event.getKeyCode();
@@ -677,6 +742,12 @@ public final class SwingBackend implements DisplayBackend {
         };
     }
 
+    /**
+     * 判断是否为Right
+     *
+     * @param event 事件
+     * @return 是否满足条件
+     */
     private static boolean isRight(KeyEvent event) {
         return event.getKeyLocation() == KeyEvent.KEY_LOCATION_RIGHT;
     }
@@ -685,7 +756,11 @@ public final class SwingBackend implements DisplayBackend {
     // Threading
     // ------------------------------------------------------------------
 
-    /** Runs the action on the event dispatch thread and waits for it. */
+    /**
+     * Runs the action on the event dispatch thread and waits for it.
+     *
+     * @param action 参数
+     */
     private static void runOnEdtAndWait(Runnable action) {
         if (SwingUtilities.isEventDispatchThread()) {
             action.run();

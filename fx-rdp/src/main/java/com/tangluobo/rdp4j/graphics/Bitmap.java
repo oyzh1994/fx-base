@@ -113,6 +113,12 @@ public class Bitmap {
 		return this.y;
 	}
 
+	/**
+	 * 获取convert15to24
+	 *
+	 * @param colour16 参数
+	 * @return 处理结果
+	 */
 	public static int convert15to24(int colour16) {
 		int r24 = (colour16 >> 7) & 0xF8;
 		int g24 = (colour16 >> 2) & 0xF8;
@@ -123,6 +129,12 @@ public class Bitmap {
 		return (r24 << 16) | (g24 << 8) | b24;
 	}
 
+	/**
+	 * 获取convert16to24
+	 *
+	 * @param colour16 参数
+	 * @return 处理结果
+	 */
 	public static int convert16to24(int colour16) {
 		int r24 = (colour16 >> 8) & 0xF8;
 		int g24 = (colour16 >> 3) & 0xFC;
@@ -133,6 +145,13 @@ public class Bitmap {
 		return (r24 << 16) | (g24 << 8) | b24;
 	}
 
+	/**
+	 * 转换To24
+	 *
+	 * @param state 状态
+	 * @param colour 参数
+	 * @return 处理结果
+	 */
 	public static int convertTo24(State state, int colour) {
 		if (state.getServerBpp() == 15)
 			return convert15to24(colour);
@@ -1678,6 +1697,11 @@ public class Bitmap {
 	 * independently RLE-compressed colour planes. This is the layout used by
 	 * legacy Windows servers for Bitmap Cache orders (see rdesktop's
 	 * bitmap_decompress4 / process_plane).
+	 *
+	 * @param compressed 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param size 大小
 	 */
 	private static int[] decompress32(byte[] compressed, int width, int height, int size)
 			throws RdesktopException {
@@ -1711,6 +1735,13 @@ public class Bitmap {
 	/**
 	 * Decode one colour plane of a 32-bit bitmap cache stream.
 	 *
+	 * @param input 输入
+	 * @param start 参数
+	 * @param available 参数
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param output 输出
+	 * @param channel 通道
 	 * @return number of compressed bytes consumed, or -1 when truncated
 	 */
 	private static int processPlane(byte[] input, int start, int available, int width, int height,
@@ -1795,6 +1826,7 @@ public class Bitmap {
 	 * @param data Array to read from
 	 * @param offset Offset in array to read from
 	 * @param Bpp Number of bytes to read
+	 * @param options 参数
 	 * @return
 	 */
 	static int cvalx(State options, byte[] data, int offset, int Bpp) {
@@ -1830,10 +1862,10 @@ public class Bitmap {
 
 	/**
 	 * 
-	 * @param input
-	 * @param startOffset
-	 * @param offset
-	 * @param Bpp
+	 * @param input 输入
+	 * @param startOffset start偏移量
+	 * @param offset 偏移量
+	 * @param Bpp bpp
 	 * @return
 	 */
 	static int getli(byte[] input, int startOffset, int offset, int Bpp) {
@@ -1848,11 +1880,11 @@ public class Bitmap {
 
 	/**
 	 * 
-	 * @param input
-	 * @param startlocation
-	 * @param offset
-	 * @param value
-	 * @param Bpp
+	 * @param input 输入
+	 * @param startlocation 参数
+	 * @param offset 偏移量
+	 * @param value 值
+	 * @param Bpp bpp
 	 */
 	static void setli(byte[] input, int startlocation, int offset, int value, int Bpp) {
 		int location = startlocation + offset * Bpp;
@@ -1867,6 +1899,12 @@ public class Bitmap {
 	 * Validate dimensions and the compressed byte range before allocating an
 	 * output image. These values all come from the remote server, so checking
 	 * only at the call site is not sufficient.
+	 *
+	 * @param width 宽度
+	 * @param height 高度
+	 * @param size 大小
+	 * @param data 数据
+	 * @param Bpp bpp
 	 */
 	private static void validateDecompression(int width, int height, int size, Packet data, int Bpp)
 			throws RdesktopException {

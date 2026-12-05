@@ -54,6 +54,11 @@ class SyncTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -61,6 +66,9 @@ class SyncTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -227,7 +235,9 @@ class SyncTest {
         }
     }
 
-    /** An alarm is a resource: destroying it makes it unknown, with SYNC's own BadAlarm. */
+    /**
+     * An alarm is a resource: destroying it makes it unknown, with SYNC's own BadAlarm.
+     */
     @Test
     void aDestroyedAlarmIsUnknown() throws Exception {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -263,13 +273,35 @@ class SyncTest {
 
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Alarm
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param alarm 参数
+     * @param counter 计数器
+     * @param value 值
+     * @param testType test类型
+     * @param delta 参数
+     * @throws IOException 异常
+     */
     private static void createAlarm(RawXClient client, int opcode, int alarm, int counter,
                                     long value, int testType, long delta) throws IOException {
         sendAlarm(client, opcode, alarm, counter, value, testType, delta);
         client.flush();
     }
 
-    /** CreateAlarm with every field present, as {@code tools/SyncProbe} writes it. */
+    /**
+     * CreateAlarm with every field present, as {@code tools/SyncProbe} writes it.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param alarm 参数
+     * @param counter 计数器
+     * @param value 值
+     * @param testType test类型
+     * @param delta 参数
+     */
     private static void sendAlarm(RawXClient client, int opcode, int alarm, int counter,
                                   long value, int testType, long delta) throws IOException {
         byte[] request = new byte[44];
@@ -289,7 +321,14 @@ class SyncTest {
         client.sendRequest(request);
     }
 
-    /** {@code QueryAlarm}'s reply: the trigger, the delta, and the state at offset 37. */
+    /**
+     * {@code QueryAlarm}'s reply: the trigger, the delta, and the state at offset 37.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param alarm 参数
+     * @param counter 计数器
+     */
     private static int alarmState(RawXClient client, int opcode, int alarm, int counter)
             throws IOException {
         byte[] request = new byte[8];
@@ -304,23 +343,53 @@ class SyncTest {
         return reply[37] & 0xFF;
     }
 
+    /**
+     * 获取int64
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static long int64(byte[] bytes, int offset) {
         return (RawXClient.readInt(bytes, offset) & 0xFFFFFFFFL)
                 | ((long) RawXClient.readInt(bytes, offset + 4) << 32);
     }
 
+    /**
+     * 获取事件Base
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int eventBase(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("SYNC");
         assertTrue(info[0] != 0, "the extension has to be advertised");
         return info[2];
     }
 
+    /**
+     * 获取错误Base
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int errorBase(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("SYNC");
         assertTrue(info[0] != 0, "the extension has to be advertised");
         return info[3];
     }
 
+    /**
+     * 初始化
+     *
+     * @param client 客户端
+     * @param major 参数
+     * @param minor 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private static int[] initialize(RawXClient client, int major, int minor) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode(client);
@@ -333,7 +402,15 @@ class SyncTest {
         return new int[]{reply[8] & 0xFF, reply[9] & 0xFF};
     }
 
-    /** CreateCounter, SetCounter and ChangeCounter differ only in which request carries the value. */
+    /**
+     * CreateCounter, SetCounter and ChangeCounter differ only in which request carries the value.
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minor 参数
+     * @param counter 计数器
+     * @param value 值
+     */
     private static void int64Request(RawXClient client, int opcode, int minor, int counter, long value)
             throws IOException {
         byte[] request = new byte[16];
@@ -346,6 +423,15 @@ class SyncTest {
         client.sendRequest(request);
     }
 
+    /**
+     * 查询计数器
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param counter 计数器
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static long queryCounter(RawXClient client, int opcode, int counter) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -358,6 +444,15 @@ class SyncTest {
                 | ((long) RawXClient.readInt(reply, 12) << 32);
     }
 
+    /**
+     * 执行trigger处理
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param minor 参数
+     * @param fence 参数
+     * @throws IOException 异常
+     */
     private static void trigger(RawXClient client, int opcode, int minor, int fence)
             throws IOException {
         byte[] request = new byte[8];
@@ -368,6 +463,15 @@ class SyncTest {
         client.sendRequest(request);
     }
 
+    /**
+     * 查询Fence
+     *
+     * @param client 客户端
+     * @param opcode 参数
+     * @param fence 参数
+     * @return 是否满足条件
+     * @throws IOException 异常
+     */
     private static boolean queryFence(RawXClient client, int opcode, int fence) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) opcode;
@@ -378,6 +482,13 @@ class SyncTest {
         return client.readReply()[8] != 0;
     }
 
+    /**
+     * 获取opcode
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int opcode(RawXClient client) throws IOException {
         int[] info = client.queryExtensionInfo("SYNC");
         assertTrue(info[0] != 0, "the extension has to be advertised");

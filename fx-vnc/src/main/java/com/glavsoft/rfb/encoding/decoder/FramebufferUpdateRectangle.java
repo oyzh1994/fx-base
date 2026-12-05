@@ -43,15 +43,32 @@ public class FramebufferUpdateRectangle {
 	public int height;
     private EncodingType encodingType;
 
+	/**
+	 * 构造FramebufferUpdateRectangle实例
+	 */
 	public FramebufferUpdateRectangle() {
 		// nop
 	}
 
+	/**
+	 * 构造FramebufferUpdateRectangle实例
+	 *
+	 * @param x 参数
+	 * @param y 参数
+	 * @param w 参数
+	 * @param h 参数
+	 */
 	public FramebufferUpdateRectangle(int x, int y, int w, int h) {
 		this.x = x; this.y = y;
 		width = w; height = h;
 	}
 
+	/**
+	 * 执行fill处理
+	 *
+	 * @param transport 参数
+	 * @throws TransportException 异常
+	 */
 	public void fill(Transport transport) throws TransportException {
     	x = transport.readUInt16();
         y = transport.readUInt16();
@@ -61,6 +78,11 @@ public class FramebufferUpdateRectangle {
 		encodingType = EncodingType.ofId(encoding);
     }
 
+	/**
+	 * 获取编码类型
+	 *
+	 * @return 获取到的编码类型
+	 */
 	public EncodingType getEncodingType() {
 		return encodingType;
 	}

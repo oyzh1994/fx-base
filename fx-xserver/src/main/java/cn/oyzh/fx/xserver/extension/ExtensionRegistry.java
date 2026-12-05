@@ -35,6 +35,8 @@ public final class ExtensionRegistry {
      *
      * @param eventCount number of event codes the extension defines
      * @param errorCount number of error codes the extension defines
+     * @param <T> 泛型类型
+     * @param extension 参数
      */
     public synchronized <T extends Extension> T register(T extension, int eventCount, int errorCount) {
         byte opcode = nextOpcode++;
@@ -71,25 +73,46 @@ public final class ExtensionRegistry {
         return extension;
     }
 
-    /** Looks up an extension by the major opcode a client sent. */
+    /**
+     * Looks up an extension by the major opcode a client sent.
+     *
+     * @param opcode 参数
+     */
     public Extension byOpcode(byte opcode) {
         return byOpcode.get(opcode);
     }
 
-    /** Looks up an extension by protocol name, used by {@code QueryExtension}. */
+    /**
+     * Looks up an extension by protocol name, used by {@code QueryExtension}.
+     *
+     * @param name 名称
+     */
     public Extension byName(String name) {
         return byName.get(name);
     }
 
+    /**
+     * 判断是否为ExtensionOpcode
+     *
+     * @param opcode 参数
+     * @return 是否满足条件
+     */
     public boolean isExtensionOpcode(byte opcode) {
         return byOpcode.containsKey(opcode);
     }
 
+    /**
+     * 获取all
+     *
+     * @return 结果集合
+     */
     public List<Extension> all() {
         return List.copyOf(extensions);
     }
 
-    /** Names in registration order, which is what {@code ListExtensions} reports. */
+    /**
+     * Names in registration order, which is what {@code ListExtensions} reports.
+     */
     public List<String> names() {
         List<String> names = new ArrayList<>();
         for (Extension extension : extensions) {
@@ -98,7 +121,11 @@ public final class ExtensionRegistry {
         return names;
     }
 
-    /** Resolves an extension or throws the protocol error a client expects. */
+    /**
+     * Resolves an extension or throws the protocol error a client expects.
+     *
+     * @param opcode 参数
+     */
     public Extension require(byte opcode) {
         Extension extension = byOpcode.get(opcode);
         if (extension == null) {

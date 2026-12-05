@@ -12,6 +12,9 @@ import static org.junit.Assert.assertEquals;
  */
 public class DBConditionTest {
 
+    /**
+     * 执行createsDialectBoundConditions处理
+     */
     @Test
     public void createsDialectBoundConditions() {
         for (DBDialect dialect : List.of(DBDialect.DB2, DBDialect.H2)) {
@@ -42,6 +45,9 @@ public class DBConditionTest {
         }
     }
 
+    /**
+     * 执行preservesOperatorBehavior处理
+     */
     @Test
     public void preservesOperatorBehavior() {
         DBDialect dialect = DBDialect.DB2;

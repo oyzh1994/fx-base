@@ -145,6 +145,8 @@ public class MsgTextArea extends FXTextArea {
 
     /**
      * 执行拼接
+     *
+     * @param text 文本
      */
     protected void doAppend(String text) {
         this.queue.add(text);

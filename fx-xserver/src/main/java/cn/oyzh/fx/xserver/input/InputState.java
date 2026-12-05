@@ -148,6 +148,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * started, so a {@code setxkbmap -layout de} left the repeat map describing the American
      * keyboard. Measured with {@code xset q}, whose "auto repeating keys" block then differs from a
      * reference's by exactly the keys the two layouts disagree about.
+     *
+     * @param keycode 参数
      */
     public boolean autoRepeatsOn(int keycode) {
         boolean[] custom = perKeyCustom;
@@ -269,6 +271,11 @@ public final class InputState implements DisplayBackend.InputSink {
         /** The event the device froze on, kept for a {@code Replay*} mode to reprocess. */
         Held event;
 
+        /**
+         * 判断是否frozen
+         *
+         * @return 是否满足条件
+         */
         boolean frozen() {
             return other != null || state >= FROZEN;
         }
@@ -331,10 +338,21 @@ public final class InputState implements DisplayBackend.InputSink {
     /** The image version of {@link #cursorPixelsFor} the cached pixels were read from. */
     private int cursorPixelsVersion;
 
+    /**
+     * 构造InputState实例
+     *
+     * @param server 服务端
+     */
     public InputState(XServer server) {
         this(server, server.screen());
     }
 
+    /**
+     * 构造InputState实例
+     *
+     * @param server 服务端
+     * @param screen 参数
+     */
     public InputState(XServer server, Screen screen) {
         this.server = server;
         this.screen = screen;
@@ -342,17 +360,25 @@ public final class InputState implements DisplayBackend.InputSink {
 
     }
 
-    /** The screen whose pointer, focus and grabs this is. */
+    /**
+     * The screen whose pointer, focus and grabs this is.
+     */
     public Screen screen() {
         return screen;
     }
 
-    /** Which device the input right now came from, or 0 when it is the event's own device. */
+    /**
+     * Which device the input right now came from, or 0 when it is the event's own device.
+     */
     public int sourceDevice() {
         return sourceDevice;
     }
 
-    /** Marks the input that follows as coming from another device, until it is cleared again. */
+    /**
+     * Marks the input that follows as coming from another device, until it is cleared again.
+     *
+     * @param device 参数
+     */
     public void setSourceDevice(int device) {
         sourceDevice = device;
     }
@@ -368,12 +394,16 @@ public final class InputState implements DisplayBackend.InputSink {
     public record Grab(ClientConnection client, XWindow window, boolean ownerEvents, int eventMask,
                        boolean keyboard, int pointerMode, int keyboardMode, int grabTime) {
 
-        /** The mode this grab names for the device it is held on. */
+        /**
+         * The mode this grab names for the device it is held on.
+         */
         int ownMode() {
             return keyboard ? keyboardMode : pointerMode;
         }
 
-        /** The mode this grab names for the other device. */
+        /**
+         * The mode this grab names for the other device.
+         */
         int otherMode() {
             return keyboard ? pointerMode : keyboardMode;
         }
@@ -401,14 +431,29 @@ public final class InputState implements DisplayBackend.InputSink {
     // State accessors
     // ------------------------------------------------------------------
 
+    /**
+     * 获取pointerX
+     *
+     * @return 处理结果
+     */
     public int pointerX() {
         return pointerX;
     }
 
+    /**
+     * 获取pointerY
+     *
+     * @return 处理结果
+     */
     public int pointerY() {
         return pointerY;
     }
 
+    /**
+     * 获取pointer窗口
+     *
+     * @return 处理结果
+     */
     public XWindow pointerWindow() {
         return pointerWindow;
     }
@@ -441,6 +486,11 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 获取输入Focus
+     *
+     * @return 处理结果
+     */
     public XWindow inputFocus() {
         return inputFocus;
     }
@@ -459,6 +509,9 @@ public final class InputState implements DisplayBackend.InputSink {
 
     /** Sets the focus to a window, to {@code None} when the window is null, or to PointerRoot when it
      * is the root - the reading every caller inside this class wants. A client's own request says
+     *
+     * @param window 窗口
+     * @param revertTo revertTo
      * which of the two it meant; see the three argument form. */
     public void setInputFocus(XWindow window, int revertTo) {
         setInputFocus(window, revertTo, window != null && window.isRoot());
@@ -469,6 +522,7 @@ public final class InputState implements DisplayBackend.InputSink {
      *
      * @param window the window, or null for None, or the root for either of the states below
      * @param pointerRoot true when the focus follows the pointer rather than naming that window
+     * @param revertTo revertTo
      */
     public void setInputFocus(XWindow window, int revertTo, boolean pointerRoot) {
         XWindow previous = inputFocus;
@@ -497,7 +551,12 @@ public final class InputState implements DisplayBackend.InputSink {
                 false);
     }
 
-    /** A focus state's name for a log line: the two that are not a window say so. */
+    /**
+     * A focus state's name for a log line: the two that are not a window say so.
+     *
+     * @param window 窗口
+     * @param pointerRoot pointer根
+     */
     private static String describeFocus(XWindow window, boolean pointerRoot) {
         if (window == null) {
             return "nowhere";
@@ -508,31 +567,64 @@ public final class InputState implements DisplayBackend.InputSink {
         return "0x" + Integer.toHexString(window.id()) + (window.isRoot() ? " (the root window)" : "");
     }
 
+    /**
+     * 获取describe
+     *
+     * @param window 窗口
+     * @return 结果字符串
+     */
     private static String describe(XWindow window) {
         return window == null ? "nowhere" : "0x" + Integer.toHexString(window.id());
     }
 
+    /**
+     * 获取focusRevertTo
+     *
+     * @return 处理结果
+     */
     public int focusRevertTo() {
         return focusRevertTo;
     }
 
+    /**
+     * 判断是否为FocusSet
+     *
+     * @return 是否满足条件
+     */
     public boolean isFocusSet() {
         return focusSet;
     }
 
-    /** Modifier and button state packed the way the X event {@code state} field expects. */
+    /**
+     * Modifier and button state packed the way the X event {@code state} field expects.
+     */
     public int pointerState() {
         return modifiers | (buttons << BUTTON_MASK_SHIFT);
     }
 
+    /**
+     * 获取modifier状态
+     *
+     * @return 处理结果
+     */
     public int modifierState() {
         return modifiers;
     }
 
+    /**
+     * 获取pointerGrab
+     *
+     * @return 处理结果
+     */
     public Grab pointerGrab() {
         return pointerGrab;
     }
 
+    /**
+     * 获取keyboardGrab
+     *
+     * @return 处理结果
+     */
     public Grab keyboardGrab() {
         return keyboardGrab;
     }
@@ -550,6 +642,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * thing on both rails, and a client that takes a core grab and then reads an XI2 one must not be
      * told something different from a client that only ever used XI2. GDK does exactly that - it
      * grabs with {@code XIGrabDevice} and may have taken a core grab earlier in its life.
+     *
+     * @param client 客户端
+     * @param window 窗口
      */
     public byte grabStatus(ClientConnection client, XWindow window) {
         if (!window.isViewable()) {
@@ -570,6 +665,15 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>The modes are the core ones ({@code GrabModeSync = 0}, {@code GrabModeAsync = 1}), which is
      * what {@link Grab} stores; a caller whose own protocol numbers them differently - XInput2 has
      * {@code XIGrabModeAsync = 1} and {@code XIGrabModeSync = 2} - converts before calling.
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param keyboard 参数
+     * @param ownerEvents ownerEvents
+     * @param eventMask 事件Mask
+     * @param ownMode own模式
+     * @param pairedMode paired模式
+     * @param grabTime grab时间
      */
     public byte setDeviceGrab(ClientConnection client, XWindow window, boolean keyboard,
                               boolean ownerEvents, int eventMask, int ownMode, int pairedMode,
@@ -590,6 +694,11 @@ public final class InputState implements DisplayBackend.InputSink {
         return GRAB_SUCCESS;
     }
 
+    /**
+     * 设置PointerGrab
+     *
+     * @param grab 参数
+     */
     public void setPointerGrab(Grab grab) {
         Grab previous = this.pointerGrab;
         this.pointerGrab = grab;
@@ -609,6 +718,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * is told the focus is on the window it grabbed, and told again when the grab ends. Both are
      * events, and this is the only place they can be raised, because this is the only thing that
      * changes a grab.
+     *
+     * @param grab 参数
      */
     public void setKeyboardGrab(Grab grab) {
         Grab previous = this.keyboardGrab;
@@ -643,6 +754,10 @@ public final class InputState implements DisplayBackend.InputSink {
      * otherwise. The <em>other</em> device is frozen only if its mode says so, and it is frozen
      * <em>on this grab's behalf</em>: the client that owns the grab is the one that can release it,
      * and the device does not count as grabbed by anybody in the meantime.
+     *
+     * @param sync 参数
+     * @param paired 参数
+     * @param grab 参数
      */
     private void grabActivated(Sync sync, Sync paired, Grab grab) {
         int thisMode = grab.ownMode();
@@ -670,6 +785,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>Without the second half a client that froze the other device and then disconnected - or
      * simply let go of its own grab - would leave that device stopped for ever, with no client able
      * to start it again: {@code AllowEvents} only speaks for the device the caller holds.
+     *
+     * @param grab 参数
      */
     private void grabReleased(Grab grab) {
         if (grab.keyboard()) {
@@ -695,6 +812,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * a motion goes on being delivered while a frozen device waits for one of them, which is why
      * {@code AllowEvents(SyncPointer)} on a device frozen from a grab with no event yet releases
      * everything up to and including the first button, and nothing after it.
+     *
+     * @param sync 参数
+     * @param event 事件
      */
     private void freezeThisEvent(Sync sync, Held event) {
         if (event.kind() == KIND_MOTION) {
@@ -730,6 +850,8 @@ public final class InputState implements DisplayBackend.InputSink {
     /**
      * The one way an input event reaches the server: held back when its device is frozen, delivered
      * otherwise, with the freeze the delivery itself may ask for applied after it.
+     *
+     * @param event 事件
      */
     private void deliver(Held event) {
         Sync sync = event.pointer() ? pointerSync : keyboardSync;
@@ -764,10 +886,22 @@ public final class InputState implements DisplayBackend.InputSink {
     /** How many events one frozen device may hold before the oldest is dropped. */
     private static final int MAX_HELD_EVENTS = 1024;
 
+    /**
+     * 获取clampX
+     *
+     * @param x 参数
+     * @return 处理结果
+     */
     private int clampX(int x) {
         return Math.max(0, Math.min(x, screen.width() - 1));
     }
 
+    /**
+     * 获取clampY
+     *
+     * @param y 参数
+     * @return 处理结果
+     */
     private int clampY(int y) {
         return Math.max(0, Math.min(y, screen.height() - 1));
     }
@@ -783,6 +917,11 @@ public final class InputState implements DisplayBackend.InputSink {
         return deviceX;
     }
 
+    /**
+     * 获取reportedY
+     *
+     * @return 处理结果
+     */
     private int reportedY() {
         return deviceY;
     }
@@ -794,6 +933,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * on since it was held, so the event's own coordinates are no longer where the pointer is and
      * must not drag it back. X does the same - a queued event is stamped with the device's position
      * at delivery, and only a queued <em>motion</em> moves the sprite.
+     *
+     * @param event 事件
+     * @param fromQueue from队列
      */
     private void play(Held event, boolean fromQueue) {
         switch (event.kind()) {
@@ -803,6 +945,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 获取kind名称
+     *
+     * @param kind 参数
+     * @return 结果字符串
+     */
     private static String kindName(int kind) {
         return switch (kind) {
             case KIND_MOTION -> "motion";
@@ -876,6 +1024,10 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>Not modelled: the protocol's time check (a request older than the grab is ignored) - this
      * server has no per-grab timestamp to compare against, and the only clients that send a time
      * send {@code CurrentTime}.
+     *
+     * @param client 客户端
+     * @param mode 模式
+     * @param time 时间
      */
     public void allowEvents(ClientConnection client, int mode, int time) {
         boolean onPointer = mode <= 2;
@@ -958,12 +1110,20 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>Both are 32 bit values from a millisecond clock that wraps in about fifty days, so "later" is
      * the sign of their difference and not their order - the same rule {@code XServer} uses for
      * {@code GetMotionEvents}' range.
+     *
+     * @param a 
+     * @param b 参数
      */
     private static boolean laterThan(int a, int b) {
         return a != b && a - b > 0;
     }
 
-    /** X's {@code AsyncBoth}/{@code SyncBoth}: every device this client grabbed gets the new state. */
+    /**
+     * X's {@code AsyncBoth}/{@code SyncBoth}: every device this client grabbed gets the new state.
+     *
+     * @param client 客户端
+     * @param state 状态
+     */
     private void thawBoth(ClientConnection client, int state) {
         if (pointerGrab != null && pointerGrab.client() == client) {
             pointerSync.state = state;
@@ -979,6 +1139,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 获取sync名称
+     *
+     * @param sync 参数
+     * @return 结果字符串
+     */
     private static String syncName(Sync sync) {
         return switch (sync.state) {
             case NOT_GRABBED -> "running";
@@ -999,6 +1165,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * server that treats "it is already there" as nothing to report leaves it waiting), and a grab
      * taken while the focus is on nothing at all reports nothing - there is no window to be told it
      * lost anything, and the reference does not tell the grab window either.
+     *
+     * @param grab 参数
      */
     private void reportKeyboardGrabStart(Grab grab) {
         if (inputFocus == null) {
@@ -1019,17 +1187,28 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>"Wherever the focus is now" is not the focus the grab took - a client that calls
      * {@code SetInputFocus} while it holds the keyboard has moved it, and the reference reports the
      * way back from the grab window to the new window rather than to the old one.
+     *
+     * @param grab 参数
      */
     private void reportKeyboardGrabEnd(Grab grab) {
         server.events().deliverFocusChange(grab.window(), grab.window().isRoot(), inputFocus,
                 focusIsPointerRoot(), EventDispatcher.NOTIFY_MODE_UNGRAB, true);
     }
 
+    /**
+     * 执行客户端Disconnected处理
+     *
+     * @param client 客户端
+     */
     public void clientDisconnected(ClientConnection client) {
         releaseGrabs(client);
     }
 
-    /** Releases any grab held by a client, freeing the keyboard or pointer for others. */
+    /**
+     * Releases any grab held by a client, freeing the keyboard or pointer for others.
+     *
+     * @param client 客户端
+     */
     public void releaseGrabs(ClientConnection client) {
         // The arms go with the client that made them, as they do on a reference server. An arm that
         // outlived its client is worse than a missing one: it is a global shortcut that keeps
@@ -1056,12 +1235,19 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** The window the implicit grab is holding the pointer on, or null when there is none. */
+    /**
+     * The window the implicit grab is holding the pointer on, or null when there is none.
+     */
     public XWindow implicitGrabWindow() {
         return implicitGrabWindow;
     }
 
-    /** Moves the pointer without generating events, used by {@code WarpPointer}. */
+    /**
+     * Moves the pointer without generating events, used by {@code WarpPointer}.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     public void warpPointer(int x, int y) {
         movePointer(x, y, false);
     }
@@ -1069,6 +1255,8 @@ public final class InputState implements DisplayBackend.InputSink {
     /**
      * Sounds the bell. {@code percent} is the volume as a client asked for it; -1 means "use the
      * server default". The host bell is used when one is available.
+     *
+     * @param percent 参数
      */
     public void ringBell(int percent) {
         try {
@@ -1118,7 +1306,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** The button's own work, once {@link #deliver} has decided it is this device's turn. */
+    /**
+     * The button's own work, once {@link #deliver} has decided it is this device's turn.
+     *
+     * @param event 事件
+     * @param fromQueue from队列
+     */
     private void processButton(Held event, boolean fromQueue) {
         int button = event.detail();
         boolean pressed = event.pressed();
@@ -1210,6 +1403,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * mapping change, and a client can resolve it however stale its own copy is - and anything else
      * goes on the keycode claimed for it. Shift goes around the key when the character is the shifted
      * half of the pair, which is the one case where "the key carries it" is not enough by itself.
+     *
+     * @param character 参数
      */
     public void inputMethodTyped(char character) {
         int keysym = Keymap.keysymFor(character);
@@ -1233,6 +1428,8 @@ public final class InputState implements DisplayBackend.InputSink {
      *
      * <p>The mapping first, then the key: a client that has not re-read the mapping yet would read
      * the keycode as whatever it used to carry.
+     *
+     * @param keysym 参数
      */
     private void typeComposed(int keysym) {
         server.lockServer();
@@ -1250,6 +1447,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * One key down and up, with Shift held around it when the character is the shifted half of its
      * key. The key pair goes the way every key does, so a frozen keyboard holds it - the mapping
      * change is not the client's to defer, but the keystroke is.
+     *
+     * @param keycode 参数
+     * @param shiftHeld shiftHeld
      */
     private void pressKey(int keycode, boolean shiftHeld) {
         int shift = Keymap.keycodeForKeysym(Keysyms.SHIFT_L);
@@ -1263,11 +1463,6 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /**
-     * Files the user dropped on the host window, which the drag bridge turns into an XDND drag for
-     * whichever application is under the pointer. Called from the toolkit's thread, so it takes the
-     * server lock like the rest of this class.
-     */
     @Override
     public void hostDrop(List<String> paths, int x, int y) {
         cn.oyzh.fx.xserver.drop.DropBridge bridge = server.dropBridge();
@@ -1283,6 +1478,14 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 执行键Changed处理
+     *
+     * @param keycode 参数
+     * @param pressed 参数
+     * @param x 参数
+     * @param y 参数
+     */
     public void keyChanged(int keycode, boolean pressed, int x, int y) {
         if (keycode < (Keymap.MIN_KEYCODE & 0xFF) || keycode > (Keymap.MAX_KEYCODE & 0xFF)) {
             return;
@@ -1306,7 +1509,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** One raw event, when the extension is registered - it always is, but a test may not. */
+    /**
+     * One raw event, when the extension is registered - it always is, but a test may not.
+     *
+     * @param x 参数
+     * @param y 参数
+     */
     private void rawMotion(int x, int y) {
         cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
         if (xinput != null) {
@@ -1319,6 +1527,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 执行rawButton处理
+     *
+     * @param button 参数
+     * @param pressed 参数
+     */
     private void rawButton(int button, boolean pressed) {
         cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
         if (xinput != null) {
@@ -1326,6 +1540,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 执行raw键处理
+     *
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     private void rawKey(int keycode, boolean pressed) {
         cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
         if (xinput != null) {
@@ -1333,12 +1553,21 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** The device a raw event names as its source: the one that generated it, or the device. */
+    /**
+     * The device a raw event names as its source: the one that generated it, or the device.
+     *
+     * @param device 参数
+     */
     private int sourceOf(int device) {
         return sourceDevice == 0 ? device : sourceDevice;
     }
 
-    /** The key's own work, once {@link #deliver} has decided it is this device's turn. */
+    /**
+     * The key's own work, once {@link #deliver} has decided it is this device's turn.
+     *
+     * @param event 事件
+     * @param fromQueue from队列
+     */
     private void processKey(Held event, boolean fromQueue) {
         int keycode = event.detail();
         boolean pressed = event.pressed();
@@ -1398,17 +1627,6 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /**
-     * The host window was maximized or un-maximized, and this is the size the client's window should
-     * take - the display's usable area, or the size the window had before.
-     *
-     * <p><b>Kept apart from {@link #windowResized} on purpose.</b> The platform reports its own idea
-     * of the maximized geometry through the ordinary resize path as well - on macOS a forwarded
-     * window's "standard frame" is worked out from the content, so it is the size the client's window
-     * already had (measured 2026-10-03: a double click on the title bar produced a resize to
-     * 1280x886, the client's width, before the real target arrived) - and the last request written
-     * wins. This one wins over those instead, once, and a later drag is an ordinary resize again.
-     */
     @Override
     public void windowMaximized(boolean maximized, int width, int height) {
         if (!maximized) {
@@ -1419,7 +1637,9 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** The size the user last dragged the host window to, clearing it. Null when there is none. */
+    /**
+     * The size the user last dragged the host window to, clearing it. Null when there is none.
+     */
     public java.awt.Dimension takeRequestedSize() {
         java.awt.Dimension maximized = maximizedSize;
         maximizedSize = null;
@@ -1432,18 +1652,14 @@ public final class InputState implements DisplayBackend.InputSink {
         return requested;
     }
 
-    /**
-     * The user moved the host window. Called from the toolkit's thread, like
-     * {@link #windowResized}, so it only records where the window is: the display tick is what
-     * remembers it, because that is where the server's own bookkeeping happens and where a write to
-     * a file is not holding anybody up.
-     */
     @Override
     public void windowMoved(int x, int y) {
         hostWindowPosition = new java.awt.Point(x, y);
     }
 
-    /** Where the host window is now, or null when it has not been moved since the server started. */
+    /**
+     * Where the host window is now, or null when it has not been moved since the server started.
+     */
     public java.awt.Point hostWindowPosition() {
         return hostWindowPosition;
     }
@@ -1452,6 +1668,13 @@ public final class InputState implements DisplayBackend.InputSink {
     // Pointer
     // ------------------------------------------------------------------
 
+    /**
+     * 移动Pointer
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param generateMotion generateMotion
+     */
     private void movePointer(int x, int y, boolean generateMotion) {
         // A running device's physical position and the pointer the clients see are the same thing;
         // they only come apart while one is frozen, which is what {@link #deviceX} is for.
@@ -1467,6 +1690,10 @@ public final class InputState implements DisplayBackend.InputSink {
      * while it was frozen, and the events that come out of the queue are still stamped with where the
      * device is <em>now</em> - which is what a reference server delivers, measured, and the reason
      * two held motions both arrive carrying the last position rather than their own.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param generateMotion generateMotion
      */
     private void moveSprite(int x, int y, boolean generateMotion) {
         pointerKnown = true;
@@ -1502,6 +1729,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * (XKB's {@code RepeatKeys}) and the key's own bit in the per-key bitmap - which is where "a
      * modifier does not repeat" comes from, rather than a rule applied here. A held Shift repeating
      * would be a run of presses no toolkit expects.
+     *
+     * @param keycode 参数
      */
     private void armRepeat(int keycode) {
         if (!repeatKeysEnabled || !autoRepeatsOn(keycode)) {
@@ -1517,6 +1746,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>One repeat per key per call, never a catch-up burst: a tick that was late - a stalled
      * screen, a machine that slept - would otherwise deliver a run of presses at once, which a
      * terminal prints as a line of characters nobody typed.
+     *
+     * @param nowMillis nowMillis
      */
     public void pollAutoRepeat(long nowMillis) {
         if (repeatDue.isEmpty()) {
@@ -1539,17 +1770,27 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** Whether a keycode repeats when it is held, and the keyboard is repeating at all. */
+    /**
+     * Whether a keycode repeats when it is held, and the keyboard is repeating at all.
+     *
+     * @param keycode 参数
+     */
     public boolean autoRepeats(int keycode) {
         return repeatKeysEnabled && autoRepeatsOn(keycode);
     }
 
-    /** Whether the per-key bitmap says this keycode repeats, whatever the keyboard's control is. */
+    /**
+     * Whether the per-key bitmap says this keycode repeats, whatever the keyboard's control is.
+     *
+     * @param keycode 参数
+     */
     public boolean autoRepeatBit(int keycode) {
         return autoRepeatsOn(keycode);
     }
 
-    /** Whether the keyboard repeats at all: XKB's {@code RepeatKeys} control. */
+    /**
+     * Whether the keyboard repeats at all: XKB's {@code RepeatKeys} control.
+     */
     public boolean repeatKeysEnabled() {
         return repeatKeysEnabled;
     }
@@ -1560,6 +1801,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>The per-key bitmap is left alone, because a client that disables RepeatKeys is not saying
      * "forget which keys repeat" - it is saying "not now", and a client that enables it again expects
      * the keys it configured.
+     *
+     * @param on 参数
      */
     public void setRepeatKeysEnabled(boolean on) {
         repeatKeysEnabled = on;
@@ -1568,12 +1811,16 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** How long a key is held before it repeats, in milliseconds. */
+    /**
+     * How long a key is held before it repeats, in milliseconds.
+     */
     public int repeatDelayMillis() {
         return repeatDelayMillis;
     }
 
-    /** How long between repeats, in milliseconds. */
+    /**
+     * How long between repeats, in milliseconds.
+     */
     public int repeatIntervalMillis() {
         return repeatIntervalMillis;
     }
@@ -1584,6 +1831,9 @@ public final class InputState implements DisplayBackend.InputSink {
      *
      * <p>A key that is already repeating keeps its current due time: the new rate applies from the
      * next repeat on, which is what a reference server does.
+     *
+     * @param delayMillis 延迟Millis
+     * @param intervalMillis 间隔Millis
      */
     public void setRepeatRate(int delayMillis, int intervalMillis) {
         if (delayMillis > 0) {
@@ -1613,6 +1863,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * Replaces the per-key repeat bitmap from the wire's form, which is what XKB's
      * {@code SetControls} carries. A key that has just stopped repeating stops at once rather than
      * finishing its run.
+     *
+     * @param bits 参数
      */
     public void setAutoRepeatBitmap(byte[] bits) {
         boolean[] custom = new boolean[Keymap.MAX_KEYCODE + 1];
@@ -1661,6 +1913,10 @@ public final class InputState implements DisplayBackend.InputSink {
 
     /**
      * Adds one motion to the pointer's history, dropping the oldest when it is full.
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param window 窗口
      */
     private void rememberMotion(int x, int y, XWindow window) {
         motionHistory.addLast(new Motion(server.events().time(), x, y, window));
@@ -1676,6 +1932,10 @@ public final class InputState implements DisplayBackend.InputSink {
      * the way X compares {@code Time}: as 32 bit values that wrap, and with a range that wraps with
      * them (a client that asks for a range across the wrap gets it). An empty range - {@code start}
      * equal to {@code stop} - is the "how many are there" question, and answers none.
+     *
+     * @param window 窗口
+     * @param start 参数
+     * @param stop 参数
      */
     public List<Motion> motionHistory(XWindow window, long start, long stop) {
         List<Motion> found = new ArrayList<>();
@@ -1687,7 +1947,13 @@ public final class InputState implements DisplayBackend.InputSink {
         return found;
     }
 
-    /** Whether a 32 bit timestamp falls in the half-open range, allowing for the wrap. */
+    /**
+     * Whether a 32 bit timestamp falls in the half-open range, allowing for the wrap.
+     *
+     * @param time 时间
+     * @param start 参数
+     * @param stop 参数
+     */
     private static boolean inTimeRange(int time, long start, long stop) {
         long from = start & 0xFFFFFFFFL;
         long until = stop & 0xFFFFFFFFL;
@@ -1728,6 +1994,9 @@ public final class InputState implements DisplayBackend.InputSink {
         settlePointerWindow();
     }
 
+    /**
+     * 执行notePointer窗口处理
+     */
     private void notePointerWindow() {
         if (pointerKnown) {
             pointerWindow = windowAtPointer();
@@ -1766,6 +2035,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * {@link #confinedToGrab}), and a client that hears the leave but not the enter has been told the
      * pointer is in none of its windows. That is remembered as such, so the enter is still owed and
      * goes out when the grab lets go rather than being written off.
+     *
+     * @param window 窗口
      */
     private void reportPointerWindow(XWindow window) {
         XWindow inside = confinedToGrab();
@@ -1808,6 +2079,9 @@ public final class InputState implements DisplayBackend.InputSink {
         return null;
     }
 
+    /**
+     * 执行deliverMotion处理
+     */
     private void deliverMotion() {
         Grab grab = pointerGrab;
         if (grab != null && !grab.ownerEvents()) {
@@ -1832,6 +2106,10 @@ public final class InputState implements DisplayBackend.InputSink {
      * pointer off the menu goes nowhere at all, so the menu hears that the pointer left and then
      * nothing more, and a click outside it - which is how it learns to close - is never delivered
      * either.
+     *
+     * @param grab 参数
+     * @param maskBit maskBit
+     * @param factory 工厂
      */
     private boolean deliverToGrabbingClient(Grab grab, int maskBit, EventFactory factory) {
         XWindow window = grabbedWindow();
@@ -1884,6 +2162,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * longer exists is worse than a stuck one - every pointer event is reported against nothing, and
      * the pointer goes dead for every client while the keyboard, which follows the focus instead,
      * keeps working.
+     *
+     * @param window 窗口
      */
     public void forgetGrabWindow(XWindow window) {
         if (implicitGrabWindow == window) {
@@ -1905,6 +2185,11 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 获取motion工厂
+     *
+     * @return 处理结果
+     */
     private EventFactory motionFactory() {
         return (client, w, child, x, y) -> MotionNotifyEvent.builder()
                 .firstEventOffset((byte) 0)
@@ -1924,6 +2209,13 @@ public final class InputState implements DisplayBackend.InputSink {
                 .build();
     }
 
+    /**
+     * 执行deliverButton处理
+     *
+     * @param button 参数
+     * @param pressed 参数
+     * @param mask 参数
+     */
     private void deliverButton(int button, boolean pressed, int mask) {
         int eventMask = pressed ? EventMasks.BUTTON_PRESS : EventMasks.BUTTON_RELEASE;
         // The state field reports the buttons held *before* this event.
@@ -2012,6 +2304,8 @@ public final class InputState implements DisplayBackend.InputSink {
      *
      * @param pointer true for a button, false for a key
      * @param from the window the event landed on, or the focus window for a key
+     * @param detail 参数
+     * @param modifiers 参数
      */
     private InputHandlers.PassiveGrab matchingPassiveGrab(boolean pointer, XWindow from, int detail,
                                                           int modifiers) {
@@ -2026,6 +2320,12 @@ public final class InputState implements DisplayBackend.InputSink {
      * <em>below</em> the one that grab was held on. A reference server does it the same way, and the
      * reason is visible in the measurement - the replayed press reaches the window underneath as an
      * ordinary event, without the {@code NotifyGrab} crossing a second firing would bring.
+     *
+     * @param pointer 参数
+     * @param from 参数
+     * @param detail 参数
+     * @param modifiers 参数
+     * @param floor 参数
      */
     private InputHandlers.PassiveGrab matchingPassiveGrab(boolean pointer, XWindow from, int detail,
                                                           int modifiers, XWindow floor) {
@@ -2068,7 +2368,12 @@ public final class InputState implements DisplayBackend.InputSink {
         return null;
     }
 
-    /** A modifier list matches when it is AnyModifier, or when the state equals it exactly. */
+    /**
+     * A modifier list matches when it is AnyModifier, or when the state equals it exactly.
+     *
+     * @param wanted 参数
+     * @param state 状态
+     */
     private static boolean modifiersMatch(int wanted, int state) {
         return wanted == ANY_MODIFIER || wanted == state;
     }
@@ -2077,6 +2382,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * Which of two matching arms is the closer one. A specific modifier beats {@code AnyModifier}, and
      * two of the same kind are equally close - the last one armed then wins, which is the order the
      * list is in.
+     *
+     * @param candidate 参数
+     * @param current 当前
      */
     private static boolean closerMatch(int candidate, int current) {
         return candidate != ANY_MODIFIER && current == ANY_MODIFIER;
@@ -2089,6 +2397,11 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>{@code event} is what the client did to make it fire, and it is not only for the log: a
      * passive grab that asked for {@code Sync} freezes the device <b>on that event</b>, and that is
      * the event a {@code Replay*} mode reprocesses - see X's {@code ActivateGrabNoDelivery}.
+     *
+     * @param passive 参数
+     * @param detail 参数
+     * @param modifiers 参数
+     * @param event 事件
      */
     private void activatePassiveGrab(InputHandlers.PassiveGrab passive, int detail, int modifiers,
                                      Held event) {
@@ -2121,7 +2434,9 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** Gives back the grab a passive one took, and reports the crossing pair that ends it. */
+    /**
+     * Gives back the grab a passive one took, and reports the crossing pair that ends it.
+     */
     private void endPassiveGrab() {
         Grab grab = passiveGrabDetail == 0 ? null
                 : (pointerGrab != null && !pointerGrab.keyboard() ? pointerGrab
@@ -2141,6 +2456,9 @@ public final class InputState implements DisplayBackend.InputSink {
      * silence, which is where the menus are), and the pair comes <em>before</em> the release because
      * the release is what hands the held events back and the client has to be told the grab ended
      * before it is sent what the grab was holding.
+     *
+     * @param grab 参数
+     * @param passive 参数
      */
     private void endGrab(Grab grab, boolean passive) {
         if (passive) {
@@ -2159,7 +2477,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
-    /** Whether {@code window} is {@code from} itself or one of its ancestors. */
+    /**
+     * Whether {@code window} is {@code from} itself or one of its ancestors.
+     *
+     * @param window 窗口
+     * @param from 参数
+     */
     private static boolean isAtOrBelow(XWindow window, XWindow from) {
         for (XWindow candidate = from; candidate != null; candidate = candidate.parent()) {
             if (candidate == window) {
@@ -2175,6 +2498,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * <p>{@code NotifyGrab} on the way in and {@code NotifyUngrab} on the way out: a client that reads
      * the mode tells "the pointer entered because somebody grabbed it" from "because the user moved
      * it", and a menu that grabs the pointer depends on the difference.
+     *
+     * @param starting 参数
      */
     private static byte grabCrossing(boolean starting) {
         return starting ? EventDispatcher.NOTIFY_MODE_GRAB : EventDispatcher.NOTIFY_MODE_UNGRAB;
@@ -2183,6 +2508,8 @@ public final class InputState implements DisplayBackend.InputSink {
     /**
      * Starts the implicit grab when a press lands with no button yet down, and ends it when the last
      * button comes up - the two moments X11 pins the pointer to a window and lets it go again.
+     *
+     * @param pressed 参数
      */
     private void updateImplicitGrab(boolean pressed) {
         if (pressed) {
@@ -2203,6 +2530,12 @@ public final class InputState implements DisplayBackend.InputSink {
     // Keyboard
     // ------------------------------------------------------------------
 
+    /**
+     * 更新Modifiers
+     *
+     * @param keycode 参数
+     * @param pressed 参数
+     */
     private void updateModifiers(int keycode, boolean pressed) {
         int bit = Keymap.modifierMaskForKeycode(keycode);
         if (bit == 0) {
@@ -2219,6 +2552,12 @@ public final class InputState implements DisplayBackend.InputSink {
         }
     }
 
+    /**
+     * 判断是否为Momentary
+     *
+     * @param keycode 参数
+     * @return 是否满足条件
+     */
     private static boolean isMomentary(int keycode) {
         for (int candidate : MOMENTARY_KEYCODES) {
             if (candidate == keycode) {
@@ -2228,6 +2567,13 @@ public final class InputState implements DisplayBackend.InputSink {
         return false;
     }
 
+    /**
+     * 执行deliver键处理
+     *
+     * @param keycode 参数
+     * @param pressed 参数
+     * @param state 状态
+     */
     private void deliverKey(int keycode, boolean pressed, int state) {
         int eventMask = pressed ? EventMasks.KEY_PRESS : EventMasks.KEY_RELEASE;
         EventFactory factory = (client, w, child, x, y) -> {
@@ -2378,6 +2724,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * PointerRoot or to nothing - and clients rely on it: a toolkit moves the focus to a dialog when
      * it opens one and lets the dialog be destroyed rather than putting the focus back itself. A
      * focus left on a window that no longer exists swallows every keystroke it was meant to deliver.
+     *
+     * @param window 窗口
      */
     public void forgetFocusWindow(XWindow window) {
         if (inputFocus == null || inputFocus.isRoot()) {
@@ -2417,6 +2765,8 @@ public final class InputState implements DisplayBackend.InputSink {
      * than the parent itself: a dialog and its parent are often on their way out together, and the
      * focus has to land somewhere a client can be told about. When only the root is left the focus
      * becomes PointerRoot, which is what the root window means throughout this class.
+     *
+     * @param focused 参数
      */
     private XWindow revertTarget(XWindow focused) {
         if (focusRevertTo == REVERT_TO_NONE) {
@@ -2433,7 +2783,13 @@ public final class InputState implements DisplayBackend.InputSink {
         return screen.root();
     }
 
-    /** Delivers straight to a grabbing client's window, bypassing normal window selection. */
+    /**
+     * Delivers straight to a grabbing client's window, bypassing normal window selection.
+     *
+     * @param grab 参数
+     * @param maskBit maskBit
+     * @param factory 工厂
+     */
     private void deliverToGrab(Grab grab, int maskBit, EventFactory factory) {
         if ((grab.eventMask() & maskBit) == 0) {
             return;
@@ -2504,6 +2860,11 @@ public final class InputState implements DisplayBackend.InputSink {
         return pointerKnown ? cursorFor() : null;
     }
 
+    /**
+     * 获取cursorFor
+     *
+     * @return 处理结果
+     */
     private XCursor cursorFor() {
         for (XWindow window = pointerWindow; window != null; window = window.parent()) {
             XCursor cursor = window.cursor();

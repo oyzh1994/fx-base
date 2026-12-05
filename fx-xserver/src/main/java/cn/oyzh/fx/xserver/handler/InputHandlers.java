@@ -83,12 +83,21 @@ public final class InputHandlers {
     /** A modifier mapping is always eight rows: Shift, Lock, Control, Mod1 to Mod5. */
     private static final int MODIFIER_ROWS = 8;
 
-    /** Modifier keycodes, eight rows of {@link #KEYCODES_PER_MODIFIER} keycodes. */
+    /**
+     * Modifier keycodes, eight rows of {@link #KEYCODES_PER_MODIFIER} keycodes.
+     *
+     * @param server 服务端
+     */
 
     public InputHandlers(XServer server) {
         this.server = server;
     }
 
+    /**
+     * 获取默认值ModifierMapping
+     *
+     * @return 结果集合
+     */
     private static byte[] defaultModifierMapping() {
         byte[] result = new byte[MODIFIER_ROWS * KEYCODES_PER_MODIFIER];
         for (int row = 0; row < MODIFIER_ROWS; row++) {
@@ -104,6 +113,12 @@ public final class InputHandlers {
     // Pointer and focus queries
     // ------------------------------------------------------------------
 
+    /**
+     * 查询Pointer
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryPointer(ClientConnection client, QueryPointer r) {
         XWindow window = window(client, r.getWindow());
         InputState input = server.inputFor(client);
@@ -127,6 +142,12 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 获取MotionEvents
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getMotionEvents(ClientConnection client, GetMotionEvents r) {
         InputState input = server.inputFor(client);
         XWindow window = window(client, r.getWindow());
@@ -147,6 +168,12 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 执行warpPointer处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void warpPointer(ClientConnection client, WarpPointer r) {
         InputState input = server.inputFor(client);
         int x;
@@ -186,6 +213,12 @@ public final class InputHandlers {
         server.markScreenDirty();
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setInputFocus(ClientConnection client, SetInputFocus r) {
         int focus = r.getFocus();
         XWindow window;
@@ -217,6 +250,12 @@ public final class InputHandlers {
         server.inputFor(client).setInputFocus(window, r.getRevertTo(), pointerRoot);
     }
 
+    /**
+     * 获取输入Focus
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getInputFocus(ClientConnection client, GetInputFocus r) {
         InputState input = server.inputFor(client);
         XWindow focus = input.inputFocus();
@@ -227,6 +266,12 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 查询Keymap
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void queryKeymap(ClientConnection client, QueryKeymap r) {
         byte[] keys = new byte[32];
         for (int row = 0; row < 8; row++) {
@@ -238,6 +283,13 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 获取modifier行Mask
+     *
+     * @param client 客户端
+     * @param row 行
+     * @return 处理结果
+     */
     private int modifierRowMask(ClientConnection client, int row) {
         return (server.inputFor(client).modifierState() & (1 << row)) != 0 ? 0xFF : 0;
     }
@@ -246,6 +298,12 @@ public final class InputHandlers {
     // Pointer grabs
     // ------------------------------------------------------------------
 
+    /**
+     * 执行grabPointer处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void grabPointer(ClientConnection client, GrabPointer r) {
         XWindow window = window(client, r.getGrabWindow());
         byte status = grabStatus(client, window);
@@ -271,6 +329,12 @@ public final class InputHandlers {
                 Byte.toUnsignedInt(r.getKeyboardMode()), (int) server.events().time());
     }
 
+    /**
+     * 执行ungrabPointer处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void ungrabPointer(ClientConnection client, UngrabPointer r) {
         InputState.Grab grab = server.inputFor(client).pointerGrab();
         if (grab != null && grab.client() == client) {
@@ -281,6 +345,12 @@ public final class InputHandlers {
         }
     }
 
+    /**
+     * 执行changeActivePointerGrab处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeActivePointerGrab(ClientConnection client, ChangeActivePointerGrab r) {
         InputState.Grab grab = server.inputFor(client).pointerGrab();
         if (grab == null || grab.client() != client) {
@@ -300,6 +370,9 @@ public final class InputHandlers {
      * ("if a passive grab with the same button and modifiers exists, it is replaced"), and it is what
      * makes the *last* arm the one that fires. Without the removal the list would grow and the
      * matching rules would have to invent a tie-break the protocol already has.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void grabButton(ClientConnection client, GrabButton r) {
         XWindow window = window(client, r.getGrabWindow());
@@ -313,6 +386,12 @@ public final class InputHandlers {
                 Byte.toUnsignedInt(r.getKeyboardMode())));
     }
 
+    /**
+     * 执行ungrabButton处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void ungrabButton(ClientConnection client, UngrabButton r) {
         int button = Byte.toUnsignedInt(r.getButton());
         int modifiers = Short.toUnsignedInt(r.getModifiers());
@@ -326,6 +405,12 @@ public final class InputHandlers {
     // Keyboard grabs
     // ------------------------------------------------------------------
 
+    /**
+     * 执行grabKeyboard处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void grabKeyboard(ClientConnection client, GrabKeyboard r) {
         XWindow window = window(client, r.getGrabWindow());
         byte status = grabStatus(client, window);
@@ -341,6 +426,12 @@ public final class InputHandlers {
                 Byte.toUnsignedInt(r.getKeyboardMode()), (int) server.events().time());
     }
 
+    /**
+     * 执行ungrabKeyboard处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void ungrabKeyboard(ClientConnection client, UngrabKeyboard r) {
         InputState.Grab grab = server.inputFor(client).keyboardGrab();
         if (grab != null && grab.client() == client) {
@@ -348,7 +439,12 @@ public final class InputHandlers {
         }
     }
 
-    /** Arms a key grab, on the same terms as {@link #grabButton}: the last arm for a key wins. */
+    /**
+     * Arms a key grab, on the same terms as {@link #grabButton}: the last arm for a key wins.
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void grabKey(ClientConnection client, GrabKey r) {
         XWindow window = window(client, r.getGrabWindow());
         int modifiers = Short.toUnsignedInt(r.getModifiers());
@@ -360,6 +456,12 @@ public final class InputHandlers {
                 Byte.toUnsignedInt(r.getPointerMode()), Byte.toUnsignedInt(r.getKeyboardMode())));
     }
 
+    /**
+     * 执行ungrab键处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void ungrabKey(ClientConnection client, UngrabKey r) {
         int key = Byte.toUnsignedInt(r.getKey());
         int modifiers = Short.toUnsignedInt(r.getModifiers());
@@ -373,6 +475,9 @@ public final class InputHandlers {
      * {@code AllowEvents}: starts a device a synchronous grab stopped, or reprocesses the event it
      * stopped on. The state machine is {@code InputState.allowEvents}; what lives here is the check
      * that this server knows the mode at all.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void allowEvents(ClientConnection client, AllowEvents r) {
         int mode = r.getMode();
@@ -389,6 +494,9 @@ public final class InputHandlers {
      * {@code XIGrabDevice} takes the same grab on the same device and has to answer the same thing -
      * a client that grabs on one rail and reads the status on the other must not be told two
      * different stories about the one pointer.
+     *
+     * @param client 客户端
+     * @param window 窗口
      */
     private byte grabStatus(ClientConnection client, XWindow window) {
         return server.inputFor(client).grabStatus(client, window);
@@ -398,6 +506,12 @@ public final class InputHandlers {
     // Mappings
     // ------------------------------------------------------------------
 
+    /**
+     * 设置PointerMapping
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setPointerMapping(ClientConnection client, SetPointerMapping r) {
         byte[] requested = r.getMap();
         for (byte value : requested) {
@@ -413,6 +527,12 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 判断是否映射IsPermutation
+     *
+     * @param map 映射
+     * @return 是否满足条件
+     */
     private static boolean mapIsPermutation(byte[] map) {
         Set<Integer> seen = new LinkedHashSet<>();
         for (byte value : map) {
@@ -424,6 +544,12 @@ public final class InputHandlers {
         return true;
     }
 
+    /**
+     * 获取PointerMapping
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getPointerMapping(ClientConnection client, GetPointerMapping r) {
         client.sendReply(GetPointerMappingReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -431,6 +557,12 @@ public final class InputHandlers {
                 .build());
     }
 
+    /**
+     * 设置ModifierMapping
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void setModifierMapping(ClientConnection client, SetModifierMapping r) {
         byte[] keycodes = r.getKeycodes();
         int maxKeycode = Keymap.MAX_KEYCODE & 0xFF;
@@ -460,6 +592,9 @@ public final class InputHandlers {
      * with the total number of keycodes rather than the number per row. A client that trusts it
      * allocates eight times too much and reads past the reply - xterm segfaults on the spot - so the
      * byte has to be the row length.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     public void getModifierMapping(ClientConnection client, GetModifierMapping r) {
         // Built here rather than cached: a client can load a layout by name at any time, and the
@@ -494,6 +629,12 @@ public final class InputHandlers {
         }
     }
 
+    /**
+     * 执行changeKeyboardMapping处理
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void changeKeyboardMapping(ClientConnection client, ChangeKeyboardMapping r) {
         int count = Byte.toUnsignedInt(r.getKeycodeCount());
         int first = Byte.toUnsignedInt(r.getFirstKeycode());
@@ -520,6 +661,12 @@ public final class InputHandlers {
         server.broadcastMappingNotify((byte) 0, (byte) first, (byte) count);
     }
 
+    /**
+     * 获取KeyboardMapping
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     public void getKeyboardMapping(ClientConnection client, GetKeyboardMapping r) {
         int first = Byte.toUnsignedInt(r.getFirstKeycode());
         int count = Byte.toUnsignedInt(r.getCount());
@@ -549,6 +696,13 @@ public final class InputHandlers {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 获取窗口
+     *
+     * @param client 客户端
+     * @param id 标识
+     * @return 处理结果
+     */
     private XWindow window(ClientConnection client, int id) {
         return (XWindow) server.resources().require(client, id, XResource.CLASS_WINDOW, false);
     }

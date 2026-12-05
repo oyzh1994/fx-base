@@ -19,8 +19,18 @@ import java.util.zip.ZipInputStream;
 final class ResourceCache {
     private static final ConcurrentHashMap<Resource, Path> CACHE = new ConcurrentHashMap<>();
 
+    /**
+     * 构造ResourceCache实例
+     */
     private ResourceCache() {}
 
+    /**
+     * 提取文件
+     *
+     * @param anchor 参数
+     * @param resourcePath resource路径
+     * @return 处理结果
+     */
     static Path extractFile(Class<?> anchor, String resourcePath) {
         if (!resourcePath.startsWith("/")) {
             throw new IllegalArgumentException("Expected absolute resource path: " + resourcePath);
@@ -57,6 +67,13 @@ final class ResourceCache {
         });
     }
 
+    /**
+     * 提取ZIP
+     *
+     * @param anchor 参数
+     * @param resourcePath resource路径
+     * @return 处理结果
+     */
     static Path extractZip(Class<?> anchor, String resourcePath) {
         if (!resourcePath.startsWith("/") || !resourcePath.endsWith(".zip")) {
             throw new IllegalArgumentException("Expected absolute zip resource path: " + resourcePath);
@@ -94,6 +111,11 @@ final class ResourceCache {
 
     private record Resource(Class<?> anchor, String path) {}
 
+    /**
+     * 获取缓存根
+     *
+     * @return 处理结果
+     */
     private static Path cacheRoot() {
         switch (HostPlatform.CURRENT.os()) {
             case WINDOWS -> {
@@ -115,6 +137,13 @@ final class ResourceCache {
         return Path.of(System.getProperty("user.home"), ".cache");
     }
 
+    /**
+     * 执行unzip处理
+     *
+     * @param bytes 字节数组
+     * @param destination 参数
+     * @throws IOException 异常
+     */
     private static void unzip(byte[] bytes, Path destination) throws IOException {
         try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
             java.util.zip.ZipEntry entry;
@@ -133,6 +162,13 @@ final class ResourceCache {
         }
     }
 
+    /**
+     * 移动
+     *
+     * @param source 来源
+     * @param target 目标
+     * @throws IOException 异常
+     */
     private static void move(Path source, Path target) throws IOException {
         try {
             Files.move(source, target, StandardCopyOption.ATOMIC_MOVE);
@@ -143,6 +179,13 @@ final class ResourceCache {
         }
     }
 
+    /**
+     * 移动NonAtomic
+     *
+     * @param source 来源
+     * @param target 目标
+     * @throws IOException 异常
+     */
     private static void moveNonAtomic(Path source, Path target) throws IOException {
         try {
             Files.move(source, target);
@@ -151,6 +194,13 @@ final class ResourceCache {
         }
     }
 
+    /**
+     * 移动OverIncomplete
+     *
+     * @param source 来源
+     * @param target 目标
+     * @throws IOException 异常
+     */
     private static void moveOverIncomplete(Path source, Path target) throws IOException {
         if (Files.isDirectory(target)) {
             deleteDirectory(source);
@@ -160,6 +210,12 @@ final class ResourceCache {
         Files.move(source, target);
     }
 
+    /**
+     * 删除Quietly
+     *
+     * @param path 路径
+     * @param cause 异常
+     */
     private static void deleteQuietly(Path path, Exception cause) {
         try {
             deleteDirectory(path);
@@ -168,6 +224,12 @@ final class ResourceCache {
         }
     }
 
+    /**
+     * 删除目录
+     *
+     * @param path 路径
+     * @throws IOException 异常
+     */
     private static void deleteDirectory(Path path) throws IOException {
         if (!Files.exists(path)) {
             return;
@@ -190,6 +252,12 @@ final class ResourceCache {
         });
     }
 
+    /**
+     * 获取sha256
+     *
+     * @param bytes 字节数组
+     * @return 结果字符串
+     */
     private static String sha256(byte[] bytes) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));

@@ -14,6 +14,9 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 
 public class ghostty_vt_h extends ghostty_vt_h_1 {
 
+    /**
+     * 构造ghostty_vt_h实例
+     */
     ghostty_vt_h() {
         // Should not be called directly
     }
@@ -847,6 +850,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_key_event_new(const GhosttyAllocator *allocator, GhosttyKeyEvent *event)
      * }
+     *
+     * @param allocator 参数
+     * @param event 事件
      */
     public static int ghostty_key_event_new(MemorySegment allocator, MemorySegment event) {
         var mh$ = ghostty_key_event_new.HANDLE;
@@ -906,6 +912,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_free(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static void ghostty_key_event_free(MemorySegment event) {
         var mh$ = ghostty_key_event_free.HANDLE;
@@ -966,6 +974,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_action(GhosttyKeyEvent event, GhosttyKeyAction action)
      * }
+     *
+     * @param event 事件
+     * @param action 参数
      */
     public static void ghostty_key_event_set_action(MemorySegment event, int action) {
         var mh$ = ghostty_key_event_set_action.HANDLE;
@@ -1026,6 +1037,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyKeyAction ghostty_key_event_get_action(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static int ghostty_key_event_get_action(MemorySegment event) {
         var mh$ = ghostty_key_event_get_action.HANDLE;
@@ -1086,6 +1099,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_key(GhosttyKeyEvent event, GhosttyKey key)
      * }
+     *
+     * @param event 事件
+     * @param key 键
      */
     public static void ghostty_key_event_set_key(MemorySegment event, int key) {
         var mh$ = ghostty_key_event_set_key.HANDLE;
@@ -1146,6 +1162,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyKey ghostty_key_event_get_key(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static int ghostty_key_event_get_key(MemorySegment event) {
         var mh$ = ghostty_key_event_get_key.HANDLE;
@@ -1206,6 +1224,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_mods(GhosttyKeyEvent event, GhosttyMods mods)
      * }
+     *
+     * @param event 事件
+     * @param mods 参数
      */
     public static void ghostty_key_event_set_mods(MemorySegment event, short mods) {
         var mh$ = ghostty_key_event_set_mods.HANDLE;
@@ -1266,6 +1287,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyMods ghostty_key_event_get_mods(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static short ghostty_key_event_get_mods(MemorySegment event) {
         var mh$ = ghostty_key_event_get_mods.HANDLE;
@@ -1326,6 +1349,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_consumed_mods(GhosttyKeyEvent event, GhosttyMods consumed_mods)
      * }
+     *
+     * @param event 事件
+     * @param consumed_mods consumedmods
      */
     public static void ghostty_key_event_set_consumed_mods(MemorySegment event, short consumed_mods) {
         var mh$ = ghostty_key_event_set_consumed_mods.HANDLE;
@@ -1386,6 +1412,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyMods ghostty_key_event_get_consumed_mods(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static short ghostty_key_event_get_consumed_mods(MemorySegment event) {
         var mh$ = ghostty_key_event_get_consumed_mods.HANDLE;
@@ -1446,6 +1474,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_composing(GhosttyKeyEvent event, _Bool composing)
      * }
+     *
+     * @param event 事件
+     * @param composing 参数
      */
     public static void ghostty_key_event_set_composing(MemorySegment event, boolean composing) {
         var mh$ = ghostty_key_event_set_composing.HANDLE;
@@ -1506,6 +1537,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * _Bool ghostty_key_event_get_composing(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static boolean ghostty_key_event_get_composing(MemorySegment event) {
         var mh$ = ghostty_key_event_get_composing.HANDLE;
@@ -1567,6 +1600,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_utf8(GhosttyKeyEvent event, const char *utf8, size_t len)
      * }
+     *
+     * @param event 事件
+     * @param utf8 参数
+     * @param len 参数
      */
     public static void ghostty_key_event_set_utf8(MemorySegment event, MemorySegment utf8, long len) {
         var mh$ = ghostty_key_event_set_utf8.HANDLE;
@@ -1628,6 +1665,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * const char *ghostty_key_event_get_utf8(GhosttyKeyEvent event, size_t *len)
      * }
+     *
+     * @param event 事件
+     * @param len 参数
      */
     public static MemorySegment ghostty_key_event_get_utf8(MemorySegment event, MemorySegment len) {
         var mh$ = ghostty_key_event_get_utf8.HANDLE;
@@ -1688,6 +1728,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_event_set_unshifted_codepoint(GhosttyKeyEvent event, uint32_t codepoint)
      * }
+     *
+     * @param event 事件
+     * @param codepoint 参数
      */
     public static void ghostty_key_event_set_unshifted_codepoint(MemorySegment event, int codepoint) {
         var mh$ = ghostty_key_event_set_unshifted_codepoint.HANDLE;
@@ -1748,6 +1791,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * uint32_t ghostty_key_event_get_unshifted_codepoint(GhosttyKeyEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static int ghostty_key_event_get_unshifted_codepoint(MemorySegment event) {
         var mh$ = ghostty_key_event_get_unshifted_codepoint.HANDLE;
@@ -1947,6 +1992,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_key_encoder_new(const GhosttyAllocator *allocator, GhosttyKeyEncoder *encoder)
      * }
+     *
+     * @param allocator 参数
+     * @param encoder 参数
      */
     public static int ghostty_key_encoder_new(MemorySegment allocator, MemorySegment encoder) {
         var mh$ = ghostty_key_encoder_new.HANDLE;
@@ -2006,6 +2054,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_encoder_free(GhosttyKeyEncoder encoder)
      * }
+     *
+     * @param encoder 参数
      */
     public static void ghostty_key_encoder_free(MemorySegment encoder) {
         var mh$ = ghostty_key_encoder_free.HANDLE;
@@ -2067,6 +2117,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_encoder_setopt(GhosttyKeyEncoder encoder, GhosttyKeyEncoderOption option, const void *value)
      * }
+     *
+     * @param encoder 参数
+     * @param option 选项
+     * @param value 值
      */
     public static void ghostty_key_encoder_setopt(MemorySegment encoder, int option, MemorySegment value) {
         var mh$ = ghostty_key_encoder_setopt.HANDLE;
@@ -2127,6 +2181,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_key_encoder_setopt_from_terminal(GhosttyKeyEncoder encoder, GhosttyTerminal terminal)
      * }
+     *
+     * @param encoder 参数
+     * @param terminal 终端
      */
     public static void ghostty_key_encoder_setopt_from_terminal(MemorySegment encoder, MemorySegment terminal) {
         var mh$ = ghostty_key_encoder_setopt_from_terminal.HANDLE;
@@ -2191,6 +2248,12 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_key_encoder_encode(GhosttyKeyEncoder encoder, GhosttyKeyEvent event, char *out_buf, size_t out_buf_size, size_t *out_len)
      * }
+     *
+     * @param encoder 参数
+     * @param event 事件
+     * @param out_buf outbuf
+     * @param out_buf_size outbuf大小
+     * @param out_len outlen
      */
     public static int ghostty_key_encoder_encode(MemorySegment encoder, MemorySegment event, MemorySegment out_buf, long out_buf_size, MemorySegment out_len) {
         var mh$ = ghostty_key_encoder_encode.HANDLE;
@@ -2411,6 +2474,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_mouse_event_new(const GhosttyAllocator *allocator, GhosttyMouseEvent *event)
      * }
+     *
+     * @param allocator 参数
+     * @param event 事件
      */
     public static int ghostty_mouse_event_new(MemorySegment allocator, MemorySegment event) {
         var mh$ = ghostty_mouse_event_new.HANDLE;
@@ -2470,6 +2536,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_free(GhosttyMouseEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static void ghostty_mouse_event_free(MemorySegment event) {
         var mh$ = ghostty_mouse_event_free.HANDLE;
@@ -2530,6 +2598,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_set_action(GhosttyMouseEvent event, GhosttyMouseAction action)
      * }
+     *
+     * @param event 事件
+     * @param action 参数
      */
     public static void ghostty_mouse_event_set_action(MemorySegment event, int action) {
         var mh$ = ghostty_mouse_event_set_action.HANDLE;
@@ -2590,6 +2661,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyMouseAction ghostty_mouse_event_get_action(GhosttyMouseEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static int ghostty_mouse_event_get_action(MemorySegment event) {
         var mh$ = ghostty_mouse_event_get_action.HANDLE;
@@ -2650,6 +2723,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_set_button(GhosttyMouseEvent event, GhosttyMouseButton button)
      * }
+     *
+     * @param event 事件
+     * @param button 参数
      */
     public static void ghostty_mouse_event_set_button(MemorySegment event, int button) {
         var mh$ = ghostty_mouse_event_set_button.HANDLE;
@@ -2709,6 +2785,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_clear_button(GhosttyMouseEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static void ghostty_mouse_event_clear_button(MemorySegment event) {
         var mh$ = ghostty_mouse_event_clear_button.HANDLE;
@@ -2770,6 +2848,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * _Bool ghostty_mouse_event_get_button(GhosttyMouseEvent event, GhosttyMouseButton *out_button)
      * }
+     *
+     * @param event 事件
+     * @param out_button outbutton
      */
     public static boolean ghostty_mouse_event_get_button(MemorySegment event, MemorySegment out_button) {
         var mh$ = ghostty_mouse_event_get_button.HANDLE;
@@ -2830,6 +2911,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_set_mods(GhosttyMouseEvent event, GhosttyMods mods)
      * }
+     *
+     * @param event 事件
+     * @param mods 参数
      */
     public static void ghostty_mouse_event_set_mods(MemorySegment event, short mods) {
         var mh$ = ghostty_mouse_event_set_mods.HANDLE;
@@ -2890,6 +2974,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyMods ghostty_mouse_event_get_mods(GhosttyMouseEvent event)
      * }
+     *
+     * @param event 事件
      */
     public static short ghostty_mouse_event_get_mods(MemorySegment event) {
         var mh$ = ghostty_mouse_event_get_mods.HANDLE;
@@ -2950,6 +3036,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_event_set_position(GhosttyMouseEvent event, GhosttyMousePosition position)
      * }
+     *
+     * @param event 事件
+     * @param position 位置
      */
     public static void ghostty_mouse_event_set_position(MemorySegment event, MemorySegment position) {
         var mh$ = ghostty_mouse_event_set_position.HANDLE;
@@ -3010,6 +3099,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyMousePosition ghostty_mouse_event_get_position(GhosttyMouseEvent event)
      * }
+     *
+     * @param allocator 参数
+     * @param event 事件
      */
     public static MemorySegment ghostty_mouse_event_get_position(SegmentAllocator allocator, MemorySegment event) {
         var mh$ = ghostty_mouse_event_get_position.HANDLE;
@@ -3239,6 +3331,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_mouse_encoder_new(const GhosttyAllocator *allocator, GhosttyMouseEncoder *encoder)
      * }
+     *
+     * @param allocator 参数
+     * @param encoder 参数
      */
     public static int ghostty_mouse_encoder_new(MemorySegment allocator, MemorySegment encoder) {
         var mh$ = ghostty_mouse_encoder_new.HANDLE;
@@ -3298,6 +3393,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_encoder_free(GhosttyMouseEncoder encoder)
      * }
+     *
+     * @param encoder 参数
      */
     public static void ghostty_mouse_encoder_free(MemorySegment encoder) {
         var mh$ = ghostty_mouse_encoder_free.HANDLE;
@@ -3359,6 +3456,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_encoder_setopt(GhosttyMouseEncoder encoder, GhosttyMouseEncoderOption option, const void *value)
      * }
+     *
+     * @param encoder 参数
+     * @param option 选项
+     * @param value 值
      */
     public static void ghostty_mouse_encoder_setopt(MemorySegment encoder, int option, MemorySegment value) {
         var mh$ = ghostty_mouse_encoder_setopt.HANDLE;
@@ -3419,6 +3520,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_encoder_setopt_from_terminal(GhosttyMouseEncoder encoder, GhosttyTerminal terminal)
      * }
+     *
+     * @param encoder 参数
+     * @param terminal 终端
      */
     public static void ghostty_mouse_encoder_setopt_from_terminal(MemorySegment encoder, MemorySegment terminal) {
         var mh$ = ghostty_mouse_encoder_setopt_from_terminal.HANDLE;
@@ -3478,6 +3582,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_mouse_encoder_reset(GhosttyMouseEncoder encoder)
      * }
+     *
+     * @param encoder 参数
      */
     public static void ghostty_mouse_encoder_reset(MemorySegment encoder) {
         var mh$ = ghostty_mouse_encoder_reset.HANDLE;
@@ -3542,6 +3648,12 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_mouse_encoder_encode(GhosttyMouseEncoder encoder, GhosttyMouseEvent event, char *out_buf, size_t out_buf_size, size_t *out_len)
      * }
+     *
+     * @param encoder 参数
+     * @param event 事件
+     * @param out_buf outbuf
+     * @param out_buf_size outbuf大小
+     * @param out_len outlen
      */
     public static int ghostty_mouse_encoder_encode(MemorySegment encoder, MemorySegment event, MemorySegment out_buf, long out_buf_size, MemorySegment out_len) {
         var mh$ = ghostty_mouse_encoder_encode.HANDLE;
@@ -3946,6 +4058,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_paste(GhosttyTerminal terminal, const GhosttyPaste *paste, _Bool *out_written)
      * }
+     *
+     * @param terminal 终端
+     * @param paste 参数
+     * @param out_written outwritten
      */
     public static int ghostty_terminal_paste(MemorySegment terminal, MemorySegment paste, MemorySegment out_written) {
         var mh$ = ghostty_terminal_paste.HANDLE;
@@ -4007,6 +4123,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * _Bool ghostty_paste_is_safe(const char *data, size_t len)
      * }
+     *
+     * @param data 数据
+     * @param len 参数
      */
     public static boolean ghostty_paste_is_safe(MemorySegment data, long len) {
         var mh$ = ghostty_paste_is_safe.HANDLE;
@@ -4072,6 +4191,13 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_paste_encode(char *data, size_t data_len, _Bool bracketed, char *buf, size_t buf_len, size_t *out_written)
      * }
+     *
+     * @param data 数据
+     * @param data_len 数据len
+     * @param bracketed 参数
+     * @param buf 参数
+     * @param buf_len buflen
+     * @param out_written outwritten
      */
     public static int ghostty_paste_encode(MemorySegment data, long data_len, boolean bracketed, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_paste_encode.HANDLE;
@@ -4323,6 +4449,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_new(const GhosttyAllocator *allocator, GhosttySearch *out_search, GhosttyTerminal terminal)
      * }
+     *
+     * @param allocator 参数
+     * @param out_search outsearch
+     * @param terminal 终端
      */
     public static int ghostty_search_new(MemorySegment allocator, MemorySegment out_search, MemorySegment terminal) {
         var mh$ = ghostty_search_new.HANDLE;
@@ -4382,6 +4512,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_search_free(GhosttySearch search)
      * }
+     *
+     * @param search 参数
      */
     public static void ghostty_search_free(MemorySegment search) {
         var mh$ = ghostty_search_free.HANDLE;
@@ -4443,6 +4575,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_tick(GhosttySearch search, GhosttySearchStatus *out_status)
      * }
+     *
+     * @param search 参数
+     * @param out_status out状态
      */
     public static int ghostty_search_tick(MemorySegment search, MemorySegment out_status) {
         var mh$ = ghostty_search_tick.HANDLE;
@@ -4503,6 +4638,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_feed(GhosttySearch search)
      * }
+     *
+     * @param search 参数
      */
     public static int ghostty_search_feed(MemorySegment search) {
         var mh$ = ghostty_search_feed.HANDLE;
@@ -4563,6 +4700,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_run(GhosttySearch search)
      * }
+     *
+     * @param search 参数
      */
     public static int ghostty_search_run(MemorySegment search) {
         var mh$ = ghostty_search_run.HANDLE;
@@ -4625,6 +4764,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_set(GhosttySearch search, GhosttySearchOption option, const void *value)
      * }
+     *
+     * @param search 参数
+     * @param option 选项
+     * @param value 值
      */
     public static int ghostty_search_set(MemorySegment search, int option, MemorySegment value) {
         var mh$ = ghostty_search_set.HANDLE;
@@ -4687,6 +4830,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_get(GhosttySearch search, GhosttySearchData data, void *value)
      * }
+     *
+     * @param search 参数
+     * @param data 数据
+     * @param value 值
      */
     public static int ghostty_search_get(MemorySegment search, int data, MemorySegment value) {
         var mh$ = ghostty_search_get.HANDLE;
@@ -4751,6 +4898,12 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_search_get_multi(GhosttySearch search, size_t count, const GhosttySearchData *keys, void **values, size_t *out_written)
      * }
+     *
+     * @param search 参数
+     * @param count 数量
+     * @param keys 参数
+     * @param values 值列表
+     * @param out_written outwritten
      */
     public static int ghostty_search_get_multi(MemorySegment search, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_search_get_multi.HANDLE;
@@ -4947,6 +5100,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_encode(GhosttyTerminal terminal, GhosttyWriter writer)
      * }
+     *
+     * @param terminal 终端
+     * @param writer 写入器
      */
     public static int ghostty_snapshot_encode(MemorySegment terminal, MemorySegment writer) {
         var mh$ = ghostty_snapshot_encode.HANDLE;
@@ -5010,6 +5166,11 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_encode_buf(GhosttyTerminal terminal, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
+     *
+     * @param terminal 终端
+     * @param buf 参数
+     * @param buf_len buflen
+     * @param out_written outwritten
      */
     public static int ghostty_snapshot_encode_buf(MemorySegment terminal, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_snapshot_encode_buf.HANDLE;
@@ -5073,6 +5234,11 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_encode_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, uint8_t **out_ptr, size_t *out_len)
      * }
+     *
+     * @param terminal 终端
+     * @param allocator 参数
+     * @param out_ptr outptr
+     * @param out_len outlen
      */
     public static int ghostty_snapshot_encode_alloc(MemorySegment terminal, MemorySegment allocator, MemorySegment out_ptr, MemorySegment out_len) {
         var mh$ = ghostty_snapshot_encode_alloc.HANDLE;
@@ -5135,6 +5301,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_new(const GhosttyAllocator *allocator, GhosttySnapshotDecoder *decoder, GhosttyReader reader)
      * }
+     *
+     * @param allocator 参数
+     * @param decoder 参数
+     * @param reader 读取器
      */
     public static int ghostty_snapshot_decoder_new(MemorySegment allocator, MemorySegment decoder, MemorySegment reader) {
         var mh$ = ghostty_snapshot_decoder_new.HANDLE;
@@ -5198,6 +5368,11 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_new_buf(const GhosttyAllocator *allocator, GhosttySnapshotDecoder *decoder, const uint8_t *ptr, size_t len)
      * }
+     *
+     * @param allocator 参数
+     * @param decoder 参数
+     * @param ptr 参数
+     * @param len 参数
      */
     public static int ghostty_snapshot_decoder_new_buf(MemorySegment allocator, MemorySegment decoder, MemorySegment ptr, long len) {
         var mh$ = ghostty_snapshot_decoder_new_buf.HANDLE;
@@ -5257,6 +5432,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * void ghostty_snapshot_decoder_free(GhosttySnapshotDecoder decoder)
      * }
+     *
+     * @param decoder 参数
      */
     public static void ghostty_snapshot_decoder_free(MemorySegment decoder) {
         var mh$ = ghostty_snapshot_decoder_free.HANDLE;
@@ -5319,6 +5496,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_set(GhosttySnapshotDecoder decoder, GhosttySnapshotDecoderOption option, const void *value)
      * }
+     *
+     * @param decoder 参数
+     * @param option 选项
+     * @param value 值
      */
     public static int ghostty_snapshot_decoder_set(MemorySegment decoder, int option, MemorySegment value) {
         var mh$ = ghostty_snapshot_decoder_set.HANDLE;
@@ -5380,6 +5561,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_ready(GhosttySnapshotDecoder decoder, GhosttyTerminal *terminal)
      * }
+     *
+     * @param decoder 参数
+     * @param terminal 终端
      */
     public static int ghostty_snapshot_decoder_ready(MemorySegment decoder, MemorySegment terminal) {
         var mh$ = ghostty_snapshot_decoder_ready.HANDLE;
@@ -5440,6 +5624,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_next(GhosttySnapshotDecoder decoder)
      * }
+     *
+     * @param decoder 参数
      */
     public static int ghostty_snapshot_decoder_next(MemorySegment decoder) {
         var mh$ = ghostty_snapshot_decoder_next.HANDLE;
@@ -5501,6 +5687,9 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_decode(GhosttySnapshotDecoder decoder, GhosttyTerminal *terminal)
      * }
+     *
+     * @param decoder 参数
+     * @param terminal 终端
      */
     public static int ghostty_snapshot_decoder_decode(MemorySegment decoder, MemorySegment terminal) {
         var mh$ = ghostty_snapshot_decoder_decode.HANDLE;
@@ -5563,6 +5752,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_get(GhosttySnapshotDecoder decoder, GhosttySnapshotDecoderData data, void *out)
      * }
+     *
+     * @param decoder 参数
+     * @param data 数据
+     * @param out 参数
      */
     public static int ghostty_snapshot_decoder_get(MemorySegment decoder, int data, MemorySegment out) {
         var mh$ = ghostty_snapshot_decoder_get.HANDLE;
@@ -5627,6 +5820,12 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * GhosttyResult ghostty_snapshot_decoder_get_multi(GhosttySnapshotDecoder decoder, size_t count, const GhosttySnapshotDecoderData *keys, void **values, size_t *out_written)
      * }
+     *
+     * @param decoder 参数
+     * @param count 数量
+     * @param keys 参数
+     * @param values 值列表
+     * @param out_written outwritten
      */
     public static int ghostty_snapshot_decoder_get_multi(MemorySegment decoder, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_snapshot_decoder_get_multi.HANDLE;
@@ -5687,6 +5886,8 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * uint8_t ghostty_unicode_codepoint_width(uint32_t cp)
      * }
+     *
+     * @param cp 参数
      */
     public static byte ghostty_unicode_codepoint_width(int cp) {
         var mh$ = ghostty_unicode_codepoint_width.HANDLE;
@@ -5749,6 +5950,10 @@ public class ghostty_vt_h extends ghostty_vt_h_1 {
      * {@snippet lang=c :
      * size_t ghostty_unicode_grapheme_width(const uint32_t *cps, size_t len, uint8_t *width)
      * }
+     *
+     * @param cps 参数
+     * @param len 参数
+     * @param width 宽度
      */
     public static long ghostty_unicode_grapheme_width(MemorySegment cps, long len, MemorySegment width) {
         var mh$ = ghostty_unicode_grapheme_width.HANDLE;

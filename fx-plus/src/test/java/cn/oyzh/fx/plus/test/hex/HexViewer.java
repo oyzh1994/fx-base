@@ -36,6 +36,11 @@ public class HexViewer extends Application {
     private HBox statusBar;
     private Button themeBtn;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) { launch(args); }
 
     @Override
@@ -96,6 +101,9 @@ public class HexViewer extends Application {
         primaryStage.show();
     }
 
+    /**
+     * 刷新状态Bar
+     */
     private void refreshStatusBar() {
         javafx.scene.paint.Color bg = hexViewer.getStatusBg();
         javafx.scene.paint.Color fg = hexViewer.getStatusFg();
@@ -109,6 +117,9 @@ public class HexViewer extends Application {
         });
     }
 
+    /**
+     * 更新状态
+     */
     private void updateStatus() {
         long size = hexViewer.getFileSize();
         if (size == 0) {
@@ -126,6 +137,11 @@ public class HexViewer extends Application {
 
     // ====== 对话框 ======
 
+    /**
+     * 执行showGotoDialog处理
+     *
+     * @param owner 参数
+     */
     private void showGotoDialog(Stage owner) {
         TextInputDialog dlg = new TextInputDialog(String.format("%X", hexViewer.getFocusByte()));
         dlg.setTitle("跳转到偏移");
@@ -139,6 +155,11 @@ public class HexViewer extends Application {
         });
     }
 
+    /**
+     * 执行showSearchDialog处理
+     *
+     * @param owner 参数
+     */
     private void showSearchDialog(Stage owner) {
         Dialog<byte[]> dlg = new Dialog<>();
         dlg.setTitle("搜索");
@@ -173,6 +194,12 @@ public class HexViewer extends Application {
         });
     }
 
+    /**
+     * 解析Hex
+     *
+     * @param s 参数
+     * @return 结果集合
+     */
     private byte[] parseHex(String s) {
         String[] parts = s.trim().replaceAll("[^0-9A-Fa-f\\s]", "").split("\\s+");
         byte[] out = new byte[parts.length];
@@ -183,6 +210,9 @@ public class HexViewer extends Application {
         return out;
     }
 
+    /**
+     * 复制Selection
+     */
     private void copySelection() {
         long selSize = hexViewer.getSelectionSize();
         if (selSize == 0) return;
@@ -193,6 +223,12 @@ public class HexViewer extends Application {
         statusLabel.setText("已复制: " + hexText);
     }
 
+    /**
+     * 格式化大小
+     *
+     * @param sz 参数
+     * @return 结果字符串
+     */
     private static String formatSize(long sz) {
         if (sz < 1024) return sz + " B";
         if (sz < 1048576) return String.format("%.1f KB", sz / 1024.0);

@@ -37,6 +37,9 @@ public final class DBColumnUtil {
     private static final Set<String> POSTGRESQL_IDENTITY_TYPES = Set.of(
             "IDENTITY", "SERIAL", "BIGSERIAL", "SMALLSERIAL", "GENERATED");
 
+    /**
+     * 构造DBColumnUtil实例
+     */
     private DBColumnUtil() {
     }
 
@@ -294,6 +297,13 @@ public final class DBColumnUtil {
         return "IDENTITY".equals(normalized);
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param type 类型
+     * @param token 令牌
+     * @return 是否满足条件
+     */
     private static boolean contains(String type, String token) {
         String normalized = normalizeType(type);
         return normalized != null && normalized.contains(token);
@@ -302,6 +312,7 @@ public final class DBColumnUtil {
     /**
      * 获取主键列，优先返回自动递增列
      *
+     * @param columns 参数
      * @return 主键列
      */
     public static DBColumn getPrimaryKey(DBColumns<?> columns) {

@@ -270,7 +270,12 @@ public final class RandRExtension implements Extension {
     // The screen a client is looking at
     // ------------------------------------------------------------------
 
-    /** The reply version is the client's own when it asks for less than this server has. */
+    /**
+     * The reply version is the client's own when it asks for less than this server has.
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     private void queryVersion(ClientConnection client, QueryVersion r) {
         int major = (int) Math.min(MAJOR_VERSION, Integer.toUnsignedLong(r.getMajorVersion()));
         int minor = major < MAJOR_VERSION ? 0
@@ -282,7 +287,12 @@ public final class RandRExtension implements Extension {
                 .build());
     }
 
-    /** How small and how large the screen may be. It never shrinks, so both ends are its size. */
+    /**
+     * How small and how large the screen may be. It never shrinks, so both ends are its size.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     */
     private void getScreenSizeRange(ClientConnection client, Screen screen) {
         client.sendReply(GetScreenSizeRangeReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -301,6 +311,10 @@ public final class RandRExtension implements Extension {
      * <p>The two replies a client can ask this of are different classes with the same body, and a
      * client that asked for the *current* one is given the same answer: there is no configuration in
      * progress here, because the screen is not something a client sets.
+     *
+     * @param client 客户端
+     * @param server 服务端
+     * @param screen 参数
      */
     private GetScreenResourcesReply resources(ClientConnection client, XServer server, Screen screen) {
         return GetScreenResourcesReply.builder()
@@ -314,6 +328,14 @@ public final class RandRExtension implements Extension {
                 .build();
     }
 
+    /**
+     * 获取当前Resources
+     *
+     * @param client 客户端
+     * @param server 服务端
+     * @param screen 参数
+     * @return 处理结果
+     */
     private GetScreenResourcesCurrentReply currentResources(ClientConnection client, XServer server,
                                                             Screen screen) {
         return GetScreenResourcesCurrentReply.builder()
@@ -333,6 +355,8 @@ public final class RandRExtension implements Extension {
      * <p>A mode on a real server carries a pixel clock and the horizontal and vertical timings a CRT
      * needed. Nothing here has them - the picture is the host window's - so they are zero, which is
      * what a server whose output is not driven by a client reports.
+     *
+     * @param screen 参数
      */
     private ModeInfo mode(Screen screen) {
         return ModeInfo.builder()
@@ -352,12 +376,22 @@ public final class RandRExtension implements Extension {
                 .build();
     }
 
-    /** The mode's name, then the output's, each NUL terminated: the blob's two names. */
+    /**
+     * The mode's name, then the output's, each NUL terminated: the blob's two names.
+     *
+     * @param screen 参数
+     */
     private static byte[] names(Screen screen) {
         return (modeName(screen) + "\0" + OUTPUT_NAME + "\0").getBytes(StandardCharsets.ISO_8859_1);
     }
 
-    /** The CRTC covers the whole screen, with the one mode. */
+    /**
+     * The CRTC covers the whole screen, with the one mode.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param r 参数
+     */
     private void getCrtcInfo(ClientConnection client, Screen screen, GetCrtcInfo r) {
         int status = r.getCrtc() == crtcId ? 0 : 1;     // 0 Success, 1 BadValue for another CRTC
         client.sendReply(GetCrtcInfoReply.builder()
@@ -386,6 +420,9 @@ public final class RandRExtension implements Extension {
      * of the output's detail (measured on this server before the ramp was there). No other server
      * reports zero either - a reference answers a full ramp and prints {@code Gamma: 1.0:1.0:1.0} for
      * it.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     private void getCrtcGammaSize(ClientConnection client, GetCrtcGammaSize r) {
         client.sendReply(GetCrtcGammaSizeReply.builder()
@@ -394,6 +431,12 @@ public final class RandRExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 获取CrtcGamma
+     *
+     * @param client 客户端
+     * @param r 参数
+     */
     private void getCrtcGamma(ClientConnection client, GetCrtcGamma r) {
         short[] ramp = new short[GAMMA_SIZE];
         for (int i = 0; i < GAMMA_SIZE; i++) {
@@ -415,6 +458,9 @@ public final class RandRExtension implements Extension {
      * no transform hardware reports the identity rather than refusing - which is what a client asks
      * for when it wants to know whether anything is scaled. The matrix is sixteen point sixteen fixed
      * point, so one is {@code 1 << 16}.
+     *
+     * @param client 客户端
+     * @param r 参数
      */
     private void getCrtcTransform(ClientConnection client, GetCrtcTransform r) {
         com.github.moaxcp.x11.protocol.render.Transform identity =
@@ -451,6 +497,10 @@ public final class RandRExtension implements Extension {
      * panning area as large as the screen" - and every {@code xrandr --verbose} then printed
      * `Panning: 1300x800+0+0` and `Tracking: ...` lines that a reference's output does not have. A
      * reference answers zeros here, measured 2026-09-28.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param r 参数
      */
     private void getPanning(ClientConnection client, Screen screen, GetPanning r) {
         client.sendReply(GetPanningReply.builder()
@@ -483,6 +533,10 @@ public final class RandRExtension implements Extension {
      * CRTC's mode without the `*current` marker. The layout below is the reference's own, byte for
      * byte: counts at 26/28/30, {@code numPreferred} at 32, {@code nameLen} at 34, the arrays at 36
      * and the name after them.
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param r 参数
      */
     private void getOutputInfo(ClientConnection client, Screen screen, GetOutputInfo r) {
         int status = r.getOutput() == outputId ? 0 : 1;
@@ -521,7 +575,14 @@ public final class RandRExtension implements Extension {
         }
     }
 
-    /** One CARD16 in the client's byte order, for the reply above. */
+    /**
+     * One CARD16 in the client's byte order, for the reply above.
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard16(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 8);
@@ -532,6 +593,14 @@ public final class RandRExtension implements Extension {
         }
     }
 
+    /**
+     * 放入Card32
+     *
+     * @param bytes 字节数组
+     * @param offset 偏移量
+     * @param value 值
+     * @param bigEndian bigEndian
+     */
     private static void putCard32(byte[] bytes, int offset, int value, boolean bigEndian) {
         if (bigEndian) {
             bytes[offset] = (byte) (value >> 24);
@@ -546,7 +615,13 @@ public final class RandRExtension implements Extension {
         }
     }
 
-    /** The screen's descriptor, whose sizes and rates are the one this server has. */
+    /**
+     * The screen's descriptor, whose sizes and rates are the one this server has.
+     *
+     * @param client 客户端
+     * @param server 服务端
+     * @param screen 参数
+     */
     private void getScreenInfo(ClientConnection client, XServer server, Screen screen) {
         RefreshRates rates = RefreshRates.builder()
                 .rates(shorts((short) server.options().tickRate()))
@@ -571,7 +646,13 @@ public final class RandRExtension implements Extension {
                 .build());
     }
 
-    /** One monitor: the whole screen, automatically, not the primary (there is only one). */
+    /**
+     * One monitor: the whole screen, automatically, not the primary (there is only one).
+     *
+     * @param client 客户端
+     * @param screen 参数
+     * @param r 参数
+     */
     private void getMonitors(ClientConnection client, Screen screen, GetMonitors r) {
         MonitorInfo monitor = MonitorInfo.builder()
                 .name(monitorName)
@@ -608,6 +689,9 @@ public final class RandRExtension implements Extension {
      * that is the one thing here that changes the screen: the host window was dragged, the framebuffer
      * grew, and a client that lays itself out against the display - a toolkit, a terminal that
      * reflows - has to hear about it. This is the event such a client actually listens for.
+     *
+     * @param server 服务端
+     * @param screen 参数
      */
     public void screenChanged(XServer server, Screen screen) {
         for (Map.Entry<ClientConnection, Selection> entry : selections.entrySet()) {
@@ -635,7 +719,11 @@ public final class RandRExtension implements Extension {
         }
     }
 
-    /** The mode's name is its size, which is what a reference server calls its one mode too. */
+    /**
+     * The mode's name is its size, which is what a reference server calls its one mode too.
+     *
+     * @param screen 参数
+     */
     private static String modeName(Screen screen) {
         return screen.width() + "x" + screen.height();
     }

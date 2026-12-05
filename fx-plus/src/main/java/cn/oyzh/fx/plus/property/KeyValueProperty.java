@@ -77,6 +77,8 @@ public class KeyValueProperty<K, V> {
      *
      * @param key   键
      * @param value 值
+     * @param <K1> 泛型类型
+     * @param <V1> 泛型类型
      * @return 键值对属性
      */
     public static <K1, V1> KeyValueProperty<K1, V1> of(K1 key, V1 value) {

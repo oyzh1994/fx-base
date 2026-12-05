@@ -25,10 +25,15 @@ import java.util.List;
  * 自定义标题栏测试，演示原生 HeaderBar 与窗口样式
  *
  * @author oyzh
- * @since 2025-08-18
+ * @since 2026-10-19
  */
 public class MenuTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         System.setProperty("javafx.enablePreview", "true");
         System.setProperty("javafx.suppressPreviewWarning", "true");
@@ -78,6 +83,11 @@ public class MenuTest extends Application {
     }
 
     public static class MenuTestStarter {
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             MenuTest.main(args);
         }

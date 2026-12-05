@@ -57,6 +57,12 @@ public final class KeyTargetProbe {
     private static int d;
     private static int root;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: KeyTargetProbe <host> <port>"
@@ -140,6 +146,8 @@ public final class KeyTargetProbe {
      * Prints every message until a {@code GetInputFocus} reply arrives, so a step's events are read
      * before the next step's are sent - requests are answered in order, which is a cheaper and more
      * certain sync than sleeping.
+     *
+     * @param wire 参数
      */
     private static void sync(Wire wire) throws Exception {
         byte[] request = new byte[4];
@@ -160,7 +168,11 @@ public final class KeyTargetProbe {
         }
     }
 
-    /** Whatever the server sent while nothing was being asked for, with the window named. */
+    /**
+     * Whatever the server sent while nothing was being asked for, with the window named.
+     *
+     * @param wire 参数
+     */
     private static void drain(Wire wire) throws Exception {
         wire.readTimeoutMillis(150);
         for (byte[] message = wire.readMessage(); message != null; message = wire.readMessage()) {
@@ -169,6 +181,11 @@ public final class KeyTargetProbe {
         wire.readTimeoutMillis(3000);
     }
 
+    /**
+     * 执行describe处理
+     *
+     * @param message 消息
+     */
     private static void describe(byte[] message) {
         int type = type(message);
         switch (type) {
@@ -191,7 +208,11 @@ public final class KeyTargetProbe {
         }
     }
 
-    /** A focus that is not one of the probe's windows is named as the state it is. */
+    /**
+     * A focus that is not one of the probe's windows is named as the state it is.
+     *
+     * @param focus 参数
+     */
     private static String describeFocus(int focus) {
         if (focus == 0) {
             return "None";
@@ -202,6 +223,12 @@ public final class KeyTargetProbe {
         return "win " + name(focus);
     }
 
+    /**
+     * 获取名称
+     *
+     * @param window 窗口
+     * @return 结果字符串
+     */
     private static String name(int window) {
         if (window == p) {
             return "P";
@@ -215,12 +242,30 @@ public final class KeyTargetProbe {
         return "0x" + Integer.toHexString(window);
     }
 
+    /**
+     * 获取类型
+     *
+     * @param message 消息
+     * @return 处理结果
+     */
     private static int type(byte[] message) {
         return message[0] & 0x7F;
     }
 
     // --- the requests, hand written, because the generated decoders are the server's business ---
 
+    /**
+     * 创建窗口
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param parent 父级
+     * @param x 参数
+     * @param y 参数
+     * @param width 宽度
+     * @param height 高度
+     * @throws Exception 异常
+     */
     private static void createWindow(Wire wire, int window, int parent, int x, int y, int width,
                                      int height) throws Exception {
         byte[] request = new byte[32];
@@ -236,6 +281,13 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行映射处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void map(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 8;                             // MapWindow
@@ -244,6 +296,13 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行unmap窗口处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void unmapWindow(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 10;                            // UnmapWindow
@@ -252,6 +311,13 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行destroy窗口处理
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @throws Exception 异常
+     */
     private static void destroyWindow(Wire wire, int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 4;                             // DestroyWindow
@@ -260,6 +326,14 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询输入
+     *
+     * @param wire 参数
+     * @param window 窗口
+     * @param mask 参数
+     * @throws Exception 异常
+     */
     private static void selectInput(Wire wire, int window, int mask) throws Exception {
         byte[] request = new byte[16];
         request[0] = 2;                             // ChangeWindowAttributes
@@ -270,6 +344,14 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 设置输入Focus
+     *
+     * @param wire 参数
+     * @param focus 参数
+     * @param revertTo revertTo
+     * @throws Exception 异常
+     */
     private static void setInputFocus(Wire wire, int focus, int revertTo) throws Exception {
         byte[] request = new byte[12];
         request[0] = 42;                            // SetInputFocus
@@ -280,14 +362,43 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 执行fakeMotion处理
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeMotion(Wire wire, int opcode, int x, int y) throws Exception {
         fakeInput(wire, opcode, 6, 0, x, y);        // XTest's types are X's own event numbers
     }
 
+    /**
+     * 执行fake键处理
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param type 类型
+     * @param keycode 参数
+     * @throws Exception 异常
+     */
     private static void fakeKey(Wire wire, int opcode, int type, int keycode) throws Exception {
         fakeInput(wire, opcode, type, keycode, 0, 0);
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param wire 参数
+     * @param opcode 参数
+     * @param type 类型
+     * @param detail 参数
+     * @param x 参数
+     * @param y 参数
+     * @throws Exception 异常
+     */
     private static void fakeInput(Wire wire, int opcode, int type, int detail, int x, int y)
             throws Exception {
         byte[] request = new byte[36];
@@ -301,6 +412,14 @@ public final class KeyTargetProbe {
         wire.send(request);
     }
 
+    /**
+     * 查询Extension
+     *
+     * @param wire 参数
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int queryExtension(Wire wire, String name) throws Exception {
         byte[] request = new byte[(8 + name.length() + 3) & ~3];
         request[0] = 98;                            // QueryExtension
@@ -321,6 +440,9 @@ public final class KeyTargetProbe {
         }
     }
 
+    /**
+     * 构造KeyTargetProbe实例
+     */
     private KeyTargetProbe() {
     }
 }

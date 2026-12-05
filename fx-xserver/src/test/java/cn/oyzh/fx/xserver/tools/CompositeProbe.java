@@ -36,6 +36,12 @@ public final class CompositeProbe {
 
     private static final int WINDOW_COLOR = 0x00AA22;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         if (args.length < 2) {
             System.out.println("usage: CompositeProbe <host> <port> [redirect]");
@@ -218,6 +224,9 @@ public final class CompositeProbe {
         }
     }
 
+    /**
+     * 构造CompositeProbe实例
+     */
     private CompositeProbe() {
     }
 }

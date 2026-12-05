@@ -40,6 +40,11 @@ class WindowTreeTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -47,6 +52,9 @@ class WindowTreeTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -82,6 +90,11 @@ class WindowTreeTest {
         assertFalse(XWindow.keepsStore(65535, 65535), "and the largest a window can be asked for");
     }
 
+    /**
+     * 执行BridgeThatNeverStartsStillRegistersIts窗口处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aBridgeThatNeverStartsStillRegistersItsWindow() throws Exception {
         cn.oyzh.fx.xserver.tray.TrayBridge tray =
@@ -109,6 +122,11 @@ class WindowTreeTest {
         }
     }
 
+    /**
+     * 执行every子级根CanBeQueried处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void everyChildOfTheRootCanBeQueried() throws Exception {
         new cn.oyzh.fx.xserver.tray.TrayBridge(server);
@@ -129,7 +147,9 @@ class WindowTreeTest {
         }
     }
 
-    /** The walk is depth-first for a client, so the children of a child have to be walkable too. */
+    /**
+     * The walk is depth-first for a client, so the children of a child have to be walkable too.
+     */
     @Test
     void theWholeTreeIsWalkable() throws Exception {
         new cn.oyzh.fx.xserver.drop.DropBridge(server);
@@ -138,6 +158,15 @@ class WindowTreeTest {
         }
     }
 
+    /**
+     * 获取walk
+     *
+     * @param client 客户端
+     * @param window 窗口
+     * @param depth 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private int walk(RawXClient client, int window, int depth) throws IOException {
         assertTrue(depth < 8, "a tree this deep means something is reparenting in a loop");
         int seen = 1;
@@ -148,13 +177,21 @@ class WindowTreeTest {
         return seen;
     }
 
+    /**
+     * 获取子级根
+     *
+     * @return 结果集合
+     * @throws IOException 异常
+     */
     private int[] childrenOfTheRoot() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
             return client.queryTree(client.root());
         }
     }
 
-    /** And the client can see the windows at all: they are the bridges', on the shared screen. */
+    /**
+     * And the client can see the windows at all: they are the bridges', on the shared screen.
+     */
     @Test
     void theBridgesWindowsAreTheOnesInTheTree() throws Exception {
         new cn.oyzh.fx.xserver.tray.TrayBridge(server);

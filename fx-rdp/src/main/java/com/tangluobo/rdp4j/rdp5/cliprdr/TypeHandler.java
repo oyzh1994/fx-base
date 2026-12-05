@@ -52,14 +52,43 @@ public abstract class TypeHandler {
 	public static final int CF_UNICODETEXT = 13;
 	public static final int CF_WAVE = 12;
 
+	/**
+	 * 格式化Valid
+	 *
+	 * @param format 格式
+	 * @return 是否满足条件
+	 */
 	public abstract boolean formatValid(int format);
 
+	/**
+	 * 处理数据
+	 *
+	 * @param data 数据
+	 * @param length 长度
+	 * @param c 参数
+	 */
 	public abstract void handleData(Packet data, int length, ClipInterface c);
 
+	/**
+	 * 判断是否mime类型Valid
+	 *
+	 * @param mimeType mime类型
+	 * @return 是否满足条件
+	 */
 	public abstract boolean mimeTypeValid(String mimeType);
 
+	/**
+	 * 获取名称
+	 *
+	 * @return 结果字符串
+	 */
 	public abstract String name();
 
+	/**
+	 * 获取preferred格式
+	 *
+	 * @return 处理结果
+	 */
 	public abstract int preferredFormat();
 
 	/**

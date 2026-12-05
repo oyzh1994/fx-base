@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 过程创建参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
 
@@ -16,6 +16,12 @@ public class DBProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
      */
     private T procedure;
 
+    /**
+     * 构造DBProcedureCreateParam实例
+     *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     */
     public DBProcedureCreateParam(String dbName, String schema) {
         super(dbName, schema);
     }

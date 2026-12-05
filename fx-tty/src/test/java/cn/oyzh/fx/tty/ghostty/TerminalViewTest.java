@@ -74,6 +74,11 @@ final class TerminalViewTest {
     private static final Duration STOP_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration POLL_INTERVAL = Duration.ofMillis(100);
 
+    /**
+     * 初始化JavaFxRuntime
+     *
+     * @throws Exception 异常
+     */
     @BeforeAll
     static void initializeJavaFxRuntime() throws Exception {
         var started = new CountDownLatch(1);
@@ -88,6 +93,11 @@ final class TerminalViewTest {
         assertTrue(started.await(START_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS), "Timed out waiting for JavaFX runtime startup");
     }
 
+    /**
+     * 执行startsProcessStopsItOnClose处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void startsProcessAndStopsItOnClose() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-test-");
@@ -109,6 +119,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行updatesPreferred大小When字体Changes处理
+     *
+     * @throws Exception 异常
+     */
     void updatesPreferredSizeWhenFontChanges() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-font-test-");
         var pidFile = tempDirectory.resolve("shell.pid");
@@ -124,6 +139,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行usesSameOsc22FallbackForBatchedSeparateRequests处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void usesSameOsc22FallbackForBatchedAndSeparateRequests() throws Exception {
         var terminal = new ControlledTerminal();
@@ -149,6 +169,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行appliesOsc22CursorRequestsWithoutPointerMovement处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void appliesOsc22CursorRequestsWithoutPointerMovement() throws Exception {
         var terminal = new ControlledTerminal();
@@ -172,6 +197,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行fallsBackForUnsupportedOsc22ShapesHonorsReset处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void fallsBackForUnsupportedOsc22ShapesAndHonorsReset() throws Exception {
         var terminal = new ControlledTerminal();
@@ -193,6 +223,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行restoresApplicationCursorAfterLinkHover鼠标Exit处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void restoresApplicationCursorAfterLinkHoverAndMouseExit() throws Exception {
         var terminal = new ControlledTerminal();
@@ -222,6 +257,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行honorsApplicationCursorWhile鼠标ReportingSuppressesLinkHover处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void honorsApplicationCursorWhileMouseReportingSuppressesLinkHover() throws Exception {
         var terminal = new ControlledTerminal();
@@ -242,6 +282,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行cursorBlinking属性Stores值处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void cursorBlinkingPropertyStoresValue() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-cursor-blinking-test-");
@@ -263,6 +308,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行鼠标TrackingEnabledReflects终端模式处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void mouseTrackingEnabledReflectsTerminalMode() throws Exception {
         try (var view = createView("")) {
@@ -291,6 +341,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行终端大小属性TracksLayoutResize处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void terminalSizePropertyTracksLayoutResize() throws Exception {
         try (var view = createView("")) {
@@ -316,12 +371,20 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行终端大小RejectsNonPositiveDimensions处理
+     */
     @Test
     void terminalSizeRejectsNonPositiveDimensions() {
         assertThrows(IllegalArgumentException.class, () -> new TerminalSize(0, 1));
         assertThrows(IllegalArgumentException.class, () -> new TerminalSize(1, 0));
     }
 
+    /**
+     * 执行rendersDirectRgbRgbaPngImages处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersDirectRgbRgbaAndPngImages() throws Exception {
         // Use 2x2 fixtures: JavaFX software filtering clips stretched one-pixel sources.
@@ -340,6 +403,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出Captures帧BeforeHoldReleasesItTogether处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputCapturesTheFrameBeforeTheHoldAndReleasesItTogether() throws Exception {
         var terminal = new ControlledTerminal();
@@ -361,6 +429,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出CapturesCompletedFramesBetweenHoldsInOne写入处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputCapturesCompletedFramesBetweenHoldsInOneWrite() throws Exception {
         var terminal = new ControlledTerminal();
@@ -377,6 +450,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出KeepsKittyImagesFrozenUntilRelease处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputKeepsKittyImagesFrozenUntilRelease() throws Exception {
         var terminal = new ControlledTerminal();
@@ -399,6 +477,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出TimesOutAllowsAnotherHold处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputTimesOutAndAllowsAnotherHold() throws Exception {
         var terminal = new ControlledTerminal();
@@ -420,6 +503,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出EndsOnResizeFullReset处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputEndsOnResizeAndFullReset() throws Exception {
         var terminal = new ControlledTerminal();
@@ -444,6 +532,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingDrawsPartialRowsClamps位置BothEnds处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingDrawsPartialRowsAndClampsAtBothEnds() throws Exception {
         var terminal = new ControlledTerminal();
@@ -479,6 +572,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingKeepsLinksSelectionAlignedIncludingOverscan处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingKeepsLinksAndSelectionAlignedIncludingOverscan() throws Exception {
         var terminal = new ControlledTerminal();
@@ -504,6 +602,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行selectionAutoscrollIncludesPartialBottom行ReachesLast行处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void selectionAutoscrollIncludesThePartialBottomRowAndReachesTheLastRow() throws Exception {
         var terminal = new ControlledTerminal();
@@ -546,6 +649,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行selectionAutoscroll位置TopClearsFractional偏移量处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void selectionAutoscrollAtTheTopClearsTheFractionalOffset() throws Exception {
         var terminal = new ControlledTerminal();
@@ -570,6 +678,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingRevealsPinnedRelativeImages处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingRevealsPinnedAndRelativeImages() throws Exception {
         var terminal = new ControlledTerminal();
@@ -596,6 +709,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingKeepsOverscanCursorPreeditVisible处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingKeepsTheOverscanCursorAndPreeditVisible() throws Exception {
         var terminal = new ControlledTerminal();
@@ -637,6 +755,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行synchronized输出KeepsOverscanImeLocationFrozenUntilRelease处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void synchronizedOutputKeepsTheOverscanImeLocationFrozenUntilRelease() throws Exception {
         var terminal = new ControlledTerminal();
@@ -663,6 +786,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingShowsFullBottom行WhenItFitsInCanvas处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingShowsTheFullBottomRowWhenItFitsInTheCanvas() throws Exception {
         var terminal = new ControlledTerminal();
@@ -706,6 +834,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 将smoothScrollingReportsOnlyWholeWheelSteps转换为鼠标TrackingApplications
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingReportsOnlyWholeWheelStepsToMouseTrackingApplications() throws Exception {
         var terminal = new ControlledTerminal();
@@ -727,6 +860,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingOverScrollbarStaysLocal鼠标TrackingEnabled处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingOverScrollbarStaysLocalWithMouseTrackingEnabled() throws Exception {
         var terminal = new ControlledTerminal();
@@ -751,6 +889,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScroll偏移量ResetsOnResizeAlternateScreen处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollOffsetResetsOnResizeAndAlternateScreen() throws Exception {
         var terminal = new ControlledTerminal();
@@ -777,6 +920,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行smoothScrollingKeepsHeldFramesFrozenUntilRelease处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void smoothScrollingKeepsHeldFramesFrozenUntilRelease() throws Exception {
         var terminal = new ControlledTerminal();
@@ -803,6 +951,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行renders大型UnchunkedDirect图片处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersLargeUnchunkedDirectImage() throws Exception {
         var pixels = new byte[150 * 150 * 3];
@@ -819,6 +972,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行rendersKittyImagesInAllZLayers处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersKittyImagesInAllZLayers() throws Exception {
         var output = "\u001B[?25l"
@@ -836,6 +994,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行renders图片OnlyAfterFinalCompressed数据块处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersImageOnlyAfterFinalCompressedChunk() throws Exception {
         var terminal = new ControlledTerminal();
@@ -852,6 +1015,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行clearsPlacementsRefreshesCached图片OnSame标识Retransmission处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void clearsPlacementsAndRefreshesCachedImageOnSameIdRetransmission() throws Exception {
         var terminal = new ControlledTerminal();
@@ -868,6 +1036,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行theme属性RejectsNullStoresTheme处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void themePropertyRejectsNullAndStoresTheme() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-theme-test-");
@@ -897,6 +1070,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行exposes终端Shortcut列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesTerminalShortcutList() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-selection-terminalShortcuts-test-");
@@ -958,6 +1136,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行exposesLinkMatcher列表处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesLinkMatcherList() throws Exception {
         try (var view = createView("")) {
@@ -977,6 +1160,9 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行终端LinksRejectNullComponents处理
+     */
     @Test
     void terminalLinksRejectNullComponents() {
         var pattern = Pattern.compile("x");
@@ -990,6 +1176,11 @@ final class TerminalViewTest {
         assertThrows(NullPointerException.class, () -> new TerminalLink.Regex(linkMatcher, null));
     }
 
+    /**
+     * 执行exposesHoveredOsc8Link处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesHoveredOsc8Link() throws Exception {
         var target = "https://example.test";
@@ -1012,6 +1203,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行keepsHoveredLinkWhileItIsClicked处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void keepsHoveredLinkWhileItIsClicked() throws Exception {
         var target = "https://example.test";
@@ -1037,6 +1233,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行updatesHoveredLinkWhen终端输出ChangesUnderPointer处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void updatesHoveredLinkWhenTerminalOutputChangesUnderPointer() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1060,6 +1261,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行updatesHoveredLinkWhenViewportScrollsUnderPointer处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void updatesHoveredLinkWhenViewportScrollsUnderPointer() throws Exception {
         var firstTarget = "https://first.test";
@@ -1088,6 +1294,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行updatesHovered正则LinkWhenMatcherChanges处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void updatesHoveredRegexLinkWhenMatcherChanges() throws Exception {
         try (var view = createView("issue-123")) {
@@ -1109,6 +1320,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行customLinkMatcherClickReceivesMatch结果处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void customLinkMatcherClickReceivesMatchResult() throws Exception {
         var group = new AtomicReference<String>();
@@ -1123,6 +1339,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行osc8LinkWinsOverCustomLinkMatcher处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void osc8LinkWinsOverCustomLinkMatcher() throws Exception {
         var clicks = new AtomicInteger();
@@ -1139,6 +1360,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行rendersOnlyOsc8CellsOsc8Underline处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersOnlyOsc8CellsWithOsc8Underline() throws Exception {
         var output = "\u001B]8;;https://example.test\u001B\\abc\u001B]8;;\u001B\\\r\nplain";
@@ -1172,6 +1398,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行disablingHyperlinksRemovesHoverUnderline处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void disablingHyperlinksRemovesHoverAndUnderline() throws Exception {
         try (var view = createView("\u001B]8;;https://example.test\u001B\\abc\u001B]8;;\u001B\\")) {
@@ -1195,6 +1426,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行transparentBackgroundDoesNotPaint默认值单元格BackgroundForLinks处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void transparentBackgroundDoesNotPaintDefaultCellBackgroundForLinks() throws Exception {
         try (var view = createView("\u001B[47m\u001B[4m\u001B]8;;https://example.test\u001B\\abc\u001B]8;;\u001B\\\u001B[24m\u001B[49m"
@@ -1223,6 +1459,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索ResultsDrawScrollbarMarkersForAllMatches
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchResultsDrawScrollbarMarkersForAllMatches() throws Exception {
         var output = new StringBuilder();
@@ -1287,6 +1528,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索ResultsDrawMarkersWithoutScrollbar
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchResultsDrawMarkersWithoutScrollbar() throws Exception {
         try (var view = createView("alpha\r\nneedle-marker\r\nomega\u001B]2;markers-no-scrollbar\u001B\\")) {
@@ -1339,6 +1585,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 将hyperlinksUseDistinct颜色RequireMainModifier转换为Open
+     *
+     * @throws Exception 异常
+     */
     @Test
     void hyperlinksUseDistinctColorAndRequireMainModifierToOpen() throws Exception {
         var output = "\u001B]8;;https://example.test\u001B\\abc\u001B]8;;\u001B\\";
@@ -1370,6 +1621,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行customLinkMatchersUse用户Order处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void customLinkMatchersUseUserOrder() throws Exception {
         var clicks = new AtomicReference<String>();
@@ -1385,6 +1641,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行linkMatchersMatchAcrossSoftWrappedLogical行处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void linkMatchersMatchAcrossSoftWrappedLogicalLine() throws Exception {
         var clicks = new AtomicReference<String>();
@@ -1400,6 +1661,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行refreshesVisibleLinkUnderlineWhen终端文本Changes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void refreshesVisibleLinkUnderlineWhenTerminalTextChanges() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1440,6 +1706,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行rendersLinkUnderlineAcrossCombiningWideGraphemes处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void rendersLinkUnderlineAcrossCombiningAndWideGraphemes() throws Exception {
         try (var view = createView("e\u0301界X")) {
@@ -1471,6 +1742,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行invalidatesVisibleLinksAfterReentrantTitle回调Redraw处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void invalidatesVisibleLinksAfterReentrantTitleCallbackRedraw() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1516,6 +1792,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherIsAvailableBy默认值处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherIsAvailableByDefault() throws Exception {
         try (var view = createView("https://example.test")) {
@@ -1534,6 +1815,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行clearingLinkMatchersDisablesBuiltInURLLinkMatcher处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void clearingLinkMatchersDisablesBuiltInUrlLinkMatcher() throws Exception {
         try (var view = createView("https://example.test")) {
@@ -1547,6 +1833,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherExcludesTrailingSentencePunctuation处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherExcludesTrailingSentencePunctuation() throws Exception {
         try (var view = createView("https://example.test/, foo")) {
@@ -1561,6 +1852,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherHandlesMarkdownClosingParenthesis处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherHandlesMarkdownClosingParenthesis() throws Exception {
         var output = "[docs](https://example.test/readme)";
@@ -1576,6 +1872,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherKeepsBalancedParenthesis处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherKeepsBalancedParenthesis() throws Exception {
         var output = "https://en.wikipedia.org/wiki/Rust_(video_game)";
@@ -1589,6 +1890,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherDoesNotMatch文件Paths处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherDoesNotMatchFilePaths() throws Exception {
         try (var view = createView("file:///tmp/a C:\\tmp\\a /tmp/a")) {
@@ -1605,6 +1911,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行builtInURLLinkMatcherMatchesShell输入Region处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void builtInUrlLinkMatcherMatchesShellInputRegion() throws Exception {
         var output = "\u001B]133;A\u0007> \u001B]133;B\u0007https://example.test";
@@ -1618,6 +1929,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行customLinkMatchersMatchShell输入Region处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void customLinkMatchersMatchShellInputRegion() throws Exception {
         var clicks = new AtomicInteger();
@@ -1635,6 +1951,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行doubleClickSelectsWord处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void doubleClickSelectsWord() throws Exception {
         try (var view = createView("alpha beta")) {
@@ -1647,6 +1968,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 复制On选择CopiesWithoutClearingSelection
+     *
+     * @throws Exception 异常
+     */
     @Test
     void copyOnSelectCopiesWithoutClearingSelection() throws Exception {
         var clipboardContents = runOnFxThread(TerminalViewTest::snapshotClipboardContents);
@@ -1668,6 +1994,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 复制DoesNot复制LinkUnderCursorWithoutSelection
+     *
+     * @throws Exception 异常
+     */
     @Test
     void copyDoesNotCopyLinkUnderCursorWithoutSelection() throws Exception {
         var clicks = new AtomicInteger();
@@ -1696,6 +2027,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行exposesBellTitleEffectsFrom终端输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesBellAndTitleEffectsFromTerminalOutput() throws Exception {
         var bells = new AtomicInteger();
@@ -1711,6 +2047,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行exposesNotificationRequestsFrom终端输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesNotificationRequestsFromTerminalOutput() throws Exception {
         var observed = new AtomicReference<Notification>();
@@ -1736,12 +2077,20 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行notificationRejectsNullFields处理
+     */
     @Test
     void notificationRejectsNullFields() {
         assertThrows(NullPointerException.class, () -> new Notification(null, ""));
         assertThrows(NullPointerException.class, () -> new Notification("", null));
     }
 
+    /**
+     * 执行exposesReportedShellLifecycleStatesInOrder处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesReportedShellLifecycleStatesInOrder() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1788,6 +2137,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 将exposes当前Shell状态转换为LateSubscribers
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesCurrentShellStateToLateSubscribers() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1813,6 +2167,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行preservesMissingShellMetadataAcceptsSkippedSteps处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void preservesMissingShellMetadataAndAcceptsSkippedSteps() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1834,6 +2193,9 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行Shell状态RejectsNullRequiredFields处理
+     */
     @Test
     void shellStateRejectsNullRequiredFields() {
         assertThrows(NullPointerException.class, () -> new ShellState.Prompt(null));
@@ -1841,6 +2203,11 @@ final class TerminalViewTest {
         assertThrows(NullPointerException.class, () -> new ShellState.Finished(null, null));
     }
 
+    /**
+     * 执行exposesProgressFrom终端输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesProgressFromTerminalOutput() throws Exception {
         var terminal = new ControlledTerminal();
@@ -1881,6 +2248,9 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行progressRejectsInvalid值列表处理
+     */
     @Test
     void progressRejectsInvalidValues() {
         assertThrows(NullPointerException.class, () -> new Progress.Determinate(null, 0));
@@ -1889,6 +2259,11 @@ final class TerminalViewTest {
         assertThrows(NullPointerException.class, () -> new Progress.Indeterminate(null));
     }
 
+    /**
+     * 执行clearsProgressWhen后端Stops处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void clearsProgressWhenBackendStops() throws Exception {
         try (var view = createView("\u001B]9;4;1;42\u001B\\")) {
@@ -1914,6 +2289,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行reports终端Effect处理器Exceptions处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void reportsTerminalEffectHandlerExceptions() throws Exception {
         var uncaughtExceptions = new AtomicInteger();
@@ -1963,6 +2343,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行终端QueriesAreNotPacedByRenderingPulses处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void terminalQueriesAreNotPacedByRenderingPulses() throws Exception {
         var terminal = new QueryTerminal(180);
@@ -1974,6 +2359,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行exposes当前目录From终端输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void exposesCurrentDirectoryFromTerminalOutput() throws Exception {
         assertCurrentDirectoryFromOutput("\u001B]7;file:///tmp/ghosttyfx\u001B\\", "file:///tmp/ghosttyfx");
@@ -1988,6 +2378,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 发送文本SendEscExpose终端ShortcutActions
+     *
+     * @throws Exception 异常
+     */
     @Test
     void sendTextAndSendEscExposeTerminalShortcutActions() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-send-text-test-");
@@ -2018,6 +2413,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行shiftArrow终端ShortcutsExtendExistingSelection处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void shiftArrowTerminalShortcutsExtendExistingSelection() throws Exception {
         var marker = "ghosttyfx-selection";
@@ -2051,6 +2451,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行selectionClipboardCapabilityGuardsDoNotPerformActions处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void selectionAndClipboardCapabilityGuardsDoNotPerformActions() throws Exception {
         var marker = "ghosttyfx-capability-guards";
@@ -2088,6 +2493,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行viewportScroll终端ShortcutsReportUnavailableWithoutScrollableViewport处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void viewportScrollTerminalShortcutsReportUnavailableWithoutScrollableViewport() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-viewport-scroll-terminalShortcuts-test-");
@@ -2106,6 +2516,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行viewportScroll终端ShortcutsConsume位置ScrollableBoundaries处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void viewportScrollTerminalShortcutsConsumeAtScrollableBoundaries() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-viewport-scroll-boundary-terminalShortcuts-test-");
@@ -2128,6 +2543,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行viewportScroll终端ShortcutsWorkSelection处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void viewportScrollTerminalShortcutsWorkWithSelection() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-viewport-scroll-selection-test-");
@@ -2154,6 +2574,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行promptNavigationReportsUnavailableWithoutSemanticPrompts处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void promptNavigationReportsUnavailableWithoutSemanticPrompts() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-prompt-navigation-unavailable-test-");
@@ -2175,6 +2600,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行promptNavigationWorksSelection处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void promptNavigationWorksWithSelection() throws Exception {
         try (var view = createView(promptOutput(40))) {
@@ -2192,6 +2622,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行promptNavigationMovesBetweenSemanticPrompts处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void promptNavigationMovesBetweenSemanticPrompts() throws Exception {
         try (var view = createView(promptOutput(40))) {
@@ -2206,6 +2641,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行promptNavigation下一个Starts位置FirstSemanticPrompt处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void promptNavigationNextStartsAtFirstSemanticPrompt() throws Exception {
         try (var view = createView(promptOutput(3))) {
@@ -2214,6 +2654,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行promptNavigationHighlightsVisiblePromptsWithoutScrollbarDoesNotWrap处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void promptNavigationHighlightsVisiblePromptsWithoutScrollbarAndDoesNotWrap() throws Exception {
         try (var view = createView(promptOutput(3))) {
@@ -2244,6 +2689,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行openingSearchUsesSelectionNavigatesNewestFirst处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void openingSearchUsesSelectionAndNavigatesNewestFirst() throws Exception {
         var marker = "ghosttyfx-search";
@@ -2296,6 +2746,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索MatchesSelectedCombiningGrapheme文本
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchMatchesSelectedCombiningGraphemeText() throws Exception {
         var marker = "e\u0301a";
@@ -2329,6 +2784,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索MatchesSelectedWideGrapheme文本
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchMatchesSelectedWideGraphemeText() throws Exception {
         var marker = "界a";
@@ -2362,6 +2822,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行familyEmojiOccupiesOneWideGrapheme处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void familyEmojiOccupiesOneWideGrapheme() throws Exception {
         var marker = "\uD83D\uDC68\u200D\uD83D\uDC69\u200D\uD83D\uDC67\u200D\uD83D\uDC66a";
@@ -2382,6 +2847,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索字段ShowsLayoutBoundProperties
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchFieldShowsLayoutAndBoundProperties() throws Exception {
         var tempDirectory = Files.createTempDirectory("ghosttyfx-search-field-test-");
@@ -2421,6 +2891,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索字段NavigationStops位置BoundariesEscapeCloses
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchFieldNavigationStopsAtBoundariesAndEscapeCloses() throws Exception {
         try (var view = createView("alpha\nbeta\nalpha")) {
@@ -2467,6 +2942,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行customSearchShortcutsWorkIn字段Preserve字段Editing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void customSearchShortcutsWorkInTheFieldAndPreserveFieldEditing() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2513,6 +2993,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索NavigationBindingsRespect列表OrderRemovalFocusAvailability
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchNavigationBindingsRespectListOrderRemovalAndFocusAvailability() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2566,6 +3051,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行public字段SearchActionsSupportCustomBindingsFocusAvailability处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void publicFieldSearchActionsSupportCustomBindingsAndFocusAvailability() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2612,6 +3102,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行publicFocusChecksAllowExplicitShortcutAvailability处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void publicFocusChecksAllowExplicitShortcutAvailability() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2666,6 +3161,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索OnlyScrollsOnNavigationKeepsFractionalScrollForVisibleMatches
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchOnlyScrollsOnNavigationAndKeepsFractionalScrollForVisibleMatches() throws Exception {
         var lines = new ArrayList<String>();
@@ -2710,6 +3210,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行nativeSearchUsesGhosttyMatchingRules处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void nativeSearchUsesGhosttyMatchingRules() throws Exception {
         try (var view = createView("aaaa\r\nÄ ä\r\nABC abc\r\nfoo   \r\n界e\u0301")) {
@@ -2739,6 +3244,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索NavigationConsumesNoMatchShortcutsUntilSearchCloses
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchNavigationConsumesNoMatchShortcutsUntilSearchCloses() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2787,6 +3297,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 搜索Preserves查询FocusDoesNotSend字段输入To终端
+     *
+     * @throws Exception 异常
+     */
     @Test
     void searchPreservesQueryAndFocusAndDoesNotSendFieldInputToTerminal() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2836,6 +3351,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行openingSearchUsesSelectionStartsFreshAfterClosing处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void openingSearchUsesSelectionAndStartsFreshAfterClosing() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2876,6 +3396,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行nativeSearchRetainsSelectedMatchAcross输出ScreenSwitchesRecoversFromResize处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void nativeSearchRetainsSelectedMatchAcrossOutputAndScreenSwitchesAndRecoversFromResize() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2922,6 +3447,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行completedSearchResumesForNewScrollback输出处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void completedSearchResumesForNewScrollbackOutput() throws Exception {
         var terminal = new ControlledTerminal();
@@ -2949,6 +3479,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行reopeningSearchStartsFreshWithoutChangingOtherFindBars处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void reopeningSearchStartsFreshWithoutChangingOtherFindBars() throws Exception {
         try (var first = createView("first"); var second = createView("second")) {
@@ -2968,6 +3503,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行ctrlC复制ClearsSelection处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void ctrlCCopyClearsSelection() throws Exception {
         var marker = "ghosttyfx-copy-shortcut";
@@ -3001,6 +3541,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 关闭StopsProcessButKeeps终端视图Readable
+     *
+     * @throws Exception 异常
+     */
     @Test
     void closeStopsProcessButKeepsTerminalViewReadable() throws Exception {
         var marker = "ghosttyfx-close-keeps-view";
@@ -3029,6 +3574,11 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 关闭CanRunOffFx线程WhileSearchIsVisible
+     *
+     * @throws Exception 异常
+     */
     @Test
     void closeCanRunOffFxThreadWhileSearchIsVisible() throws Exception {
         var marker = "ghosttyfx-close-search";
@@ -3070,16 +3620,33 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行closed视图ResourcesAreCollected处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void closedViewAndResourcesAreCollected() throws Exception {
         assertClosedViewAndResourcesAreCollected(new CollectibleTerminalFactory(), false);
     }
 
+    /**
+     * 执行输入任务ContinuesAfter终端Close处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void inputTaskContinuesAfterTerminalClose() throws Exception {
         assertClosedViewAndResourcesAreCollected(new CollectibleTerminalFactory(), true);
     }
 
+    /**
+     * 断言Closed视图ResourcesAreCollected
+     *
+     * @param factory 工厂
+     * @param sendInput send输入
+     * @throws Exception 异常
+     */
     private static void assertClosedViewAndResourcesAreCollected(CollectibleTerminalFactory factory, boolean sendInput) throws Exception {
         var references = closeUnreferencedView(factory, sendInput);
 
@@ -3103,6 +3670,14 @@ final class TerminalViewTest {
         });
     }
 
+    /**
+     * 关闭Unreferenced视图
+     *
+     * @param factory 工厂
+     * @param sendInput send输入
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static CollectedReferences closeUnreferencedView(CollectibleTerminalFactory factory, boolean sendInput) throws Exception {
         var view = runOnFxThread(() -> new TerminalView(factory));
         var ptySessionField = TerminalView.class.getDeclaredField("ptySession");
@@ -3129,26 +3704,70 @@ final class TerminalViewTest {
                 new WeakReference<>(commands));
     }
 
+    /**
+     * 等待ProcessStop
+     *
+     * @param handle 参数
+     * @throws Exception 异常
+     */
     private static void awaitProcessStop(ProcessHandle handle) throws Exception {
         await("shell process to stop", STOP_TIMEOUT, () -> handle.isAlive() ? Optional.empty() : Optional.of(Boolean.TRUE));
     }
 
+    /**
+     * 创建视图
+     *
+     * @param shell Shell
+     * @param cwd 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static TerminalView createView(ShellCommand shell, Path cwd) throws IOException {
         return new TerminalView((_, _) -> new ProcessTerminal(shell.command(), Map.of(), cwd));
     }
 
+    /**
+     * 创建视图
+     *
+     * @param launcher 参数
+     * @param cwd 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static TerminalView createView(Shell.Launcher launcher, Path cwd) throws IOException {
         return new TerminalView((_, _) -> new ProcessTerminal(launcher.command(), launcher.environment(), cwd));
     }
 
+    /**
+     * 创建Pty视图
+     *
+     * @param launcher 参数
+     * @param cwd 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static TerminalView createPtyView(Shell.Launcher launcher, Path cwd) throws IOException {
         return new TerminalView((columns, rows) -> new PtyTestTerminal(launcher.command(), launcher.environment(), cwd, columns, rows));
     }
 
+    /**
+     * 创建视图
+     *
+     * @param output 输出
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static TerminalView createView(String output) throws IOException {
         return new TerminalView((_, _) -> new StaticTerminal(output));
     }
 
+    /**
+     * 断言当前目录From输出
+     *
+     * @param output 输出
+     * @param expected 参数
+     * @throws Exception 异常
+     */
     private static void assertCurrentDirectoryFromOutput(String output, String expected) throws Exception {
         var terminal = new ControlledTerminal();
         try (var view = new TerminalView((_, _) -> terminal)) {
@@ -3162,6 +3781,15 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 断言Progress
+     *
+     * @param terminal 终端
+     * @param view 视图
+     * @param output 输出
+     * @param expected 参数
+     * @throws Exception 异常
+     */
     private static void assertProgress(
             ControlledTerminal terminal,
             TerminalView view,
@@ -3178,6 +3806,14 @@ final class TerminalViewTest {
         }));
     }
 
+    /**
+     * 运行OnFx线程
+     *
+     * @param <T> 泛型类型
+     * @param supplier 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T runOnFxThread(CheckedSupplier<T> supplier) throws Exception {
         if (Platform.isFxApplicationThread()) {
             return supplier.get();
@@ -3211,6 +3847,11 @@ final class TerminalViewTest {
         return result.get();
     }
 
+    /**
+     * 获取快照ClipboardContents
+     *
+     * @return 结果集合
+     */
     private static Map<DataFormat, Object> snapshotClipboardContents() {
         var clipboard = Clipboard.getSystemClipboard();
         var result = new HashMap<DataFormat, Object>();
@@ -3220,6 +3861,11 @@ final class TerminalViewTest {
         return Map.copyOf(result);
     }
 
+    /**
+     * 恢复ClipboardContents
+     *
+     * @param clipboardContents clipboardContents
+     */
     private static void restoreClipboardContents(Map<DataFormat, Object> clipboardContents) {
         var clipboard = Clipboard.getSystemClipboard();
         if (clipboardContents.isEmpty()) {
@@ -3229,24 +3875,46 @@ final class TerminalViewTest {
         clipboard.setContent(clipboardContents);
     }
 
+    /**
+     * 复制终端Shortcut
+     *
+     * @return 处理结果
+     */
     private static KeyCombination copyTerminalShortcut() {
         return isMac()
                 ? new KeyCodeCombination(KeyCode.C, KeyCombination.META_DOWN)
                 : new KeyCodeCombination(KeyCode.C, KeyCombination.CONTROL_DOWN);
     }
 
+    /**
+     * 查询All终端Shortcut
+     *
+     * @return 处理结果
+     */
     private static KeyCombination selectAllTerminalShortcut() {
         return isMac()
                 ? new KeyCodeCombination(KeyCode.A, KeyCombination.META_DOWN)
                 : new KeyCodeCombination(KeyCode.A, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
     }
 
+    /**
+     * 搜索终端Shortcut
+     *
+     * @return 处理结果
+     */
     private static KeyCombination searchTerminalShortcut() {
         return isMac()
                 ? new KeyCodeCombination(KeyCode.F, KeyCombination.META_DOWN)
                 : new KeyCodeCombination(KeyCode.F, KeyCombination.CONTROL_DOWN, KeyCombination.SHIFT_DOWN);
     }
 
+    /**
+     * 获取fire终端Shortcut
+     *
+     * @param target 目标
+     * @param shortcut 参数
+     * @return 处理结果
+     */
     private static KeyEvent fireTerminalShortcut(EventTarget target, KeyCombination shortcut) {
         if (target instanceof TerminalView view && view.getScene() == null) {
             new Scene(view, view.getWidth(), view.getHeight());
@@ -3259,6 +3927,12 @@ final class TerminalViewTest {
         return event;
     }
 
+    /**
+     * 获取键事件
+     *
+     * @param shortcut 参数
+     * @return 处理结果
+     */
     private static KeyEvent keyEvent(KeyCombination shortcut) {
         if (!(shortcut instanceof KeyCodeCombination combination)) {
             throw new IllegalArgumentException("Expected key-code shortcut, got: " + shortcut);
@@ -3275,6 +3949,13 @@ final class TerminalViewTest {
                 modifierDown(combination.getMeta()) || (shortcutDownOnCurrentPlatform(combination.getShortcut()) && isMac()));
     }
 
+    /**
+     * 等待文本
+     *
+     * @param view 视图
+     * @param expected 参数
+     * @throws Exception 异常
+     */
     private static void awaitText(TerminalView view, String expected) throws Exception {
         await("terminal output containing " + expected, START_TIMEOUT, () -> runOnFxThread(() -> {
             fireTerminalShortcut(view, selectAllTerminalShortcut());
@@ -3288,6 +3969,12 @@ final class TerminalViewTest {
         });
     }
 
+    /**
+     * 等待终端Closed
+     *
+     * @param view 视图
+     * @throws Exception 异常
+     */
     private static void awaitTerminalClosed(TerminalView view) throws Exception {
         await("terminal output to close", START_TIMEOUT, () -> runOnFxThread(() ->
                 view.getTerminalState() instanceof TerminalState.Closed
@@ -3295,11 +3982,27 @@ final class TerminalViewTest {
                         : Optional.empty()));
     }
 
+    /**
+     * 等待Title
+     *
+     * @param view 视图
+     * @param title 参数
+     * @throws Exception 异常
+     */
     private static void awaitTitle(TerminalView view, String title) throws Exception {
         await("terminal title " + title, START_TIMEOUT, () -> runOnFxThread(() ->
                 title.equals(view.getTitle()) ? Optional.of(Boolean.TRUE) : Optional.empty()));
     }
 
+    /**
+     * 等待单元格颜色
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     * @param expected 参数
+     * @throws Exception 异常
+     */
     private static void awaitCellColor(TerminalView view, int column, int row, Color expected) throws Exception {
         await("cell color " + expected, START_TIMEOUT, () -> runOnFxThread(() ->
                 colorsEqual(expected, cellColor(view, column, row))
@@ -3307,6 +4010,12 @@ final class TerminalViewTest {
                         : Optional.empty()));
     }
 
+    /**
+     * 获取striped输出
+     *
+     * @param rows 参数
+     * @return 结果字符串
+     */
     private static String stripedOutput(int rows) {
         var output = new StringBuilder("\u001B[?25l");
         for (var row = 0; row < rows; row++) {
@@ -3319,6 +4028,14 @@ final class TerminalViewTest {
         return output.toString();
     }
 
+    /**
+     * 获取scroll事件
+     *
+     * @param x 参数
+     * @param y 参数
+     * @param deltaY deltaY
+     * @return 处理结果
+     */
     private static ScrollEvent scrollEvent(double x, double y, double deltaY) {
         return new ScrollEvent(ScrollEvent.SCROLL, x, y, 0, 0,
                 false, false, false, false, true, false,
@@ -3327,16 +4044,38 @@ final class TerminalViewTest {
                 ScrollEvent.VerticalTextScrollUnits.NONE, 0, 1, null);
     }
 
+    /**
+     * 执行smoothScroll处理
+     *
+     * @param view 视图
+     * @param rows 参数
+     */
     private static void smoothScroll(TerminalView view, double rows) {
         Event.fireEvent(view, scrollEvent(cellX(view, 1, 0.5), cellY(view, 0, 0.5), -rows * cellHeight(view)));
     }
 
+    /**
+     * 获取pixel颜色
+     *
+     * @param view 视图
+     * @param x 参数
+     * @param y 参数
+     * @return 处理结果
+     */
     private static Color pixelColor(TerminalView view, double x, double y) {
         var snapshot = new WritableImage((int) Math.ceil(view.getWidth()), (int) Math.ceil(view.getHeight()));
         view.snapshot(null, snapshot);
         return snapshot.getPixelReader().getColor((int) Math.floor(x), (int) Math.floor(y));
     }
 
+    /**
+     * 获取单元格颜色
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     * @return 处理结果
+     */
     private static Color cellColor(TerminalView view, int column, int row) {
         attachToScene(view);
         var width = Math.ceil(view.prefWidth(-1));
@@ -3351,6 +4090,14 @@ final class TerminalViewTest {
                 (int) Math.floor(cellY(view, row, 0.5)));
     }
 
+    /**
+     * 判断是否单元格HasLinkUnderline
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     * @return 是否满足条件
+     */
     private static boolean cellHasLinkUnderline(TerminalView view, int column, int row) {
         attachToScene(view);
         var width = Math.ceil(view.prefWidth(-1));
@@ -3398,6 +4145,12 @@ final class TerminalViewTest {
         return false;
     }
 
+    /**
+     * 断言颜色
+     *
+     * @param expected 参数
+     * @param actual 参数
+     */
     private static void assertColor(Color expected, Color actual) {
         assertEquals(expected.getRed(), actual.getRed(), 0.01);
         assertEquals(expected.getGreen(), actual.getGreen(), 0.01);
@@ -3405,6 +4158,13 @@ final class TerminalViewTest {
         assertEquals(expected.getOpacity(), actual.getOpacity(), 0.01);
     }
 
+    /**
+     * 判断是否colorsEqual
+     *
+     * @param expected 参数
+     * @param actual 参数
+     * @return 是否满足条件
+     */
     private static boolean colorsEqual(Color expected, Color actual) {
         return Math.abs(expected.getRed() - actual.getRed()) <= 0.01
                 && Math.abs(expected.getGreen() - actual.getGreen()) <= 0.01
@@ -3412,10 +4172,25 @@ final class TerminalViewTest {
                 && Math.abs(expected.getOpacity() - actual.getOpacity()) <= 0.01;
     }
 
+    /**
+     * 执行click单元格处理
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     */
     private static void clickCell(TerminalView view, int column, int row) {
         clickCell(view, column, row, 1);
     }
 
+    /**
+     * 执行click单元格处理
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     * @param clickCount click数量
+     */
     private static void clickCell(TerminalView view, int column, int row, int clickCount) {
         var x = cellX(view, column, 0.5);
         var y = cellY(view, row, 0.5);
@@ -3425,6 +4200,13 @@ final class TerminalViewTest {
         }
     }
 
+    /**
+     * 执行linkClick单元格处理
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     */
     private static void linkClickCell(TerminalView view, int column, int row) {
         var x = cellX(view, column, 0.5);
         var y = cellY(view, row, 0.5);
@@ -3446,10 +4228,24 @@ final class TerminalViewTest {
                 false, false, false, null));
     }
 
+    /**
+     * 移动To单元格
+     *
+     * @param view 视图
+     * @param column 列
+     * @param row 行
+     */
     private static void moveToCell(TerminalView view, int column, int row) {
         Event.fireEvent(view, mouseEvent(MouseEvent.MOUSE_MOVED, cellX(view, column, 0.5), cellY(view, row, 0.5), false));
     }
 
+    /**
+     * 执行dragSelection处理
+     *
+     * @param view 视图
+     * @param fromColumn from列
+     * @param toColumn to列
+     */
     private static void dragSelection(TerminalView view, int fromColumn, int toColumn) {
         var fromX = cellX(view, fromColumn, 0.1);
         var toX = cellX(view, toColumn, 0.8);
@@ -3459,16 +4255,38 @@ final class TerminalViewTest {
         Event.fireEvent(view, mouseEvent(MouseEvent.MOUSE_RELEASED, toX, y, false));
     }
 
+    /**
+     * 获取单元格X
+     *
+     * @param view 视图
+     * @param column 列
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static double cellX(TerminalView view, int column, double offset) {
         return TtyTerminalUtil.getTerminalContentInsetX()
                 + column * cellWidth(view)
                 + cellWidth(view) * offset;
     }
 
+    /**
+     * 获取单元格Y
+     *
+     * @param view 视图
+     * @param row 行
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     private static double cellY(TerminalView view, int row, double offset) {
         return row * cellHeight(view) + cellHeight(view) * offset;
     }
 
+    /**
+     * 获取单元格宽度
+     *
+     * @param view 视图
+     * @return 处理结果
+     */
     private static double cellWidth(TerminalView view) {
         return (view.prefWidth(-1)
                 - TtyTerminalUtil.getTerminalContentInsetX()
@@ -3476,14 +4294,39 @@ final class TerminalViewTest {
                 - 2 * TerminalView.SCROLLBAR_MARGIN_PX) / 80;
     }
 
+    /**
+     * 获取单元格高度
+     *
+     * @param view 视图
+     * @return 处理结果
+     */
     private static double cellHeight(TerminalView view) {
         return view.prefHeight(-1) / 24;
     }
 
+    /**
+     * 获取鼠标事件
+     *
+     * @param eventType 事件类型
+     * @param x 参数
+     * @param y 参数
+     * @param primaryButtonDown primaryButtonDown
+     * @return 处理结果
+     */
     private static MouseEvent mouseEvent(EventType<MouseEvent> eventType, double x, double y, boolean primaryButtonDown) {
         return mouseEvent(eventType, x, y, primaryButtonDown, 1);
     }
 
+    /**
+     * 获取鼠标事件
+     *
+     * @param eventType 事件类型
+     * @param x 参数
+     * @param y 参数
+     * @param primaryButtonDown primaryButtonDown
+     * @param clickCount click数量
+     * @return 处理结果
+     */
     private static MouseEvent mouseEvent(EventType<MouseEvent> eventType, double x, double y, boolean primaryButtonDown, int clickCount) {
         return new MouseEvent(
                 eventType,
@@ -3506,22 +4349,53 @@ final class TerminalViewTest {
                 null);
     }
 
+    /**
+     * 判断是否modifierDown
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean modifierDown(KeyCombination.ModifierValue value) {
         return value == KeyCombination.ModifierValue.DOWN;
     }
 
+    /**
+     * 判断是否shortcutDownOn当前Platform
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean shortcutDownOnCurrentPlatform(KeyCombination.ModifierValue value) {
         return value == KeyCombination.ModifierValue.DOWN;
     }
 
+    /**
+     * 获取discoverShell
+     *
+     * @param pidFile pid文件
+     * @return 处理结果
+     */
     private static ShellCommand discoverShell(Path pidFile) {
         return isWindows() ? discoverWindowsShell(pidFile) : discoverPosixShell(pidFile);
     }
 
+    /**
+     * 获取discover输出Shell
+     *
+     * @param pidFile pid文件
+     * @param output 输出
+     * @return 处理结果
+     */
     private static ShellCommand discoverOutputShell(Path pidFile, String output) {
         return isWindows() ? discoverWindowsOutputShell(pidFile, output) : discoverPosixOutputShell(pidFile, output);
     }
 
+    /**
+     * 获取行输出
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     private static String lineOutput(int count) {
         var lines = new StringBuilder();
         for (var i = 0; i < count; i++) {
@@ -3533,6 +4407,12 @@ final class TerminalViewTest {
         return lines.toString();
     }
 
+    /**
+     * 获取prompt输出
+     *
+     * @param count 数量
+     * @return 结果字符串
+     */
     private static String promptOutput(int count) {
         var lines = new StringBuilder();
         for (var i = 0; i < count; i++) {
@@ -3542,6 +4422,12 @@ final class TerminalViewTest {
         return lines.toString();
     }
 
+    /**
+     * 获取discoverWindowsShell
+     *
+     * @param pidFile pid文件
+     * @return 处理结果
+     */
     private static ShellCommand discoverWindowsShell(Path pidFile) {
         var systemRoot = System.getenv().getOrDefault("SystemRoot", "C:\\Windows");
         var executable = findExecutable(
@@ -3559,6 +4445,13 @@ final class TerminalViewTest {
                 command));
     }
 
+    /**
+     * 获取discoverWindows输出Shell
+     *
+     * @param pidFile pid文件
+     * @param output 输出
+     * @return 处理结果
+     */
     private static ShellCommand discoverWindowsOutputShell(Path pidFile, String output) {
         var systemRoot = System.getenv().getOrDefault("SystemRoot", "C:\\Windows");
         var executable = findExecutable(
@@ -3578,6 +4471,12 @@ final class TerminalViewTest {
                 command));
     }
 
+    /**
+     * 获取discoverPosixShell
+     *
+     * @param pidFile pid文件
+     * @return 处理结果
+     */
     private static ShellCommand discoverPosixShell(Path pidFile) {
         var executable = findExecutable(
                 List.of("sh", "bash"),
@@ -3586,6 +4485,13 @@ final class TerminalViewTest {
         return new ShellCommand(List.of(executable.toString(), "-c", command));
     }
 
+    /**
+     * 获取discoverPosix输出Shell
+     *
+     * @param pidFile pid文件
+     * @param output 输出
+     * @return 处理结果
+     */
     private static ShellCommand discoverPosixOutputShell(Path pidFile, String output) {
         var executable = findExecutable(
                 List.of("sh", "bash"),
@@ -3597,6 +4503,13 @@ final class TerminalViewTest {
         return new ShellCommand(List.of(executable.toString(), "-c", command));
     }
 
+    /**
+     * 查找Executable
+     *
+     * @param pathCandidates 路径Candidates
+     * @param fallbackCandidates fallbackCandidates
+     * @return 处理结果
+     */
     private static Path findExecutable(List<String> pathCandidates, List<Path> fallbackCandidates) {
         for (var candidate : pathCandidates) {
             var discovered = findOnPath(candidate);
@@ -3612,6 +4525,12 @@ final class TerminalViewTest {
         throw new IllegalStateException("No suitable shell found. Looked for: " + pathCandidates + " " + fallbackCandidates);
     }
 
+    /**
+     * 查找On路径
+     *
+     * @param fileName 文件名称
+     * @return 处理结果
+     */
     private static Optional<Path> findOnPath(String fileName) {
         var path = System.getenv("PATH");
         if (path == null || path.isBlank()) {
@@ -3633,6 +4552,13 @@ final class TerminalViewTest {
         return Optional.empty();
     }
 
+    /**
+     * 读取AliveProcess
+     *
+     * @param pidFile pid文件
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static Optional<ProcessHandle> readAliveProcess(Path pidFile) throws IOException {
         if (!Files.isRegularFile(pidFile)) {
             return Optional.empty();
@@ -3645,6 +4571,16 @@ final class TerminalViewTest {
         return ProcessHandle.of(pid).filter(ProcessHandle::isAlive);
     }
 
+    /**
+     * 等待
+     *
+     * @param <T> 泛型类型
+     * @param description 参数
+     * @param timeout 超时时间
+     * @param supplier 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T await(String description, Duration timeout, CheckedSupplier<Optional<T>> supplier) throws Exception {
         var deadline = System.nanoTime() + timeout.toNanos();
         while (System.nanoTime() < deadline) {
@@ -3658,39 +4594,84 @@ final class TerminalViewTest {
         throw new AssertionError("unreachable");
     }
 
+    /**
+     * 将attach转换为场景
+     *
+     * @param view 视图
+     */
     private static void attachToScene(TerminalView view) {
         if (view.getScene() == null) {
             new Scene(view, 800, 600);
         }
     }
 
+    /**
+     * 判断是否为Windows
+     *
+     * @return 是否满足条件
+     */
     private static boolean isWindows() {
         return System.getProperty("os.name", "").toLowerCase().contains("win");
     }
 
+    /**
+     * 判断是否为Mac
+     *
+     * @return 是否满足条件
+     */
     private static boolean isMac() {
         var os = System.getProperty("os.name", "").toLowerCase();
         return os.contains("mac") || os.contains("darwin");
     }
 
+    /**
+     * 引用PowerShell
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     private static String quotePowerShell(Path path) {
         return "'" + path.toString().replace("'", "''") + "'";
     }
 
+    /**
+     * 引用PowerShell
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String quotePowerShell(String text) {
         return "'" + text.replace("'", "''") + "'";
     }
 
+    /**
+     * 引用Posix
+     *
+     * @param path 路径
+     * @return 结果字符串
+     */
     private static String quotePosix(Path path) {
         return "'" + path.toString().replace("'", "'\"'\"'") + "'";
     }
 
+    /**
+     * 引用Posix
+     *
+     * @param text 文本
+     * @return 结果字符串
+     */
     private static String quotePosix(String text) {
         return "'" + text.replace("'", "'\"'\"'") + "'";
     }
 
     @FunctionalInterface
     private interface CheckedSupplier<T> {
+        /**
+         * 获取
+         *
+         * @return 获取到的结果
+         * @throws Exception 异常
+         */
         T get() throws Exception;
     }
 
@@ -3704,6 +4685,14 @@ final class TerminalViewTest {
     private static final class ProcessTerminal implements Terminal {
         private final Process process;
 
+        /**
+         * 构造ProcessTerminal实例
+         *
+         * @param command 命令
+         * @param environment 参数
+         * @param cwd 参数
+         * @throws IOException 异常
+         */
         private ProcessTerminal(List<String> command, Map<String, String> environment, Path cwd) throws IOException {
             var builder = new ProcessBuilder(command)
                     .directory(cwd.toFile())
@@ -3743,6 +4732,16 @@ final class TerminalViewTest {
     private static final class PtyTestTerminal implements Terminal {
         private final PtyProcess process;
 
+        /**
+         * 构造PtyTestTerminal实例
+         *
+         * @param command 命令
+         * @param environment 参数
+         * @param cwd 参数
+         * @param columns 参数
+         * @param rows 参数
+         * @throws IOException 异常
+         */
         private PtyTestTerminal(List<String> command, Map<String, String> environment, Path cwd, int columns, int rows) throws IOException {
             process = (PtyProcess) new PtyProcessBuilder()
                     .setCommand(command.toArray(String[]::new))
@@ -3789,10 +4788,21 @@ final class TerminalViewTest {
         private final InputStream output;
         private final IOException closeFailure;
 
+        /**
+         * 构造StaticTerminal实例
+         *
+         * @param output 输出
+         */
         private StaticTerminal(String output) {
             this(output, null);
         }
 
+        /**
+         * 构造StaticTerminal实例
+         *
+         * @param output 输出
+         * @param closeFailure 异常
+         */
         private StaticTerminal(String output, IOException closeFailure) {
             this.output = new ByteArrayInputStream(output.getBytes(StandardCharsets.UTF_8));
             this.closeFailure = closeFailure;
@@ -3900,6 +4910,13 @@ final class TerminalViewTest {
         };
         private final PipedOutputStream outputWriter;
 
+        /**
+         * 获取输入快照
+         *
+         * @return 处理结果
+         * @throws IOException 异常
+         * @throws InterruptedException 异常
+         */
         private ByteArrayOutputStream inputSnapshot() throws IOException, InterruptedException {
             assertFalse(Platform.isFxApplicationThread());
             // The status reply is queued behind all earlier input without changing the UI.
@@ -3907,10 +4924,21 @@ final class TerminalViewTest {
             return inputSnapshots.take();
         }
 
+        /**
+         * 构造ControlledTerminal实例
+         *
+         * @throws IOException 异常
+         */
         private ControlledTerminal() throws IOException {
             outputWriter = new PipedOutputStream(output);
         }
 
+        /**
+         * 执行emit处理
+         *
+         * @param output 输出
+         * @throws IOException 异常
+         */
         private void emit(String output) throws IOException {
             outputWriter.write(output.getBytes(StandardCharsets.UTF_8));
             outputWriter.flush();
@@ -3960,6 +4988,12 @@ final class TerminalViewTest {
         };
         private int remainingQueries;
 
+        /**
+         * 构造QueryTerminal实例
+         *
+         * @param queryCount 查询数量
+         * @throws IOException 异常
+         */
         private QueryTerminal(int queryCount) throws IOException {
             remainingQueries = queryCount;
             outputWriter = new PipedOutputStream(output);
@@ -3967,6 +5001,12 @@ final class TerminalViewTest {
             outputWriter.flush();
         }
 
+        /**
+         * 执行emit处理
+         *
+         * @param text 文本
+         * @throws IOException 异常
+         */
         private void emit(String text) throws IOException {
             outputWriter.write(text.getBytes(StandardCharsets.UTF_8));
             outputWriter.flush();

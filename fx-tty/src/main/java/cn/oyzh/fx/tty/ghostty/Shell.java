@@ -20,6 +20,9 @@ import java.util.Objects;
 /// integration additionally augments supported interactive shells so the
 /// terminal can observe lifecycle events such as prompts and command boundaries.
 public final class Shell {
+    /**
+     * 构造Shell实例
+     */
     private Shell() {}
 
     /// Prepares the terminal environment and applies shell integration when the
@@ -75,6 +78,13 @@ public final class Shell {
         return new Launcher(command, terminalEnvironment);
     }
 
+    /**
+     * 获取integrateBash
+     *
+     * @param command 命令
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static Launcher integrateBash(List<String> command, Map<String, String> environment) {
         var integratedCommand = new ArrayList<String>();
         integratedCommand.add(command.getFirst());
@@ -122,12 +132,26 @@ public final class Shell {
         return new Launcher(integratedCommand, environment);
     }
 
+    /**
+     * 获取integrate命令
+     *
+     * @param command 命令
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static Launcher integrateCmd(List<String> command, Map<String, String> environment) {
         var prompt = environment.getOrDefault("PROMPT", "$P$G");
         environment.put("PROMPT", "$e]133;D$e\\$e]133;A;redraw=last;cl=line$e\\$e]9;9;$P$e\\" + prompt + "$e]133;B$e\\");
         return new Launcher(command, environment);
     }
 
+    /**
+     * 获取integrateFish
+     *
+     * @param command 命令
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static Launcher integrateFish(List<String> command, Map<String, String> environment) {
         var resources = ResourceCache.extractZip(Shell.class, "/ghostty/shell/fish.zip");
         environment.put("GHOSTTY_SHELL_INTEGRATION_XDG_DIR", resources.toString());
@@ -135,6 +159,13 @@ public final class Shell {
         return new Launcher(command, environment);
     }
 
+    /**
+     * 获取integratePowershell
+     *
+     * @param command 命令
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static Launcher integratePowershell(List<String> command, Map<String, String> environment) {
         try (var input = Shell.class.getResourceAsStream("/ghostty/shell/pwsh/ghosttyfx.ps1")) {
             var script = new String(input.readAllBytes(), StandardCharsets.UTF_8);
@@ -149,6 +180,13 @@ public final class Shell {
         }
     }
 
+    /**
+     * 获取integrateZsh
+     *
+     * @param command 命令
+     * @param environment 参数
+     * @return 处理结果
+     */
     private static Launcher integrateZsh(List<String> command, Map<String, String> environment) {
         var zdotdir = ResourceCache.extractZip(Shell.class, "/ghostty/shell/zsh.zip");
         var existing = environment.get("ZDOTDIR");

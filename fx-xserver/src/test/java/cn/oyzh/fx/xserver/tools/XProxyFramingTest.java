@@ -16,7 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class XProxyFramingTest {
 
-    /** A request's bytes, from its opcode and length field: {@code head[0..3]}. */
+    /**
+     * A request's bytes, from its opcode and length field: {@code head[0..3]}.
+     *
+     * @param bytes 字节数组
+     */
     private static byte[] head(int... bytes) {
         byte[] head = new byte[8];
         for (int i = 0; i < bytes.length; i++) {
@@ -37,6 +41,9 @@ class XProxyFramingTest {
                 "`Enable`: opcode 128, one unit, and that is the lot");
     }
 
+    /**
+     * 执行Ordinary请求IsIts长度字段处理
+     */
     @Test
     void anOrdinaryRequestIsItsLengthField() {
         // The by-name keymap load a real `setxkbmap` sends: length field 21 units = 84 bytes.
@@ -73,7 +80,9 @@ class XProxyFramingTest {
                 "a generic event of 11 units: 76 bytes, not 32");
     }
 
-    /** Everything else a server sends - events and errors - is a fixed thirty two bytes. */
+    /**
+     * Everything else a server sends - events and errors - is a fixed thirty two bytes.
+     */
     @Test
     void everyOtherServerMessageIsThirtyTwoBytes() {
         assertEquals(32, XProxy.serverMessageLength(head(12, 0, 0x00, 0x00, 0, 0, 0, 0)),

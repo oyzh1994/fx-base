@@ -39,6 +39,11 @@ class XFixesCursorImageTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -46,6 +51,9 @@ class XFixesCursorImageTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -150,14 +158,24 @@ class XFixesCursorImageTest {
         }
     }
 
-    /** The cursor the given window's pointer shows, by warping there and asking. */
+    /**
+     * The cursor the given window's pointer shows, by warping there and asking.
+     *
+     * @param client 客户端
+     * @param xfixes 参数
+     * @param window 窗口
+     */
     private static byte[] imageAt(RawXClient client, int xfixes, int window) throws IOException {
         client.warpPointer(window, 30, 30);
         client.queryTree(window);                       // a round trip: the pointer is there
         return getCursorImage(client, xfixes);
     }
 
-    /** The reply's image as text, for comparing two cursors' shapes. */
+    /**
+     * The reply's image as text, for comparing two cursors' shapes.
+     *
+     * @param reply 参数
+     */
     private static String shape(byte[] reply) {
         int width = RawXClient.readShort(reply, 12);
         int height = RawXClient.readShort(reply, 14);
@@ -197,7 +215,13 @@ class XFixesCursorImageTest {
     private record Name(int atom, String text) {
     }
 
-    /** XFixesGetCursorName, and the name its atom names. */
+    /**
+     * XFixesGetCursorName, and the name its atom names.
+     *
+     * @param client 客户端
+     * @param xfixes 参数
+     * @param cursor 参数
+     */
     private static Name name(RawXClient client, int xfixes, int cursor) throws IOException {
         byte[] request = new byte[8];
         request[0] = (byte) xfixes;
@@ -211,7 +235,12 @@ class XFixesCursorImageTest {
                 new String(reply, 32, length, java.nio.charset.StandardCharsets.ISO_8859_1));
     }
 
-    /** XFixesGetCursorImage, whose request is one unit: it takes no arguments. */
+    /**
+     * XFixesGetCursorImage, whose request is one unit: it takes no arguments.
+     *
+     * @param client 客户端
+     * @param xfixes 参数
+     */
     private static byte[] getCursorImage(RawXClient client, int xfixes) throws IOException {
         byte[] request = new byte[4];
         request[0] = (byte) xfixes;

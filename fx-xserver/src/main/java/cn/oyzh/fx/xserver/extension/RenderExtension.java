@@ -349,6 +349,8 @@ public final class RenderExtension implements Extension {
      * than by position: it asks for "a depth 8 direct format with an alpha mask of 0xff" and takes
      * whichever entry matches. What matters is that each shape is present exactly once, with the
      * masks a real server publishes.
+     *
+     * @param server 服务端
      */
     private void buildFormats(XServer server) {
         List<PictFormat> all = new ArrayList<>();
@@ -398,6 +400,11 @@ public final class RenderExtension implements Extension {
     /**
      * Adds one of the standard formats unless an identical one is already present.
      *
+     * @param all 参数
+     * @param byId by标识
+     * @param nextId 下一个标识
+     * @param depth 参数
+     * @param alphaMask alphaMask
      * @return the next free format id
      */
     private static int addStandard(List<PictFormat> all, Map<Integer, PictFormat> byId, int nextId,
@@ -422,12 +429,28 @@ public final class RenderExtension implements Extension {
      * A visual stand-in for a standard format, which exists only so the format can report the masks
      * its pixels use. Its id is zero, which no screen visual has, so it can never be looked up as
      * one.
+     *
+     * @param depth 参数
+     * @param redMask redMask
+     * @param greenMask greenMask
+     * @param blueMask blueMask
      */
     private static VisualInfo standardVisual(int depth, int redMask, int greenMask, int blueMask) {
         return new VisualInfo(0, depth, VisualInfo.TRUE_COLOR, (byte) 8, (short) 256, redMask,
                 greenMask, blueMask);
     }
 
+    /**
+     * 查找ByIdentity
+     *
+     * @param formats 参数
+     * @param depth 参数
+     * @param redMask redMask
+     * @param greenMask greenMask
+     * @param blueMask blueMask
+     * @param alphaMask alphaMask
+     * @return 处理结果
+     */
     private static PictFormat findByIdentity(List<PictFormat> formats, int depth, int redMask,
                                              int greenMask, int blueMask, int alphaMask) {
         for (PictFormat format : formats) {
@@ -440,6 +463,12 @@ public final class RenderExtension implements Extension {
         return null;
     }
 
+    /**
+     * 校验格式
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private PictFormat requireFormat(int id) {
         PictFormat format = formatsById.get(id);
         if (format == null) {
@@ -456,6 +485,9 @@ public final class RenderExtension implements Extension {
      * {@code QueryVersion}. The reply is the server's own version whatever the client offered,
      * which is what a real server does: a client that asked for less gets a superset of what it
      * expects, and one that asked for more is told what it can actually rely on.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void queryVersion(ClientConnection client, QueryVersion request) {
         client.sendReply(QueryVersionReply.builder()
@@ -469,6 +501,9 @@ public final class RenderExtension implements Extension {
      * {@code QueryPictFormats}: the reply a client decides everything else on. It reports every
      * format, then for each screen the depths it supports and which format each visual at that
      * depth maps to, and finally the subpixel order.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void queryPictFormats(ClientConnection client, QueryPictFormats request) {
         List<Pictforminfo> formatInfos = new ArrayList<>(formats.size());
@@ -532,6 +567,12 @@ public final class RenderExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 转换为Protocol
+     *
+     * @param format 格式
+     * @return 处理结果
+     */
     private static Pictforminfo toProtocol(PictFormat format) {
         // A channel's mask is transmitted as the width of its field, not as the bit of the pixel
         // it occupies: the 8 bit red channel of RGB24 travels as 0xff beside a shift of 16, not as
@@ -563,6 +604,9 @@ public final class RenderExtension implements Extension {
     /**
      * A channel's mask as {@code Pictforminfo} carries it: the field's own width, shifted down off
      * the pixel. The shift is transmitted beside it and is what puts the field back.
+     *
+     * @param mask 参数
+     * @param shift 参数
      */
     private static short fieldMask(int mask, int shift) {
         return (short) (mask >>> shift);
@@ -572,6 +616,9 @@ public final class RenderExtension implements Extension {
      * {@code QueryPictIndexValues}: the pixel to colour mapping of an indexed format. A client
      * drawing into an indexed picture needs it because only the listed pixel values are legal
      * there, and a client reading one needs it to know what the pixels mean.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void queryPictIndexValues(ClientConnection client, QueryPictIndexValues request) {
         PictFormat format = requireFormat(request.getFormat());
@@ -604,6 +651,9 @@ public final class RenderExtension implements Extension {
      * depend on it - the same filters work everywhere - so the drawable is not consulted. The reply
      * is fixed because the set is: {@code nearest} and {@code bilinear} are both really
      * implemented, and every alias resolves to one of them.
+     *
+     * @param client 客户端
+     * @param request 请求
      */
     private void queryFilters(ClientConnection client, QueryFilters request) {
         List<Str> filters = new ArrayList<>(FILTER_NAMES.size());
@@ -623,6 +673,13 @@ public final class RenderExtension implements Extension {
     // Pictures
     // ------------------------------------------------------------------
 
+    /**
+     * 创建Picture
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createPicture(XServer server, ClientConnection client, CreatePicture request) {
         checkNewId(client, request.getPid());
         XResource drawable = server.resources().requireDrawable(client, request.getDrawable());
@@ -671,11 +728,24 @@ public final class RenderExtension implements Extension {
         server.resources().add(picture);
     }
 
+    /**
+     * 执行changePicture处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void changePicture(XServer server, ClientConnection client, ChangePicture request) {
         Picture picture = requirePicture(request.getPicture());
         applyAttributes(server, client, picture, PictureValues.of(request));
     }
 
+    /**
+     * 执行freePicture处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void freePicture(ClientConnection client, FreePicture request) {
         Picture picture = requirePicture(request.getPicture());
         server.resources().free(picture.id());
@@ -688,6 +758,11 @@ public final class RenderExtension implements Extension {
      * its mask bit. Reading one unconditionally would silently reset an attribute the client never
      * mentioned, which for a repeat mode or a clip mask is the difference between a textured window
      * and a blank one.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param picture 参数
+     * @param values 值列表
      */
     private void applyAttributes(XServer server, ClientConnection client, Picture picture,
                                  PictureValues values) {
@@ -769,6 +844,12 @@ public final class RenderExtension implements Extension {
         // RENDER never generates a graphics exposure for a client to receive.
     }
 
+    /**
+     * 设置PictureClipRectangles
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setPictureClipRectangles(ClientConnection client,
                                           SetPictureClipRectangles request) {
         Picture picture = requirePicture(request.getPicture());
@@ -782,6 +863,12 @@ public final class RenderExtension implements Extension {
         picture.setClipRectangles(rectangles);
     }
 
+    /**
+     * 设置PictureTransform
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setPictureTransform(ClientConnection client, SetPictureTransform request) {
         Picture picture = requirePicture(request.getPicture());
         Transform matrix = request.getTransform();
@@ -797,6 +884,12 @@ public final class RenderExtension implements Extension {
         picture.setTransform(transform.isIdentity() ? null : transform);
     }
 
+    /**
+     * 设置PictureFilter
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void setPictureFilter(ClientConnection client, SetPictureFilter request) {
         Picture picture = requirePicture(request.getPicture());
         String name = new String(request.getFilter(), StandardCharsets.ISO_8859_1);
@@ -807,6 +900,8 @@ public final class RenderExtension implements Extension {
      * Resolves a filter name to one this server implements. The aliases are mapped as the protocol
      * requires. An unknown name samples nearest rather than erroring: a client that asked for a
      * filter of its own invention wants an image, not a failure.
+     *
+     * @param name 名称
      */
     private static String resolveFilter(String name) {
         return switch (name) {
@@ -824,6 +919,8 @@ public final class RenderExtension implements Extension {
     /**
      * A picture's format in one word, because the request alone does not say it and the format is
      * what decides how its pixels are read: an A8 mask is coverage, ARGB32 is colour.
+     *
+     * @param format 格式
      */
     private static String describe(PictFormat format) {
         if (format == null) {
@@ -833,11 +930,24 @@ public final class RenderExtension implements Extension {
         return "depth " + format.depth() + " " + kind;
     }
 
+    /**
+     * 获取describe
+     *
+     * @param r 参数
+     * @return 结果字符串
+     */
     private static String describe(com.github.moaxcp.x11.protocol.xproto.Rectangle r) {
         return r.getX() + "," + r.getY() + " " + Short.toUnsignedInt(r.getWidth()) + "x"
                 + Short.toUnsignedInt(r.getHeight());
     }
 
+    /**
+     * 执行composite处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void composite(XServer server, ClientConnection client, Composite request) {
         Picture src = requirePicture(request.getSrc());
         Picture mask = request.getMask() == 0 ? null : requirePicture(request.getMask());
@@ -869,6 +979,13 @@ public final class RenderExtension implements Extension {
         }
     }
 
+    /**
+     * 执行fillRectangles处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void fillRectangles(XServer server, ClientConnection client, FillRectangles request) {
         Picture dst = requirePicture(request.getDst());
         if (JulLog.isDebugEnabled()) {
@@ -887,6 +1004,13 @@ public final class RenderExtension implements Extension {
                 rectangles);
     }
 
+    /**
+     * 执行trapezoids处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void trapezoids(XServer server, ClientConnection client, Trapezoids request) {
         Picture src = requirePicture(request.getSrc());
         Picture dst = requirePicture(request.getDst());
@@ -903,6 +1027,13 @@ public final class RenderExtension implements Extension {
                 checkOp(Byte.toUnsignedInt(request.getOp())), request.getMaskFormat());
     }
 
+    /**
+     * 执行triangles处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void triangles(XServer server, ClientConnection client, Triangles request) {
         Picture src = requirePicture(request.getSrc());
         Picture dst = requirePicture(request.getDst());
@@ -916,6 +1047,13 @@ public final class RenderExtension implements Extension {
                 checkOp(Byte.toUnsignedInt(request.getOp())), request.getMaskFormat());
     }
 
+    /**
+     * 执行triStrip处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void triStrip(XServer server, ClientConnection client, TriStrip request) {
         Picture src = requirePicture(request.getSrc());
         Picture dst = requirePicture(request.getDst());
@@ -933,6 +1071,13 @@ public final class RenderExtension implements Extension {
                 request.getMaskFormat());
     }
 
+    /**
+     * 执行triFan处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void triFan(XServer server, ClientConnection client, TriFan request) {
         Picture src = requirePicture(request.getSrc());
         Picture dst = requirePicture(request.getDst());
@@ -955,6 +1100,15 @@ public final class RenderExtension implements Extension {
      * triangle's first vertex. Registering against the request's bounding box instead - the obvious
      * thing to do - shifts a textured source by however far the first shape happens to be from the
      * corner of the union, and only the root-most shape would be right.
+     *
+     * @param src 参数
+     * @param dst 参数
+     * @param shapes 参数
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param registration 参数
+     * @param op 操作
+     * @param maskFormatId mask格式标识
      */
     private void drawPolygons(Picture src, Picture dst, List<Shape> shapes, int srcX, int srcY,
                               Pointfix registration, int op, int maskFormatId) {
@@ -973,6 +1127,13 @@ public final class RenderExtension implements Extension {
                 sharp);
     }
 
+    /**
+     * 添加Traps
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void addTraps(XServer server, ClientConnection client, AddTraps request) {
         Picture dst = requirePicture(request.getPicture());
         if (!dst.format().isAlphaOnly()) {
@@ -1000,6 +1161,13 @@ public final class RenderExtension implements Extension {
         compositor.addTraps(dst, shapes, dst.polyEdge() == Picture.POLY_EDGE_SHARP);
     }
 
+    /**
+     * 创建SolidFill
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createSolidFill(XServer server, ClientConnection client, CreateSolidFill request) {
         checkNewId(client, request.getPicture());
         Picture picture = createdSource(request.getPicture(), client);
@@ -1007,6 +1175,13 @@ public final class RenderExtension implements Extension {
         server.resources().add(picture);
     }
 
+    /**
+     * 创建LinearGradient
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createLinearGradient(XServer server, ClientConnection client,
                                       CreateLinearGradient request) {
         checkNewId(client, request.getPicture());
@@ -1022,6 +1197,13 @@ public final class RenderExtension implements Extension {
         server.resources().add(picture);
     }
 
+    /**
+     * 创建RadialGradient
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createRadialGradient(XServer server, ClientConnection client,
                                       CreateRadialGradient request) {
         checkNewId(client, request.getPicture());
@@ -1039,6 +1221,13 @@ public final class RenderExtension implements Extension {
         server.resources().add(picture);
     }
 
+    /**
+     * 创建ConicalGradient
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createConicalGradient(XServer server, ClientConnection client,
                                        CreateConicalGradient request) {
         checkNewId(client, request.getPicture());
@@ -1056,6 +1245,9 @@ public final class RenderExtension implements Extension {
      * <p>It has no drawable of its own, so it is anchored to the root window - not to draw on it,
      * but because a picture needs a size, a screen and a format, and the root has all three. Its
      * pixels come from the colour or the gradient and never touch the framebuffer.
+     *
+     * @param id 标识
+     * @param client 客户端
      */
     private Picture createdSource(int id, ClientConnection client) {
         XWindow root = server.rootWindow();
@@ -1063,6 +1255,12 @@ public final class RenderExtension implements Extension {
                 0, 0, null);
     }
 
+    /**
+     * 获取stops
+     *
+     * @param raw 参数
+     * @return 结果集合
+     */
     private static double[] stopsOf(int[] raw) {
         double[] stops = new double[raw.length];
         for (int i = 0; i < stops.length; i++) {
@@ -1076,6 +1274,12 @@ public final class RenderExtension implements Extension {
         return stops;
     }
 
+    /**
+     * 获取colors
+     *
+     * @param raw 参数
+     * @return 结果集合
+     */
     private static int[] colorsOf(List<Color> raw) {
         int[] colors = new int[raw.size()];
         for (int i = 0; i < colors.length; i++) {
@@ -1088,6 +1292,13 @@ public final class RenderExtension implements Extension {
     // Glyph sets
     // ------------------------------------------------------------------
 
+    /**
+     * 创建GlyphSet
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void createGlyphSet(XServer server, ClientConnection client, CreateGlyphSet request) {
         checkNewId(client, request.getGsid());
         PictFormat format = requireFormat(request.getFormat());
@@ -1099,6 +1310,13 @@ public final class RenderExtension implements Extension {
         server.resources().add(new GlyphSet(request.getGsid(), client, format));
     }
 
+    /**
+     * 执行referenceGlyphSet处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void referenceGlyphSet(XServer server, ClientConnection client,
                                    ReferenceGlyphSet request) {
         checkNewId(client, request.getGsid());
@@ -1106,6 +1324,12 @@ public final class RenderExtension implements Extension {
         server.resources().add(existing.newAlias(request.getGsid(), client));
     }
 
+    /**
+     * 执行freeGlyphSet处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void freeGlyphSet(ClientConnection client, FreeGlyphSet request) {
         // Resolving first turns a stale id into BadGlyphSet rather than a silent no-op, and the
         // request's own id is what gets freed even when it named an alias of the set.
@@ -1113,6 +1337,13 @@ public final class RenderExtension implements Extension {
         server.resources().free(request.getGlyphset());
     }
 
+    /**
+     * 添加Glyphs
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void addGlyphs(XServer server, ClientConnection client, AddGlyphs request) {
         GlyphSet set = requireGlyphSet(request.getGlyphset());
         PictFormat format = set.format();
@@ -1155,6 +1386,14 @@ public final class RenderExtension implements Extension {
      * white with the sample in the alpha channel, so the glyph can be used as a mask directly. A
      * format with colour, meaning ARGB32, keeps its colour, which is what colour glyphs and
      * component-alpha text need.
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param width 宽度
+     * @param height 高度
+     * @param stride 参数
+     * @param format 格式
+     * @param bigEndian bigEndian
      */
     private static int[] decodeGlyph(byte[] data, int offset, int width, int height, int stride,
                                      PictFormat format, boolean bigEndian) {
@@ -1177,6 +1416,12 @@ public final class RenderExtension implements Extension {
      * Reads the {@code depth}-bit sample at {@code x} of a scanline. Bits inside a byte are always
      * most significant first, whatever the connection's byte order is; samples wider than a byte
      * are a number like any other and follow it.
+     *
+     * @param data 数据
+     * @param rowStart 行Start
+     * @param x 参数
+     * @param depth 参数
+     * @param bigEndian bigEndian
      */
     private static int sampleBits(byte[] data, int rowStart, int x, int depth, boolean bigEndian) {
         int bit = x * depth;
@@ -1191,6 +1436,13 @@ public final class RenderExtension implements Extension {
         };
     }
 
+    /**
+     * 将scale转换为字节
+     *
+     * @param value 值
+     * @param depth 参数
+     * @return 处理结果
+     */
     private static int scaleToByte(int value, int depth) {
         if (depth >= 8) {
             return value & 0xFF;
@@ -1199,6 +1451,12 @@ public final class RenderExtension implements Extension {
         return max == 0 ? 0 : value * 255 / max;
     }
 
+    /**
+     * 执行freeGlyphs处理
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void freeGlyphs(ClientConnection client, FreeGlyphs request) {
         GlyphSet set = requireGlyphSet(request.getGlyphset());
         for (int i = 0; i < request.getGlyphs().length; i++) {
@@ -1228,6 +1486,15 @@ public final class RenderExtension implements Extension {
      * client that hits one wants the rest of the string drawn: raising the error would truncate it.
      *
      * @param glyphSize bytes per glyph index: 1, 2 or 4
+     * @param client 客户端
+     * @param rawOp raw操作
+     * @param srcId src标识
+     * @param dstId dst标识
+     * @param maskFormatId mask格式标识
+     * @param glyphSetId glyphSet标识
+     * @param srcX srcX
+     * @param srcY srcY
+     * @param commands 参数
      */
     private void compositeGlyphs(ClientConnection client, byte rawOp, int srcId, int dstId,
                                  int maskFormatId, int glyphSetId, short srcX, short srcY,
@@ -1320,6 +1587,11 @@ public final class RenderExtension implements Extension {
      * A glyph index of the width {@code GLYPHELT8}, {@code 16} or {@code 32} names. A one byte
      * index has no byte order, and the wider ones follow the connection's, as every other
      * multi-byte value in the request does.
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param size 大小
+     * @param bigEndian bigEndian
      */
     private static int readGlyphId(byte[] data, int offset, int size, boolean bigEndian) {
         return switch (size) {
@@ -1336,6 +1608,10 @@ public final class RenderExtension implements Extension {
     /**
      * {@code CreateCursor}: build a cursor from a picture. A copy is taken, because the
      * specification says the source may be freed or drawn into immediately afterwards.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void createCursor(XServer server, ClientConnection client, CreateCursor request) {
         checkNewId(client, request.getCid());
@@ -1371,6 +1647,10 @@ public final class RenderExtension implements Extension {
      * animation is not reproduced: the result is the cursor the first element names. Every cursor
      * in the list is still resolved, so a client with a stale id is told rather than silently
      * handed nothing.
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
      */
     private void createAnimCursor(XServer server, ClientConnection client,
                                   CreateAnimCursor request) {
@@ -1409,6 +1689,8 @@ public final class RenderExtension implements Extension {
      * between them. Only the endpoints at the top and bottom are needed, because the lines are
      * straight, so the shape is exact rather than sampled. The protocol guarantees convexity, so
      * nothing else has to be clipped away.
+     *
+     * @param trap 参数
      */
     private static Shape trapezoidShape(Trapezoid trap) {
         double top = fixed(trap.getTop());
@@ -1425,7 +1707,12 @@ public final class RenderExtension implements Extension {
         return path;
     }
 
-    /** The x of a line at a given y, interpolated between its two fixed point endpoints. */
+    /**
+     * The x of a line at a given y, interpolated between its two fixed point endpoints.
+     *
+     * @param line 行
+     * @param y 参数
+     */
     private static double lineX(Linefix line, double y) {
         double x1 = fixed(line.getP1().getX());
         double y1 = fixed(line.getP1().getY());
@@ -1438,6 +1725,14 @@ public final class RenderExtension implements Extension {
         return x1 + (x2 - x1) * (y - y1) / (y2 - y1);
     }
 
+    /**
+     * 获取triangleShape
+     *
+     * @param p1 参数
+     * @param p2 参数
+     * @param p3 参数
+     * @return 处理结果
+     */
     private static Shape triangleShape(Pointfix p1, Pointfix p2, Pointfix p3) {
         Path2D.Double path = new Path2D.Double();
         path.moveTo(fixed(p1.getX()), fixed(p1.getY()));
@@ -1451,6 +1746,12 @@ public final class RenderExtension implements Extension {
     // Helpers
     // ------------------------------------------------------------------
 
+    /**
+     * 校验Picture
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private Picture requirePicture(int id) {
         XResource resource = server.resources().get(id);
         if (!(resource instanceof Picture picture) || picture.isDestroyed()) {
@@ -1461,6 +1762,12 @@ public final class RenderExtension implements Extension {
         return picture;
     }
 
+    /**
+     * 校验GlyphSet
+     *
+     * @param id 标识
+     * @return 结果集合
+     */
     private GlyphSet requireGlyphSet(int id) {
         XResource resource = server.resources().get(id);
         if (resource instanceof GlyphSet set && !set.isDestroyed()) {
@@ -1472,6 +1779,12 @@ public final class RenderExtension implements Extension {
         throw badGlyphSet(id);
     }
 
+    /**
+     * 检查操作
+     *
+     * @param op 操作
+     * @return 处理结果
+     */
     private int checkOp(int op) {
         if (PictOp.getByCode(op) == null) {
             throw badPictOp(op);
@@ -1479,35 +1792,75 @@ public final class RenderExtension implements Extension {
         return op;
     }
 
+    /**
+     * 检查New标识
+     *
+     * @param client 客户端
+     * @param id 标识
+     */
     private void checkNewId(ClientConnection client, int id) {
         if (id == 0 || !client.ownsIdRange(id) || server.resources().contains(id)) {
             throw ProtocolException.badIdChoice(id);
         }
     }
 
+    /**
+     * 获取depth
+     *
+     * @param drawable 参数
+     * @return 处理结果
+     */
     private static int depthOf(XResource drawable) {
         return drawable instanceof XWindow window ? window.depth() : ((XPixmap) drawable).depth();
     }
 
-    /** Converts a 16-bit protocol colour to the server's non-premultiplied ARGB. */
+    /**
+     * Converts a 16-bit protocol colour to the server's non-premultiplied ARGB.
+     *
+     * @param color 颜色
+     */
     private static int colorArgb(Color color) {
         return (toByte(color.getAlpha()) << 24) | (toByte(color.getRed()) << 16)
                 | (toByte(color.getGreen()) << 8) | toByte(color.getBlue());
     }
 
+    /**
+     * 转换为字节
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static int toByte(short value) {
         return (Short.toUnsignedInt(value) * 255 + 32767) / 65535;
     }
 
+    /**
+     * 转换为Card16
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     private static short toCard16(int value) {
         return (short) (value * 65535 / 255);
     }
 
-    /** A protocol 16.16 fixed point value as a double. */
+    /**
+     * A protocol 16.16 fixed point value as a double.
+     *
+     * @param value 值
+     */
     private static double fixed(int value) {
         return value / 65536.0;
     }
 
+    /**
+     * 读取Card16
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param bigEndian bigEndian
+     * @return 处理结果
+     */
     private static int readCard16(byte[] data, int offset, boolean bigEndian) {
         return bigEndian
                 ? ((data[offset] & 0xFF) << 8) | (data[offset + 1] & 0xFF)
@@ -1518,11 +1871,23 @@ public final class RenderExtension implements Extension {
      * A glyph element's delta, a plain {@code INT16} and so in the connection's byte order. Read
      * the other way round, a delta of two pixels arrives as five hundred and twelve, and every
      * glyph lands outside the drawable.
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param bigEndian bigEndian
      */
     private static int readInt16(byte[] data, int offset, boolean bigEndian) {
         return (short) readCard16(data, offset, bigEndian);
     }
 
+    /**
+     * 读取Card32
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param bigEndian bigEndian
+     * @return 处理结果
+     */
     private static int readCard32(byte[] data, int offset, boolean bigEndian) {
         return bigEndian
                 ? ((data[offset] & 0xFF) << 24) | ((data[offset + 1] & 0xFF) << 16)
@@ -1531,22 +1896,54 @@ public final class RenderExtension implements Extension {
                         | ((data[offset + 1] & 0xFF) << 8) | (data[offset] & 0xFF);
     }
 
+    /**
+     * 获取badPict格式
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private ProtocolException badPictFormat(int id) {
         return error(ERROR_PICT_FORMAT, id, "pictformat");
     }
 
+    /**
+     * 获取badPicture
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private ProtocolException badPicture(int id) {
         return error(ERROR_PICTURE, id, "picture");
     }
 
+    /**
+     * 获取badPict操作
+     *
+     * @param op 操作
+     * @return 处理结果
+     */
     private ProtocolException badPictOp(int op) {
         return error(ERROR_PICT_OP, op, "pictop");
     }
 
+    /**
+     * 获取badGlyphSet
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     private ProtocolException badGlyphSet(int id) {
         return error(ERROR_GLYPH_SET, id, "glyphset");
     }
 
+    /**
+     * 获取错误
+     *
+     * @param offset 偏移量
+     * @param badValue bad值
+     * @param what 参数
+     * @return 处理结果
+     */
     private ProtocolException error(int offset, int badValue, String what) {
         return new ProtocolException((byte) ((plugin.getFirstError() & 0xFF) + offset), badValue,
                 "bad " + what + " 0x" + Integer.toHexString(badValue));
@@ -1562,6 +1959,12 @@ public final class RenderExtension implements Extension {
                                  int subwindowMode, int polyEdge, int polyMode,
                                  int componentAlpha) {
 
+        /**
+         * 获取
+         *
+         * @param request 请求
+         * @return 处理结果
+         */
         static PictureValues of(CreatePicture request) {
             return new PictureValues(request.getValueMask(), request.getRepeat(),
                     request.getAlphamap(), request.getAlphaxorigin(), request.getAlphayorigin(),
@@ -1570,6 +1973,12 @@ public final class RenderExtension implements Extension {
                     request.getComponentalpha());
         }
 
+        /**
+         * 获取
+         *
+         * @param request 请求
+         * @return 处理结果
+         */
         static PictureValues of(ChangePicture request) {
             return new PictureValues(request.getValueMask(), request.getRepeat(),
                     request.getAlphamap(), request.getAlphaxorigin(), request.getAlphayorigin(),
@@ -1578,6 +1987,12 @@ public final class RenderExtension implements Extension {
                     request.getComponentalpha());
         }
 
+        /**
+         * 判断是否操作
+         *
+         * @param attribute 属性
+         * @return 是否满足条件
+         */
         boolean has(Cp attribute) {
             return attribute.isEnabled(mask);
         }

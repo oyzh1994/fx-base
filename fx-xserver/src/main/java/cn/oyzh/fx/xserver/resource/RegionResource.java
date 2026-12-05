@@ -25,15 +25,32 @@ public final class RegionResource extends XResource {
 
     private List<Rectangle> rectangles;
 
+    /**
+     * 构造RegionResource实例
+     *
+     * @param id 标识
+     * @param owner 参数
+     * @param rectangles 参数
+     */
     public RegionResource(int id, ClientConnection owner, List<Rectangle> rectangles) {
         super(id, CLASS, owner);
         this.rectangles = List.copyOf(rectangles);
     }
 
+    /**
+     * 获取rectangles
+     *
+     * @return 结果集合
+     */
     public List<Rectangle> rectangles() {
         return rectangles;
     }
 
+    /**
+     * 设置Rectangles
+     *
+     * @param rectangles 参数
+     */
     public void setRectangles(List<Rectangle> rectangles) {
         this.rectangles = List.copyOf(rectangles);
     }

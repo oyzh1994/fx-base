@@ -40,6 +40,12 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 	private String targetName;
 	private byte[] channelHash;
 
+	/**
+	 * 构造NTLMAVPairs实例
+	 *
+	 * @param data 数据
+	 * @throws IOException 异常
+	 */
 	public NTLMAVPairs(byte[] data) throws IOException {
 		Packet pkt = new Packet(data);
 		pkt.setPosition(0);
@@ -120,6 +126,9 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 		return packet;
 	}
 
+	/**
+	 * 重置
+	 */
 	public void reset() {
 		nbComputerName = null;
 		nbDomainName = null;
@@ -197,6 +206,12 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 		}
 	}
 	
+	/**
+	 * 转换为名称
+	 *
+	 * @param id 标识
+	 * @return 结果字符串
+	 */
 	public String toName(int id) {
 		switch (id) {
 		case MSV_AV_EOL:
@@ -226,98 +241,213 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 		}
 	}
 
+	/**
+	 * 获取NbComputer名称
+	 *
+	 * @return 获取到的NbComputer名称
+	 */
 	public String getNbComputerName() {
 		return nbComputerName;
 	}
 
+	/**
+	 * 设置NbComputer名称
+	 *
+	 * @param nbComputerName nbComputer名称
+	 */
 	public void setNbComputerName(String nbComputerName) {
 		this.nbComputerName = nbComputerName;
 	}
 
+	/**
+	 * 获取NbDomain名称
+	 *
+	 * @return 获取到的NbDomain名称
+	 */
 	public String getNbDomainName() {
 		return nbDomainName;
 	}
 
+	/**
+	 * 设置NbDomain名称
+	 *
+	 * @param nbDomainName nbDomain名称
+	 */
 	public void setNbDomainName(String nbDomainName) {
 		this.nbDomainName = nbDomainName;
 	}
 
+	/**
+	 * 获取DnsComputer名称
+	 *
+	 * @return 获取到的DnsComputer名称
+	 */
 	public String getDnsComputerName() {
 		return dnsComputerName;
 	}
 
+	/**
+	 * 设置DnsComputer名称
+	 *
+	 * @param dnsComputerName dnsComputer名称
+	 */
 	public void setDnsComputerName(String dnsComputerName) {
 		this.dnsComputerName = dnsComputerName;
 	}
 
+	/**
+	 * 获取DnsDomain名称
+	 *
+	 * @return 获取到的DnsDomain名称
+	 */
 	public String getDnsDomainName() {
 		return dnsDomainName;
 	}
 
+	/**
+	 * 设置DnsDomain名称
+	 *
+	 * @param dnsDomainName dnsDomain名称
+	 */
 	public void setDnsDomainName(String dnsDomainName) {
 		this.dnsDomainName = dnsDomainName;
 	}
 
+	/**
+	 * 获取Dns树名称
+	 *
+	 * @return 获取到的Dns树名称
+	 */
 	public String getDnsTreeName() {
 		return dnsTreeName;
 	}
 
+	/**
+	 * 设置Dns树名称
+	 *
+	 * @param dnsTreeName dns树名称
+	 */
 	public void setDnsTreeName(String dnsTreeName) {
 		this.dnsTreeName = dnsTreeName;
 	}
 
+	/**
+	 * 获取Flags
+	 *
+	 * @return 获取到的Flags
+	 */
 	public int getFlags() {
 		return flags;
 	}
 
+	/**
+	 * 设置Flags
+	 *
+	 * @param flags 参数
+	 */
 	public void setFlags(int flags) {
 		this.flags = flags;
 	}
 
+	/**
+	 * 获取Timestamp
+	 *
+	 * @return 获取到的Timestamp
+	 */
 	public long getTimestamp() {
 		return timestamp;
 	}
 
+	/**
+	 * 判断是否包含Timestamp
+	 *
+	 * @return 是否满足条件
+	 */
 	public boolean hasTimestamp() {
 		return timestampFileTime != null;
 	}
 
+	/**
+	 * 获取Timestamp文件时间
+	 *
+	 * @return 获取到的Timestamp文件时间
+	 */
 	public long getTimestampFileTime() {
 		if (timestampFileTime == null)
 			throw new IllegalStateException("MsvAvTimestamp is not present.");
 		return timestampFileTime;
 	}
 
+	/**
+	 * 设置Timestamp
+	 *
+	 * @param timestamp 参数
+	 */
 	public void setTimestamp(long timestamp) {
 		this.timestamp = timestamp;
 		this.timestampFileTime = (timestamp + com.tangluobo.rdp4j.layers.nla.NTLMState.MILLISECONDS_BETWEEN_1970_AND_1601) * 10000L;
 	}
 
+	/**
+	 * 设置Timestamp文件时间
+	 *
+	 * @param timestampFileTime timestamp文件时间
+	 */
 	void setTimestampFileTime(long timestampFileTime) {
 		this.timestampFileTime = timestampFileTime;
 		this.timestamp = (timestampFileTime / 10000L) - com.tangluobo.rdp4j.layers.nla.NTLMState.MILLISECONDS_BETWEEN_1970_AND_1601;
 	}
 
+	/**
+	 * 获取Single主机
+	 *
+	 * @return 获取到的Single主机
+	 */
 	public com.tangluobo.rdp4j.layers.nla.NTLMSingleHost getSingleHost() {
 		return singleHost;
 	}
 
+	/**
+	 * 设置Single主机
+	 *
+	 * @param singleHost single主机
+	 */
 	public void setSingleHost(NTLMSingleHost singleHost) {
 		this.singleHost = singleHost;
 	}
 
+	/**
+	 * 获取目标名称
+	 *
+	 * @return 获取到的目标名称
+	 */
 	public String getTargetName() {
 		return targetName;
 	}
 
+	/**
+	 * 设置目标名称
+	 *
+	 * @param targetName 目标名称
+	 */
 	public void setTargetName(String targetName) {
 		this.targetName = targetName;
 	}
 
+	/**
+	 * 获取通道Hash
+	 *
+	 * @return 获取到的通道Hash
+	 */
 	public byte[] getChannelHash() {
 		return channelHash;
 	}
 
+	/**
+	 * 设置通道Hash
+	 *
+	 * @param channelHash 通道Hash
+	 */
 	public void setChannelHash(byte[] channelHash) {
 		this.channelHash = channelHash;
 	}
@@ -331,6 +461,13 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 				+ "]";
 	}
 
+	/**
+	 * 读取Unicode字符串
+	 *
+	 * @param packet 数据包
+	 * @param len 参数
+	 * @return 结果字符串
+	 */
 	private String readUnicodeString(Packet packet, int len) {
 		try {
 			byte[] b = new byte[len];

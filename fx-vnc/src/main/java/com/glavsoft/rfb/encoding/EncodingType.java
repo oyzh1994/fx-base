@@ -114,16 +114,33 @@ public enum EncodingType {
     private final String name;
     public final Class<? extends Decoder> klass;
 
+    /**
+     * 构造EncodingType实例
+     *
+     * @param id 标识
+     * @param name 名称
+     * @param klass 参数
+     */
     private EncodingType(int id, String name, Class<? extends Decoder> klass) {
         this.id = id;
         this.name = name;
         this.klass = klass;
     }
 
+    /**
+     * 获取标识
+     *
+     * @return 获取到的标识
+     */
     public int getId() {
         return id;
     }
 
+    /**
+     * 获取名称
+     *
+     * @return 获取到的名称
+     */
     public String getName() {
         return name;
     }
@@ -148,6 +165,12 @@ public enum EncodingType {
         pseudoEncodings.add(DESKTOP_SIZE);
     }
 
+    /**
+     * 获取标识
+     *
+     * @param id 标识
+     * @return 处理结果
+     */
     public static EncodingType ofId(int id) {
         // TODO needs to speedup with hash usage?
         for (EncodingType type : values()) {
@@ -158,6 +181,12 @@ public enum EncodingType {
         return EncodingType.RAW_ENCODING;
     }
 
+    /**
+     * 获取名称
+     *
+     * @param name 名称
+     * @return 处理结果
+     */
     public static EncodingType ofName(String name) {
         // TODO needs to speedup with hash usage?
         for (EncodingType type : values()) {

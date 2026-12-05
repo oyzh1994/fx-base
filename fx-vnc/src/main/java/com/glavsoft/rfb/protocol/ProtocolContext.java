@@ -39,66 +39,146 @@ public class ProtocolContext {
     ProtocolSettings settings;
     private TunnelType tunnelType;
 
+    /**
+     * 获取Pixel格式
+     *
+     * @return 获取到的Pixel格式
+     */
     public PixelFormat getPixelFormat() {
         return pixelFormat;
     }
 
+    /**
+     * 设置Pixel格式
+     *
+     * @param pixelFormat pixel格式
+     */
     public void setPixelFormat(PixelFormat pixelFormat) {
         this.pixelFormat = pixelFormat;
     }
 
+    /**
+     * 获取RemoteDesktop名称
+     *
+     * @return 获取到的RemoteDesktop名称
+     */
     public String getRemoteDesktopName() {
         return remoteDesktopName;
     }
 
+    /**
+     * 设置RemoteDesktop名称
+     *
+     * @param name 名称
+     */
     public void setRemoteDesktopName(String name) {
         remoteDesktopName = name;
     }
 
+    /**
+     * 获取Fb宽度
+     *
+     * @return 获取到的Fb宽度
+     */
     public int getFbWidth() {
         return fbWidth;
     }
 
+    /**
+     * 设置Fb宽度
+     *
+     * @param fbWidth fb宽度
+     */
     public void setFbWidth(int fbWidth) {
         this.fbWidth = fbWidth;
     }
 
+    /**
+     * 获取Fb高度
+     *
+     * @return 获取到的Fb高度
+     */
     public int getFbHeight() {
         return fbHeight;
     }
 
+    /**
+     * 设置Fb高度
+     *
+     * @param fbHeight fb高度
+     */
     public void setFbHeight(int fbHeight) {
         this.fbHeight = fbHeight;
     }
 
+    /**
+     * 获取Settings
+     *
+     * @return 获取到的Settings
+     */
     public ProtocolSettings getSettings() {
         return settings;
     }
 
+    /**
+     * 获取Transport
+     *
+     * @return 获取到的Transport
+     */
     public Transport getTransport() {
         return transport;
     }
 
+    /**
+     * 设置Tight
+     *
+     * @param isTight isTight
+     */
     public void setTight(boolean isTight) {
         this.isTight = isTight;
     }
 
+    /**
+     * 判断是否为Tight
+     *
+     * @return 是否满足条件
+     */
     public boolean isTight() {
         return isTight;
     }
 
+    /**
+     * 设置Protocol版本
+     *
+     * @param protocolVersion protocol版本
+     */
     public void setProtocolVersion(Handshaker.ProtocolVersion protocolVersion) {
         this.protocolVersion = protocolVersion;
     }
 
+    /**
+     * 获取Protocol版本
+     *
+     * @return 获取到的Protocol版本
+     */
     public Handshaker.ProtocolVersion getProtocolVersion() {
         return protocolVersion;
     }
 
+    /**
+     * 设置Tunnel类型
+     *
+     * @param tunnelType tunnel类型
+     */
     public void setTunnelType(TunnelType tunnelType) {
         this.tunnelType = tunnelType;
     }
 
+    /**
+     * 获取Tunnel类型
+     *
+     * @return 获取到的Tunnel类型
+     */
     public TunnelType getTunnelType() {
         return tunnelType;
     }

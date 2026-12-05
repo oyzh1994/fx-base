@@ -51,6 +51,11 @@ public class TtyZModemSshIntegrationTest {
     private static final String PASSWORD = System.getProperty("zmodem.ssh.password", "user@147");
     private static final Charset CHARSET = StandardCharsets.UTF_8;
 
+    /**
+     * 执行jschSupportsSzRz处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 60000)
     public void jschSupportsSzAndRz() throws Exception {
         Session session = new JSch().getSession(USER, HOST, PORT);
@@ -74,6 +79,11 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 执行sshjSupportsSzRz处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 60000)
     public void sshjSupportsSzAndRz() throws Exception {
         SSHClient ssh = new SSHClient();
@@ -96,6 +106,11 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 执行sshjCancel下载Recovers终端处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 60000)
     public void sshjCancelDownloadRecoversTerminal() throws Exception {
         SSHClient ssh = new SSHClient();
@@ -117,6 +132,11 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 执行jschCancel下载Recovers终端处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 60000)
     public void jschCancelDownloadRecoversTerminal() throws Exception {
         Session session = new JSch().getSession(USER, HOST, PORT);
@@ -138,6 +158,12 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 断言Cancel下载Recovers终端
+     *
+     * @param connector 参数
+     * @throws Exception 异常
+     */
     private void assertCancelDownloadRecoversTerminal(TestConnector connector) throws Exception {
         String remoteDir = "/tmp/fx-tty-zmodem-cancel-" + System.nanoTime();
         Path localDir = Files.createTempDirectory("fx-tty-zmodem-cancel-");
@@ -187,6 +213,11 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 执行jschSupportsRepeatedUploads处理
+     *
+     * @throws Exception 异常
+     */
     @Test(timeout = 120000)
     public void jschSupportsRepeatedUploads() throws Exception {
         Session session = new JSch().getSession(USER, HOST, PORT);
@@ -241,6 +272,12 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 运行Transfers
+     *
+     * @param connector 参数
+     * @throws Exception 异常
+     */
     private void runTransfers(TestConnector connector) throws Exception {
         Path localDir = Files.createTempDirectory("fx-tty-zmodem-");
         Path receivedFile = localDir.resolve("sample.bin");
@@ -317,6 +354,15 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 断言Configured下载
+     *
+     * @param connector 参数
+     * @param localDir local目录
+     * @param terminalOutput 终端输出
+     * @param remoteFile remote文件
+     * @throws Exception 异常
+     */
     private void assertConfiguredDownload(TtyZModemTtyConnector connector, Path localDir,
                                           OutputBuffer terminalOutput, String remoteFile) throws Exception {
         String marker = "CONFIGURED_DOWNLOAD_DONE";
@@ -340,6 +386,15 @@ public class TtyZModemSshIntegrationTest {
         System.out.println("configured file verified: " + remoteFile);
     }
 
+    /**
+     * 启动读取器
+     *
+     * @param connector 参数
+     * @param output 输出
+     * @param error 异常
+     * @param running 参数
+     * @return 处理结果
+     */
     private static Thread startReader(TtyZModemTtyConnector connector, OutputBuffer output,
                                       AtomicReference<Throwable> error, AtomicBoolean running) {
         Thread thread = new Thread(() -> {
@@ -366,10 +421,22 @@ public class TtyZModemSshIntegrationTest {
         return thread;
     }
 
+    /**
+     * 发送
+     *
+     * @param connector 参数
+     * @param command 命令
+     * @throws IOException 异常
+     */
     private static void send(TtyZModemTtyConnector connector, String command) throws IOException {
         connector.write(command + "\r");
     }
 
+    /**
+     * 断言No读取错误
+     *
+     * @param error 异常
+     */
     private static void assertNoReadError(AtomicReference<Throwable> error) {
         Throwable throwable = error.get();
         if (throwable != null) {
@@ -377,6 +444,11 @@ public class TtyZModemSshIntegrationTest {
         }
     }
 
+    /**
+     * 断言NoStrayFinishSequence
+     *
+     * @param terminalOutput 终端输出
+     */
     private static void assertNoStrayFinishSequence(String terminalOutput) {
         String normalized = terminalOutput.replace("\r\n", "\n").replace('\r', '\n');
         assertFalse("ZModem finish sequence leaked to the terminal:\n" + terminalOutput,
@@ -385,6 +457,12 @@ public class TtyZModemSshIntegrationTest {
                 terminalOutput.contains("command not found"));
     }
 
+    /**
+     * 上传大小
+     *
+     * @param index 索引
+     * @return 处理结果
+     */
     private static int uploadSize(int index) {
         int[] boundarySizes = {0, 8 * 1024, 16 * 1024, 64 * 1024};
         return index < boundarySizes.length
@@ -392,6 +470,13 @@ public class TtyZModemSshIntegrationTest {
                 : 137 + (index * 7919) % (192 * 1024);
     }
 
+    /**
+     * 获取字节数组Seed
+     *
+     * @param length 长度
+     * @param seed 参数
+     * @return 结果集合
+     */
     private static byte[] bytesWithSeed(int length, int seed) {
         byte[] bytes = new byte[length];
         for (int i = 0; i < bytes.length; i++) {
@@ -400,11 +485,23 @@ public class TtyZModemSshIntegrationTest {
         return bytes;
     }
 
+    /**
+     * 获取sha256
+     *
+     * @param file 文件
+     * @return 结果字符串
+     * @throws Exception 异常
+     */
     private static String sha256(Path file) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         return HexFormat.of().formatHex(digest.digest(Files.readAllBytes(file)));
     }
 
+    /**
+     * 获取终端Stub
+     *
+     * @return 处理结果
+     */
     private static Terminal terminalStub() {
         return (Terminal) Proxy.newProxyInstance(Terminal.class.getClassLoader(), new Class[]{Terminal.class},
                 (proxy, method, args) -> {
@@ -433,16 +530,33 @@ public class TtyZModemSshIntegrationTest {
         private volatile CountDownLatch processorFinished = new CountDownLatch(0);
         private final AtomicInteger processorCount = new AtomicInteger();
 
+        /**
+         * 构造TestZModemConnector实例
+         *
+         * @param connector 参数
+         * @param receiveDir receive目录
+         * @param uploadFile 上传文件
+         */
         private TestZModemConnector(TtyStreamConnector connector, File receiveDir, File uploadFile) {
             super(terminalStub(), connector);
             this.receiveDir = receiveDir;
             this.uploadFile = uploadFile;
         }
 
+        /**
+         * 设置上传文件
+         *
+         * @param uploadFile 上传文件
+         */
         private void setUploadFile(File uploadFile) {
             this.uploadFile = uploadFile;
         }
 
+        /**
+         * 设置CancelAfter数据
+         *
+         * @param cancelAfterData cancelAfter数据
+         */
         private void setCancelAfterData(boolean cancelAfterData) {
             this.cancelAfterData = cancelAfterData;
             if (cancelAfterData) {
@@ -451,10 +565,22 @@ public class TtyZModemSshIntegrationTest {
             }
         }
 
+        /**
+         * 等待ProcessorFinished
+         *
+         * @param timeoutMs 超时时间Ms
+         * @return 是否满足条件
+         * @throws InterruptedException 异常
+         */
         private boolean awaitProcessorFinished(long timeoutMs) throws InterruptedException {
             return this.processorFinished.await(timeoutMs, TimeUnit.MILLISECONDS);
         }
 
+        /**
+         * 获取processor数量
+         *
+         * @return 处理结果
+         */
         private int processorCount() {
             return this.processorCount.get();
         }
@@ -498,6 +624,12 @@ public class TtyZModemSshIntegrationTest {
         private final InputStream firstInput;
         private final OutputStream firstOutput;
 
+        /**
+         * 构造TestConnector实例
+         *
+         * @param input 输入
+         * @param output 输出
+         */
         private TestConnector(InputStream input, OutputStream output) {
             super(CHARSET);
             this.firstInput = input;
@@ -540,6 +672,13 @@ public class TtyZModemSshIntegrationTest {
 
         private final ChannelShell channel;
 
+        /**
+         * 构造JschTestConnector实例
+         *
+         * @param channel 通道
+         * @param input 输入
+         * @param output 输出
+         */
         private JschTestConnector(ChannelShell channel, InputStream input, OutputStream output) {
             super(input, output);
             this.channel = channel;
@@ -566,6 +705,12 @@ public class TtyZModemSshIntegrationTest {
 
     private static final class SshjTestConnector extends TestConnector {
 
+        /**
+         * 构造SshjTestConnector实例
+         *
+         * @param input 输入
+         * @param output 输出
+         */
         private SshjTestConnector(InputStream input, OutputStream output) {
             super(input, output);
         }
@@ -575,6 +720,12 @@ public class TtyZModemSshIntegrationTest {
 
         private final StringBuilder content = new StringBuilder();
 
+        /**
+         * 追加
+         *
+         * @param chars 参数
+         * @param length 长度
+         */
         private void append(char[] chars, int length) {
             synchronized (this.content) {
                 this.content.append(chars, 0, length);
@@ -582,6 +733,14 @@ public class TtyZModemSshIntegrationTest {
             }
         }
 
+        /**
+         * 等待For
+         *
+         * @param text 文本
+         * @param timeoutMs 超时时间Ms
+         * @return 是否满足条件
+         * @throws InterruptedException 异常
+         */
         private boolean waitFor(String text, long timeoutMs) throws InterruptedException {
             long deadline = System.currentTimeMillis() + timeoutMs;
             synchronized (this.content) {
@@ -603,6 +762,11 @@ public class TtyZModemSshIntegrationTest {
             }
         }
 
+        /**
+         * 获取长度
+         *
+         * @return 处理结果
+         */
         private int length() {
             synchronized (this.content) {
                 return this.content.length();

@@ -199,6 +199,8 @@ public abstract class DBQueryResult {
 
     /**
      * 设置字段列表
+     *
+     * @param columns 参数
      */
     public void setColumns(DBColumns<? extends DBColumn> columns) {
         this.columns = columns;
@@ -220,6 +222,8 @@ public abstract class DBQueryResult {
 
     /**
      * 设置记录列表
+     *
+     * @param records 参数
      */
     public void setRecords(List<? extends DBRecord> records) {
         this.records = records;
@@ -266,6 +270,7 @@ public abstract class DBQueryResult {
     /**
      * 获取主键字段
      *
+     * @param <T> 泛型类型
      * @return 主键字段
      */
     public <T extends DBColumn> T getPrimaryKey() {
@@ -301,6 +306,7 @@ public abstract class DBQueryResult {
     /**
      * 获取字段列表
      *
+     * @param <T> 泛型类型
      * @return 字段列表
      */
     public <T extends DBColumn> List<T> columnList() {

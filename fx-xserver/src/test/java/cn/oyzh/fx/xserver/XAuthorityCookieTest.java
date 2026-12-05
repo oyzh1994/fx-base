@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class XAuthorityCookieTest {
 
+    /**
+     * 执行generatesStandardCookie处理
+     */
     @Test
     void generatesAStandardCookie() {
         byte[] cookie = XAuthorityCookie.generate();
@@ -19,6 +22,9 @@ class XAuthorityCookieTest {
         assertTrue(hex.matches("[0-9a-f]+"), hex);
     }
 
+    /**
+     * 将converts转换为FromXauthorityHexForm
+     */
     @Test
     void convertsToAndFromTheXauthorityHexForm() {
         byte[] cookie = XAuthorityCookie.generate();
@@ -27,6 +33,9 @@ class XAuthorityCookieTest {
         assertArrayEquals(cookie, XAuthorityCookie.parseHex("0X" + hex.toUpperCase()));
     }
 
+    /**
+     * 执行refusesMalformedCookie值列表处理
+     */
     @Test
     void refusesMalformedCookieValues() {
         assertThrows(IllegalArgumentException.class, () -> XAuthorityCookie.parseHex(""));

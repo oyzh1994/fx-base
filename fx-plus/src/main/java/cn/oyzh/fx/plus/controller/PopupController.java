@@ -96,6 +96,11 @@ public class PopupController extends Controller implements PopupListener {
 
     }
 
+    /**
+     * 获取窗口
+     *
+     * @return 获取到的窗口
+     */
     protected Window getWindow() {
         return this.window.popup();
     }

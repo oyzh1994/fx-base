@@ -25,6 +25,11 @@ package com.glavsoft.exceptions;
 
 @SuppressWarnings("serial")
 public class UnsupportedProtocolVersionException extends ProtocolException {
+	/**
+	 * 构造UnsupportedProtocolVersionException实例
+	 *
+	 * @param message 消息
+	 */
 	public UnsupportedProtocolVersionException(String message) {
 		super(message);
 	}

@@ -17,17 +17,35 @@ public class BerEnum extends BerInteger {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.ENUMERATED_TAG);
 
+    /**
+     * 构造BerEnum实例
+     */
     public BerEnum() {
     }
 
+    /**
+     * 构造BerEnum实例
+     *
+     * @param code 代码
+     */
     public BerEnum(byte[] code) {
         this.code = code;
     }
 
+    /**
+     * 构造BerEnum实例
+     *
+     * @param val 值
+     */
     public BerEnum(BigInteger val) {
         this.value = val;
     }
 
+    /**
+     * 构造BerEnum实例
+     *
+     * @param val 值
+     */
     public BerEnum(long val) {
         this.value = BigInteger.valueOf(val);
     }

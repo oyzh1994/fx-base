@@ -97,6 +97,12 @@ public final class XTestExtension implements Extension {
         }
     }
 
+    /**
+     * 获取版本
+     *
+     * @param client 客户端
+     * @param request 请求
+     */
     private void getVersion(ClientConnection client, GetVersion request) {
         client.sendReply(GetVersionReply.builder()
                 .sequenceNumber(client.sequenceNumber())
@@ -105,6 +111,13 @@ public final class XTestExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 执行compareCursor处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void compareCursor(XServer server, ClientConnection client, CompareCursor request) {
         XWindow window = (XWindow) server.resources().require(client, request.getWindow(),
                 XResource.CLASS_WINDOW, false);
@@ -126,6 +139,13 @@ public final class XTestExtension implements Extension {
                 .build());
     }
 
+    /**
+     * 执行fake输入处理
+     *
+     * @param server 服务端
+     * @param client 客户端
+     * @param request 请求
+     */
     private void fakeInput(XServer server, ClientConnection client, FakeInput request) {
         int type = Byte.toUnsignedInt(request.getType());
         int detail = Byte.toUnsignedInt(request.getDetail());
@@ -163,7 +183,13 @@ public final class XTestExtension implements Extension {
         }
     }
 
-    /** Runs one faked event as the XTEST slave it came from, and gives the device back after it. */
+    /**
+     * Runs one faked event as the XTEST slave it came from, and gives the device back after it.
+     *
+     * @param input 输入
+     * @param device 参数
+     * @param action 参数
+     */
     private static void asXtest(InputState input, int device, Runnable action) {
         input.setSourceDevice(device);
         try {
@@ -173,13 +199,23 @@ public final class XTestExtension implements Extension {
         }
     }
 
+    /**
+     * 执行grab控件处理
+     *
+     * @param request 请求
+     */
     private void grabControl(GrabControl request) {
         // An impervious grab would keep other clients from taking a server grab. This server has no
         // such mode, so the request is accepted and otherwise ignored.
         JulLog.debug("XTEST GrabControl impervious={}: accepted and ignored", request.isImpervious());
     }
 
-    /** The cursor a window shows: its own, or the closest ancestor's, or the root cursor. */
+    /**
+     * The cursor a window shows: its own, or the closest ancestor's, or the root cursor.
+     *
+     * @param server 服务端
+     * @param window 窗口
+     */
     private static XCursor cursorFor(XServer server, XWindow window) {
         for (XWindow candidate = window; candidate != null; candidate = candidate.parent()) {
             XCursor cursor = candidate.cursor();

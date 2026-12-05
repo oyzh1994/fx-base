@@ -31,14 +31,29 @@ public interface SystemClipboardAdapter {
 	 */
 	record LocalContents(String text, List<File> files, boolean ownedByUs) {
 
+		/**
+		 * 获取empty
+		 *
+		 * @return 处理结果
+		 */
 		public static LocalContents empty() {
 			return new LocalContents(null, List.of(), false);
 		}
 
+		/**
+		 * 判断是否包含文本
+		 *
+		 * @return 是否满足条件
+		 */
 		public boolean hasText() {
 			return text != null && !text.isEmpty();
 		}
 
+		/**
+		 * 判断是否包含Files
+		 *
+		 * @return 是否满足条件
+		 */
 		public boolean hasFiles() {
 			return files != null && !files.isEmpty();
 		}
@@ -51,20 +66,34 @@ public interface SystemClipboardAdapter {
 	 */
 	interface DeferredFileHandle {
 
-		/** Publish the downloaded files, releasing any blocked paste. */
+		/**
+		 * Publish the downloaded files, releasing any blocked paste.
+		 *
+		 * @param files 参数
+		 */
 		void complete(List<File> files);
 
-		/** Give up; releases blocked pastes with an empty list. */
+		/**
+		 * Give up; releases blocked pastes with an empty list.
+		 */
 		void cancel();
 
-		/** True once {@link #complete} or {@link #cancel} has run. */
+		/**
+		 * True once {@link #complete} or {@link #cancel} has run.
+		 */
 		boolean isReady();
 	}
 
-	/** Read the local clipboard once. */
+	/**
+	 * Read the local clipboard once.
+	 */
 	LocalContents read();
 
-	/** Replace the local clipboard with the given text. */
+	/**
+	 * Replace the local clipboard with the given text.
+	 *
+	 * @param text 文本
+	 */
 	void writeText(String text);
 
 	/**
@@ -75,10 +104,16 @@ public interface SystemClipboardAdapter {
 	 */
 	DeferredFileHandle writeDeferredFileList();
 
-	/** Replace the local clipboard with an already-downloaded file list. */
+	/**
+	 * Replace the local clipboard with an already-downloaded file list.
+	 *
+	 * @param files 参数
+	 */
 	void writeFileList(List<File> files);
 
-	/** True when this channel is still the clipboard owner for what it wrote. */
+	/**
+	 * True when this channel is still the clipboard owner for what it wrote.
+	 */
 	boolean ownsClipboard();
 
 	/**
@@ -89,6 +124,8 @@ public interface SystemClipboardAdapter {
 		return -1L;
 	}
 
-	/** Drop any published content and release resources. */
+	/**
+	 * Drop any published content and release resources.
+	 */
 	void dispose();
 }

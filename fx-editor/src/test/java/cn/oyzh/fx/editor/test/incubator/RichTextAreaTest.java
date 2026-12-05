@@ -19,6 +19,11 @@ import jfx.incubator.scene.control.richtext.RichTextArea;
  */
 public class RichTextAreaTest extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(RichTextAreaTest.class, args);
     }
@@ -31,6 +36,11 @@ public class RichTextAreaTest extends Application {
         stage.setTitle("richtext area");
     }
 
+    /**
+     * 执行test1处理
+     *
+     * @param stage 阶段
+     */
     private void test1(Stage stage) {
 
         Button button = new Button("新页面");
@@ -65,6 +75,11 @@ public class RichTextAreaTest extends Application {
 
     public static class RichTextAreaTestStarter {
 
+        /**
+         * 程序入口
+         *
+         * @param args 参数
+         */
         public static void main(String[] args) {
             RichTextAreaTest.main(args);
         }

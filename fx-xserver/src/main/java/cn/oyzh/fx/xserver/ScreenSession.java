@@ -104,36 +104,76 @@ public final class ScreenSession {
     private java.awt.Point persistedWindowPosition;
     private long positionHeldSince;
 
+    /**
+     * 构造ScreenSession实例
+     *
+     * @param screen 参数
+     * @param input 输入
+     * @param client 客户端
+     */
     public ScreenSession(Screen screen, InputState input, ClientConnection client) {
         this.screen = screen;
         this.input = input;
         this.client = client;
     }
 
+    /**
+     * 获取screen
+     *
+     * @return 处理结果
+     */
     public Screen screen() {
         return screen;
     }
 
+    /**
+     * 获取输入
+     *
+     * @return 处理结果
+     */
     public InputState input() {
         return input;
     }
 
+    /**
+     * 获取客户端
+     *
+     * @return 处理结果
+     */
     public ClientConnection client() {
         return client;
     }
 
+    /**
+     * 判断是否closed
+     *
+     * @return 是否满足条件
+     */
     public boolean closed() {
         return closed;
     }
 
+    /**
+     * 执行markClosed处理
+     */
     public void markClosed() {
         this.closed = true;
     }
 
+    /**
+     * 获取后端
+     *
+     * @return 处理结果
+     */
     public DisplayBackend backend() {
         return backend;
     }
 
+    /**
+     * 设置后端
+     *
+     * @param backend 后端
+     */
     public void setBackend(DisplayBackend backend) {
         this.backend = backend;
     }
@@ -149,6 +189,11 @@ public final class ScreenSession {
         return detached;
     }
 
+    /**
+     * 设置Detached
+     *
+     * @param detached 参数
+     */
     public void setDetached(boolean detached) {
         this.detached = detached;
     }
@@ -167,30 +212,65 @@ public final class ScreenSession {
         return wanted;
     }
 
+    /**
+     * 设置Full帧
+     *
+     * @param fullFrame full帧
+     */
     public void setFullFrame(boolean fullFrame) {
         this.fullFrame = fullFrame;
     }
 
+    /**
+     * 获取viewport
+     *
+     * @return 处理结果
+     */
     public Rectangle viewport() {
         return viewport;
     }
 
+    /**
+     * 设置Viewport
+     *
+     * @param viewport 参数
+     */
     public void setViewport(Rectangle viewport) {
         this.viewport = viewport;
     }
 
+    /**
+     * 获取lastCursor
+     *
+     * @return 处理结果
+     */
     public CursorSprite lastCursor() {
         return lastCursor;
     }
 
+    /**
+     * 设置LastCursor
+     *
+     * @param lastCursor lastCursor
+     */
     public void setLastCursor(CursorSprite lastCursor) {
         this.lastCursor = lastCursor;
     }
 
+    /**
+     * 判断是否idle
+     *
+     * @return 是否满足条件
+     */
     public boolean idle() {
         return idle;
     }
 
+    /**
+     * 设置Idle
+     *
+     * @param idle 参数
+     */
     public void setIdle(boolean idle) {
         if (idle && !this.idle) {
             idleSince = System.currentTimeMillis();
@@ -213,113 +293,226 @@ public final class ScreenSession {
 
     private long idleSince;
 
+    /**
+     * 判断是否idleApplied
+     *
+     * @return 是否满足条件
+     */
     public boolean idleApplied() {
         return idleApplied;
     }
 
+    /**
+     * 设置IdleApplied
+     *
+     * @param idleApplied idleApplied
+     */
     public void setIdleApplied(boolean idleApplied) {
         this.idleApplied = idleApplied;
     }
 
+    /**
+     * 获取pendingViewport
+     *
+     * @return 处理结果
+     */
     public Rectangle pendingViewport() {
         return pendingViewport;
     }
 
+    /**
+     * 设置PendingViewport
+     *
+     * @param pendingViewport pendingViewport
+     */
     public void setPendingViewport(Rectangle pendingViewport) {
         this.pendingViewport = pendingViewport;
     }
 
+    /**
+     * 获取pendingSince
+     *
+     * @return 处理结果
+     */
     public long pendingSince() {
         return pendingSince;
     }
 
+    /**
+     * 设置PendingSince
+     *
+     * @param pendingSince pendingSince
+     */
     public void setPendingSince(long pendingSince) {
         this.pendingSince = pendingSince;
     }
 
+    /**
+     * 获取identity
+     *
+     * @return 处理结果
+     */
     public WindowIdentity identity() {
         return identity;
     }
 
+    /**
+     * 设置Identity
+     *
+     * @param identity 参数
+     */
     public void setIdentity(WindowIdentity identity) {
         this.identity = identity;
     }
 
+    /**
+     * 获取identity来源
+     *
+     * @return 处理结果
+     */
     public XWindow identitySource() {
         return identitySource;
     }
 
+    /**
+     * 设置Identity来源
+     *
+     * @param identitySource identity来源
+     */
     public void setIdentitySource(XWindow identitySource) {
         this.identitySource = identitySource;
     }
 
-    /** True while the host window still owes a raise - see {@link #raisePending}. */
+    /**
+     * True while the host window still owes a raise - see {@link #raisePending}.
+     */
     public boolean raisePending() {
         return raisePending;
     }
 
+    /**
+     * 设置RaisePending
+     *
+     * @param raisePending raisePending
+     */
     public void setRaisePending(boolean raisePending) {
         this.raisePending = raisePending;
     }
 
-    /** True once the frame has been put on the screen, which is what a raise waits for. */
+    /**
+     * True once the frame has been put on the screen, which is what a raise waits for.
+     */
     public boolean framePresented() {
         return framePresented;
     }
 
+    /**
+     * 设置帧Presented
+     *
+     * @param framePresented 帧Presented
+     */
     public void setFramePresented(boolean framePresented) {
         this.framePresented = framePresented;
     }
 
+    /**
+     * 获取最大值客户端区域
+     *
+     * @return 处理结果
+     */
     public java.awt.Dimension maxClientArea() {
         return maxClientArea;
     }
 
+    /**
+     * 设置最大值客户端区域
+     *
+     * @param maxClientArea 最大值客户端区域
+     */
     public void setMaxClientArea(java.awt.Dimension maxClientArea) {
         this.maxClientArea = maxClientArea;
     }
 
+    /**
+     * 判断是否appliedFullScreen
+     *
+     * @return 是否满足条件
+     */
     public boolean appliedFullScreen() {
         return appliedFullScreen;
     }
 
+    /**
+     * 设置AppliedFullScreen
+     *
+     * @param appliedFullScreen appliedFullScreen
+     */
     public void setAppliedFullScreen(boolean appliedFullScreen) {
         this.appliedFullScreen = appliedFullScreen;
     }
 
-    /** True once the frame has been raised for the client's urgency hint. */
+    /**
+     * True once the frame has been raised for the client's urgency hint.
+     */
     public boolean appliedUrgent() {
         return appliedUrgent;
     }
 
+    /**
+     * 设置AppliedUrgent
+     *
+     * @param appliedUrgent appliedUrgent
+     */
     public void setAppliedUrgent(boolean appliedUrgent) {
         this.appliedUrgent = appliedUrgent;
     }
 
-    /** Whether this screen has grown and the backend has still to be told. */
+    /**
+     * Whether this screen has grown and the backend has still to be told.
+     */
     public boolean takeScreenResized() {
         boolean resized = screenResized;
         screenResized = false;
         return resized;
     }
 
+    /**
+     * 设置ScreenResized
+     */
     public void setScreenResized() {
         this.screenResized = true;
     }
 
+    /**
+     * 获取客户端键
+     *
+     * @return 结果字符串
+     */
     public String clientKey() {
         return clientKey;
     }
 
+    /**
+     * 设置客户端键
+     *
+     * @param clientKey 客户端键
+     */
     public void setClientKey(String clientKey) {
         this.clientKey = clientKey;
     }
 
-    /** Where the user has left the window, waiting to hold still long enough to be written out. */
+    /**
+     * Where the user has left the window, waiting to hold still long enough to be written out.
+     */
     public java.awt.Point windowPosition() {
         return windowPosition;
     }
 
+    /**
+     * 设置窗口位置
+     *
+     * @param windowPosition 窗口位置
+     */
     public void setWindowPosition(java.awt.Point windowPosition) {
         this.windowPosition = windowPosition;
     }
@@ -328,52 +521,106 @@ public final class ScreenSession {
     private boolean appliedFullScreen;
     private boolean appliedUrgent;
 
-    /** Where the window was when it was last written to the store. */
+    /**
+     * Where the window was when it was last written to the store.
+     */
     public java.awt.Point persistedWindowPosition() {
         return persistedWindowPosition;
     }
 
+    /**
+     * 设置Persisted窗口位置
+     *
+     * @param persistedWindowPosition persisted窗口位置
+     */
     public void setPersistedWindowPosition(java.awt.Point persistedWindowPosition) {
         this.persistedWindowPosition = persistedWindowPosition;
     }
 
-    /** When the position it is holding was first seen, for the settle. */
+    /**
+     * When the position it is holding was first seen, for the settle.
+     */
     public long positionHeldSince() {
         return positionHeldSince;
     }
 
+    /**
+     * 设置位置HeldSince
+     *
+     * @param positionHeldSince 位置HeldSince
+     */
     public void setPositionHeldSince(long positionHeldSince) {
         this.positionHeldSince = positionHeldSince;
     }
 
+    /**
+     * 获取notifiedCursor
+     *
+     * @return 处理结果
+     */
     public XCursor notifiedCursor() {
         return notifiedCursor;
     }
 
+    /**
+     * 设置NotifiedCursor
+     *
+     * @param notifiedCursor notifiedCursor
+     */
     public void setNotifiedCursor(XCursor notifiedCursor) {
         this.notifiedCursor = notifiedCursor;
     }
 
+    /**
+     * 判断是否cursorBaselineTaken
+     *
+     * @return 是否满足条件
+     */
     public boolean cursorBaselineTaken() {
         return cursorBaselineTaken;
     }
 
+    /**
+     * 设置CursorBaselineTaken
+     *
+     * @param cursorBaselineTaken cursorBaselineTaken
+     */
     public void setCursorBaselineTaken(boolean cursorBaselineTaken) {
         this.cursorBaselineTaken = cursorBaselineTaken;
     }
 
+    /**
+     * 获取appliedIdentity
+     *
+     * @return 处理结果
+     */
     public WindowIdentity appliedIdentity() {
         return appliedIdentity;
     }
 
+    /**
+     * 设置AppliedIdentity
+     *
+     * @param appliedIdentity appliedIdentity
+     */
     public void setAppliedIdentity(WindowIdentity appliedIdentity) {
         this.appliedIdentity = appliedIdentity;
     }
 
+    /**
+     * 关闭Deadline
+     *
+     * @return 处理结果
+     */
     public long closeDeadline() {
         return closeDeadline;
     }
 
+    /**
+     * 设置CloseDeadline
+     *
+     * @param closeDeadline closeDeadline
+     */
     public void setCloseDeadline(long closeDeadline) {
         this.closeDeadline = closeDeadline;
     }

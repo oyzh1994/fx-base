@@ -42,6 +42,9 @@ class WindowStateTest {
 
     private Server server;
 
+    /**
+     * 停止服务端
+     */
     @AfterEach
     void stopServer() {
         if (server != null) {
@@ -49,6 +52,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 将客户端ThatAsks转换为FillDisplayIsGivenWholeScreen
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aClientThatAsksToFillTheDisplayIsGivenTheWholeScreen() throws Exception {
         startServer();
@@ -67,6 +75,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 执行leavingFullScreenPuts窗口Back处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void leavingFullScreenPutsTheWindowBack() throws Exception {
         startServer();
@@ -86,6 +99,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 执行togglingAddsThenRemoves处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void togglingAddsThenRemoves() throws Exception {
         startServer();
@@ -105,6 +123,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 执行bothStates请求AreApplied处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void bothStatesOfARequestAreApplied() throws Exception {
         startServer();
@@ -123,6 +146,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 将状态WrittenStraight转换为属性Is读取Too
+     *
+     * @throws Exception 异常
+     */
     @Test
     void aStateWrittenStraightToThePropertyIsReadToo() throws Exception {
         startServer();
@@ -141,6 +169,11 @@ class WindowStateTest {
         }
     }
 
+    /**
+     * 执行UrgencyHintRaises帧Once处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void theUrgencyHintRaisesTheFrameOnce() throws Exception {
         startServer();
@@ -177,6 +210,11 @@ class WindowStateTest {
     // 辅助
     // ------------------------------------------------------------------
 
+    /**
+     * 启动服务端
+     *
+     * @throws Exception 异常
+     */
     private void startServer() throws Exception {
         server = new Server(new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
                 "--geometry", "400x300", "--backend", "headless", "--single-window", "--no-unix"})));
@@ -189,6 +227,13 @@ class WindowStateTest {
         server.xserver().startEventLoop();
     }
 
+    /**
+     * 获取映射窗口
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static int mapWindow(RawXClient client) throws Exception {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 300, 200);
@@ -197,6 +242,12 @@ class WindowStateTest {
         return window;
     }
 
+    /**
+     * 获取boxed
+     *
+     * @param atoms 参数
+     * @return 结果集合
+     */
     private static Integer[] boxed(int[] atoms) {
         Integer[] boxed = new Integer[atoms.length];
         for (int i = 0; i < atoms.length; i++) {
@@ -207,9 +258,21 @@ class WindowStateTest {
 
     /** A condition that may have to talk to the server, which most of these do. */
     private interface Check {
+        /**
+         * 判断是否ok
+         *
+         * @return 是否满足条件
+         * @throws Exception 异常
+         */
         boolean ok() throws Exception;
     }
 
+    /**
+     * 等待
+     *
+     * @param condition 条件
+     * @return 是否满足条件
+     */
     private static boolean await(Check condition) {
         long deadline = System.currentTimeMillis() + 4000;
         while (System.currentTimeMillis() < deadline) {
@@ -231,10 +294,20 @@ class WindowStateTest {
     }
 
     private record Server(XServer xserver, List<TestWindow> windows) {
+        /**
+         * 构造Server实例
+         *
+         * @param xserver 参数
+         */
         Server(XServer xserver) {
             this(xserver, new CopyOnWriteArrayList<>());
         }
 
+        /**
+         * 等待窗口
+         *
+         * @return 处理结果
+         */
         TestWindow awaitWindow() {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && windows.isEmpty()) {
@@ -269,6 +342,11 @@ class WindowStateTest {
             this.input = input;
         }
 
+        /**
+         * 等待输入
+         *
+         * @return 处理结果
+         */
         TestWindow awaitInput() {
             long deadline = System.currentTimeMillis() + 4000;
             while (System.currentTimeMillis() < deadline && input == null) {

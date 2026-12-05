@@ -44,6 +44,7 @@ public class RichTabPane extends FXTabPane {
      * 获取tab
      *
      * @param tabClass tab类
+     * @param <T> 泛型类型
      * @return tab
      */
     public <T extends Tab> T getTab(Class<? extends T> tabClass) {

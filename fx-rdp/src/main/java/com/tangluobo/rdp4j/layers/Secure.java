@@ -281,6 +281,12 @@ public class Secure implements Layer<Rdp> {
 		}
 	}
 
+	/**
+	 * 执行establish键处理
+	 *
+	 * @throws RdesktopException 异常
+	 * @throws IOException 异常
+	 */
 	public void establishKey() throws RdesktopException, IOException {
 		Packet buffer;
 		int flags = SEC_CLIENT_RANDOM;
@@ -354,11 +360,23 @@ public class Secure implements Layer<Rdp> {
 		this.decryptKey = decryptKey;
 	}
 
+	/**
+	 * 获取reduceEntropy40Bit
+	 *
+	 * @param d 参数
+	 * @return 结果集合
+	 */
 	private byte[] reduceEntropy40Bit(byte[] d) {
 		return Utilities.concatenateBytes(new byte[] { (byte) 0xd1, 0x26, (byte) 0x9e },
 				Utilities.slice(Utilities.padBytes(d, 8), 3, 8));
 	}
 
+	/**
+	 * 获取reduceEntropy56Bit
+	 *
+	 * @param d 参数
+	 * @return 结果集合
+	 */
 	private byte[] reduceEntropy56Bit(byte[] d) {
 		return Utilities.concatenateBytes(new byte[] { (byte) 0xd1 }, Utilities.slice(Utilities.padBytes(d, 8), 1, 8));
 	}
@@ -376,6 +394,9 @@ public class Secure implements Layer<Rdp> {
 	 * (CertificateException e) { // TODO Auto-generated catch block
 	 * e.printStackTrace(); } bIn.reset(); return cert; }
 	 */
+	/**
+	 * 执行generateRandom处理
+	 */
 	public void generateRandom() {
 		/*
 		 * try{ SecureRandom random = SecureRandom.getInstance("SHA1PRNG");
@@ -385,6 +406,16 @@ public class Secure implements Layer<Rdp> {
 		 */
 	}
 
+	/**
+	 * 获取hash16
+	 *
+	 * @param in 参数
+	 * @param salt1 参数
+	 * @param salt2 参数
+	 * @param in_position in位置
+	 * @return 判断是否成立
+	 * @throws RdesktopCryptoException 异常
+	 */
 	@Deprecated
 	public byte[] hash16(byte[] in, byte[] salt1, byte[] salt2, int in_position) throws RdesktopCryptoException {
 		md5.update(in, in_position, 16);
@@ -393,6 +424,12 @@ public class Secure implements Layer<Rdp> {
 		return md5.digest();
 	}
 
+	/**
+	 * 获取finalHash
+	 *
+	 * @param k 参数
+	 * @return 结果集合
+	 */
 	private byte[] finalHash(byte[] k) {
 		md5.update(k);
 		md5.update(clientRandom);
@@ -400,6 +437,13 @@ public class Secure implements Layer<Rdp> {
 		return md5.digest();
 	}
 
+	/**
+	 * 获取saltedHash
+	 *
+	 * @param s 参数
+	 * @param i 参数
+	 * @return 结果集合
+	 */
 	private byte[] saltedHash(byte[] s, byte[] i) {
 		sha1.update(i);
 		sha1.update(s);
@@ -410,6 +454,16 @@ public class Secure implements Layer<Rdp> {
 		return md5.digest();
 	}
 
+	/**
+	 * 获取hash48
+	 *
+	 * @param in 参数
+	 * @param salt1 参数
+	 * @param salt2 参数
+	 * @param salt 参数
+	 * @return 判断是否成立
+	 * @throws RdesktopCryptoException 异常
+	 */
 	@Deprecated
 	public byte[] hash48(byte[] in, byte[] salt1, byte[] salt2, int salt) throws RdesktopCryptoException {
 		byte[] shasig = new byte[20];
@@ -603,6 +657,12 @@ public class Secure implements Layer<Rdp> {
 		}
 	}
 
+	/**
+	 * 处理服务端Security数据
+	 *
+	 * @param data 数据
+	 * @throws RdesktopException 异常
+	 */
 	private void processServerSecurityData(Packet data) throws RdesktopException {
 		parseServerSecurityData(data);
 		if (state.getSessionKeyEncryptionMethod() == 0) {
@@ -757,6 +817,12 @@ public class Secure implements Layer<Rdp> {
 		}
 	}
 
+	/**
+	 * 执行reverse处理
+	 *
+	 * @param data 数据
+	 * @param length 长度
+	 */
 	public void reverse(byte[] data, int length) {
 		int i = 0, j = 0;
 		byte temp = 0;
@@ -767,6 +833,13 @@ public class Secure implements Layer<Rdp> {
 		}
 	}
 
+	/**
+	 * 执行RSAEncrypt处理
+	 *
+	 * @param length 长度
+	 * @param modulus_size modulus大小
+	 * @throws RdesktopException 异常
+	 */
 	public void RSAEncrypt(int length, int modulus_size) throws RdesktopException {
 		byte[] inr = new byte[length];
 		// int outlength = 0;
@@ -1018,6 +1091,11 @@ public class Secure implements Layer<Rdp> {
 		return buffer;
 	}
 
+	/**
+	 * 发送客户端Security数据
+	 *
+	 * @param buffer 缓冲区
+	 */
 	private void sendClientSecurityData(Packet buffer) {
 		JulLog.debug(
 				String.format("Request encryption method %d for session keys", state.getOptions().getSessionKeyEncryptionMethod()));
@@ -1087,6 +1165,7 @@ public class Secure implements Layer<Rdp> {
 	}
 
 	/**
+	 *
 	 * @param key key
 	 * @param update_key update key
 	 * @return data

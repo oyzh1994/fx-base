@@ -9,6 +9,11 @@ import cn.oyzh.common.util.StringUtil;
  * @since 2023-10-09
  */
 public class TerminalUtil {
+    /**
+     * 私有构造，禁止实例化
+     */
+    private TerminalUtil() {
+    }
 
     /**
      * 获取命令

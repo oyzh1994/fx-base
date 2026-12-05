@@ -57,11 +57,24 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         private final Map<String, List<Method>> methods;
         private final MethodCache nextClassCache;
 
+        /**
+         * 构造MethodCache实例
+         *
+         * @param methods 参数
+         * @param nextClassCache 下一个类缓存
+         */
         private MethodCache(Map<String, List<Method>> methods, MethodCache nextClassCache) {
             this.methods = methods;
             this.nextClassCache = nextClassCache;
         }
 
+        /**
+         * 获取方法
+         *
+         * @param name 名称
+         * @param parameterTypes parameterTypes
+         * @return 获取到的方法
+         */
         private Method getMethod(String name, Class<?>... parameterTypes) {
             List<Method> namedMethods = methods.get(name);
             if (namedMethods != null) {
@@ -94,7 +107,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Creates a new Bean adapter.
      *
-     * @param bean
+     * @param bean 参数
      * The Bean object to wrap.
      */
     public BeanAdapter(Object bean) {
@@ -103,6 +116,12 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         localCache = getClassMethodCache(bean.getClass());
     }
 
+    /**
+     * 获取类方法缓存
+     *
+     * @param type 类型
+     * @return 获取到的类方法缓存
+     */
     private static MethodCache getClassMethodCache(final Class<?> type) {
         if (type == Object.class) {
             return null;
@@ -152,6 +171,12 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return bean;
     }
 
+    /**
+     * 获取Getter方法
+     *
+     * @param key 键
+     * @return 获取到的Getter方法
+     */
     private Method getGetterMethod(String key) {
         Method getterMethod = localCache.getMethod(getMethodName(GET_PREFIX, key));
 
@@ -168,6 +193,12 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return getterMethod;
     }
 
+    /**
+     * 获取Setter方法
+     *
+     * @param key 键
+     * @return 获取到的Setter方法
+     */
     private Method getSetterMethod(String key) {
         Class<?> type = getType(key);
 
@@ -185,20 +216,17 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return method;
     }
 
+    /**
+     * 获取方法名称
+     *
+     * @param prefix 前缀
+     * @param key 键
+     * @return 获取到的方法名称
+     */
     private static String getMethodName(String prefix, String key) {
         return prefix + Character.toUpperCase(key.charAt(0)) + key.substring(1);
     }
 
-    /**
-     * Invokes the getter method for the given property.
-     *
-     * @param key
-     * The property name.
-     *
-     * @return
-     * The value returned by the method, or <tt>null</tt> if no such method
-     * exists.
-     */
     @Override
     public Object get(Object key) {
         if (key == null) {
@@ -208,6 +236,12 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return get(key.toString());
     }
 
+    /**
+     * 获取
+     *
+     * @param key 键
+     * @return 获取到的结果
+     */
     private Object get(String key) {
         Method getterMethod = key.endsWith(PROPERTY_SUFFIX) ? localCache.getMethod(key) : getGetterMethod(key);
 
@@ -227,25 +261,6 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return value;
     }
 
-    /**
-     * Invokes a setter method for the given property. The
-     * {@link #coerce(Object, Class)} method is used as needed to attempt to
-     * convert a given value to the property type, as defined by the return
-     * value of the getter method.
-     *
-     * @param key
-     * The property name.
-     *
-     * @param value
-     * The new property value.
-     *
-     * @return
-     * Returns <tt>null</tt>, since returning the previous value would require
-     * an unnecessary call to the getter method.
-     *
-     * @throws PropertyNotFoundException
-     * If the given property does not exist or is read-only.
-     */
     @Override
     public Object put(String key, Object value) {
         if (key == null) {
@@ -270,15 +285,6 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return null;
     }
 
-    /**
-     * Verifies the existence of a property.
-     *
-     * @param key
-     * The property name.
-     *
-     * @return
-     * <tt>true</tt> if the property exists; <tt>false</tt>, otherwise.
-     */
     @Override
     public boolean containsKey(Object key) {
         if (key == null) {
@@ -296,7 +302,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Tests the mutability of a property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
      * @return
@@ -313,9 +319,10 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the property model for the given property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
+     * @param <T> 泛型类型
      * @return
      * The named property model, or <tt>null</tt> if no such property exists.
      */
@@ -331,7 +338,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the type of a property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      */
     public Class<?> getType(String key) {
@@ -347,7 +354,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the generic type of a property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      */
     public Type getGenericType(String key) {
@@ -380,9 +387,10 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Coerces a value to a given type.
      *
-     * @param value
-     * @param type
+     * @param value 值
+     * @param type 类型
      *
+     * @param <T> 泛型类型
      * @return
      * The coerced value.
      */
@@ -524,15 +532,16 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Invokes the static getter method for the given property.
      *
-     * @param target
+     * @param target 目标
      * The object to which the property is attached.
      *
-     * @param sourceType
+     * @param sourceType 来源类型
      * The class that defines the property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
+     * @param <T> 泛型类型
      * @return
      * The value returned by the method, or <tt>null</tt> if no such method
      * exists.
@@ -564,16 +573,16 @@ public class BeanAdapter extends AbstractMap<String, Object> {
      * value to the actual property type (defined by the return value of the
      * getter method).
      *
-     * @param target
+     * @param target 目标
      * The object to which the property is or will be attached.
      *
-     * @param sourceType
+     * @param sourceType 来源类型
      * The class that defines the property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
-     * @param value
+     * @param value 值
      * The new property value.
      *
      * @throws PropertyNotFoundException
@@ -615,13 +624,13 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Tests the existence of a static property.
      *
-     * @param sourceType
+     * @param sourceType 来源类型
      * The class that defines the property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
-     * @param targetType
+     * @param targetType 目标类型
      * The type of the object to which the property applies.
      *
      * @return
@@ -634,13 +643,13 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the type of a static property.
      *
-     * @param sourceType
+     * @param sourceType 来源类型
      * The class that defines the property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
-     * @param targetType
+     * @param targetType 目标类型
      * The type of the object to which the property applies.
      */
     public static Class<?> getType(Class<?> sourceType, String key, Class<?> targetType) {
@@ -651,13 +660,13 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the generic type of a static property.
      *
-     * @param sourceType
+     * @param sourceType 来源类型
      * The class that defines the property.
      *
-     * @param key
+     * @param key 键
      * The property name.
      *
-     * @param targetType
+     * @param targetType 目标类型
      * The type of the object to which the property applies.
      */
     public static Type getGenericType(Class<?> sourceType, String key, Class<?> targetType) {
@@ -668,7 +677,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Determines the type of a list item.
      *
-     * @param listType
+     * @param listType 列表类型
      */
     public static Class<?> getListItemType(Type listType) {
         Type itemType = getGenericListItemType(listType);
@@ -683,7 +692,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Determines the type of a map value.
      *
-     * @param mapType
+     * @param mapType 映射类型
      */
     public static Class<?> getMapValueType(Type mapType) {
         Type valueType = getGenericMapValueType(mapType);
@@ -698,7 +707,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Determines the type of a list item.
      *
-     * @param listType
+     * @param listType 列表类型
      */
     public static Type getGenericListItemType(Type listType) {
         Type itemType = null;
@@ -750,7 +759,7 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Determines the type of a map value.
      *
-     * @param mapType
+     * @param mapType 映射类型
      */
     public static Type getGenericMapValueType(Type mapType) {
         Type valueType = null;
@@ -802,10 +811,10 @@ public class BeanAdapter extends AbstractMap<String, Object> {
     /**
      * Returns the value of a named constant.
      *
-     * @param type
+     * @param type 类型
      * The type that defines the constant.
      *
-     * @param name
+     * @param name 名称
      * The name of the constant.
      */
     public static Object getConstantValue(Class<?> type, String name) {
@@ -840,6 +849,14 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return value;
     }
 
+    /**
+     * 获取StaticGetter方法
+     *
+     * @param sourceType 来源类型
+     * @param key 键
+     * @param targetType 目标类型
+     * @return 获取到的StaticGetter方法
+     */
     private static Method getStaticGetterMethod(Class<?> sourceType, String key,
         Class<?> targetType) {
         if (sourceType == null) {
@@ -904,6 +921,15 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return method;
     }
 
+    /**
+     * 获取StaticSetter方法
+     *
+     * @param sourceType 来源类型
+     * @param key 键
+     * @param valueType 值类型
+     * @param targetType 目标类型
+     * @return 获取到的StaticSetter方法
+     */
     private static Method getStaticSetterMethod(Class<?> sourceType, String key,
         Class<?> valueType, Class<?> targetType) {
         if (sourceType == null) {
@@ -954,6 +980,12 @@ public class BeanAdapter extends AbstractMap<String, Object> {
         return method;
     }
 
+    /**
+     * 转换为AllCaps
+     *
+     * @param value 值
+     * @return 结果字符串
+     */
     private static String toAllCaps(String value) {
         if (value == null) {
             throw new NullPointerException();

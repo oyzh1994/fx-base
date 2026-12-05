@@ -28,6 +28,11 @@ class GetPropertyTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -35,6 +40,9 @@ class GetPropertyTest {
         server.start();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -42,6 +50,11 @@ class GetPropertyTest {
         }
     }
 
+    /**
+     * 执行客户端ThatAsksForEverythingGetsEverything处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aClientThatAsksForEverythingGetsEverything() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -59,6 +72,11 @@ class GetPropertyTest {
         }
     }
 
+    /**
+     * 执行Short读取SaysHowMuchWasLeft处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void aShortReadSaysHowMuchWasLeft() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -76,6 +94,11 @@ class GetPropertyTest {
         }
     }
 
+    /**
+     * 执行askingForNothingReturnsNothing处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void askingForNothingReturnsNothing() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -90,6 +113,11 @@ class GetPropertyTest {
         }
     }
 
+    /**
+     * 执行reading删除Takes属性Away处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void readingWithDeleteTakesThePropertyAway() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -106,6 +134,13 @@ class GetPropertyTest {
         }
     }
 
+    /**
+     * 获取窗口
+     *
+     * @param client 客户端
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private static int window(RawXClient client) throws IOException {
         int window = client.allocateId();
         client.createWindow(window, client.root(), 0, 0, 100, 100);

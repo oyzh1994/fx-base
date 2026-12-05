@@ -35,6 +35,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class EditorFoldTest {
 
+    /**
+     * 执行collapsedFoldCanBeExpandedFromItsInline头信息处理
+     */
     @Test
     public void collapsedFoldCanBeExpandedFromItsInlineHeader() {
         startToolkit();
@@ -104,6 +107,9 @@ public class EditorFoldTest {
         }
     }
 
+    /**
+     * 执行headingIsRenderedAsInlineEditorBlock处理
+     */
     @Test
     public void headingIsRenderedAsAnInlineEditorBlock() {
         startToolkit();
@@ -137,6 +143,9 @@ public class EditorFoldTest {
         }
     }
 
+    /**
+     * 启动Toolkit
+     */
     private static void startToolkit() {
         try {
             Platform.startup(() -> {
@@ -146,6 +155,11 @@ public class EditorFoldTest {
         }
     }
 
+    /**
+     * 运行FxWait
+     *
+     * @param task 任务
+     */
     private static void runFxAndWait(Runnable task) {
         if (Platform.isFxApplicationThread()) {
             task.run();
@@ -173,6 +187,9 @@ public class EditorFoldTest {
         }
     }
 
+    /**
+     * 等待ForPulse
+     */
     private static void waitForPulse() {
         runFxAndWait(() -> {
         });

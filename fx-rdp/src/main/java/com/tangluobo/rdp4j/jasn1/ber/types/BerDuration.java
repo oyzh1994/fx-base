@@ -17,13 +17,27 @@ public class BerDuration extends BerTime {
 
     public final static BerTag tag = new BerTag(BerTag.UNIVERSAL_CLASS, BerTag.PRIMITIVE, BerTag.DURATION_TAG);
 
+    /**
+     * 构造BerDuration实例
+     */
     public BerDuration() {
     }
 
+    /**
+     * 构造BerDuration实例
+     *
+     * @param value 值
+     */
     public BerDuration(byte[] value) {
         super(value);
     }
 
+    /**
+     * 构造BerDuration实例
+     *
+     * @param valueAsString 值As字符串
+     * @throws UnsupportedEncodingException 异常
+     */
     public BerDuration(String valueAsString) throws UnsupportedEncodingException {
         super(valueAsString);
     }

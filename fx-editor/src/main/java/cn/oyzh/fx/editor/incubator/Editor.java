@@ -2323,6 +2323,8 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
 
     /**
      * 处理自动补全成对符号
+     *
+     * @param e 参数
      */
     private void onAutoPair(KeyEvent e) {
         if (!this.isAutoPairEnabled() || !this.isEditable() || this.isDisable()) {
@@ -2374,6 +2376,8 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
 
     /**
      * 处理退格键删除空配对 — 光标位于 {}、()、[]、""、''、`` 之间时同时删除两个字符
+     *
+     * @param e 参数
      */
     private void onAutoPairBackspace(KeyEvent e) {
         if (!this.isAutoPairEnabled() || !this.isEditable() || this.isDisable()) {

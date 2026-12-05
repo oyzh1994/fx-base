@@ -21,6 +21,12 @@ public class WinTree {
     static DataInputStream in;
     static DataOutputStream out;
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     * @throws Exception 异常
+     */
     public static void main(String[] args) throws Exception {
         try (Socket socket = new Socket(args[0], Integer.parseInt(args[1]))) {
             socket.setSoTimeout(5000);
@@ -39,6 +45,17 @@ public class WinTree {
         }
     }
 
+    /**
+     * 执行walk处理
+     *
+     * @param window 窗口
+     * @param depth 参数
+     * @param wmName wm名称
+     * @param netWmName netWm名称
+     * @param wmClass wm类
+     * @param wmTransient wmTransient
+     * @throws Exception 异常
+     */
     static void walk(int window, int depth, int wmName, int netWmName, int wmClass,
                      int wmTransient) throws Exception {
         int[] geometry = geometry(window);
@@ -71,6 +88,12 @@ public class WinTree {
         }
     }
 
+    /**
+     * 获取handshake
+     *
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     static int handshake() throws Exception {
         byte[] setup = new byte[12];
         setup[0] = 'l';
@@ -94,10 +117,23 @@ public class WinTree {
         return intAt(data, at);
     }
 
+    /**
+     * 获取pad4
+     *
+     * @param value 值
+     * @return 处理结果
+     */
     static int pad4(int value) {
         return (value + 3) & ~3;
     }
 
+    /**
+     * 获取internAtom
+     *
+     * @param name 名称
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     static int internAtom(String name) throws Exception {
         byte[] request = new byte[8 + pad4(name.length())];
         request[0] = 16;
@@ -114,6 +150,13 @@ public class WinTree {
         return intAt(reply, 8);
     }
 
+    /**
+     * 获取子级
+     *
+     * @param window 窗口
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     static int[] children(int window) throws Exception {
         // QueryTree is an eight byte request: sending twelve with length 2 desynchronises the stream
         // and every reply after it is read from the wrong offset.
@@ -135,6 +178,13 @@ public class WinTree {
         return children;
     }
 
+    /**
+     * 获取geometry
+     *
+     * @param drawable 参数
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     static int[] geometry(int drawable) throws Exception {
         byte[] request = new byte[8];
         request[0] = 14;
@@ -148,7 +198,11 @@ public class WinTree {
                 shortAt(reply, 18), reply[1] & 0xFF, shortAt(reply, 20)};
     }
 
-    /** {@code {visual, mapState, overrideRedirect}} - where GetWindowAttributes puts those fields. */
+    /**
+     * {@code {visual, mapState, overrideRedirect}} - where GetWindowAttributes puts those fields.
+     *
+     * @param window 窗口
+     */
     static int[] attributes(int window) throws Exception {
         byte[] request = new byte[8];
         request[0] = 3;
@@ -161,12 +215,25 @@ public class WinTree {
         return new int[]{reply[12], reply[26], reply[27]};
     }
 
-    /** The property value as text, or null when it is not set. */
+    /**
+     * The property value as text, or null when it is not set.
+     *
+     * @param window 窗口
+     * @param property 属性
+     */
     static String text(int window, int property) throws Exception {
         byte[] data = property(window, property);
         return data == null ? null : new String(data, java.nio.charset.StandardCharsets.UTF_8);
     }
 
+    /**
+     * 获取card32
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     static Integer card32(int window, int property) throws Exception {
         byte[] data = property(window, property);
         if (data == null || data.length < 4) {
@@ -175,6 +242,14 @@ public class WinTree {
         return intAt(data, 0);
     }
 
+    /**
+     * 获取属性
+     *
+     * @param window 窗口
+     * @param property 属性
+     * @return 结果集合
+     * @throws Exception 异常
+     */
     static byte[] property(int window, int property) throws Exception {
         byte[] request = new byte[24];
         request[0] = 20;                            // GetProperty
@@ -200,20 +275,48 @@ public class WinTree {
         return bytes == 0 ? null : java.util.Arrays.copyOf(data, bytes);
     }
 
+    /**
+     * 获取int位置
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int intAt(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8)
                 | ((data[offset + 2] & 0xFF) << 16) | ((data[offset + 3] & 0xFF) << 24);
     }
 
+    /**
+     * 获取short位置
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @return 处理结果
+     */
     static int shortAt(byte[] data, int offset) {
         return (data[offset] & 0xFF) | ((data[offset + 1] & 0xFF) << 8);
     }
 
+    /**
+     * 放入Short
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param value 值
+     */
     static void putShort(byte[] data, int offset, short value) {
         data[offset] = (byte) value;
         data[offset + 1] = (byte) (value >> 8);
     }
 
+    /**
+     * 放入Int
+     *
+     * @param data 数据
+     * @param offset 偏移量
+     * @param value 值
+     */
     static void putInt(byte[] data, int offset, int value) {
         data[offset] = (byte) value;
         data[offset + 1] = (byte) (value >> 8);

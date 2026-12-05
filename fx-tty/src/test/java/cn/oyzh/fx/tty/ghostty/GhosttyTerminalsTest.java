@@ -25,6 +25,11 @@ final class GhosttyTerminalsTest {
     private static final boolean WINDOWS =
             System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
 
+    /**
+     * 初始化JavaFxRuntime
+     *
+     * @throws Exception 异常
+     */
     @BeforeAll
     static void initializeJavaFxRuntime() throws Exception {
         var started = new CountDownLatch(1);
@@ -39,6 +44,11 @@ final class GhosttyTerminalsTest {
         assertTrue(started.await(30, TimeUnit.SECONDS), "Timed out waiting for JavaFX runtime startup");
     }
 
+    /**
+     * 执行createsClosesLocalShell视图处理
+     *
+     * @throws Exception 异常
+     */
     @Test
     void createsAndClosesLocalShellView() throws Exception {
         var command = WINDOWS ? List.of("cmd.exe") : List.of("/bin/sh");
@@ -53,6 +63,14 @@ final class GhosttyTerminalsTest {
         });
     }
 
+    /**
+     * 获取callOnFx线程
+     *
+     * @param <T> 泛型类型
+     * @param action 参数
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static <T> T callOnFxThread(Callable<T> action) throws Exception {
         var future = new FutureTask<>(action);
         Platform.runLater(future);

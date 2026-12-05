@@ -83,6 +83,11 @@ class WindowGravityTest {
     private RawXClient client;
     private int parent;
 
+    /**
+     * 启动服务端父级
+     *
+     * @throws Exception 异常
+     */
     @BeforeEach
     void startServerAndParent() throws Exception {
         // Single window, so the pixels the bit-gravity test reads are on the screen it reads them
@@ -98,6 +103,11 @@ class WindowGravityTest {
         client.flush();
     }
 
+    /**
+     * 停止服务端
+     *
+     * @throws Exception 异常
+     */
     @AfterEach
     void stopServer() throws Exception {
         if (client != null) {

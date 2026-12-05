@@ -20,6 +20,9 @@ public final class JdbcDriverCoordinate {
 
     private static final Pattern SAFE = Pattern.compile("[A-Za-z0-9_.+\\-]+");
 
+    /**
+     * 构造JdbcDriverCoordinate实例
+     */
     private JdbcDriverCoordinate() {
     }
 
@@ -54,6 +57,12 @@ public final class JdbcDriverCoordinate {
         return new Parsed(groupId, artifactId, version, classifier);
     }
 
+    /**
+     * 判断是否safe
+     *
+     * @param value 值
+     * @return 是否满足条件
+     */
     private static boolean safe(String value) {
         return !StringUtil.isBlank(value) && SAFE.matcher(value).matches();
     }

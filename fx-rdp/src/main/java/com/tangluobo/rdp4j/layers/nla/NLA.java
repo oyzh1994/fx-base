@@ -51,6 +51,12 @@ public class NLA {
 							new BerOctetString(text(password == null ? "" : new String(password))), 2));
 		}
 
+		/**
+		 * 获取文本
+		 *
+		 * @param value 值
+		 * @return 结果集合
+		 */
 		private byte[] text(String value) {
 			return (value == null ? "" : value).getBytes(StandardCharsets.UTF_16LE);
 		}
@@ -71,11 +77,23 @@ public class NLA {
 		}
 	}
 
+	/**
+	 * 构造NLA实例
+	 *
+	 * @param state 状态
+	 * @param transport 参数
+	 */
 	public NLA(State state, Transport transport) {
 		this.state = state;
 		this.transport = transport;
 	}
 
+	/**
+	 * 启动
+	 *
+	 * @throws IOException 异常
+	 * @throws RdesktopCryptoException 异常
+	 */
 	@SuppressWarnings("resource")
 	public void start() throws IOException, RdesktopCryptoException {
 		
@@ -316,6 +334,15 @@ public class NLA {
 		transport.sendPacket(new Packet(bos.getArray()));
 	}
 
+	/**
+	 * 获取bindingHash
+	 *
+	 * @param magic 参数
+	 * @param nonce 参数
+	 * @param publicKey public键
+	 * @return 结果集合
+	 * @throws RdesktopCryptoException 异常
+	 */
 	private byte[] bindingHash(byte[] magic, byte[] nonce, byte[] publicKey)
 			throws RdesktopCryptoException {
 		try {
@@ -329,6 +356,11 @@ public class NLA {
 		}
 	}
 
+	/**
+	 * 执行incrementLittleEndian处理
+	 *
+	 * @param value 值
+	 */
 	private void incrementLittleEndian(byte[] value) {
 		for (int i = 0; i < value.length; i++) {
 			value[i]++;

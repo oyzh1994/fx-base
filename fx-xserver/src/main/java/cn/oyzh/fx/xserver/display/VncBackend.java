@@ -67,6 +67,7 @@ public final class VncBackend implements DisplayBackend {
     private volatile java.util.function.Consumer<String> clipboardSink;
 
     /**
+     *
      * @param port          the TCP port to listen on, or 0 for any free one (which a test wants)
      * @param webSocketPort the port a browser connects to, or -1 for no browser path
      * @param title         what the client's window will say it is connected to
@@ -132,22 +133,35 @@ public final class VncBackend implements DisplayBackend {
         }
     }
 
-    /** The port actually bound, which is what a caller that asked for 0 needs to know. */
+    /**
+     * The port actually bound, which is what a caller that asked for 0 needs to know.
+     */
     public int boundPort() {
         return boundPort;
     }
 
-    /** The browser path's port, or 0 when there is none. */
+    /**
+     * The browser path's port, or 0 when there is none.
+     */
     public int boundWebSocketPort() {
         cn.oyzh.fx.xserver.net.WebSocketListener browser = websocket;
         return browser == null ? 0 : browser.boundPort();
     }
 
-    /** Where a viewer's clipboard text is handed; see {@link #clipboardSink}. */
+    /**
+     * Where a viewer's clipboard text is handed; see {@link #clipboardSink}.
+     *
+     * @param sink 参数
+     */
     public void setClipboardSink(java.util.function.Consumer<String> sink) {
         this.clipboardSink = sink;
     }
 
+    /**
+     * 获取clipboardSink
+     *
+     * @return 结果字符串
+     */
     java.util.function.Consumer<String> clipboardSink() {
         return clipboardSink;
     }
@@ -158,6 +172,8 @@ public final class VncBackend implements DisplayBackend {
      * <p>Called from the clipboard bridge under the <b>server lock</b>, so this only hands each
      * session the text - the session's own thread does the writing, which is the whole shape of
      * this backend: nobody waits for a viewer.
+     *
+     * @param text 文本
      */
     public void clipboardTextChanged(String text) {
         for (RfbSession session : sessions) {
@@ -221,6 +237,9 @@ public final class VncBackend implements DisplayBackend {
         return false;
     }
 
+    /**
+     * 接受
+     */
     private void accept() {
         while (running.get()) {
             try {
@@ -243,6 +262,8 @@ public final class VncBackend implements DisplayBackend {
      * the connection when this method returns, so a handler that spawned a thread and returned would
      * have its socket closed under the session - measured, and it looks exactly like a client that
      * connects and is dropped.
+     *
+     * @param connection 连接
      */
     private void acceptWebSocket(cn.oyzh.fx.xserver.net.WebSocketListener.Connection
                                          connection) {
@@ -255,6 +276,8 @@ public final class VncBackend implements DisplayBackend {
      * <p>The name a viewer puts in its window is the X display it is watching, not the screen's index
      * - "xserver :96" is what a user recognises, and the index is 0 for the only screen this backend
      * serves.
+     *
+     * @param transport 参数
      */
     private void serve(RfbSession.RfbTransport transport) {
         try {
@@ -277,6 +300,12 @@ public final class VncBackend implements DisplayBackend {
 
         private final Socket socket;
 
+        /**
+         * 构造SocketTransport实例
+         *
+         * @param socket 参数
+         * @throws IOException 异常
+         */
         SocketTransport(Socket socket) throws IOException {
             this.socket = socket;
             socket.setTcpNoDelay(true);
@@ -317,6 +346,11 @@ public final class VncBackend implements DisplayBackend {
 
         private final cn.oyzh.fx.xserver.net.WebSocketListener.Connection connection;
 
+        /**
+         * 构造WebSocketTransport实例
+         *
+         * @param connection 连接
+         */
         WebSocketTransport(cn.oyzh.fx.xserver.net.WebSocketListener.Connection connection) {
             this.connection = connection;
         }

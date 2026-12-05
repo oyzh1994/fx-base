@@ -26,6 +26,9 @@ import java.util.Set;
  */
 public final class JdbcDriverDependencyResolver {
 
+    /**
+     * 构造JdbcDriverDependencyResolver实例
+     */
     private JdbcDriverDependencyResolver() {
     }
 
@@ -90,18 +93,37 @@ public final class JdbcDriverDependencyResolver {
 
         private final String rootArtifact;
 
+        /**
+         * 构造Resolver实例
+         *
+         * @param provider 参数
+         */
         private Resolver(PomProvider provider) {
             this.provider = provider;
             this.rootGroup = null;
             this.rootArtifact = null;
         }
 
+        /**
+         * 构造Resolver实例
+         *
+         * @param provider 参数
+         * @param rootGroup 根组
+         * @param rootArtifact 根Artifact
+         */
         private Resolver(PomProvider provider, String rootGroup, String rootArtifact) {
             this.provider = provider;
             this.rootGroup = rootGroup;
             this.rootArtifact = rootArtifact;
         }
 
+        /**
+         * 解析
+         *
+         * @param root 根
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         private List<String> resolve(Coordinate root) throws Exception {
             Coordinate effectiveRoot = this.effectiveCoordinate(root, List.of(root));
             Resolver resolver = new Resolver(this.provider,
@@ -110,6 +132,13 @@ public final class JdbcDriverDependencyResolver {
             return resolver.collectBreadthFirst(effectiveRoot);
         }
 
+        /**
+         * 收集BreadthFirst
+         *
+         * @param root 根
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         private List<String> collectBreadthFirst(Coordinate root) throws Exception {
             Map<DependencyKey, Artifact> selected = new LinkedHashMap<>();
             Deque<Node> queue = new ArrayDeque<>();
@@ -184,11 +213,25 @@ public final class JdbcDriverDependencyResolver {
             return selected.values().stream().map(Artifact::maven).toList();
         }
 
+        /**
+         * 判断是否为根
+         *
+         * @param coordinate 参数
+         * @return 是否满足条件
+         */
         private boolean isRoot(Coordinate coordinate) {
             return coordinate.groupId().equals(this.rootGroup)
                     && coordinate.artifactId().equals(this.rootArtifact);
         }
 
+        /**
+         * 获取effectiveCoordinate
+         *
+         * @param coordinate 参数
+         * @param path 路径
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Coordinate effectiveCoordinate(Coordinate coordinate, List<Coordinate> path)
                 throws Exception {
             Set<String> visited = new HashSet<>();
@@ -208,6 +251,14 @@ public final class JdbcDriverDependencyResolver {
                     + formatPath(path));
         }
 
+        /**
+         * 加载
+         *
+         * @param coordinate 参数
+         * @param path 路径
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Pom load(Coordinate coordinate, List<Coordinate> path) throws Exception {
             Pom pom;
             try {
@@ -223,6 +274,17 @@ public final class JdbcDriverDependencyResolver {
             return pom;
         }
 
+        /**
+         * 获取managed版本
+         *
+         * @param groupId 组标识
+         * @param artifactId artifact标识
+         * @param pom 参数
+         * @param properties 参数
+         * @param visited 参数
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         private String managedVersion(String groupId, String artifactId, Pom pom,
                                       Map<String, String> properties, Set<String> visited)
                 throws Exception {
@@ -264,6 +326,13 @@ public final class JdbcDriverDependencyResolver {
                     groupId, artifactId, parentPom, parentPom.properties(), visited);
         }
 
+        /**
+         * 获取pom
+         *
+         * @param coordinate 参数
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Pom pom(Coordinate coordinate) throws Exception {
             String key = coordinate.toString();
             if (this.poms.containsKey(key)) {
@@ -285,6 +354,13 @@ public final class JdbcDriverDependencyResolver {
             return pom;
         }
 
+        /**
+         * 获取父级
+         *
+         * @param pom 参数
+         * @return 处理结果
+         * @throws Exception 异常
+         */
         private Pom parent(Pom pom) throws Exception {
             if (pom.parent() == null) {
                 return null;
@@ -292,17 +368,36 @@ public final class JdbcDriverDependencyResolver {
             return this.pom(pom.parent());
         }
 
+        /**
+         * 追加
+         *
+         * @param path 路径
+         * @param coordinate 参数
+         * @return 结果集合
+         */
         private static List<Coordinate> append(List<Coordinate> path, Coordinate coordinate) {
             List<Coordinate> result = new ArrayList<>(path);
             result.add(coordinate);
             return result;
         }
 
+        /**
+         * 格式化路径
+         *
+         * @param path 路径
+         * @return 结果字符串
+         */
         private static String formatPath(List<Coordinate> path) {
             return path.stream().map(Coordinate::toString)
                     .reduce((left, right) -> left + " > " + right).orElse("<root>");
         }
 
+        /**
+         * 判断是否supportedJar类型
+         *
+         * @param type 类型
+         * @return 是否满足条件
+         */
         private static boolean supportedJarType(String type) {
             return StringUtil.isBlank(type)
                     || "jar".equalsIgnoreCase(type)
@@ -311,6 +406,11 @@ public final class JdbcDriverDependencyResolver {
         }
 
         private record Artifact(Coordinate coordinate, String classifier) {
+            /**
+             * 获取maven
+             *
+             * @return 结果字符串
+             */
             private String maven() {
                 return StringUtil.isBlank(this.classifier)
                         ? this.coordinate.toString()
@@ -323,6 +423,12 @@ public final class JdbcDriverDependencyResolver {
 
         private record Node(Coordinate coordinate, int depth, Set<String> exclusions,
                             List<Coordinate> path) {
+            /**
+             * 判断是否操作
+             *
+             * @param key 键
+             * @return 是否满足条件
+             */
             private boolean contains(DependencyKey key) {
                 return this.path.stream().anyMatch(coordinate ->
                         coordinate.groupId().equals(key.groupId())
@@ -330,6 +436,13 @@ public final class JdbcDriverDependencyResolver {
             }
         }
 
+        /**
+         * 判断是否为Excluded
+         *
+         * @param dependency 参数
+         * @param exclusions 参数
+         * @return 是否满足条件
+         */
         private static boolean isExcluded(Dependency dependency, Set<String> exclusions) {
             String target = dependency.groupId() + ":" + dependency.artifactId();
             for (String exclusion : exclusions) {
@@ -344,6 +457,14 @@ public final class JdbcDriverDependencyResolver {
         }
     }
 
+    /**
+     * 解析
+     *
+     * @param coordinate 参数
+     * @param xml XML
+     * @return 处理结果
+     * @throws Exception 异常
+     */
     private static Pom parse(Coordinate coordinate, String xml) throws Exception {
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         setFeature(factory, "http://apache.org/xml/features/disallow-doctype-decl", true);
@@ -392,6 +513,12 @@ public final class JdbcDriverDependencyResolver {
         return new Pom(coordinate, parent, properties, dependencies, managed, relocation);
     }
 
+    /**
+     * 合并Properties
+     *
+     * @param properties 参数
+     * @param parent 父级
+     */
     private static void mergeProperties(Map<String, String> properties, Element parent) {
         Element propertyElement = child(parent, "properties");
         if (propertyElement == null) {
@@ -406,6 +533,13 @@ public final class JdbcDriverDependencyResolver {
         }
     }
 
+    /**
+     * 获取relocation
+     *
+     * @param project 参数
+     * @param coordinate 参数
+     * @return 处理结果
+     */
     private static Coordinate relocation(Element project, Coordinate coordinate) {
         Element distribution = child(project, "distributionManagement");
         Element relocation = child(distribution, "relocation");
@@ -422,6 +556,13 @@ public final class JdbcDriverDependencyResolver {
         return relocated.equals(coordinate) ? null : relocated;
     }
 
+    /**
+     * 设置Feature
+     *
+     * @param factory 工厂
+     * @param name 名称
+     * @param value 值
+     */
     private static void setFeature(DocumentBuilderFactory factory, String name, boolean value) {
         try {
             factory.setFeature(name, value);
@@ -430,6 +571,13 @@ public final class JdbcDriverDependencyResolver {
         }
     }
 
+    /**
+     * 获取dependencies
+     *
+     * @param project 参数
+     * @param sectionName section名称
+     * @return 结果集合
+     */
     private static List<Dependency> dependencies(Element project, String sectionName) {
         Element section = child(project, sectionName);
         if (section == null) {
@@ -464,6 +612,13 @@ public final class JdbcDriverDependencyResolver {
         return dependencies;
     }
 
+    /**
+     * 获取expression
+     *
+     * @param value 值
+     * @param properties 参数
+     * @return 结果字符串
+     */
     private static String expression(String value, Map<String, String> properties) {
         if (value == null) {
             return null;
@@ -482,6 +637,13 @@ public final class JdbcDriverDependencyResolver {
         return result;
     }
 
+    /**
+     * 获取子级
+     *
+     * @param parent 父级
+     * @param name 名称
+     * @return 处理结果
+     */
     private static Element child(Element parent, String name) {
         for (Element element : children(parent, name)) {
             return element;
@@ -489,6 +651,13 @@ public final class JdbcDriverDependencyResolver {
         return null;
     }
 
+    /**
+     * 获取子级
+     *
+     * @param parent 父级
+     * @param name 名称
+     * @return 结果集合
+     */
     private static List<Element> children(Element parent, String name) {
         List<Element> result = new ArrayList<>();
         if (parent == null) {
@@ -504,6 +673,13 @@ public final class JdbcDriverDependencyResolver {
         return result;
     }
 
+    /**
+     * 获取文本
+     *
+     * @param parent 父级
+     * @param name 名称
+     * @return 结果字符串
+     */
     private static String text(Element parent, String name) {
         Element element = child(parent, name);
         return element == null ? null : element.getTextContent().trim();
@@ -519,19 +695,39 @@ public final class JdbcDriverDependencyResolver {
     private record Dependency(String groupId, String artifactId, String version,
                               String type, String classifier, String scope, boolean optional,
                               Set<String> exclusions) {
+        /**
+         * 测试OrProvided
+         *
+         * @return 是否满足条件
+         */
         private boolean testOrProvided() {
             return "test".equals(this.scope) || "provided".equals(this.scope)
                     || "system".equals(this.scope);
         }
 
+        /**
+         * 判断是否pom类型
+         *
+         * @return 是否满足条件
+         */
         private boolean pomType() {
             return "pom".equals(this.type);
         }
 
+        /**
+         * 判断是否import作用域
+         *
+         * @return 是否满足条件
+         */
         private boolean importScope() {
             return "import".equals(this.scope);
         }
 
+        /**
+         * 测试Jar类型
+         *
+         * @return 是否满足条件
+         */
         private boolean testJarType() {
             return "test-jar".equals(this.type);
         }
@@ -546,6 +742,13 @@ public final class JdbcDriverDependencyResolver {
 
     @FunctionalInterface
     interface PomProvider {
+        /**
+         * 加载
+         *
+         * @param coordinate 参数
+         * @return 结果字符串
+         * @throws Exception 异常
+         */
         String load(String coordinate) throws Exception;
     }
 }

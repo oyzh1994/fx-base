@@ -27,6 +27,9 @@ class ZrleEncoderTest {
     /** A 32 bit format's compressed pixel is three bytes, which is the trap this test exists for. */
     private static final int CPIXEL = 3;
 
+    /**
+     * 执行SolidTileIsItsColourNothingElse处理
+     */
     @Test
     void aSolidTileIsItsColourAndNothingElse() {
         int[] pixels = new int[64 * 64];
@@ -37,6 +40,9 @@ class ZrleEncoderTest {
         assertArrayEquals(pixels, decode(zrle, 64, 64, PACK, pixels), "the colour fills the tile");
     }
 
+    /**
+     * 执行TileTwoColoursKeepsBothWhereTheyWere处理
+     */
     @Test
     void aTileOfTwoColoursKeepsBothWhereTheyWere() {
         int[] pixels = new int[64 * 64];
@@ -50,6 +56,9 @@ class ZrleEncoderTest {
         assertArrayEquals(pixels, decoded, "a two colour tile comes back where it was");
     }
 
+    /**
+     * 执行everyPixelGradientSurvives处理
+     */
     @Test
     void everyPixelOfAGradientSurvives() {
         // 4096 distinct colours is more than a palette can hold, so this is the raw path - and it is
@@ -63,6 +72,9 @@ class ZrleEncoderTest {
         assertArrayEquals(pixels, decoded, "a tile with too many colours is sent raw");
     }
 
+    /**
+     * 执行LongRunOneColourSurvives处理
+     */
     @Test
     void aLongRunOfOneColourSurvives() {
         // A run of 300 crosses the RLE encoding's 255 boundary, which is where a length that is read
@@ -77,6 +89,9 @@ class ZrleEncoderTest {
         assertArrayEquals(pixels, decoded, "a run longer than 255 comes back whole");
     }
 
+    /**
+     * 执行帧WiderThanOneTileIsTiledInOrder处理
+     */
     @Test
     void aFrameWiderThanOneTileIsTiledInOrder() {
         // 130x70 is two tiles across and two down, with the last row and column short - which is
@@ -117,6 +132,9 @@ class ZrleEncoderTest {
         assertArrayEquals(pixels, decoded, "a frame whose output spans many buffers");
     }
 
+    /**
+     * 执行流IsReusableAcrossUpdates处理
+     */
     @Test
     void theStreamIsReusableAcrossUpdates() {
         // One Deflater per session, and this is why: two encodes through the same stream must both
@@ -144,6 +162,14 @@ class ZrleEncoderTest {
     // The harness
     // ------------------------------------------------------------------
 
+    /**
+     * 编码
+     *
+     * @param pixels 参数
+     * @param width 宽度
+     * @param height 高度
+     * @return 结果集合
+     */
     private static byte[] encode(int[] pixels, int width, int height) {
         Deflater deflater = new Deflater(Deflater.BEST_SPEED);
         byte[] zrle = ZrleEncoder.encode(pixels, width, height, PACK, CPIXEL, deflater);
@@ -151,7 +177,11 @@ class ZrleEncoderTest {
         return zrle;
     }
 
-    /** The ZRLE bytes before compression, which is where the subencodings are visible. */
+    /**
+     * The ZRLE bytes before compression, which is where the subencodings are visible.
+     *
+     * @param compressed 参数
+     */
     private static byte[] raw(byte[] compressed) {
         Inflater inflater = new Inflater();
         try {
@@ -161,7 +191,12 @@ class ZrleEncoderTest {
         }
     }
 
-    /** The inflated bytes of one update, through an inflater the caller keeps for the next one. */
+    /**
+     * The inflated bytes of one update, through an inflater the caller keeps for the next one.
+     *
+     * @param compressed 参数
+     * @param inflater 参数
+     */
     private static byte[] raw(byte[] compressed, Inflater inflater) {
         inflater.setInput(compressed);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -180,7 +215,15 @@ class ZrleEncoderTest {
         return out.toByteArray();
     }
 
-    /** Decodes the tiles the way RFC 6143 describes them, into fully expanded pixels. */
+    /**
+     * Decodes the tiles the way RFC 6143 describes them, into fully expanded pixels.
+     *
+     * @param compressed 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param pack 参数
+     * @param expected 参数
+     */
     private static int[] decode(byte[] compressed, int width, int height,
                                 java.util.function.IntUnaryOperator pack, int[] expected) {
         Inflater inflater = new Inflater();
@@ -191,6 +234,15 @@ class ZrleEncoderTest {
         }
     }
 
+    /**
+     * 解码
+     *
+     * @param compressed 参数
+     * @param width 宽度
+     * @param height 高度
+     * @param inflater 参数
+     * @return 结果集合
+     */
     private static int[] decode(byte[] compressed, int width, int height, Inflater inflater) {
         byte[] raw = raw(compressed, inflater);
         int[] expected = new int[width * height];
@@ -260,6 +312,13 @@ class ZrleEncoderTest {
         return pixels;
     }
 
+    /**
+     * 获取值
+     *
+     * @param raw 参数
+     * @param at 位置
+     * @return 处理结果
+     */
     private static int value(byte[] raw, int at) {
         return (raw[at] & 0xFF) | ((raw[at + 1] & 0xFF) << 8) | ((raw[at + 2] & 0xFF) << 16);
     }

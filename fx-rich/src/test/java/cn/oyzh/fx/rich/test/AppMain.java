@@ -16,6 +16,11 @@ import org.fxmisc.richtext.CodeArea;
  */
 public class AppMain extends Application {
 
+    /**
+     * 程序入口
+     *
+     * @param args 参数
+     */
     public static void main(String[] args) {
         launch(AppMain.class, args);
     }
@@ -289,6 +294,11 @@ public class AppMain extends Application {
 //
 //    }
 
+    /**
+     * 执行test7处理
+     *
+     * @param stage 阶段
+     */
     public void test7(Stage stage) {
 
         FXHBox hBox = new FXHBox();

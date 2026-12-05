@@ -43,6 +43,12 @@ public class KeyEventMessage implements ClientToServerMessage {
 	private final int key;
 	private final boolean downFlag;
 
+	/**
+	 * 构造KeyEventMessage实例
+	 *
+	 * @param key 键
+	 * @param downFlag down标志
+	 */
 	public KeyEventMessage(int key, boolean downFlag) {
 		this.downFlag = downFlag;
 		this.key = key;

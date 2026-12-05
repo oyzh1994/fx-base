@@ -40,10 +40,23 @@ public class TtyBufferedArrayDataStream extends ArrayTerminalDataStream {
      */
     private final @Nullable TtyRepaintGate repaintGate;
 
+    /**
+     * 构造TtyBufferedArrayDataStream实例
+     *
+     * @param connector 参数
+     * @param onBeforeBlockingWait onBeforeBlockingWait
+     */
     public TtyBufferedArrayDataStream(TtyConnector connector, @Nullable Runnable onBeforeBlockingWait) {
         this(connector, onBeforeBlockingWait, null);
     }
 
+    /**
+     * 构造TtyBufferedArrayDataStream实例
+     *
+     * @param connector 参数
+     * @param onBeforeBlockingWait onBeforeBlockingWait
+     * @param repaintGate repaintGate
+     */
     public TtyBufferedArrayDataStream(TtyConnector connector, @Nullable Runnable onBeforeBlockingWait,
                                       @Nullable TtyRepaintGate repaintGate) {
         super(new char[DEFAULT_BUFFER_SIZE], 0, 0);
@@ -52,6 +65,11 @@ public class TtyBufferedArrayDataStream extends ArrayTerminalDataStream {
         this.repaintGate = repaintGate;
     }
 
+    /**
+     * 执行fillBuf处理
+     *
+     * @throws IOException 异常
+     */
     private void fillBuf() throws IOException {
         this.myOffset = 0;
 

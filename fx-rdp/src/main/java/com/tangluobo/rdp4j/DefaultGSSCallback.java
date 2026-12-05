@@ -9,22 +9,47 @@ public class DefaultGSSCallback implements CallbackHandler {
 	private String username = null;
 	private String password = null;
 
+	/**
+	 * 构造DefaultGSSCallback实例
+	 *
+	 * @param username 参数
+	 */
 	public DefaultGSSCallback(String username) {
 		this.username = username;
 	}
 
+	/**
+	 * 获取Username
+	 *
+	 * @return 获取到的Username
+	 */
 	public String getUsername() {
 		return username;
 	}
 
+	/**
+	 * 获取密码
+	 *
+	 * @return 获取到的密码
+	 */
 	public String getPassword() {
 		return password;
 	}
 
+	/**
+	 * 设置用户
+	 *
+	 * @param uname 参数
+	 */
 	public void setUser(String uname) {
 		username = uname;
 	}
 
+	/**
+	 * 设置密码
+	 *
+	 * @param pword 参数
+	 */
 	public void setPassword(String pword) {
 		password = pword;
 	}

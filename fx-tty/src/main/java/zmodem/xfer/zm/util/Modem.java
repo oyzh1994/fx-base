@@ -82,8 +82,8 @@ public class Modem {
      * This method support correct thread interruption, when thread is interrupted "cancel of transmission" will be send.
      * So you can move long transmission to other thread and interrupt it according to your algorithm.
      *
-     * @param file
-     * @param useBlock1K
+     * @param file 文件
+     * @param useBlock1K useBlock1K
      * @throws IOException
      */
     public void send(Path file, boolean useBlock1K) throws IOException {
@@ -108,6 +108,15 @@ public class Modem {
         }
     }
 
+    /**
+     * 发送数据Blocks
+     *
+     * @param dataStream 数据流
+     * @param blockNumber block数值
+     * @param crc 参数
+     * @param block 参数
+     * @throws IOException 异常
+     */
     public void sendDataBlocks(DataInputStream dataStream, int blockNumber, XCRC crc, byte[] block) throws IOException {
         int dataLength;
         while ((dataLength = dataStream.read(block)) != -1) {
@@ -115,6 +124,11 @@ public class Modem {
         }
     }
 
+    /**
+     * 发送EOT
+     *
+     * @throws IOException 异常
+     */
     public void sendEOT() throws IOException {
         int errorCount = 0;
         int character;
@@ -131,6 +145,15 @@ public class Modem {
         }
     }
 
+    /**
+     * 发送Block
+     *
+     * @param blockNumber block数值
+     * @param block 参数
+     * @param dataLength 数据长度
+     * @param crc 参数
+     * @throws IOException 异常
+     */
     public void sendBlock(int blockNumber, byte[] block, int dataLength, XCRC crc) throws IOException {
         int errorCount;
         int character;
@@ -170,6 +193,13 @@ public class Modem {
         throw new IOException("Too many errors caught, abandoning transfer");
     }
 
+    /**
+     * 写入CRC
+     *
+     * @param block 参数
+     * @param crc 参数
+     * @throws IOException 异常
+     */
     private void writeCRC(byte[] block, XCRC crc) throws IOException {
         byte[] crcBytes = new byte[crc.getCRCLength()];
         long crcValue = crc.calcCRC(block);
@@ -186,6 +216,7 @@ public class Modem {
      * So you can move long transmission to other thread and interrupt it according to your algorithm.
      *
      * @param file file path for storing
+     * @param useCRC16 useCRC16
      * @throws IOException
      */
     public void receive(Path file, boolean useCRC16) throws IOException {
@@ -209,6 +240,15 @@ public class Modem {
         }
     }
 
+    /**
+     * 处理数据Blocks
+     *
+     * @param crc 参数
+     * @param blockNumber block数值
+     * @param blockInitialCharacter blockInitialCharacter
+     * @param dataOutput 数据输出
+     * @throws IOException 异常
+     */
     public void processDataBlocks(XCRC crc, int blockNumber, int blockInitialCharacter, DataOutputStream dataOutput) throws IOException {
         // read blocks until EOT
         boolean result = false;
@@ -253,6 +293,12 @@ public class Modem {
         }
     }
 
+    /**
+     * 发送字节
+     *
+     * @param b 参数
+     * @throws IOException 异常
+     */
     public void sendByte(byte b) throws IOException {
         outputStream.write(b);
         outputStream.flush();
@@ -261,7 +307,7 @@ public class Modem {
     /**
      * Request transmission start and return first byte of "first" block from sender (block 1 for XModem, block 0 for YModem)
      *
-     * @param useCRC16
+     * @param useCRC16 useCRC16
      * @return
      * @throws IOException
      */
@@ -287,6 +333,13 @@ public class Modem {
         }
     }
 
+    /**
+     * 读取下一个BlockStart
+     *
+     * @param lastBlockResult lastBlock结果
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     public int readNextBlockStart(boolean lastBlockResult) throws IOException {
         int character;
         int errorCount = 0;
@@ -307,6 +360,9 @@ public class Modem {
 //         }
     }
 
+    /**
+     * 执行shortSleep处理
+     */
     private void shortSleep() {
         try {
             Thread.sleep(10);
@@ -329,6 +385,18 @@ public class Modem {
         sendByte(CAN);
     }
 
+    /**
+     * 读取Block
+     *
+     * @param blockNumber block数值
+     * @param shortBlock shortBlock
+     * @param crc 参数
+     * @return 结果集合
+     * @throws IOException 异常
+     * @throws RepeatedBlockException 异常
+     * @throws SynchronizationLostException 异常
+     * @throws InvalidBlockException 异常
+     */
     public byte[] readBlock(int blockNumber, boolean shortBlock, XCRC crc) throws IOException, RepeatedBlockException, SynchronizationLostException, InvalidBlockException {
         byte[] block;
 
@@ -376,6 +444,13 @@ public class Modem {
         return block;
     }
 
+    /**
+     * 读取CRC
+     *
+     * @param crc 参数
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private long readCRC(XCRC crc) throws IOException {
         long checkSumma = 0;
         for (int j = 0; j < crc.getCRCLength(); j++) {
@@ -384,6 +459,12 @@ public class Modem {
         return checkSumma;
     }
 
+    /**
+     * 读取字节
+     *
+     * @return 处理结果
+     * @throws IOException 异常
+     */
     private byte readByte() throws IOException {
         while (true) {
             if (inputStream.available() > 0) {

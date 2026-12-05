@@ -23,19 +23,39 @@ public class BerContextSpecific implements Serializable, com.tangluobo.rdp4j.jas
 		tag = new BerTag(BerTag.CONTEXT_CLASS, BerTag.CONSTRUCTED, 0);
 	}
 
+	/**
+	 * 构造BerContextSpecific实例
+	 */
 	public BerContextSpecific() {
 	}
 
+	/**
+	 * 构造BerContextSpecific实例
+	 *
+	 * @param code 代码
+	 * @param tagNumber tag数值
+	 */
 	public BerContextSpecific(byte[] code, int tagNumber) {
 		this.code = code;
 		tag = new BerTag(this.tag.tagClass, this.tag.primitive, tagNumber);
 	}
 
+	/**
+	 * 构造BerContextSpecific实例
+	 *
+	 * @param value 值
+	 * @param tagNumber tag数值
+	 */
 	public BerContextSpecific(BerType value, int tagNumber) {
 		this.value = value;
 		tag = new BerTag(this.tag.tagClass, this.tag.primitive, tagNumber);
 	}
 	
+	/**
+	 * 设置Tag数值
+	 *
+	 * @param tagNumber tag数值
+	 */
 	public void setTagNumber(int tagNumber) {
 		tag = new BerTag(this.tag.tagClass, this.tag.primitive, tagNumber);
 	}
@@ -90,6 +110,12 @@ public class BerContextSpecific implements Serializable, com.tangluobo.rdp4j.jas
 		return codeLength;
 	}
 
+	/**
+	 * 编码保存
+	 *
+	 * @param encodingSizeGuess 编码大小Guess
+	 * @throws IOException 异常
+	 */
 	public void encodeAndSave(int encodingSizeGuess) throws IOException {
 		BerByteArrayOutputStream os = new BerByteArrayOutputStream(encodingSizeGuess);
 		encode(os, false);

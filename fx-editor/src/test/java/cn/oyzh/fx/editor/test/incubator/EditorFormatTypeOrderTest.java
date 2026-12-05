@@ -17,6 +17,9 @@ import static org.junit.Assert.assertTrue;
  */
 public class EditorFormatTypeOrderTest {
 
+    /**
+     * 执行orderExtension处理
+     */
     @Test
     public void orderAndExtension() {
         EditorFormatType[] values = EditorFormatType.values();
@@ -42,6 +45,12 @@ public class EditorFormatTypeOrderTest {
         assertEquals(EditorFormatType.HTML, EditorFormatType.ofExtension("html"));
     }
 
+    /**
+     * 获取索引
+     *
+     * @param type 类型
+     * @return 处理结果
+     */
     private static int indexOf(EditorFormatType type) {
         EditorFormatType[] values = EditorFormatType.values();
         for (int i = 0; i < values.length; i++) {
@@ -52,6 +61,9 @@ public class EditorFormatTypeOrderTest {
         return -1;
     }
 
+    /**
+     * 过滤Formats
+     */
     @Test
     public void filterFormats() {
         assertEquals(EditorFormatType.values().length, EditorFormatType.filter(null).size());
@@ -66,6 +78,13 @@ public class EditorFormatTypeOrderTest {
         assertTrue(EditorFormatType.filter("not-exists-format").isEmpty());
     }
 
+    /**
+     * 判断是否操作
+     *
+     * @param keyword 参数
+     * @param type 类型
+     * @return 是否满足条件
+     */
     private static boolean contains(String keyword, EditorFormatType type) {
         List<EditorFormatType> formats = EditorFormatType.filter(keyword);
         return formats.contains(type);

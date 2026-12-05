@@ -51,6 +51,11 @@ class ExtensionEventBaseTest {
 
     private static XServer server;
 
+    /**
+     * 启动服务端
+     *
+     * @throws IOException 异常
+     */
     @BeforeAll
     static void startServer() throws IOException {
         server = new XServer(ServerOptions.parse(new String[]{"--display", ":" + DISPLAY,
@@ -59,6 +64,9 @@ class ExtensionEventBaseTest {
         server.startEventLoop();
     }
 
+    /**
+     * 停止服务端
+     */
     @AfterAll
     static void stopServer() {
         if (server != null) {
@@ -66,6 +74,11 @@ class ExtensionEventBaseTest {
         }
     }
 
+    /**
+     * 执行HandshakeExtensionsReport事件BaseOutsideCoreEvents处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void theHandshakeExtensionsReportAnEventBaseOutsideTheCoreEvents() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
@@ -82,6 +95,11 @@ class ExtensionEventBaseTest {
         }
     }
 
+    /**
+     * 执行everyExtensionThatSendsEventsReportsUsableBase处理
+     *
+     * @throws IOException 异常
+     */
     @Test
     void everyExtensionThatSendsEventsReportsAUsableBase() throws IOException {
         try (RawXClient client = RawXClient.connect(DISPLAY)) {

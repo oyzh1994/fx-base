@@ -10,6 +10,12 @@ package cn.oyzh.fx.xserver.tools;
  */
 public class Blocks {
 
+    /**
+     * 程序入口
+     *
+     * @param a 
+     * @throws Exception 异常
+     */
     public static void main(String[] a) throws Exception {
         int[] p = Xwd.load(a[0]);
         int w = Xwd.width;

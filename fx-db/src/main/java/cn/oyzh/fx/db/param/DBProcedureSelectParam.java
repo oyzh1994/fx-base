@@ -6,7 +6,7 @@ import cn.oyzh.fx.db.DBScopeBase;
  * 过程查询参数
  *
  * @author oyzh
- * @since 2026-12-02
+ * @since 2026-12-03
  */
 public class DBProcedureSelectParam extends DBScopeBase {
 
@@ -23,6 +23,9 @@ public class DBProcedureSelectParam extends DBScopeBase {
     /**
      * 构造过程查询参数
      *
+     * @param dbName 数据库名称
+     * @param schema 参数
+     * @param procedureName procedure名称
      */
     public DBProcedureSelectParam(String dbName, String schema, String procedureName) {
         super(dbName, schema);
