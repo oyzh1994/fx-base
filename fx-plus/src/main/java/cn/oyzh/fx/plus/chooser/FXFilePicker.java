@@ -771,7 +771,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         SplitPane split = new SplitPane();
         split.getStyleClass().add("fc-body");
         split.getItems().addAll(this.buildPlaces(), this.buildTableArea());
-        split.setDividerPositions(0.19);
+        split.setDividerPositions(0.15);
         VBox.setVgrow(split, Priority.ALWAYS);
         return split;
     }
@@ -784,8 +784,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
     private Node buildPlaces() {
         this.placesView = new ListView<>();
         this.placesView.getStyleClass().add("fc-places");
-        this.placesView.setPrefWidth(200);
-        this.placesView.setMinWidth(150);
+        this.placesView.setPrefWidth(160);
+        this.placesView.setMinWidth(120);
         this.placesView.setCellFactory(view -> new PlaceCell());
         this.placesView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
             if (!this.adjustingPlaces && newValue != null && newValue.getDirectory() != null) {
@@ -1571,7 +1571,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.filterBox.setConverter(new StringConverter<>() {
             @Override
             public String toString(FileExtensionFilter filter) {
-                return filter == null ? "" : filter.getDesc();
+                return filter == null ? "" : filter.getDisplayName();
             }
 
             @Override

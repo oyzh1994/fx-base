@@ -3,6 +3,7 @@ package cn.oyzh.fx.plus.chooser;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.StringJoiner;
 
 /**
  * 文件扩展名过滤器
@@ -118,5 +119,31 @@ public class FileExtensionFilter {
             return null;
         }
         return this.extensions.getFirst();
+    }
+
+    /**
+     * 获取下拉框显示文本：描述 + 具体扩展名，如「文本 (*.txt, *.md)」。
+     * <p>
+     * 描述本身已带括号时（如外部传入「PDF (*.pdf)」）不再重复拼接扩展名，
+     * 避免显示成「PDF (*.pdf) (*.pdf)」。
+     *
+     * @return 显示文本
+     */
+    public String getDisplayName() {
+        String desc = this.desc == null ? "" : this.desc;
+        if (desc.contains("(") || desc.contains("（")) {
+            return desc;
+        }
+        if (this.extensions == null || this.extensions.isEmpty()) {
+            return desc;
+        }
+        StringJoiner joiner = new StringJoiner(", ");
+        for (String extension : this.extensions) {
+            if (extension != null && !extension.isBlank()) {
+                joiner.add(extension.trim());
+            }
+        }
+        String parts = joiner.toString();
+        return parts.isEmpty() ? desc : desc + " (" + parts + ")";
     }
 }

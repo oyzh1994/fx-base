@@ -296,13 +296,17 @@
     -fx-background-color: -color-bg-inset;
 }
 
-.fc-inline-ok {
+/* 用组合类提高特异性，压过 .fc-inline-button:hover 的灰色背景，避免确认按钮 hover 时像被禁用 */
+.fc-inline-button.fc-inline-ok {
     -fx-background-color: -color-accent-emphasis;
     -fx-text-fill: -color-fg-emphasis;
     -fx-border-color: transparent;
 }
 
-.fc-inline-ok:hover {
+.fc-inline-button.fc-inline-ok:hover {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
     -fx-opacity: 0.9;
 }
 
