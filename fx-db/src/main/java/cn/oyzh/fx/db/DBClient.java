@@ -3300,9 +3300,16 @@ public interface DBClient {
             return;
         }
         Connection connection = null;
+        // 只在调用方处于自动提交时自己开启事务，结束后必须还原，
+        // 否则连接池里的连接会一直停留在手动提交状态：后续 DDL/DML 未提交，
+        // 同一库的其它连接也看不到这些变更。
+        boolean manageTransaction = true;
         try {
             connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
+            manageTransaction = connection.getAutoCommit();
+            if (manageTransaction) {
+                connection.setAutoCommit(false);
+            }
             try (Statement statement = connection.createStatement()) {
                 for (String sql : sqlList) {
                     if (StringUtil.isBlank(sql)) {
@@ -3312,10 +3319,35 @@ public interface DBClient {
                     statement.execute(sql);
                 }
             }
-            connection.commit();
+            if (manageTransaction) {
+                connection.commit();
+            }
         } catch (Exception ex) {
-            DBUtil.rollback(connection);
+            if (manageTransaction) {
+                DBUtil.rollback(connection);
+            }
             throw new DBException(ex);
+        } finally {
+            if (manageTransaction) {
+                this.restoreAutoCommitQuietly(connection);
+            }
+        }
+    }
+
+    /**
+     * 静默还原连接的自动提交模式
+     *
+     * @param connection 连接
+     */
+    private void restoreAutoCommitQuietly(Connection connection) {
+        if (connection == null) {
+            return;
+        }
+        try {
+            if (!connection.getAutoCommit()) {
+                connection.setAutoCommit(true);
+            }
+        } catch (Exception ignored) {
         }
     }
 
