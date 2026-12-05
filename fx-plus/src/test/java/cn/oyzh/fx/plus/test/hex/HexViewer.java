@@ -14,7 +14,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.stage.FileChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import javafx.stage.Stage;
 
 import java.io.File;
@@ -85,9 +85,7 @@ public class HexViewer extends Application {
         Scene scene = new Scene(root, 900, 600);
         scene.addEventFilter(KeyEvent.KEY_PRESSED, e -> {
             if (e.isControlDown() && e.getCode() == KeyCode.O) {
-                FileChooser chooser = new FileChooser();
-                chooser.setTitle("打开文件");
-                File file = chooser.showOpenDialog(primaryStage);
+                File file = FXChooserHelper.choose("打开文件", primaryStage);
                 if (file != null) {
                     try { hexViewer.openFile(file); primaryStage.setTitle("Hex Viewer - " + file.getName()); }
                     catch (IOException ex) { ex.printStackTrace(); }
