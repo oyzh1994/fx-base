@@ -127,11 +127,9 @@ public final class JdbcDriverDownloader {
             } finally {
                 executor.shutdownNow();
             }
-            probes.sort(Comparator.comparingLong(MirrorProbe::latency));
-            List<JdbcDriverMirror> order = new ArrayList<>();
-            for (MirrorProbe probe : probes) {
-                order.add(probe.mirror());
-            }
+            boolean mainland = isMainland();
+            List<JdbcDriverMirror> order = orderMirrors(probes, mainland);
+            JulLog.debug("driver mirror order: " + order);
             cachedOrder = List.copyOf(order);
             cachedSignature = signature;
             cachedAt = System.currentTimeMillis();
@@ -148,6 +146,41 @@ public final class JdbcDriverDownloader {
             cachedSignature = null;
             cachedAt = 0;
         }
+    }
+
+    /**
+     * 按探测延迟排序镜像，延迟相同时按当前网络的镜像归属优先。
+     *
+     * <p>探测失败与未测速的镜像都记为最大延迟，此时用归属做次级排序：
+     * 中国大陆网络优先国内镜像、其他网络优先海外镜像，避免兜底顺序退化为配置顺序。</p>
+     *
+     * @param probes   探测结果
+     * @param mainland 是否按中国大陆网络处理
+     * @return 按优先级排序的镜像列表
+     */
+    static List<JdbcDriverMirror> orderMirrors(List<MirrorProbe> probes, boolean mainland) {
+        if (probes == null || probes.isEmpty()) {
+            return List.of();
+        }
+        List<MirrorProbe> sorted = new ArrayList<>(probes);
+        sorted.sort(Comparator.comparingLong(MirrorProbe::latency)
+                .thenComparingInt(probe -> regionRank(probe.mirror(), mainland)));
+        List<JdbcDriverMirror> order = new ArrayList<>(sorted.size());
+        for (MirrorProbe probe : sorted) {
+            order.add(probe.mirror());
+        }
+        return order;
+    }
+
+    /**
+     * 镜像归属与当前网络一致时优先。
+     *
+     * @param mirror   镜像
+     * @param mainland 是否按中国大陆网络处理
+     * @return 排序权重
+     */
+    private static int regionRank(JdbcDriverMirror mirror, boolean mainland) {
+        return mirror.domestic() == mainland ? 0 : 1;
     }
 
     /**
@@ -646,7 +679,7 @@ public final class JdbcDriverDownloader {
         }
     }
 
-    private record MirrorProbe(JdbcDriverMirror mirror, long latency) {
+    record MirrorProbe(JdbcDriverMirror mirror, long latency) {
     }
 
     private record MetadataResult(String base, List<String> versions) {
