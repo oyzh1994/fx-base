@@ -1,5 +1,7 @@
 package cn.oyzh.fx.plus.chooser.demo;
 
+import cn.oyzh.fx.plus.chooser.FXChooser;
+
 /**
  * 文件选择器测试台启动器
  * <p>
@@ -17,6 +19,7 @@ public class FilePickerDemoLauncher {
      * @param args 参数
      */
     public static void main(String[] args) {
+        FXChooser.enableNewStyle = false;
         FilePickerDemo.main(args);
     }
 }

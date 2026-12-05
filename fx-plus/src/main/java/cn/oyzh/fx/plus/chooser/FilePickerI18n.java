@@ -119,6 +119,13 @@ final class FilePickerI18n {
     }
 
     /**
+     * iCloud 云盘
+     */
+    static String iCloudDrive() {
+        return I18nHelper.iCloudDrive();
+    }
+
+    /**
      * 新建文件夹
      */
     static String newFolder() {

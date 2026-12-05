@@ -1,27 +1,39 @@
 package cn.oyzh.fx.plus.chooser;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 
 import javax.swing.filechooser.FileSystemView;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 文件选择器工具类
  * <p>
- * 提供跨平台的能力：驱动器/根目录枚举、常用位置、面包屑路径、扩展名匹配、大小格式化、图标解析等。
- * 所有实现均基于 {@link File} 与 NIO，不依赖任何平台专有 API（驱动器名称查询失败时会自动降级）。
+ * 提供跨平台的能力：驱动器/根目录枚举、已挂载卷枚举、常用位置、面包屑路径、扩展名匹配、大小格式化、图标解析等。
+ * 实现基于 {@link File} 与 NIO，不依赖平台专有 API（驱动器名称查询失败时会自动降级）；
+ * 唯一的例外是读取系统挂载信息：macOS 读 {@code /sbin/mount}（识别系统隐藏卷与网络位置），
+ * Linux 读 {@code /proc/mounts}（不可用时退化为 mount 命令，并覆盖 gvfs 网络位置），
+ * Windows 读 {@code net use}（识别映射的网络驱动器）；信息不可用时自动退化为不识别。
  *
  * @author oyzh
  * @since 2026-12-05
@@ -68,6 +80,21 @@ public class FileChooserUtil {
      * 磁盘/驱动器图标
      */
     public static final String ICON_DRIVE = "/fx-svg/sever.svg";
+
+    /**
+     * 可移动/外挂卷图标
+     */
+    public static final String ICON_VOLUME = "/fx-svg/hard-drive.svg";
+
+    /**
+     * 网络位置图标
+     */
+    public static final String ICON_NETWORK = "/fx-svg/sever.svg";
+
+    /**
+     * 云盘图标（与 ICloudSVGGlyph 使用同一资源）
+     */
+    public static final String ICON_CLOUD = "/fx-svg/iCloud.svg";
 
     /**
      * 扩展名图标映射
@@ -556,7 +583,8 @@ public class FileChooserUtil {
         }
         if (root) {
             String path = dir.getAbsolutePath();
-            if (path.length() > 3) {
+            // 类 Unix 的根目录就是 "/"，去掉分隔符后会变成空名称
+            if (path.length() > 3 || path.length() == 1) {
                 return path;
             }
             return path.endsWith(File.separator) ? path.substring(0, path.length() - 1) : path;
@@ -747,9 +775,21 @@ public class FileChooserUtil {
          */
         PICTURE,
         /**
-         * 驱动器
+         * 云盘（如 macOS 的 iCloud 云盘）
          */
-        DRIVE
+        CLOUD,
+        /**
+         * 驱动器（Windows 的盘符、类 Unix 的根目录）
+         */
+        DRIVE,
+        /**
+         * 已挂载的卷（macOS 的 /Volumes 下的 SD 卡、U 盘、外接硬盘、挂载的镜像等）
+         */
+        VOLUME,
+        /**
+         * 已挂载的网络位置（SMB/NFS/AFP/WebDAV 等），不主动扫描局域网设备
+         */
+        NETWORK
     }
 
     /**
@@ -797,25 +837,538 @@ public class FileChooserUtil {
     }
 
     /**
-     * 获取常用位置（主目录、桌面、文档、下载、音乐、视频、图片、各驱动器）
+     * 获取常用位置（主目录、桌面、文档、下载、音乐、视频、图片、云盘、各驱动器、各已挂载卷）
      * <p>
      * 只包含真实存在的目录，不存在的常用目录会被跳过，不会退化为其它目录。
      *
      * @return 位置列表
      */
     public static List<Place> placeItems() {
+        MountInfo mounts = mountInfo();
         List<Place> list = new ArrayList<>();
         addPlace(list, new Place(PlaceType.HOME, new File(SystemUtil.userHome()), null, ICON_HOME));
         addPlace(list, new Place(PlaceType.DESKTOP, userDirectory("Desktop", "桌面"), null, ICON_DESKTOP));
         addPlace(list, new Place(PlaceType.DOCUMENT, userDirectory("Documents", "文档"), null, ICON_DOCUMENT));
         addPlace(list, new Place(PlaceType.DOWNLOAD, userDirectory("Downloads", "下载"), null, ICON_DOWNLOAD));
         addPlace(list, new Place(PlaceType.MUSIC, userDirectory("Music", "音乐"), null, ICON_MUSIC));
-        addPlace(list, new Place(PlaceType.VIDEO, userDirectory("Videos", "视频"), null, ICON_VIDEO));
+        // 已由 videoDirectory() 取代（macOS 的视频目录名为 Movies，只找 Videos/视频 会漏掉），待清理
+        // addPlace(list, new Place(PlaceType.VIDEO, userDirectory("Videos", "视频"), null, ICON_VIDEO));
+        addPlace(list, new Place(PlaceType.VIDEO, videoDirectory(), null, ICON_VIDEO));
         addPlace(list, new Place(PlaceType.PICTURE, userDirectory("Pictures", "图片"), null, ICON_PICTURE));
+        // 云盘目录仅 macOS 存在（iCloud 云盘的固定目录），未启用 iCloud 或非 macOS 时为空
+        addPlace(list, new Place(PlaceType.CLOUD, cloudDirectory(), null, ICON_CLOUD));
         for (File root : roots()) {
-            list.add(new Place(PlaceType.DRIVE, root, rootName(root), ICON_DRIVE));
+            String key = canonicalPath(root);
+            boolean network = mounts.network.contains(key);
+            String label = mounts.networkLabels.get(key);
+            if (StringUtil.isBlank(label)) {
+                label = rootName(root);
+            }
+            addPlace(list, new Place(network ? PlaceType.NETWORK : PlaceType.DRIVE,
+                    root, label, network ? ICON_NETWORK : ICON_DRIVE));
+        }
+        // 驱动器之外再补充已挂载的卷：macOS 的 listRoots 只返回 /，SD 卡、U 盘等需要单独枚举
+        for (File volume : volumes(mounts)) {
+            String key = canonicalPath(volume);
+            boolean gvfs = key.contains("/gvfs/");
+            boolean network = mounts.network.contains(key) || gvfs;
+            // gvfs 的目录名形如 smb-share:server=host,share=name，转成 host/name 便于识别
+            String label = gvfs ? networkName(volume) : rootName(volume);
+            addPlace(list, new Place(network ? PlaceType.NETWORK : PlaceType.VOLUME,
+                    volume, label, network ? ICON_NETWORK : ICON_VOLUME));
         }
         return list;
+    }
+
+    /**
+     * 获取视频目录
+     * <p>
+     * macOS 的视频目录名为 {@code Movies}，Windows/Linux 为 {@code Videos}，中文系统可能为“视频”。
+     *
+     * @return 目录，均不存在时返回 null
+     */
+    public static File videoDirectory() {
+        if (OSUtil.isMacOSX()) {
+            return userDirectory("Movies", "Videos", "视频");
+        }
+        return userDirectory("Videos", "Movies", "视频");
+    }
+
+    /**
+     * macOS 的 iCloud 云盘目录（相对用户主目录）
+     */
+    private static final String MACOS_CLOUD_DIRECTORY = "Library/Mobile Documents/com~apple~CloudDocs";
+
+    /**
+     * 获取云盘目录
+     * <p>
+     * 目前仅实现 macOS 的 iCloud 云盘：它是用户主目录下的一个固定目录，未开启 iCloud 时不存于本地文件系统。
+     * 其它平台的云盘（OneDrive、坚果云等）路径不固定，不具备通用性，暂不处理。
+     *
+     * @return 目录，不存在时返回 null
+     */
+    public static File cloudDirectory() {
+        if (!OSUtil.isMacOSX()) {
+            return null;
+        }
+        File dir = new File(SystemUtil.userHome(), MACOS_CLOUD_DIRECTORY);
+        return dir.isDirectory() ? dir : null;
+    }
+
+    /**
+     * 获取已挂载的卷
+     * <p>
+     * 用于补齐 {@link #roots()} 在类 Unix 上的不足：macOS 只返回 {@code /}，SD 卡、U 盘、外接硬盘、
+     * 挂载的系统镜像都挂在 {@code /Volumes} 下；Linux 则挂在 {@code /media/$USER}、{@code /run/media/$USER}、
+     * {@code /mnt} 以及 GNOME/KDE 的 {@code /run/user/<uid>/gvfs} 下。
+     * Windows 的各盘符已由 {@link #roots()} 返回，这里不做重复枚举。
+     *
+     * @return 卷列表
+     */
+    public static List<File> volumes() {
+        return volumes(mountInfo());
+    }
+
+    /**
+     * 按系统挂载信息枚举已挂载的卷
+     *
+     * @param mounts 挂载信息
+     * @return 卷列表
+     */
+    private static List<File> volumes(MountInfo mounts) {
+        List<File> list = new ArrayList<>();
+        List<File> roots = roots();
+        for (File base : volumeBases()) {
+            File[] children;
+            try {
+                children = base.listFiles();
+            } catch (Exception ignored) {
+                children = null;
+            }
+            if (children == null) {
+                continue;
+            }
+            for (File child : children) {
+                File volume = volumeOf(child, roots, mounts.noBrowse);
+                if (volume != null && list.stream().noneMatch(item -> isSameFile(item, volume))) {
+                    list.add(volume);
+                }
+            }
+        }
+        list.sort(Comparator.comparing(volume -> volume.getName().toLowerCase(Locale.ROOT)));
+        return list;
+    }
+
+    /**
+     * 判断目录是否为可用卷
+     *
+     * @param candidate 待判断目录
+     * @param roots     系统根目录
+     * @param noBrowse  不参与浏览的挂载点
+     * @return 卷目录，不是卷时返回 null
+     */
+    private static File volumeOf(File candidate, List<File> roots, Set<String> noBrowse) {
+        if (candidate == null || !candidate.isDirectory()) {
+            return null;
+        }
+        File volume = candidate;
+        if (Files.isSymbolicLink(candidate.toPath())) {
+            // gvfs 的网络挂载常为符号链接，解析到真实目录；其它符号链接（如启动卷别名）跳过
+            if (!candidate.getAbsolutePath().contains("/gvfs/")) {
+                return null;
+            }
+            try {
+                volume = candidate.getCanonicalFile();
+            } catch (Exception ex) {
+                return null;
+            }
+            if (!volume.isDirectory()) {
+                return null;
+            }
+        }
+        String path = canonicalPath(volume);
+        // 启动卷 / 根目录已由 roots() 呈现，避免重复
+        final File resolved = volume;
+        if ("/".equals(path) || roots.stream().anyMatch(root -> isSameFile(root, resolved))) {
+            return null;
+        }
+        if (noBrowse.contains(path)) {
+            return null;
+        }
+        // 只保留真正的挂载点：与父目录属于同一文件系统时，只是普通子目录。
+        // gvfs 的网络位置是同一 fuse 挂载下的子目录，不做此过滤。
+        if (!path.contains("/gvfs/")) {
+            try {
+                File parent = volume.getParentFile();
+                if (parent != null && Files.getFileStore(volume.toPath())
+                        .equals(Files.getFileStore(parent.toPath()))) {
+                    return null;
+                }
+            } catch (Exception ignored) {
+                // 无法读取文件系统信息时保留，交由上层按目录是否可读处理
+            }
+        }
+        return volume.canRead() ? volume : null;
+    }
+
+    /**
+     * 获取卷枚举的基准目录
+     *
+     * @return 基准目录列表
+     */
+    private static List<File> volumeBases() {
+        List<File> list = new ArrayList<>();
+        // Windows 的盘符由 File.listRoots() 提供
+        if (OSUtil.isWindows()) {
+            return list;
+        }
+        if (OSUtil.isMacOSX()) {
+            list.add(new File("/Volumes"));
+            return list;
+        }
+        String user = System.getProperty("user.name");
+        if (StringUtil.isNotBlank(user)) {
+            list.add(new File("/media/" + user));
+            list.add(new File("/run/media/" + user));
+        }
+        list.add(new File("/mnt"));
+        list.add(new File("/media"));
+        // GNOME/KDE 把 SMB/SFTP 等网络位置挂到 /run/user/<uid>/gvfs，逐个用户枚举
+        File[] users = new File("/run/user").listFiles();
+        if (users != null) {
+            for (File dir : users) {
+                if (dir.isDirectory()) {
+                    list.add(new File(dir, "gvfs"));
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 系统挂载信息
+     */
+    static class MountInfo {
+
+        /**
+         * 不参与浏览的挂载点（如 macOS 的 Recovery）
+         */
+        final Set<String> noBrowse = new HashSet<>();
+
+        /**
+         * 网络文件系统的挂载点（Windows 下为映射驱动器的盘符）
+         */
+        final Set<String> network = new HashSet<>();
+
+        /**
+         * 网络位置的显示名兜底（Windows 下为 UNC 路径）
+         */
+        final Map<String, String> networkLabels = new HashMap<>();
+    }
+
+    /**
+     * 类 Unix 的挂载条目
+     */
+    static class MountEntry {
+
+        final String path;
+
+        final String details;
+
+        MountEntry(String path, String details) {
+            this.path = path;
+            this.details = details;
+        }
+    }
+
+    /**
+     * Windows 网络映射驱动器条目
+     */
+    static class NetUseEntry {
+
+        final String local;
+
+        final String remote;
+
+        NetUseEntry(String local, String remote) {
+            this.local = local;
+            this.remote = remote;
+        }
+    }
+
+    /**
+     * 读取系统挂载信息
+     * <p>
+     * Windows 读 {@code net use} 识别映射的网络驱动器；Linux 优先读 {@code /proc/mounts}
+     * （读不到时退化为 mount 命令）；macOS 读 {@code /sbin/mount}，同时识别 nobrowse 系统卷。
+     * 命令不可用或解析失败时返回空信息，此时仅影响卷的展示类型，不影响功能。
+     *
+     * @return 挂载信息
+     */
+    private static MountInfo mountInfo() {
+        MountInfo info = new MountInfo();
+        if (OSUtil.isWindows()) {
+            readNetUse(info);
+        } else if (new File("/proc/mounts").isFile()) {
+            if (!readProcMounts(info)) {
+                readMountCommand(info);
+            }
+        } else {
+            readMountCommand(info);
+        }
+        return info;
+    }
+
+    /**
+     * 读取 Windows 网络映射驱动器
+     *
+     * @param info 挂载信息
+     */
+    private static void readNetUse(MountInfo info) {
+        Process process = null;
+        try {
+            process = new ProcessBuilder("net", "use").redirectErrorStream(true).start();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    NetUseEntry entry = parseNetUseLine(line);
+                    if (entry == null) {
+                        continue;
+                    }
+                    String key = canonicalPath(new File(entry.local + File.separator));
+                    info.network.add(key);
+                    info.networkLabels.put(key, entry.remote);
+                }
+            }
+            process.waitFor();
+        } catch (Throwable ignored) {
+            // 命令缺失或被沙箱限制时按无网络映射处理
+        } finally {
+            if (process != null) {
+                process.destroy();
+            }
+        }
+    }
+
+    /**
+     * 解析 net use 的一行输出
+     * <p>
+     * 示例：{@code OK  Z:  \\server\share  Microsoft Windows Network}
+     * 中文系统状态列可能为“连接完成”，不影响按盘符与 UNC 路径定位。
+     *
+     * @param line 输出行
+     * @return 映射条目，不是映射行时返回 null
+     */
+    static NetUseEntry parseNetUseLine(String line) {
+        if (StringUtil.isBlank(line)) {
+            return null;
+        }
+        String[] parts = line.trim().split("\\s+");
+        for (int i = 0; i + 1 < parts.length; i++) {
+            String part = parts[i];
+            if (part.length() == 2 && Character.isLetter(part.charAt(0)) && part.charAt(1) == ':'
+                    && parts[i + 1].startsWith("\\\\")) {
+                return new NetUseEntry(part, parts[i + 1]);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 读取 Linux 的 /proc/mounts
+     *
+     * @param info 挂载信息
+     */
+    private static boolean readProcMounts(MountInfo info) {
+        try (BufferedReader reader = Files.newBufferedReader(Paths.get("/proc/mounts"), StandardCharsets.UTF_8)) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                MountEntry entry = parseProcMountLine(line);
+                if (entry != null) {
+                    addMountEntry(info, entry);
+                }
+            }
+            return true;
+        } catch (Throwable ignored) {
+            // /proc 不可读时返回 false，由调用方退化为 mount 命令
+            return false;
+        }
+    }
+
+    /**
+     * 解析 /proc/mounts 的一行输出
+     * <p>
+     * 形如：{@code //192.168.1.1/share /mnt/nas cifs rw,relatime 0 0}
+     *
+     * @param line 输出行
+     * @return 挂载条目，格式不符时返回 null
+     */
+    static MountEntry parseProcMountLine(String line) {
+        if (StringUtil.isBlank(line)) {
+            return null;
+        }
+        String[] fields = line.trim().split("\\s+");
+        if (fields.length < 4) {
+            return null;
+        }
+        String path = decodeMountPath(fields[1]);
+        if (!path.startsWith("/")) {
+            return null;
+        }
+        return new MountEntry(path, fields[2] + " " + fields[3]);
+    }
+
+    /**
+     * 读取类 Unix 的 mount 命令输出
+     *
+     * @param info 挂载信息
+     */
+    private static void readMountCommand(MountInfo info) {
+        Process process = null;
+        try {
+            // macOS 的 mount 不在默认 PATH 中，其它 Unix 用 PATH 查找
+            String command = OSUtil.isMacOSX() ? "/sbin/mount" : "mount";
+            process = new ProcessBuilder(command).redirectErrorStream(true).start();
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    MountEntry entry = parseUnixMountLine(line);
+                    if (entry != null) {
+                        addMountEntry(info, entry);
+                    }
+                }
+            }
+            process.waitFor();
+        } catch (Throwable ignored) {
+            // 命令缺失或被沙箱限制时按空信息处理
+        } finally {
+            if (process != null) {
+                process.destroy();
+            }
+        }
+    }
+
+    /**
+     * 解析 macOS/BSD 风格 mount 输出的一行
+     * <p>
+     * 形如：{@code /dev/disk3s3 on /Volumes/Recovery (apfs, local, journaled, nobrowse)}
+     *
+     * @param line 输出行
+     * @return 挂载条目，格式不符时返回 null
+     */
+    static MountEntry parseUnixMountLine(String line) {
+        if (StringUtil.isBlank(line)) {
+            return null;
+        }
+        int start = line.indexOf(" on ");
+        if (start < 0) {
+            return null;
+        }
+        int bracket = line.indexOf(" (", start);
+        int typeAt = line.indexOf(" type ", start);
+        int end = bracket < 0 ? typeAt : (typeAt < 0 ? bracket : Math.min(bracket, typeAt));
+        if (end < start) {
+            return null;
+        }
+        String path = decodeMountPath(line.substring(start + 4, end).trim());
+        if (!path.startsWith("/")) {
+            return null;
+        }
+        return new MountEntry(path, line.substring(end + 1));
+    }
+
+    /**
+     * 把类 Unix 挂载条目并入挂载信息
+     *
+     * @param info  挂载信息
+     * @param entry 挂载条目
+     */
+    private static void addMountEntry(MountInfo info, MountEntry entry) {
+        String key = canonicalPath(new File(entry.path));
+        if (entry.details.contains("nobrowse")) {
+            info.noBrowse.add(key);
+        }
+        if (isNetworkMount(entry.details) || entry.path.contains("/gvfs")) {
+            info.network.add(key);
+        }
+    }
+
+    /**
+     * 判断 mount 输出中的文件系统是否为网络类型
+     *
+     * @param details mount 输出的挂载点之后部分
+     * @return 是网络文件系统时返回 true
+     */
+    static boolean isNetworkMount(String details) {
+        return details != null && details.matches("(?s).*\\b(smbfs|cifs|smb|afpfs|afp|nfs4?|webdav|sshfs|davfs2?|9p|fuse\\.sshfs|fuse\\.sftp|fuse\\.rclone)\\b.*");
+    }
+
+    /**
+     * 从 gvfs 的目录名中提取易读的网络位置名称
+     *
+     * @param dir 网络位置目录
+     * @return 显示名
+     */
+    private static String networkName(File dir) {
+        String name = dir.getName();
+        String host = between(name, "server=", ",");
+        if (StringUtil.isBlank(host)) {
+            host = between(name, "host=", ",");
+        }
+        String share = between(name, "share=", null);
+        if (StringUtil.isNotBlank(host)) {
+            return StringUtil.isNotBlank(share) ? host + "/" + share : host;
+        }
+        return rootName(dir);
+    }
+
+    /**
+     * 取两个标记之间的文本
+     *
+     * @param text  原文本
+     * @param start 起始标记
+     * @param end   结束标记，为空时取到末尾
+     * @return 文本，找不到时返回 null
+     */
+    private static String between(String text, String start, String end) {
+        int i = text.indexOf(start);
+        if (i < 0) {
+            return null;
+        }
+        i += start.length();
+        int j = end == null ? text.length() : text.indexOf(end, i);
+        if (j < 0) {
+            j = text.length();
+        }
+        String value = text.substring(i, j);
+        return StringUtil.isBlank(value) ? null : value;
+    }
+
+    /**
+     * 还原 mount 输出中转义的字符（如空格显示为 \040）
+     *
+     * @param path 挂载路径
+     * @return 还原后的路径
+     */
+    private static String decodeMountPath(String path) {
+        return path.replace("\\040", " ").replace("\\011", "\t")
+                .replace("\\012", "\n").replace("\\134", "\\");
+    }
+
+    /**
+     * 获取路径的规范形式，用于与 mount 输出比较
+     *
+     * @param file 文件
+     * @return 规范路径
+     */
+    private static String canonicalPath(File file) {
+        try {
+            return file.getCanonicalPath();
+        } catch (Exception ex) {
+            return file.getAbsolutePath();
+        }
     }
 
     /**

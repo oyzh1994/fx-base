@@ -3,6 +3,7 @@ package cn.oyzh.fx.plus.chooser;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.gui.svg.glyph.ICloudSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.PickedSVGGlyph;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
@@ -78,6 +79,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 跨平台文件选择器（JavaFX 实现，不依赖任何系统原生对话框）
@@ -491,6 +493,12 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 this.viewRequestFocus();
             }
         });
+        // 重新获得焦点时刷新常用位置，覆盖使用中插入 SD 卡 / 挂载镜像的场景
+        this.focusedProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue) {
+                this.refreshPlaces();
+            }
+        });
     }
 
     /**
@@ -854,18 +862,65 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 this.navigate(newValue.getDirectory());
             }
         });
+        this.placesView.getItems().setAll(this.buildPlaceItems());
+        return this.placesView;
+    }
+
+    /**
+     * 构建位置条目
+     *
+     * @return 位置条目列表
+     */
+    private List<PlaceItem> buildPlaceItems() {
         List<PlaceItem> places = new ArrayList<>();
         for (FileChooserUtil.Place place : FileChooserUtil.placeItems()) {
-            places.add(new PlaceItem(this.placeLabel(place), place.getDirectory(), place.getIconPath()));
+            places.add(new PlaceItem(this.placeLabel(place), place.getDirectory(),
+                    place.getIconPath(), place.getType()));
         }
-        this.placesView.getItems().setAll(places);
-        return this.placesView;
+        return places;
+    }
+
+    /**
+     * 刷新位置列表
+     * <p>
+     * 窗口重新获得焦点时重新枚举驱动器与挂载卷（如使用中插入 SD 卡），位置没有变化时不重建列表，
+     * 避免打断当前选中项。
+     */
+    private void refreshPlaces() {
+        if (this.placesView == null) {
+            return;
+        }
+        List<PlaceItem> places = this.buildPlaceItems();
+        List<PlaceItem> current = this.placesView.getItems();
+        if (places.size() == current.size()) {
+            boolean same = true;
+            for (int i = 0; i < places.size(); i++) {
+                PlaceItem item = places.get(i);
+                PlaceItem old = current.get(i);
+                if (!Objects.equals(item.getLabel(), old.getLabel())
+                        || item.getType() != old.getType()
+                        || !FileChooserUtil.isSameFile(item.getDirectory(), old.getDirectory())) {
+                    same = false;
+                    break;
+                }
+            }
+            if (same) {
+                return;
+            }
+        }
+        this.adjustingPlaces = true;
+        try {
+            this.placesView.getItems().setAll(places);
+        } finally {
+            this.adjustingPlaces = false;
+        }
+        this.syncPlaces();
     }
 
     /**
      * 位置名称
      * <p>
-     * 由界面层按类型翻译，驱动器使用系统提供的显示名。
+     * 由界面层按类型翻译，驱动器、已挂载卷与网络位置使用系统提供的显示名。
      *
      * @param place 位置
      * @return 名称
@@ -879,7 +934,8 @@ public class FXFilePicker extends Stage implements StageAdapter {
             case MUSIC -> FilePickerI18n.music();
             case VIDEO -> FilePickerI18n.video();
             case PICTURE -> FilePickerI18n.picture();
-            case DRIVE -> place.getLabel();
+            case CLOUD -> FilePickerI18n.iCloudDrive();
+            case DRIVE, VOLUME, NETWORK -> place.getLabel();
         };
     }
 
@@ -3011,10 +3067,13 @@ public class FXFilePicker extends Stage implements StageAdapter {
 
         private final String iconPath;
 
-        PlaceItem(String label, File directory, String iconPath) {
+        private final FileChooserUtil.PlaceType type;
+
+        PlaceItem(String label, File directory, String iconPath, FileChooserUtil.PlaceType type) {
             this.label = label;
             this.directory = directory;
             this.iconPath = iconPath;
+            this.type = type;
         }
 
         public String getLabel() {
@@ -3029,6 +3088,24 @@ public class FXFilePicker extends Stage implements StageAdapter {
             return iconPath;
         }
 
+        public FileChooserUtil.PlaceType getType() {
+            return type;
+        }
+
+        /**
+         * 创建图标控件
+         * <p>
+         * 云盘使用专用的 ICloudSVGGlyph，其余位置按图标路径创建通用控件。
+         *
+         * @return 图标控件
+         */
+        SVGGlyph createGlyph() {
+            if (this.type == FileChooserUtil.PlaceType.CLOUD) {
+                return new ICloudSVGGlyph(String.valueOf(ICON_SIZE));
+            }
+            return new SVGGlyph(this.iconPath, ICON_SIZE);
+        }
+
         @Override
         public String toString() {
             return label;
@@ -3040,11 +3117,13 @@ public class FXFilePicker extends Stage implements StageAdapter {
      */
     private static class PlaceCell extends ListCell<PlaceItem> {
 
-        private final SVGGlyph icon = new SVGGlyph("/fx-svg/folder.svg", ICON_SIZE);
+        private SVGGlyph icon = new SVGGlyph("/fx-svg/folder.svg", ICON_SIZE);
 
         private final Label label = new Label();
 
         private final HBox box = new HBox(8, icon, label);
+
+        private PlaceItem currentItem;
 
         PlaceCell() {
             box.setAlignment(Pos.CENTER_LEFT);
@@ -3059,7 +3138,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 this.setGraphic(null);
                 return;
             }
-            this.icon.setUrl(item.getIconPath());
+            if (item != this.currentItem) {
+                this.icon = item.createGlyph();
+                this.box.getChildren().set(0, this.icon);
+                this.currentItem = item;
+            }
             this.label.setText(item.getLabel());
             this.setGraphic(this.box);
         }

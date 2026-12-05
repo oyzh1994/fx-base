@@ -368,12 +368,144 @@ public class FileChooserLogicTest {
                 Assert.assertEquals(FileChooserUtil.ICON_PICTURE, place.getIconPath());
             }
         }
-        // 驱动器位置使用系统显示名，其余位置名由界面按类型翻译
+        // 驱动器、已挂载卷与网络位置使用系统显示名，其余位置名由界面按类型翻译
         for (FileChooserUtil.Place place : places) {
-            if (place.getType() == FileChooserUtil.PlaceType.DRIVE) {
+            if (place.getType() == FileChooserUtil.PlaceType.DRIVE
+                    || place.getType() == FileChooserUtil.PlaceType.VOLUME
+                    || place.getType() == FileChooserUtil.PlaceType.NETWORK) {
                 Assert.assertNotNull(place.getLabel());
             } else {
                 Assert.assertNull(place.getLabel());
+            }
+            if (place.getType() == FileChooserUtil.PlaceType.CLOUD) {
+                Assert.assertEquals(FileChooserUtil.ICON_CLOUD, place.getIconPath());
+            }
+            if (place.getType() == FileChooserUtil.PlaceType.VOLUME) {
+                Assert.assertEquals(FileChooserUtil.ICON_VOLUME, place.getIconPath());
+            }
+            if (place.getType() == FileChooserUtil.PlaceType.NETWORK) {
+                Assert.assertEquals(FileChooserUtil.ICON_NETWORK, place.getIconPath());
+            }
+        }
+    }
+
+    @Test
+    public void testNetworkMountDetection() {
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("(smbfs, local, nodev, nosuid)"));
+        Assert.assertTrue(FileChooserUtil.isNetworkMount(" type cifs (rw,relatime)"));
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("(nfs, nodev, nosuid)"));
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("(fuse.sshfs, nosuid)"));
+        Assert.assertFalse(FileChooserUtil.isNetworkMount("(apfs, local, journaled)"));
+        Assert.assertFalse(FileChooserUtil.isNetworkMount("(hfs, local, read-only)"));
+        Assert.assertFalse(FileChooserUtil.isNetworkMount(null));
+        // Linux 常见类型
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("fuse.sftp nosuid,nodev"));
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("davfs2 rw,relatime"));
+        Assert.assertTrue(FileChooserUtil.isNetworkMount("9p rw,relatime"));
+    }
+
+    @Test
+    public void testUnixMountParsing() {
+        FileChooserUtil.MountEntry entry = FileChooserUtil.parseUnixMountLine(
+                "/dev/disk3s3 on /Volumes/Recovery (apfs, local, journaled, nobrowse)");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("/Volumes/Recovery", entry.path);
+        Assert.assertTrue(entry.details.contains("nobrowse"));
+        entry = FileChooserUtil.parseUnixMountLine(
+                "//192.168.1.1/share on /mnt/nas type cifs (rw,relatime)");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("/mnt/nas", entry.path);
+        Assert.assertTrue(FileChooserUtil.isNetworkMount(entry.details));
+        entry = FileChooserUtil.parseUnixMountLine(
+                "/dev/disk4s1 on /Volumes/My\\040Disk (apfs, local)");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("/Volumes/My Disk", entry.path);
+        Assert.assertNull(FileChooserUtil.parseUnixMountLine("garbage"));
+        Assert.assertNull(FileChooserUtil.parseUnixMountLine(null));
+    }
+
+    @Test
+    public void testProcMountParsing() {
+        FileChooserUtil.MountEntry entry = FileChooserUtil.parseProcMountLine(
+                "//192.168.1.1/share /mnt/nas cifs rw,relatime 0 0");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("/mnt/nas", entry.path);
+        Assert.assertTrue(FileChooserUtil.isNetworkMount(entry.details));
+        entry = FileChooserUtil.parseProcMountLine("/dev/sda1 / ext4 rw,relatime 0 0");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("/", entry.path);
+        Assert.assertFalse(FileChooserUtil.isNetworkMount(entry.details));
+        Assert.assertNull(FileChooserUtil.parseProcMountLine("bad line"));
+    }
+
+    @Test
+    public void testNetUseParsing() {
+        FileChooserUtil.NetUseEntry entry = FileChooserUtil.parseNetUseLine(
+                "OK           Z:        \\\\server\\share            Microsoft Windows Network");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("Z:", entry.local);
+        Assert.assertEquals("\\\\server\\share", entry.remote);
+        entry = FileChooserUtil.parseNetUseLine(
+                "连接完成   Y:        \\\\nas\\public             Microsoft Windows Network");
+        Assert.assertNotNull(entry);
+        Assert.assertEquals("Y:", entry.local);
+        Assert.assertEquals("\\\\nas\\public", entry.remote);
+        Assert.assertNull(FileChooserUtil.parseNetUseLine("Status       Local     Remote"));
+        Assert.assertNull(FileChooserUtil.parseNetUseLine(null));
+    }
+
+    @Test
+    public void testVideoDirectory() {
+        File video = FileChooserUtil.videoDirectory();
+        // macOS 为 Movies，Windows/Linux 为 Videos，中文系统可能为“视频”
+        if (video != null) {
+            Assert.assertTrue("视频目录不存在:" + video, video.isDirectory());
+            Assert.assertTrue("视频目录名不合法:" + video,
+                    List.of("Movies", "Videos", "视频").contains(video.getName()));
+        }
+        File home = new File(System.getProperty("user.home"));
+        File movies = new File(home, "Movies");
+        if (movies.isDirectory()) {
+            Assert.assertEquals("macOS 的视频目录应为 Movies", movies,
+                    FileChooserUtil.placeItems().stream()
+                            .filter(place -> place.getType() == FileChooserUtil.PlaceType.VIDEO)
+                            .map(FileChooserUtil.Place::getDirectory)
+                            .findFirst().orElse(null));
+        }
+    }
+
+    @Test
+    public void testCloudDirectory() {
+        File cloud = FileChooserUtil.cloudDirectory();
+        if (cloud != null) {
+            Assert.assertTrue("云盘目录不存在:" + cloud, cloud.isDirectory());
+            Assert.assertEquals("com~apple~CloudDocs", cloud.getName());
+            Assert.assertTrue("云盘位置缺失", FileChooserUtil.placeItems().stream()
+                    .anyMatch(place -> place.getType() == FileChooserUtil.PlaceType.CLOUD
+                            && FileChooserUtil.isSameFile(place.getDirectory(), cloud)));
+        }
+    }
+
+    @Test
+    public void testVolumes() {
+        List<File> volumes = FileChooserUtil.volumes();
+        Assert.assertEquals("卷不能重复", volumes.size(), volumes.stream()
+                .map(File::getAbsolutePath).distinct().count());
+        for (File volume : volumes) {
+            Assert.assertTrue("卷目录不存在:" + volume, volume.isDirectory());
+            Assert.assertFalse("启动卷不应重复列出:" + volume, FileChooserUtil.isRoot(volume));
+        }
+        // macOS 的挂载卷位于 /Volumes，这里按系统实际挂载情况校验
+        File sdCard = new File("/Volumes/SD_Card");
+        if (sdCard.isDirectory()) {
+            Assert.assertTrue("SD 卡未出现在卷列表", volumes.stream()
+                    .anyMatch(volume -> FileChooserUtil.isSameFile(volume, sdCard)));
+        }
+        for (FileChooserUtil.Place place : FileChooserUtil.placeItems()) {
+            if (place.getType() == FileChooserUtil.PlaceType.VOLUME) {
+                Assert.assertTrue("卷位置不在卷列表:" + place.getDirectory(),
+                        volumes.stream().anyMatch(volume ->
+                                FileChooserUtil.isSameFile(volume, place.getDirectory())));
             }
         }
     }
