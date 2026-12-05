@@ -1,0 +1,381 @@
+/*
+ * 跨平台文件选择器样式
+ *
+ * 全部颜色取自 AtlantaFX 主题变量（-color-*），字体尺寸使用相对单位（em），
+ * 因此可以自动适配亮色/暗色主题以及应用内的字体设置。
+ */
+
+.fx-file-picker {
+    -fx-background-color: -color-bg-default;
+    -fx-padding: 0;
+}
+
+/* ------------------------------ 标题栏 ------------------------------ */
+
+.fc-header {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ------------------------------ 工具栏 ------------------------------ */
+
+.fc-toolbar {
+    -fx-padding: 8 12 8 10;
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.fc-icon-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 6;
+    -fx-padding: 5 7 5 7;
+    -fx-cursor: hand;
+}
+
+.fc-icon-button:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.fc-icon-button:pressed {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.fc-icon-button:disabled {
+    -fx-opacity: 0.35;
+}
+
+.fc-toolbar-separator {
+    -fx-min-width: 1;
+    -fx-pref-width: 1;
+    -fx-min-height: 18;
+    -fx-pref-height: 18;
+    -fx-background-color: -color-border-default;
+}
+
+.fc-search {
+    -fx-pref-width: 190px;
+    -fx-background-radius: 6;
+    -fx-prompt-text-fill: -color-fg-subtle;
+}
+
+.fc-hidden-check {
+    -fx-text-fill: -color-fg-default;
+    -fx-padding: 0 4 0 8;
+}
+
+/* ------------------------------ 路径栏 ------------------------------ */
+
+.fc-pathbar {
+    -fx-padding: 4 12 4 12;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.fc-crumb-scroll,
+.fc-crumb-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.fc-crumb-scroll {
+    -fx-border-width: 0;
+}
+
+.fc-crumb {
+    -fx-background-color: transparent;
+    -fx-background-radius: 5;
+    -fx-padding: 3 8 3 8;
+    -fx-text-fill: -color-fg-default;
+    -fx-cursor: hand;
+    -fx-font-size: 0.95em;
+    -fx-graphic-text-gap: 6;
+}
+
+.fc-crumb:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.fc-crumb-separator {
+    -fx-text-fill: -color-fg-subtle;
+    -fx-padding: 0 2 0 2;
+    -fx-font-size: 0.95em;
+}
+
+/* 路径输入框（与面包屑互斥显示） */
+.fc-path-field {
+    -fx-pref-height: 28px;
+    -fx-min-height: 28px;
+    -fx-max-height: 28px;
+    -fx-background-radius: 5;
+    -fx-font-size: 0.95em;
+}
+
+.fc-edit-path {
+    -fx-padding: 4 6 4 6;
+}
+
+/* ------------------------------ 主体区域 ------------------------------ */
+
+.fc-body {
+    -fx-background-color: -color-bg-default;
+    -fx-padding: 0;
+}
+
+.fc-body > .split-pane-divider {
+    -fx-padding: 0 1 0 1;
+    -fx-background-color: -color-border-muted;
+    -fx-background-insets: 0;
+}
+
+.fc-places {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent -color-border-muted transparent transparent;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 6 0 6 0;
+}
+
+.fc-places > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 7 12 7 12;
+    -fx-text-fill: -color-fg-default;
+    -fx-cursor: hand;
+}
+
+.fc-places > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.fc-places > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.fc-place-label {
+    -fx-text-fill: -color-fg-default;
+}
+
+/* ------------------------------ 文件表格 ------------------------------ */
+
+.fc-table-area {
+    -fx-background-color: -color-bg-default;
+}
+
+.fc-table {
+    -fx-background-color: transparent;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 30px;
+}
+
+.fc-table .column-header-background {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.fc-table .column-header,
+.fc-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 30px;
+}
+
+.fc-table .column-header .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-weight: bold;
+    -fx-font-size: 0.9em;
+    -fx-alignment: center-left;
+    -fx-padding: 0 8 0 8;
+}
+
+/* 指定列（如大小）的表头与内容右对齐 */
+.fc-table .column-header.fc-align-right .label {
+    -fx-alignment: center-right;
+}
+
+.fc-table .table-row-cell {
+    -fx-background-color: -color-bg-default;
+    -fx-border-width: 0;
+    -fx-padding: 0;
+    -fx-cell-size: 30px;
+}
+
+.fc-table .table-row-cell:filled:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.fc-table .table-row-cell:filled:selected {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.fc-table .table-cell {
+    -fx-padding: 0 8 0 8;
+    -fx-border-width: 0;
+    -fx-text-fill: -color-fg-muted;
+}
+
+/* 选中行只改变背景，文字颜色与字重保持与未选中一致 */
+.fc-name-label {
+    -fx-text-fill: -color-fg-default;
+    -fx-text-overrun: ellipsis;
+}
+
+/* 排斥模式下不可选择的条目 */
+.fc-table .table-row-cell.fc-blocked,
+.fc-table .table-cell.fc-blocked {
+    -fx-opacity: 0.4;
+}
+
+.fc-table .placeholder > .label {
+    -fx-text-fill: -color-fg-subtle;
+}
+
+/* 拖拽框选矩形，颜色随主题变化（-color-accent-muted 本身即半透明，再压一层透明度以免盖住选中行） */
+.fc-marquee {
+    -fx-fill: -color-accent-muted;
+    -fx-stroke: -color-accent-emphasis;
+    -fx-stroke-width: 1;
+    -fx-opacity: 0.6;
+}
+
+/* 滚动条样式优化，保持轻盈 */
+.fc-table .scroll-bar:vertical,
+.fc-table .scroll-bar:horizontal,
+.fc-places .scroll-bar:vertical {
+    -fx-background-color: transparent;
+}
+
+/* ------------------------------ 状态栏 ------------------------------ */
+
+.fc-status {
+    -fx-padding: 5 12 5 12;
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.fc-status-label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 0.85em;
+}
+
+/* ------------------------------ 内联命名条 ------------------------------ */
+
+.fc-rename-bar {
+    -fx-padding: 8 12 8 12;
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.fc-rename-label {
+    -fx-text-fill: -color-fg-default;
+    -fx-font-size: 0.9em;
+}
+
+.fc-rename-field {
+    -fx-pref-height: 26px;
+    -fx-background-radius: 5;
+}
+
+.fc-inline-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-text-fill: -color-fg-default;
+    -fx-padding: 3 14 3 14;
+    -fx-font-size: 0.9em;
+    -fx-cursor: hand;
+}
+
+.fc-inline-button:hover {
+    -fx-background-color: -color-bg-inset;
+}
+
+.fc-inline-ok {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
+}
+
+.fc-inline-ok:hover {
+    -fx-opacity: 0.9;
+}
+
+/* ------------------------------ 右键菜单 ------------------------------ */
+
+.fc-context-menu {
+    -fx-background-radius: 6;
+    -fx-padding: 4 0 4 0;
+}
+
+.fc-context-menu .menu-item {
+    -fx-padding: 5 16 5 10;
+}
+
+/* ------------------------------ 底部区域 ------------------------------ */
+
+.fc-footer {
+    -fx-padding: 10 12 12 12;
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+.fc-footer-label {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.fc-name-field {
+    -fx-background-radius: 6;
+    -fx-padding: 4 8 4 8;
+}
+
+.fc-filter {
+    -fx-background-radius: 6;
+}
+
+.fc-hint {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 0.85em;
+}
+
+.fc-confirm {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-background-radius: 6;
+    -fx-padding: 5 22 5 22;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.fc-confirm:hover {
+    -fx-opacity: 0.9;
+}
+
+.fc-confirm:pressed {
+    -fx-opacity: 0.8;
+}
+
+.fc-confirm:disabled {
+    -fx-opacity: 0.4;
+    -fx-cursor: default;
+}
+
+.fc-cancel {
+    -fx-background-color: transparent;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: -color-fg-default;
+    -fx-padding: 5 18 5 18;
+    -fx-cursor: hand;
+}
+
+.fc-cancel:hover {
+    -fx-background-color: -color-bg-inset;
+}

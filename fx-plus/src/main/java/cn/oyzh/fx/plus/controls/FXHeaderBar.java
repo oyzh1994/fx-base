@@ -15,6 +15,7 @@ import javafx.scene.layout.HeaderBar;
 import javafx.scene.layout.HeaderDragType;
 import javafx.scene.text.FontWeight;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 /**
  * 标题栏控件，继承自 HeaderBar，由左侧内容、中间标题、右侧操作区组成，支持主题适配
@@ -26,6 +27,15 @@ public class FXHeaderBar extends HeaderBar implements NodeAdapter, ThemeAdapter 
 
     {
         NodeManager.init(this);
+        // 系统按钮（最小化/最大化/关闭）的高度需要跟随标题栏高度：
+        // 首次应用主题时标题栏往往还没有布局，高度为 0 会把系统按钮高度设成 0，
+        // 窗口上的原生按钮就再也看不见了，这里在高度确定后补一次。
+        this.heightProperty().addListener((observable, oldValue, newValue) -> {
+            Stage stage = this.stage();
+            if (stage != null && stage.getStyle() == StageStyle.EXTENDED && newValue.doubleValue() > 0) {
+                HeaderBar.setSystemButtonHeight(stage, newValue.doubleValue());
+            }
+        });
     }
 
     /**
