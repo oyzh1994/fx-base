@@ -3594,10 +3594,16 @@ public interface DBClient {
             statement.setString(2, eventName);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
+            // 未命中时必须返回 null：预建空对象会让改名/克隆/删除流程误判「事件仍存在」
+            if (!resultSet.next()) {
+                IOUtil.close(resultSet);
+                IOUtil.close(statement);
+                return null;
+            }
             T event = this.newEventInstance();
             event.setDbName(dbName);
             event.setName(eventName);
-            if (resultSet.next()) {
+            {
                 event.setType(resultSet.getString("EVENT_TYPE"));
                 event.setStarts(resultSet.getDate("STARTS"));
                 event.setEnds(resultSet.getDate("ENDS"));
