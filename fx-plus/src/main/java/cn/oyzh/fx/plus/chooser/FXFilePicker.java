@@ -664,6 +664,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.viewBox = new ComboBox<>(FXCollections.observableArrayList(FileChooserView.values()));
         this.viewBox.getStyleClass().add("fc-view-box");
         this.viewBox.setId("fc-view-box");
+        // 固定宽度，避免选中不同视图（或多语言文案）时下拉框及工具栏被撑大
+        this.viewBox.setPrefWidth(100);
+        this.viewBox.setMinWidth(Region.USE_PREF_SIZE);
+        this.viewBox.setMaxWidth(Region.USE_PREF_SIZE);
         this.viewBox.setFocusTraversable(false);
         this.viewBox.setTooltip(new Tooltip(I18nHelper.view()));
         this.viewBox.setConverter(new StringConverter<>() {

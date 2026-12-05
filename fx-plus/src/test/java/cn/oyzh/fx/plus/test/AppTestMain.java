@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.test;
 
 import cn.oyzh.common.system.SystemUtil;
+import cn.oyzh.fx.plus.chooser.FXChooser;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -48,8 +49,9 @@ public class AppTestMain extends Application {
         //        test4(stage);
         //        test5(stage);
         //test6(stage);
+        FXChooser.enableNewStyle = false;
         //FXChooserHelper.choose("aa");
-        FXChooserHelper.save("aa","aa.aa");
+        FXChooserHelper.save("aa", "aa.aa");
         SystemUtil.gcInterval(3000);
     }
 
