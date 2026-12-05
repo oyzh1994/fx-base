@@ -1819,8 +1819,33 @@ public class FXFilePicker extends Stage implements StageAdapter {
         if (this.okButton != null) {
             this.okButton.setDisable(!this.canConfirm());
         }
-        // 刷新行状态（排斥模式下的禁用样式）
-        this.table.refresh();
+        // 只更新受影响的行样式；table.refresh() 会重建全部行，选中时会造成整表闪烁
+        this.updateBlockedStyles();
+    }
+
+    /**
+     * 更新行禁用样式（排斥模式 / 目录模式）。
+     * <p>
+     * 直接改可见行的样式类，不重建单元格，避免选中时整表闪烁。
+     */
+    private void updateBlockedStyles() {
+        if (this.table == null) {
+            return;
+        }
+        for (Node node : this.table.lookupAll(".table-row-cell")) {
+            if (!(node instanceof TableRow<?> row)) {
+                continue;
+            }
+            FileChooserEntry item = row.getItem() instanceof FileChooserEntry entry ? entry : null;
+            boolean blocked = this.isBlocked(item);
+            if (blocked) {
+                if (!row.getStyleClass().contains("fc-blocked")) {
+                    row.getStyleClass().add("fc-blocked");
+                }
+            } else {
+                row.getStyleClass().remove("fc-blocked");
+            }
+        }
     }
 
     /**
