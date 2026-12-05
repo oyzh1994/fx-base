@@ -1161,6 +1161,9 @@ public interface DBClient {
 
     /**
      * 删除视图（不存在时跳过）
+     * <p>
+     * 先按名称查出真实的视图对象再删除：部分方言的 `dropView` 依赖具体视图实现类型
+     * （如 MySQL/MariaDB/H2 会读取视图自身的库名），传入临时构造的基类对象会类型转换失败。
      *
      * @param database 库名称
      * @param schema   模式名称
@@ -1170,11 +1173,13 @@ public interface DBClient {
         if (StringUtil.isBlank(viewName)) {
             return;
         }
-        if (this.existView(database, schema, viewName)) {
-            DBView view = new DBViewBase();
-            view.setDbName(database);
-            view.setSchema(schema);
-            view.setName(viewName);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
+        this.applyScope(param, database, schema);
+        DBView view = this.<DBView>selectViews(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), viewName))
+                .findFirst()
+                .orElse(null);
+        if (view != null) {
             this.dropView(view);
         }
     }
@@ -3831,11 +3836,12 @@ public interface DBClient {
         }
         DBEventSelectParam param = new DBEventSelectParam(database, schema, eventName);
         this.applyScope(param, database, schema);
-        if (!this.<DBEvent>selectEvents(param).isEmpty()) {
-            DBEvent event = new DBEventBase();
-            event.setDbName(database);
-            event.setSchema(schema);
-            event.setName(eventName);
+        // 复用查询到的真实事件对象，避免传入临时构造的基类对象
+        DBEvent event = this.<DBEvent>selectEvents(param).stream()
+                .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), eventName))
+                .findFirst()
+                .orElse(null);
+        if (event != null) {
             this.dropEvent(event);
         }
     }
