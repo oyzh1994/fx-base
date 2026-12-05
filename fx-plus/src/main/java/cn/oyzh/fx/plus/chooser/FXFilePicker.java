@@ -1623,7 +1623,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.filterBox.getItems().clear();
         List<FileExtensionFilter> filters = this.option.getFilters();
         if (CollectionUtil.isEmpty(filters)) {
-            this.filterBox.getItems().add(FXChooser.allExtensionFilter());
+            this.filterBox.getItems().add(FXChooserHelper.allExtensionFilter());
         } else {
             this.filterBox.getItems().addAll(filters);
         }
@@ -2436,10 +2436,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
             dir = FileChooserUtil.rememberedDirectory(this.mode);
         }
         if (dir == null) {
-            dir = new File(FXChooser.getDesktopDirectory());
+            dir = new File(FXChooserHelper.getDesktopDirectory());
         }
         if (!dir.exists() || !dir.isDirectory()) {
-            dir = FXChooser.HOME_DIR;
+            dir = FXChooserHelper.HOME_DIR;
         }
         return dir;
     }

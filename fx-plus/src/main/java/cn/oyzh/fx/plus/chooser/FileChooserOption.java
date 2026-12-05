@@ -340,7 +340,7 @@ public class FileChooserOption {
         if (dir != null && FileUtil.exists(dir) && FileUtil.isDirectory(dir)) {
             return dir;
         }
-        return new File(FXChooser.HOME_DIR.getPath());
+        return new File(FXChooserHelper.HOME_DIR.getPath());
     }
 
     /**

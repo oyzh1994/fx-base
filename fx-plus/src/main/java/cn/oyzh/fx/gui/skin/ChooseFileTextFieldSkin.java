@@ -1,7 +1,6 @@
 package cn.oyzh.fx.gui.skin;
 
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.i18n.I18nHelper;
@@ -108,9 +107,9 @@ public class ChooseFileTextFieldSkin extends ChooseTextFieldSkin {
     protected void onButtonClick(MouseEvent e) {
         if (this.filters == null||this.filters.isEmpty()) {
             this.filters = new ArrayList<>();
-            this.filters.add(FXChooser.allExtensionFilter());
+            this.filters.add(FXChooserHelper.allExtensionFilter());
         }
-        File file1 = FileChooserHelper.choose(I18nHelper.chooseFile(), this.filters, FXUtil.getWindow(this.getSkinnable()));
+        File file1 = FXChooserHelper.choose(I18nHelper.chooseFile(), this.filters, FXUtil.getWindow(this.getSkinnable()));
         if (file1 != null) {
             this.file = file1;
             if (this.onSelectedFile == null) {

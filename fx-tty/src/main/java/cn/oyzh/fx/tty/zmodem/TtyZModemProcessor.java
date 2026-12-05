@@ -3,9 +3,7 @@ package cn.oyzh.fx.tty.zmodem;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.NumberUtil;
-import cn.oyzh.fx.plus.chooser.DirChooserHelper;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
@@ -254,9 +252,9 @@ public class TtyZModemProcessor implements CopyStreamListener {
     private List<File> openFileDialog() {
         CompletableFuture<List<File>> future = new CompletableFuture<>();
         try {
-            List<File> files = FileChooserHelper.chooseMultiple(
+            List<File> files = FXChooserHelper.chooseMultiple(
                     I18nHelper.pleaseChooseFile(),
-                    FXChooser.allExtensionFilter(),
+                    FXChooserHelper.allExtensionFilter(),
                     StageManager.getFrontWindow()
             );
             future.complete(files);
@@ -275,7 +273,7 @@ public class TtyZModemProcessor implements CopyStreamListener {
     private File openDirDialog() {
         CompletableFuture<File> future = new CompletableFuture<>();
         try {
-            File file = DirChooserHelper.chooseDownload(I18nHelper.pleaseChooseDir());
+            File file = FXChooserHelper.chooseDownload(I18nHelper.pleaseChooseDir());
             future.complete(file);
             return future.get();
         } catch (Exception ex) {

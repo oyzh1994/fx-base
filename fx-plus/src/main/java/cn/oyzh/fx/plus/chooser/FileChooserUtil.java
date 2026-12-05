@@ -465,9 +465,9 @@ public class FileChooserUtil {
     public static List<File> places() {
         List<File> list = new ArrayList<>();
         addIfDirectory(list, new File(SystemUtil.userHome()));
-        addIfDirectory(list, new File(FXChooser.getDesktopDirectory()));
-        addIfDirectory(list, new File(FXChooser.getDocumentDirectory()));
-        addIfDirectory(list, new File(FXChooser.getDownloadDirectory()));
+        addIfDirectory(list, new File(FXChooserHelper.getDesktopDirectory()));
+        addIfDirectory(list, new File(FXChooserHelper.getDocumentDirectory()));
+        addIfDirectory(list, new File(FXChooserHelper.getDownloadDirectory()));
         return list;
     }
 

@@ -1,8 +1,7 @@
 package cn.oyzh.fx.gui.skin;
 
 import cn.oyzh.fx.gui.svg.glyph.ChooseSVGGlyph;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.util.FXUtil;
@@ -93,9 +92,9 @@ public class SaveFileTextFieldSkin extends ActionTextFieldSkin {
     @Override
     protected void onButtonClick(MouseEvent e) {
         if (this.extension == null) {
-            this.extension = FXChooser.allExtensionFilter();
+            this.extension = FXChooserHelper.allExtensionFilter();
         }
-        File file1 = FileChooserHelper.save(I18nHelper.chooseFile(), this.initFileName, this.extension, FXUtil.getWindow(this.getSkinnable()));
+        File file1 = FXChooserHelper.save(I18nHelper.chooseFile(), this.initFileName, this.extension, FXUtil.getWindow(this.getSkinnable()));
         if (file1 != null) {
             if (this.onFileSelected != null) {
                 this.onFileSelected.accept(file1);

@@ -1,6 +1,6 @@
 package cn.oyzh.fx.gui.skin;
 
-import cn.oyzh.fx.plus.chooser.DirChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TextField;
@@ -102,7 +102,7 @@ public class ChooseDirTextFieldSkin extends ChooseTextFieldSkin {
 
     @Override
     protected void onButtonClick(MouseEvent e) {
-        File file1 = DirChooserHelper.choose(I18nHelper.chooseFile(), this.initDir, StageManager.getFrontWindow());
+        File file1 = FXChooserHelper.choose(I18nHelper.chooseFile(), this.initDir, StageManager.getFrontWindow());
         if (file1 != null) {
             this.dir = file1;
             if (this.onSelectedDir == null) {

@@ -1,17 +1,21 @@
 package cn.oyzh.fx.plus.chooser;
 
-import cn.oyzh.fx.plus.window.StageManager;
 import javafx.stage.Window;
 
 import java.io.File;
 
 /**
- * 文件夹选择器
+ * 文件夹选择器（兼容层）
+ * <p>
+ * 已由 {@link FXChooserHelper} 统一替代，本类保留旧有 API 以兼容既有调用。
  *
  * @author oyzh
  * @since 2025-03-07
+ * @deprecated 使用 {@link FXChooserHelper}
  */
-public class DirChooserHelper {
+@Deprecated
+public final class DirChooserHelper {
+
     /**
      * 私有构造，禁止实例化
      */
@@ -25,7 +29,7 @@ public class DirChooserHelper {
      * @return 文件夹
      */
     public static File choose(String title) {
-        return choose(title, null, StageManager.getFrontWindow());
+        return FXChooserHelper.choose(title);
     }
 
     /**
@@ -35,7 +39,7 @@ public class DirChooserHelper {
      * @return 文件夹
      */
     public static File chooseDownload(String title) {
-        return choose(title, FXChooser.getDownloadDirectory(), StageManager.getFrontWindow());
+        return FXChooserHelper.chooseDownload(title);
     }
 
     /**
@@ -45,7 +49,7 @@ public class DirChooserHelper {
      * @return 文件夹
      */
     public static File chooseDesktop(String title) {
-        return choose(title, FXChooser.getDesktopDirectory(), StageManager.getFrontWindow());
+        return FXChooserHelper.chooseDesktop(title);
     }
 
     /**
@@ -57,11 +61,6 @@ public class DirChooserHelper {
      * @return 文件夹
      */
     public static File choose(String title, String initDir, Window owner) {
-        FXDirChooser chooser = new FXDirChooser();
-        chooser.setTitle(title);
-        if (initDir != null) {
-            chooser.initDir(initDir);
-        }
-        return chooser.showDialog(owner);
+        return FXChooserHelper.choose(title, initDir, owner);
     }
 }
