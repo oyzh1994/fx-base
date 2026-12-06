@@ -288,16 +288,9 @@
 
 ---
 
-## ScalingSVGGlyph
-- 职责：可缩放 SVG 图标，继承 `SVGGlyph`，按缩放因子计算实际尺寸并修正内边距。
-- 字段：无
-- 方法：
-  | 方法 | 说明 | 关键逻辑/调用 |
-  |---|---|---|
-  | 构造 4 重载 | 创建 | |
-  | `calculateSize(double)`(protected) | 计算尺寸 | 按 size/width/height 缩放因子计算宽高，必要时用内边距补足 |
-  | `sizeScaling()/widthScaling()/heightScaling()` | 缩放因子 | 默认 1.0，供子类覆盖 |
-- 调用链：`ScalingSVGGlyph.setSize → SVGGlyph.setSizeStr → calculateSize`
+## ScalingSVGGlyph（已停用）
+- 缩放逻辑已全部合并到 `SVGGlyph`（`sizeScaling/widthScaling/heightScaling`，`contentScaleX/contentScaleY` 按加载出的路径高度动态等比计算）。
+- 原类文件整体保留为注释，仅作历史参考，不再参与编译；相关子类已直接继承 `SVGGlyph`。
 
 ---
 

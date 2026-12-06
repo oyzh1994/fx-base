@@ -1,6 +1,5 @@
 package cn.oyzh.fx.gui.svg.glyph;
 
-import cn.oyzh.fx.plus.controls.svg.FXSVGPath;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
@@ -35,7 +34,7 @@ public class ICloudSVGGlyph extends SVGGlyph {
      */
     @Override
     protected double contentScaleX() {
-        return ratio(true);
+        return super.ratio(true);
     }
 
     /**
@@ -45,26 +44,6 @@ public class ICloudSVGGlyph extends SVGGlyph {
      */
     @Override
     protected double contentScaleY() {
-        return ratio(false);
-    }
-
-    /**
-     * 按路径包围盒的长边计算单轴缩放系数
-     *
-     * @param x X 轴为 true，Y 轴为 false
-     * @return 单轴缩放系数
-     */
-    private double ratio(boolean x) {
-        FXSVGPath path = this.getOriginal();
-        if (path == null) {
-            return 1;
-        }
-        double w = path.getBoundsInLocal().getWidth();
-        double h = path.getBoundsInLocal().getHeight();
-        double max = Math.max(w, h);
-        if (max <= 0) {
-            return 1;
-        }
-        return x ? w / max : h / max;
+        return super.ratio(false);
     }
 }

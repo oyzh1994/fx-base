@@ -1,7 +1,6 @@
 package cn.oyzh.fx.gui.svg.glyph;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
 
 /**
  * 粘贴 SVG 图标控件
@@ -9,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2024-04-10
  */
-public class PasteSVGGlyph extends ScalingSVGGlyph {
+public class PasteSVGGlyph extends SVGGlyph {
 
     /**
      * 构造粘贴 SVG 图标控件

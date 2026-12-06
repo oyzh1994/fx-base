@@ -1,6 +1,6 @@
 package cn.oyzh.fx.gui.svg.glyph;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * 全字匹配 SVG 图标控件
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2024-04-11
  */
-public class WholeWordSVGGlyph extends ScalingSVGGlyph {
+public class WholeWordSVGGlyph extends SVGGlyph {
 
     /**
      * 构造全字匹配 SVG 图标控件

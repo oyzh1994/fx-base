@@ -1,6 +1,6 @@
 package cn.oyzh.fx.gui.svg.glyph.database;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * MongoDB 数据库 SVG 图标控件
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2026-06-04
  */
-public class MongodbSVGGlyph extends ScalingSVGGlyph {
+public class MongodbSVGGlyph extends SVGGlyph {
 
     /**
      * 构造MongoDB 数据库 SVG 图标控件

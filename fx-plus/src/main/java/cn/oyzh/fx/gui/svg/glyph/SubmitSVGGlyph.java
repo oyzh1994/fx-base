@@ -1,7 +1,6 @@
 package cn.oyzh.fx.gui.svg.glyph;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
 
 /**
  * 提交 SVG 图标控件
@@ -9,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2024-04-11
  */
-public class SubmitSVGGlyph extends ScalingSVGGlyph {
+public class SubmitSVGGlyph extends SVGGlyph {
 
     /**
      * 构造提交 SVG 图标控件

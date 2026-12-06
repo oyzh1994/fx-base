@@ -1,6 +1,6 @@
 package cn.oyzh.fx.gui.svg.glyph;
 
-import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**
  * 定位 SVG 图标控件
@@ -8,7 +8,7 @@ import cn.oyzh.fx.plus.controls.svg.ScalingSVGGlyph;
  * @author oyzh
  * @since 2024-04-10
  */
-public class PositioningSVGGlyph  extends ScalingSVGGlyph {
+public class PositioningSVGGlyph  extends SVGGlyph {
 
     /**
      * 构造定位 SVG 图标控件
