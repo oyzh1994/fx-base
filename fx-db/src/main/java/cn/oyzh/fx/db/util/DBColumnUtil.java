@@ -267,6 +267,34 @@ public final class DBColumnUtil {
     }
 
     /**
+     * 判断字段是否为 COLLECTION 类型。
+     *
+     * @param dialect 数据库方言
+     * @param type    类型名称
+     * @return XML 类型返回 {@code true}
+     */
+    public static boolean isCollectionType(DBDialect dialect, String type) {
+        if (dialect == DBDialect.DB2 || dialect == DBDialect.ORACLE) {
+            return StringUtil.equalsAnyIgnoreCase(type, "COLLECTION");
+        }
+        return false;
+    }
+
+    /**
+     * 判断字段是否为 OBJECT 类型。
+     *
+     * @param dialect 数据库方言
+     * @param type    类型名称
+     * @return XML 类型返回 {@code true}
+     */
+    public static boolean isObjectType(DBDialect dialect, String type) {
+        if (dialect == DBDialect.DB2 || dialect == DBDialect.ORACLE) {
+            return StringUtil.equalsAnyIgnoreCase(type, "OBJECT");
+        }
+        return false;
+    }
+
+    /**
      * 判断字段是否为 ANYDATA 类型。
      *
      * @param dialect 数据库方言
@@ -300,7 +328,7 @@ public final class DBColumnUtil {
     /**
      * 判断是否操作
      *
-     * @param type 类型
+     * @param type  类型
      * @param token 令牌
      * @return 是否满足条件
      */

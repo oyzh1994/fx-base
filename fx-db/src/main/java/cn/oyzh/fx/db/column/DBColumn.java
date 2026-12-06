@@ -24,6 +24,31 @@ import java.util.List;
 public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
+     * 普通列类型。
+     */
+    String KIND_NORMAL = "NORMAL";
+
+    /**
+     * 生成列类型。
+     */
+    String KIND_GENERATED = "GENERATED";
+
+    /*
+     * 方言
+     */
+
+    /**
+     * 获取字段所属数据库方言。
+     *
+     * @return 数据库方言
+     */
+    DBDialect getDialect();
+
+    /*
+     * 字段类型
+     */
+
+    /**
      * 获取字段类型。
      *
      * @return 字段类型
@@ -77,6 +102,100 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      */
     default boolean isTypeChanged() {
         return this.checkOriginalData("type", this.getType());
+    }
+
+    /*
+     * 字段类型所属模式与类型编码
+     */
+
+    /**
+     * 获取字段类型所属模式。
+     *
+     * @return 类型所属模式
+     */
+    default String getTypeOwner() {
+        return this.getDataString("typeOwner");
+    }
+
+    /**
+     * 设置字段类型所属模式。
+     *
+     * @param typeOwner 类型所属模式
+     */
+    default void setTypeOwner(String typeOwner) {
+        this.putData("typeOwner", StringUtil.trim(typeOwner));
+    }
+
+    /**
+     * 获取字段类型所属模式原始值。
+     *
+     * @return 原始类型所属模式
+     */
+    default String originalTypeOwner() {
+        return this.getOriginalDataString("typeOwner");
+    }
+
+    /**
+     * 获取字段类型所属模式原始值。
+     *
+     * @return 原始类型所属模式
+     */
+    default String getTypeOwnerOriginal() {
+        return this.originalTypeOwner();
+    }
+
+    /**
+     * 字段类型所属模式是否变更。
+     *
+     * @return 变更结果
+     */
+    default boolean isTypeOwnerChanged() {
+        return this.checkOriginalData("typeOwner", this.getTypeOwner());
+    }
+
+    /**
+     * 获取字段类型编码。
+     *
+     * @return 类型编码
+     */
+    default String getTypeCode() {
+        return this.getDataString("typeCode");
+    }
+
+    /**
+     * 设置字段类型编码。
+     *
+     * @param typeCode 类型编码
+     */
+    default void setTypeCode(String typeCode) {
+        this.putData("typeCode", typeCode);
+    }
+
+    /**
+     * 获取字段类型编码原始值。
+     *
+     * @return 原始类型编码
+     */
+    default String originalTypeCode() {
+        return this.getOriginalDataString("typeCode");
+    }
+
+    /**
+     * 获取字段类型编码原始值。
+     *
+     * @return 原始类型编码
+     */
+    default String getTypeCodeOriginal() {
+        return this.originalTypeCode();
+    }
+
+    /**
+     * 字段类型编码是否变更。
+     *
+     * @return 变更结果
+     */
+    default boolean isTypeCodeChanged() {
+        return this.checkOriginalData("typeCode", this.getTypeCode());
     }
 
     /*
@@ -208,6 +327,10 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     default boolean isPositionChanged() {
         return this.checkOriginalData("position", this.getPosition());
     }
+
+    /*
+     * 通用属性
+     */
 
     /**
      * 获取字段是否可为空。
@@ -536,6 +659,78 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      */
     default boolean isIdentityAutoIncrementType() {
         return DBColumnUtil.isIdentityAutoIncrementType(this.getDialect(), this.getAutoIncrementType());
+    }
+
+    /**
+     * 获取自动递增触发器名称
+     *
+     * @return 结果
+     */
+    default String getAutoIncrementTriggerName() {
+        return this.getDataString("autoIncrementTriggerName");
+    }
+
+    /**
+     * 设置自动递增触发器名称
+     *
+     * @param autoIncrementTriggerName 自动递增触发器名称
+     */
+    default void setAutoIncrementTriggerName(String autoIncrementTriggerName) {
+        this.putData("autoIncrementTriggerName", autoIncrementTriggerName);
+    }
+
+    /**
+     * 获取自动递增触发器名称原始值。
+     *
+     * @return 原始自动递增触发器名称
+     */
+    default String originalAutoIncrementTriggerName() {
+        return this.getOriginalDataString("autoIncrementTriggerName");
+    }
+
+    /**
+     * 自动递增触发器名称是否变更。
+     *
+     * @return 变更结果
+     */
+    default boolean isAutoIncrementTriggerNameChanged() {
+        return this.checkOriginalData("autoIncrementTriggerName", this.getAutoIncrementTriggerName());
+    }
+
+    /**
+     * 获取自动递增序列
+     *
+     * @return 结果
+     */
+    default String getAutoIncrementSequenceName() {
+        return this.getDataString("autoIncrementSequenceName");
+    }
+
+    /**
+     * 设置自动递增序列
+     *
+     * @param autoIncrementSequenceName 自动递增序列名称
+     */
+    default void setAutoIncrementSequenceName(String autoIncrementSequenceName) {
+        this.putData("autoIncrementSequenceName", autoIncrementSequenceName);
+    }
+
+    /**
+     * 获取自动递增序列原始值。
+     *
+     * @return 原始自动递增序列
+     */
+    default String originalAutoIncrementSequenceName() {
+        return this.getOriginalDataString("autoIncrementSequenceName");
+    }
+
+    /**
+     * 自动递增序列是否变更。
+     *
+     * @return 变更结果
+     */
+    default boolean isAutoIncrementSequenceNameChanged() {
+        return this.checkOriginalData("autoIncrementSequenceName", this.getAutoIncrementSequenceName());
     }
 
     /*
@@ -1148,57 +1343,12 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      */
 
     /**
-     * 判断当前字段类型是否支持长度。
+     * 判断当前字段是否支持自动递增。
      *
-     * @return 支持长度返回 {@code true}
+     * @return 支持自动递增返回 {@code true}
      */
-    default boolean supportSize() {
-        return DBColumnFieldManager.supportSize(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持几何数据。
-     *
-     * @return 支持几何数据返回 {@code true}
-     */
-    default boolean supportGeometry() {
-        return DBColumnFieldManager.supportGeometry(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持字符集。
-     *
-     * @return 支持字符集返回 {@code true}
-     */
-    default boolean supportCharset() {
-        return DBColumnFieldManager.supportCharset(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持无符号。
-     *
-     * @return 支持无符号返回 {@code true}
-     */
-    default boolean supportUnsigned() {
-        return DBColumnFieldManager.supportUnsigned(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持小数位。
-     *
-     * @return 支持小数位返回 {@code true}
-     */
-    default boolean supportDigits() {
-        return DBColumnFieldManager.supportDigits(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否为整数。
-     *
-     * @return 整数类型返回 {@code true}
-     */
-    default boolean supportInteger() {
-        return DBColumnFieldManager.supportInteger(this.getDialect(), this.getType());
+    default boolean supportAutoIncrement() {
+        return !this.isGenerated() && DBColumnFieldManager.supportAutoIncrement(this.getDialect(), this.getType());
     }
 
     /**
@@ -1211,12 +1361,39 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     }
 
     /**
-     * 判断当前字段是否支持自动递增。
+     * 判断当前字段类型是否为二进制类型。
      *
-     * @return 支持自动递增返回 {@code true}
+     * @return 二进制类型返回 {@code true}
      */
-    default boolean supportAutoIncrement() {
-        return !this.isGenerated() && DBColumnFieldManager.supportAutoIncrement(this.getDialect(), this.getType());
+    default boolean supportBinary() {
+        return DBColumnFieldManager.supportBinary(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为 BIT 类型。
+     *
+     * @return BIT 类型返回 {@code true}
+     */
+    default boolean supportBit() {
+        return DBColumnFieldManager.supportBit(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为布尔类型。
+     *
+     * @return 布尔类型返回 {@code true}
+     */
+    default boolean supportBoolean() {
+        return DBColumnUtil.supportBoolean(this.getDialect(), this.getType(), this.getSize());
+    }
+
+    /**
+     * 判断当前字段类型是否支持字符集。
+     *
+     * @return 支持字符集返回 {@code true}
+     */
+    default boolean supportCharset() {
+        return DBColumnFieldManager.supportCharset(this.getDialect(), this.getType());
     }
 
     /**
@@ -1226,6 +1403,105 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      */
     default boolean supportDefaultValue() {
         return !this.isGenerated() && DBColumnFieldManager.supportDefaultValue(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否支持小数位。
+     *
+     * @return 支持小数位返回 {@code true}
+     */
+    default boolean supportDigits() {
+        return DBColumnFieldManager.supportDigits(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为枚举类型。
+     *
+     * @return 枚举类型返回 {@code true}
+     */
+    default boolean supportEnum() {
+        return DBColumnFieldManager.supportEnum(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断是否supportGenerated
+     *
+     * @return 是否满足条件
+     */
+    default boolean supportGenerated() {
+        return false;
+    }
+
+    /**
+     * 判断当前字段类型是否支持几何数据。
+     *
+     * @return 支持几何数据返回 {@code true}
+     */
+    default boolean supportGeometry() {
+        return DBColumnFieldManager.supportGeometry(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为整数。
+     *
+     * @return 整数类型返回 {@code true}
+     */
+    default boolean supportInteger() {
+        return DBColumnFieldManager.supportInteger(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否支持 JSON。
+     *
+     * @return 支持 JSON 返回 {@code true}
+     */
+    default boolean supportJson() {
+        return DBColumnFieldManager.supportJson(this.getDialect(), this.getType()) || this.isObjectType();
+    }
+
+    /**
+     * 判断当前字段类型是否支持 JSON 数组。
+     *
+     * @return 支持 JSON 数组返回 {@code true}
+     */
+    default boolean supportJsonArray() {
+        return DBColumnFieldManager.supportJsonArray(this.getDialect(), this.getType()) || this.isCollectionType();
+    }
+
+    /**
+     * 判断当前字段类型是否支持键长度。
+     *
+     * @return 支持键长度返回 {@code true}
+     */
+    default boolean supportKeySize() {
+        return DBColumnFieldManager.supportKeySize(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否支持长度。
+     *
+     * @return 支持长度返回 {@code true}
+     */
+    default boolean supportSize() {
+        return DBColumnFieldManager.supportSize(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为字符串类型。
+     *
+     * @return 字符串类型返回 {@code true}
+     */
+    default boolean supportString() {
+        return DBColumnFieldManager.supportString(this.getDialect(), this.getType());
+    }
+
+    /**
+     * 判断当前字段类型是否为文本类型。
+     *
+     * @return 文本类型返回 {@code true}
+     */
+    default boolean supportText() {
+        return DBColumnFieldManager.supportText(this.getDialect(), this.getType());
     }
 
     /**
@@ -1239,21 +1515,21 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     }
 
     /**
+     * 判断当前字段类型是否支持无符号。
+     *
+     * @return 支持无符号返回 {@code true}
+     */
+    default boolean supportUnsigned() {
+        return DBColumnFieldManager.supportUnsigned(this.getDialect(), this.getType());
+    }
+
+    /**
      * 判断当前字段是否支持编辑临时值。
      *
      * @return 支持临时值返回 {@code true}
      */
     default boolean supportValue() {
         return DBColumnFieldManager.supportValue(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否为文本类型。
-     *
-     * @return 文本类型返回 {@code true}
-     */
-    default boolean supportText() {
-        return DBColumnFieldManager.supportText(this.getDialect(), this.getType());
     }
 
     /**
@@ -1265,84 +1541,9 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         return DBColumnFieldManager.supportZeroFill(this.getDialect(), this.getType());
     }
 
-    /**
-     * 判断当前字段类型是否为 BIT 类型。
-     *
-     * @return BIT 类型返回 {@code true}
+    /*
+     * 类型值辅助
      */
-    default boolean supportBit() {
-        return DBColumnFieldManager.supportBit(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持 JSON。
-     *
-     * @return 支持 JSON 返回 {@code true}
-     */
-    default boolean supportJson() {
-        return DBColumnFieldManager.supportJson(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持 JSON 数组。
-     *
-     * @return 支持 JSON 数组返回 {@code true}
-     */
-    default boolean supportJsonArray() {
-        return DBColumnFieldManager.supportJsonArray(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否支持键长度。
-     *
-     * @return 支持键长度返回 {@code true}
-     */
-    default boolean supportKeySize() {
-        return DBColumnFieldManager.supportKeySize(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否为字符串类型。
-     *
-     * @return 字符串类型返回 {@code true}
-     */
-    default boolean supportString() {
-        return DBColumnFieldManager.supportString(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否为布尔类型。
-     *
-     * @return 布尔类型返回 {@code true}
-     */
-    default boolean supportBoolean() {
-        return DBColumnUtil.supportBoolean(this.getDialect(), this.getType(), this.getSize());
-    }
-
-    /**
-     * 判断当前字段类型是否为二进制类型。
-     *
-     * @return 二进制类型返回 {@code true}
-     */
-    default boolean supportBinary() {
-        return DBColumnFieldManager.supportBinary(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 判断当前字段类型是否为枚举类型。
-     *
-     * @return 枚举类型返回 {@code true}
-     */
-    default boolean supportEnum() {
-        return DBColumnFieldManager.supportEnum(this.getDialect(), this.getType());
-    }
-
-    /**
-     * 获取字段所属数据库方言。
-     *
-     * @return 数据库方言
-     */
-    DBDialect getDialect();
 
     /**
      * 获取推荐长度
@@ -1379,6 +1580,10 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     default Object exampleValue() {
         return DBColumnFieldManager.exampleValue(this.getDialect(), this.getType());
     }
+
+    /*
+     * 类型判定
+     */
 
     /**
      * 判断字段是否为年份类型。
@@ -1471,12 +1676,30 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     }
 
     /**
+     * 是否对象类型
+     *
+     * @return 结果
+     */
+    default boolean isObjectType() {
+        return DBColumnUtil.isObjectType(this.getDialect(), this.getTypeCode());
+    }
+
+    /**
+     * 是否集合类型
+     *
+     * @return 结果
+     */
+    default boolean isCollectionType() {
+        return DBColumnUtil.isCollectionType(this.getDialect(), this.getTypeCode());
+    }
+
+    /**
      * 判断字段是否为 ANYDATA 类型。
      *
      * @return ANYDATA 类型返回 {@code true}
      */
     default boolean isAnyDataType() {
-        return DBColumnUtil.isAnyDataType(this.getDialect(), this.getType());
+        return DBColumnUtil.isAnyDataType(this.getDialect(), this.getTypeCode());
     }
 
     /**
@@ -1507,6 +1730,8 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
     default void initStatus() {
         this.setName(this.getName());
         this.setType(this.getType());
+        this.setTypeOwner(this.getTypeOwner());
+        this.setTypeCode(this.getTypeCode());
         this.setSize(this.getSize());
         this.setValue(this.getValue());
         this.setDbName(this.getDbName());
@@ -1523,6 +1748,8 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         this.setPrimaryKey(this.isPrimaryKey());
         this.setAutoIncrement(this.getAutoIncrement());
         this.setAutoIncrementType(this.getAutoIncrementType());
+        this.setAutoIncrementTriggerName(this.getAutoIncrementTriggerName());
+        this.setAutoIncrementSequenceName(this.getAutoIncrementSequenceName());
         this.setPrimaryKeySize(this.getPrimaryKeySize());
         this.setDefaultValue(this.getDefaultValue());
         this.setVirtual(this.isVirtual());
@@ -1560,6 +1787,8 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         }
         this.setName(column.getName());
         this.setType(column.getType());
+        this.setTypeOwner(column.getTypeOwner());
+        this.setTypeCode(column.getTypeCode());
         this.setSize(column.getSize());
         this.setValue(column.getValue());
         this.setSchema(column.getSchema());
@@ -1582,15 +1811,8 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
         this.setGeneratedStorage(column.getGeneratedStorage());
         this.setAutoIncrementType(column.getAutoIncrementType());
         this.setGeneratedExpression(column.getGeneratedExpression());
+        this.setAutoIncrementTriggerName(column.getAutoIncrementTriggerName());
+        this.setAutoIncrementSequenceName(column.getAutoIncrementSequenceName());
         this.setUpdateOnCurrentTimestamp(column.getUpdateOnCurrentTimestamp());
-    }
-
-    /**
-     * 判断是否supportGenerated
-     *
-     * @return 是否满足条件
-     */
-    default boolean supportGenerated(){
-        return false;
     }
 }
