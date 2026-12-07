@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.resource;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.fx.xserver.client.ClientConnection;
 import cn.oyzh.fx.xserver.display.Screen;
 import cn.oyzh.fx.xserver.draw.PixelStore;
@@ -1320,7 +1321,7 @@ public final class Picture extends XResource {
          * @param t 参数
          */
         private int colorAt(double t) {
-            if (colors.length == 0) {
+            if (ArrayUtil.isEmpty(colors)) {
                 return 0;
             }
             if (t <= stops[0]) {

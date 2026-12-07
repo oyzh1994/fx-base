@@ -1863,7 +1863,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
                 builder.append(this.lineEndingText()).append(text);
             }
         }
-        if (builder.isEmpty()) {
+        if (StringUtil.isEmpty(builder)) {
             return "";
         }
         return builder.toString();

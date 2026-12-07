@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db;
 
+import cn.oyzh.common.util.StringUtil;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,7 +28,7 @@ public class DBSqlGenerator {
      * @return SQL列表
      */
     protected List<String> buildSql() {
-        if (this.sqlBuilder != null && !this.sqlBuilder.isEmpty()) {
+        if (StringUtil.isNotEmpty(this.sqlBuilder)) {
             this.sqlList.addFirst(this.sqlBuilder.toString().trim());
         }
         return this.sqlList;
@@ -40,7 +41,7 @@ public class DBSqlGenerator {
      */
     protected String buildSqlSingle() {
         StringBuilder builder = new StringBuilder();
-        if (this.sqlBuilder != null && !this.sqlBuilder.isEmpty()) {
+        if (StringUtil.isNotEmpty(this.sqlBuilder)) {
             builder.append(this.sqlBuilder.toString().trim());
         }
         for (String sql : this.sqlList) {

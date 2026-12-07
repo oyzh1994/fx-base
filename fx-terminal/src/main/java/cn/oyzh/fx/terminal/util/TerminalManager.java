@@ -1,5 +1,6 @@
 package cn.oyzh.fx.terminal.util;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ClassUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -223,7 +224,7 @@ public class TerminalManager {
      * @return 命令处理器
      */
     private static TerminalCommandHandler<?, ?> findHandler(String name, String[] words) {
-        if (words == null || words.length == 0 || StringUtil.isBlank(words[0])) {
+        if (ArrayUtil.isEmpty(words) || StringUtil.isBlank(words[0])) {
             return null;
         }
         Collection<TerminalCommandHandler<?, ?>> handlers = listHandler(name);

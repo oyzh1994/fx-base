@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.input;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.fx.xserver.input.Keysyms;
 
 import java.util.Map;
@@ -444,7 +445,7 @@ public final class Keymap {
         for (int row = 0; row < table.length; row++) {
             ASSIGNED.put(Layouts.FIRST_KEYCODE + row, table[row].clone());
         }
-        width = table.length == 0 ? KEYSYMS_PER_KEYCODE : table[0].length;
+        width = ArrayUtil.isEmpty(table) ? KEYSYMS_PER_KEYCODE : table[0].length;
         // The modifier rows travel with the keymap, because they name its keycodes: the captured
         // tables are a reference's, so the rows a reference reports are the ones that match them.
         modifiers = REFERENCE_MODIFIERS;

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.fx.xserver.resource.AtomTable;
 import cn.oyzh.fx.xserver.resource.XProperty;
 import cn.oyzh.fx.xserver.resource.XWindow;
@@ -143,7 +144,7 @@ public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int ic
             return false;
         }
         int[] words = readWords(hints.data());
-        return words.length > 0 && (words[0] & URGENCY_HINT) != 0;
+        return ArrayUtil.isNotEmpty(words) && (words[0] & URGENCY_HINT) != 0;
     }
 
     /**

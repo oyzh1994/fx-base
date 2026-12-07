@@ -98,7 +98,7 @@ public class SVGLoader {
                     }
                 }
             }
-            if (content.isEmpty()) {
+            if (StringUtil.isEmpty(content)) {
                 return null;
             }
             svgPath = content.toString();

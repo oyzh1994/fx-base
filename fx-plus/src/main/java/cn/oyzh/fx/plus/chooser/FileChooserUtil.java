@@ -760,7 +760,7 @@ public class FileChooserUtil {
                 latin.append(Character.toUpperCase(c));
             }
         }
-        if (latin.length() > 0) {
+        if (StringUtil.isNotEmpty(latin)) {
             return String.valueOf(latin.charAt(0));
         }
         if ((codePoint >= 0x3400 && codePoint <= 0x9FFF) || (codePoint >= 0xF900 && codePoint <= 0xFAFF)) {
@@ -1093,7 +1093,7 @@ public class FileChooserUtil {
             if (file == null) {
                 continue;
             }
-            if (!builder.isEmpty()) {
+            if (StringUtil.isNotEmpty(builder)) {
                 builder.append(System.lineSeparator());
             }
             builder.append(file.getAbsolutePath());

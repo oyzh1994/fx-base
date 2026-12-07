@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.util;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
@@ -325,7 +326,7 @@ public class DBDataUtil {
         //        }
         if (column.supportBinary()) {
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             // DB2 LUW 使用 X'hex' 表示二进制字面量，不使用 MySQL 的 0x 前缀
@@ -344,7 +345,7 @@ public class DBDataUtil {
                 return bool ? "b'1'" : "b'0'";
             }
             byte[] bytes = (byte[]) value;
-            if (bytes.length == 0) {
+            if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
             return "b'" + TextUtil.byteToBitStr(bytes) + "'";

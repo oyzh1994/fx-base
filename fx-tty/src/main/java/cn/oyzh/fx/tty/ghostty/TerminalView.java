@@ -1,5 +1,6 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import cn.oyzh.common.util.ArrayUtil;
 import java.awt.Desktop;
 import java.lang.ref.Cleaner;
 import java.lang.ref.WeakReference;
@@ -2140,7 +2141,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     /// @throws NullPointerException if `bytes` is `null`
     public void writeLocalOutput(byte[] bytes) {
         Objects.requireNonNull(bytes, "bytes");
-        if (bytes.length == 0) {
+        if (ArrayUtil.isEmpty(bytes)) {
             return;
         }
         if (!Platform.isFxApplicationThread()) {
@@ -3289,7 +3290,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean writeBytes(byte[] bytes) {
-        if (bytes.length == 0) {
+        if (ArrayUtil.isEmpty(bytes)) {
             return false;
         }
         writeCommand(new PtySession.WriteInput(bytes));

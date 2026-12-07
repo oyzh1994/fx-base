@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.extension;
 
+import cn.oyzh.common.util.ArrayUtil;
 import com.github.moaxcp.x11.protocol.XProtocolPlugin;
 import com.github.moaxcp.x11.protocol.XRequest;
 import com.github.moaxcp.x11.protocol.xkb.GetControls;
@@ -430,7 +431,7 @@ public final class XkbExtension implements Extension {
         int keycode = first;
         int changed = 0;
         for (int[] keysyms : request.syms()) {
-            if (keysyms.length > 0 && keycode >= (Keymap.MIN_KEYCODE & 0xFF)
+            if (ArrayUtil.isNotEmpty(keysyms) && keycode >= (Keymap.MIN_KEYCODE & 0xFF)
                     && keycode <= Keymap.MAX_KEYCODE) {
                 Keymap.assign(keycode, keysyms);
                 changed++;

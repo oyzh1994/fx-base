@@ -298,14 +298,14 @@ public final class JdbcDriverUtil {
         while (current != null && message.length() < 400) {
             String text = current.getMessage();
             if (!StringUtil.isBlank(text)) {
-                if (message.length() > 0) {
+                if (StringUtil.isNotEmpty(message)) {
                     message.append(" <- ");
                 }
                 message.append(text);
             }
             current = current.getCause();
         }
-        return message.length() == 0 ? ex.getClass().getSimpleName() : message.toString();
+        return StringUtil.isEmpty(message) ? ex.getClass().getSimpleName() : message.toString();
     }
 
     /**

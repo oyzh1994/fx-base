@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.controls.hex;
 
+import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.fx.plus.controls.FXCanvas;
 import cn.oyzh.fx.plus.controls.FXScrollBar;
@@ -413,7 +414,7 @@ public class HexView extends FXVBox implements Destroyable {
      */
     private byte readByte(long off) {
         byte[] d = readBytes(off, 1);
-        return d.length > 0 ? d[0] : 0;
+        return ArrayUtil.isNotEmpty(d) ? d[0] : 0;
     }
 
     // ====== 功能 API ======

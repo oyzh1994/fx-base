@@ -637,7 +637,7 @@ public class DBUtil {
         for (DBRecordFilter filter : filters) {
             Object condition = filter.condition();
             if (condition != null) {
-                if (!conditions.isEmpty()) {
+                if (StringUtil.isNotEmpty(conditions)) {
                     conditions.append(StringUtil.blankToDefault(nextJoin, "AND")).append(" ");
                 }
                 conditions.append(DBUtil.wrap(filter.columnName(), filter.getDialect()))

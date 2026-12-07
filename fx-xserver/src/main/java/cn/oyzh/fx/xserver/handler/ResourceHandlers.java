@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.handler;
 
+import cn.oyzh.common.util.ArrayUtil;
 import static cn.oyzh.fx.xserver.util.X11Arrays.*;
 
 import com.github.moaxcp.x11.protocol.xproto.AllocColor;
@@ -320,7 +321,7 @@ public final class ResourceHandlers {
      */
     public void setDashes(ClientConnection client, SetDashes r) {
         XGC gc = requireGc(client, r.getGc());
-        if ((r.getDashes().length & 1) != 0 || r.getDashes().length == 0) {
+        if ((r.getDashes().length & 1) != 0 || ArrayUtil.isEmpty(r.getDashes())) {
             // The dash list is a sequence of even-length gaps and dashes.
             throw ProtocolException.badValue(r.getDashes().length);
         }

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.net;
 
+import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.log.JulLog;
 
 import java.io.BufferedInputStream;
@@ -557,7 +558,7 @@ public final class WebSocketListener {
 
             @Override
             public void flush() throws IOException {
-                if (buffered.size() == 0) {
+                if (IOUtil.isEmpty(buffered)) {
                     return;
                 }
                 byte[] message = buffered.toByteArray();

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.handler;
 
+import cn.oyzh.common.util.ArrayUtil;
 import static cn.oyzh.fx.xserver.util.X11Arrays.*;
 
 import cn.oyzh.common.log.JulLog;
@@ -520,7 +521,7 @@ public final class InputHandlers {
             }
         }
         // A mapping that is not a permutation is only partially applied, per the protocol.
-        this.pointerMapping = requested.length == 0 ? new byte[] {1} : requested;
+        this.pointerMapping = ArrayUtil.isEmpty(requested) ? new byte[] {1} : requested;
         client.sendReply(com.github.moaxcp.x11.protocol.xproto.SetPointerMappingReply.builder()
                 .sequenceNumber(client.sequenceNumber())
                 .status(mapIsPermutation(requested) ? (byte) 0 : (byte) 1)

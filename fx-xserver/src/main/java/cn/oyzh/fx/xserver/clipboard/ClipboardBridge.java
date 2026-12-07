@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.clipboard;
 
+import cn.oyzh.common.util.ArrayUtil;
 import com.github.moaxcp.x11.protocol.xproto.SelectionNotifyEvent;
 import com.github.moaxcp.x11.protocol.xproto.SelectionRequestEvent;
 import cn.oyzh.fx.xserver.XServer;
@@ -536,7 +537,7 @@ public final class ClipboardBridge {
         fetchRequestor.properties().remove(propertyAtom);
         server.atomHandlers().notifyProperty(fetchRequestor, propertyAtom,
                 cn.oyzh.fx.xserver.handler.AtomHandlers.DELETED);
-        if (chunk.length == 0) {
+        if (ArrayUtil.isEmpty(chunk)) {
             finishIncr();
             return;
         }
@@ -661,7 +662,7 @@ public final class ClipboardBridge {
      * @param data 数据
      */
     private static String decode(int type, byte[] data) {
-        if (type == 0 || data.length == 0) {
+        if (type == 0 || ArrayUtil.isEmpty(data)) {
             return "";
         }
         if (isValidUtf8(data)) {

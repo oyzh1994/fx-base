@@ -1,5 +1,6 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import cn.oyzh.common.util.ArrayUtil;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -1242,7 +1243,7 @@ final class TerminalSession implements AutoCloseable {
                     x,
                     mouseY,
                     mods);
-            if (press.length > 0) {
+            if (ArrayUtil.isNotEmpty(press)) {
                 chunks[chunkCount++] = press;
                 totalLength += press.length;
             }
@@ -1253,7 +1254,7 @@ final class TerminalSession implements AutoCloseable {
                     x,
                     mouseY,
                     mods);
-            if (release.length > 0) {
+            if (ArrayUtil.isNotEmpty(release)) {
                 chunks[chunkCount++] = release;
                 totalLength += release.length;
             }
@@ -1757,7 +1758,7 @@ final class TerminalSession implements AutoCloseable {
         try (var arena = Arena.ofConfined()) {
             var bytes = query.getBytes(StandardCharsets.UTF_8);
             var needle = GhosttyString.allocate(arena);
-            GhosttyString.ptr(needle, bytes.length == 0 ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes));
+            GhosttyString.ptr(needle, ArrayUtil.isEmpty(bytes) ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes));
             GhosttyString.len(needle, bytes.length);
             requireGhosttySuccess(ghostty_vt_h.ghostty_search_set(search, ghostty_vt_h.GHOSTTY_SEARCH_OPT_NEEDLE(), needle), "ghostty_search_set(needle)");
         }

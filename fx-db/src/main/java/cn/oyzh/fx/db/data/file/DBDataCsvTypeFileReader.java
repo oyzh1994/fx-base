@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.data.file;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.store.file.CsvFormat;
 import org.apache.commons.csv.CSVParser;
@@ -207,7 +208,7 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
             }
             header.append(character);
         }
-        return header.isEmpty() ? null : header.toString();
+        return StringUtil.isEmpty(header) ? null : header.toString();
     }
 
     /**

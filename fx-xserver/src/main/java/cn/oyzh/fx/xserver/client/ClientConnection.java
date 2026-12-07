@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.client;
 
+import cn.oyzh.common.util.StringUtil;
 import com.github.moaxcp.x11.protocol.X11BigEndianInputStream;
 import com.github.moaxcp.x11.protocol.X11Input;
 import com.github.moaxcp.x11.protocol.X11LittleEndianInputStream;
@@ -423,12 +424,12 @@ public final class ClientConnection implements Runnable {
             if (type == null) {
                 continue;
             }
-            if (text.length() > 0) {
+            if (StringUtil.isNotEmpty(text)) {
                 text.append(", ");
             }
             text.append(type.getSimpleName());
         }
-        return text.length() == 0 ? "none" : text.toString();
+        return StringUtil.isEmpty(text) ? "none" : text.toString();
     }
 
     /**

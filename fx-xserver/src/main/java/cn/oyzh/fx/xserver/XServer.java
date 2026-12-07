@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver;
 
+import cn.oyzh.common.util.ArrayUtil;
 import com.github.moaxcp.x11.protocol.X11Input;
 import com.github.moaxcp.x11.protocol.xproto.ConfigureNotifyEvent;
 import cn.oyzh.fx.xserver.HostWindowStore;
@@ -2499,7 +2500,7 @@ public final class XServer {
             return null;
         }
         XProperty property = source.properties().get(atom);
-        if (property == null || property.data().length == 0) {
+        if (property == null || ArrayUtil.isEmpty(property.data())) {
             return null;
         }
         // Two NUL separated strings, instance then class, and it is the class that names the

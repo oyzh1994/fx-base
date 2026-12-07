@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.input;
 
+import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.fx.xserver.input.Keymap;
 import cn.oyzh.fx.xserver.input.Keysyms;
 
@@ -181,8 +182,8 @@ public final class XkbMap {
         card8(reply, MAX_KEYCODE);
         card16(reply, present, bigEndian);
         card8(reply, (present & KEY_TYPES_MASK) != 0 ? typesFrom : 0);
-        card8(reply, typesOut.size() == 0 ? 0 : typesTo - typesFrom);
-        card8(reply, typesOut.size() == 0 ? 0 : types.length);
+        card8(reply, IOUtil.isEmpty(typesOut) ? 0 : typesTo - typesFrom);
+        card8(reply, IOUtil.isEmpty(typesOut) ? 0 : types.length);
         card8(reply, (present & KEY_SYMS_MASK) != 0 ? symsFrom : 0);
         card16(reply, totalSyms, bigEndian);
         card8(reply, keySyms);

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.drop;
 
+import cn.oyzh.common.util.ArrayUtil;
 import com.github.moaxcp.x11.protocol.xproto.SelectionNotifyEvent;
 import cn.oyzh.fx.xserver.XServer;
 import cn.oyzh.fx.xserver.client.ClientConnection;
@@ -223,7 +224,7 @@ public final class DropBridge {
      * @param from 参数
      */
     public void clientMessage(int messageType, int[] data, ClientConnection from) {
-        if (!waitingForStatus || data.length == 0 || data[0] != window.id()) {
+        if (!waitingForStatus || ArrayUtil.isEmpty(data) || data[0] != window.id()) {
             return;
         }
         if (messageType == finishedAtom) {

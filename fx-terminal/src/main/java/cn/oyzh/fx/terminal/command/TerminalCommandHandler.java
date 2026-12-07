@@ -90,7 +90,7 @@ public interface TerminalCommandHandler<C extends TerminalCommand, T extends Ter
         if (StringUtil.isNotBlank(this.commandArg())) {
             builder.append(" ").append(this.commandArg());
         }
-        return builder.isEmpty() ? "" : builder.substring(1);
+        return StringUtil.isEmpty(builder) ? "" : builder.substring(1);
     }
 
     /**
