@@ -2,7 +2,7 @@ package cn.oyzh.fx.db.condition;
 
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Collection;
@@ -13,7 +13,7 @@ import java.util.Collection;
  * @author oyzh
  * @since 2026-09-02
  */
-public abstract class DBCondition {
+public abstract class DBCondition implements DBDialectObject {
 
     /**
      * 名称
@@ -202,11 +202,4 @@ public abstract class DBCondition {
     public void setRequireCondition(boolean requireCondition) {
         this.requireCondition = requireCondition;
     }
-
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
-    public abstract DBDialect getDialect();
 }

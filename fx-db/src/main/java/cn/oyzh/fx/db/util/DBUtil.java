@@ -640,7 +640,7 @@ public class DBUtil {
                 if (!conditions.isEmpty()) {
                     conditions.append(StringUtil.blankToDefault(nextJoin, "AND")).append(" ");
                 }
-                conditions.append(DBUtil.wrap(filter.columnName(), filter.dialect()))
+                conditions.append(DBUtil.wrap(filter.columnName(), filter.getDialect()))
                         .append(" ")
                         .append(condition)
                         .append(" ");

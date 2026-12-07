@@ -3,6 +3,7 @@ package cn.oyzh.fx.db.record;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.condition.DBCondition;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.ui.DBJoinSymbolComboBox;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -16,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public abstract class DBRecordFilter {
+public abstract class DBRecordFilter implements DBDialectObject {
 
     /**
      * 值
@@ -211,12 +212,8 @@ public abstract class DBRecordFilter {
         return this.getCondition().wrapCondition(this.columnName(), this.value());
     }
 
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
-    public DBDialect dialect() {
+    @Override
+    public DBDialect getDialect() {
         return this.getCondition().getDialect();
     }
 }

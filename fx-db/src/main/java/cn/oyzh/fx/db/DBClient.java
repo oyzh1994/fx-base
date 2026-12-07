@@ -6,6 +6,7 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnManager;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
@@ -59,7 +60,7 @@ import java.util.Map;
  * <ul>
  *     <li>双入参（{@code database, schema}）为规范入口；</li>
  *     <li>单入参（{@code scope}）为兼容入口，按方言的 {@link DBScopeLevel} 落到库或模式；</li>
- *     <li>连接的获取由 {@link #dialect()} 的 {@link DBConnectionScope} 决定，客户端无需各自判断。</li>
+ *     <li>连接的获取由 {@link #getDialect()} 的 {@link DBConnectionScope} 决定，客户端无需各自判断。</li>
  * </ul>
  * <p>
  * 分层约定：
@@ -76,7 +77,7 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-09-04
  */
-public interface DBClient {
+public interface DBClient extends DBDialectObject {
 
     // ===== 连接与属性 =====
 
@@ -92,7 +93,7 @@ public interface DBClient {
      * @param schema   模式名称
      */
     default void applyScope(DBScope param, String database, String schema) {
-        DBDialect dialect = this.dialect();
+        DBDialect dialect = this.getDialect();
         if (dialect.supportDatabase() && dialect.supportSchema()) {
             param.setDbName(database);
             param.setSchema(schema);
@@ -110,7 +111,7 @@ public interface DBClient {
      * @param scope 库名称或者模式名称
      */
     default void applyScope(DBScope param, String scope) {
-        DBScopeLevel level = this.dialect().scopeLevel();
+        DBScopeLevel level = this.getDialect().scopeLevel();
         this.applyScope(param, level.database(scope), level.schema(scope));
     }
 
@@ -125,7 +126,7 @@ public interface DBClient {
      * @return 主作用域名称
      */
     default String scopeOf(String database, String schema) {
-        if (this.dialect().scopeLevel() == DBScopeLevel.DATABASE) {
+        if (this.getDialect().scopeLevel() == DBScopeLevel.DATABASE) {
             return StringUtil.blankToDefault(database, schema);
         }
         return StringUtil.blankToDefault(schema, database);
@@ -164,7 +165,7 @@ public interface DBClient {
      * @throws Exception 异常
      */
     default Connection connection(String scope) throws Exception {
-        DBScopeLevel level = this.dialect().scopeLevel();
+        DBScopeLevel level = this.getDialect().scopeLevel();
         return this.connection(level.database(scope), level.schema(scope));
     }
 
@@ -180,7 +181,7 @@ public interface DBClient {
      * @throws Exception 异常
      */
     default Connection connection(String database, String schema) throws Exception {
-        DBConnectionScope scope = this.dialect().connectionScope();
+        DBConnectionScope scope = this.getDialect().connectionScope();
         return switch (scope) {
             case SINGLE -> this.getConnManager().connection();
             case SCHEMA -> this.getConnManager().connection(schema);
@@ -211,7 +212,7 @@ public interface DBClient {
      * @throws Exception 异常
      */
     default Connection newConnection(String database, String schema) throws Exception {
-        DBConnectionScope scope = this.dialect().connectionScope();
+        DBConnectionScope scope = this.getDialect().connectionScope();
         return switch (scope) {
             case SINGLE -> this.getConnManager().newConnection(null);
             case SCHEMA -> this.getConnManager().newConnection(schema);
@@ -219,13 +220,6 @@ public interface DBClient {
             case DATABASE_SCHEMA -> this.getConnManager().connection(database, schema);
         };
     }
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 方言
-     */
-    DBDialect dialect();
 
     /**
      * 获取连接管理器
@@ -381,8 +375,8 @@ public interface DBClient {
     //     * @return 表
     //     */
     //    default <T extends DBTable> T selectTable(String schema, String tableName) {
-    //        return this.selectTable(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //        return this.selectTable(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema), tableName);
     //    }
 
     //    /**
@@ -527,8 +521,8 @@ public interface DBClient {
     //     * @return 表列表
     //     */
     //    default <T extends DBTable> List<T> selectTablesSimple(String schema) {
-    //        return this.selectTablesSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
+    //        return this.selectTablesSimple(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema));
     //    }
 
     /**
@@ -613,8 +607,8 @@ public interface DBClient {
     //     * @return 表列表
     //     */
     //    default <T extends DBTable> List<T> selectTables(String schema) {
-    //        return this.selectTables(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
+    //        return this.selectTables(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema));
     //    }
 
     /**
@@ -689,7 +683,7 @@ public interface DBClient {
         if (StringUtil.isBlank(table)) {
             return;
         }
-        String sql = "DELETE FROM " + DBUtil.wrap(database, schema, table, this.dialect());
+        String sql = "DELETE FROM " + DBUtil.wrap(database, schema, table, this.getDialect());
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -700,7 +694,7 @@ public interface DBClient {
     //     * @param table  表名称
     //     */
     //    default void truncateTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.truncateTable(level.database(schema), level.schema(schema), table);
     //    }
 
@@ -718,7 +712,7 @@ public interface DBClient {
         if (StringUtil.isBlank(table)) {
             return;
         }
-        String sql = "TRUNCATE TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        String sql = "TRUNCATE TABLE " + DBUtil.wrap(database, schema, table, this.getDialect());
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -729,7 +723,7 @@ public interface DBClient {
     //     * @param table  表名称
     //     */
     //    default void dropTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.dropTable(level.database(schema), level.schema(schema), table);
     //    }
 
@@ -747,7 +741,7 @@ public interface DBClient {
         if (StringUtil.isBlank(table)) {
             return;
         }
-        String sql = "DROP TABLE " + DBUtil.wrap(database, schema, table, this.dialect());
+        String sql = "DROP TABLE " + DBUtil.wrap(database, schema, table, this.getDialect());
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -835,7 +829,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateTable(String database, String schema, String tableName) {
-        DBTable table = new DBTableBase(this.dialect());
+        DBTable table = new DBTableBase(this.getDialect());
         table.setDbName(database);
         table.setSchema(schema);
         table.setName(tableName);
@@ -849,7 +843,7 @@ public interface DBClient {
     //     * @return 表数量
     //     */
     //    default int tableSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.tableSize(level.database(dbName), level.schema(dbName));
     //    }
 
@@ -873,8 +867,8 @@ public interface DBClient {
     //     * @return 视图列表
     //     */
     //    default <T extends DBView> List<T> selectViewsSimple(String schema) {
-    //        return this.selectViewsSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
+    //        return this.selectViewsSimple(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema));
     //    }
 
     /**
@@ -925,8 +919,8 @@ public interface DBClient {
     //     * @return 视图
     //     */
     //    default <T extends DBView> T selectView(String schema, String viewName) {
-    //        return this.selectView(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //        return this.selectView(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema), viewName);
     //    }
 
     /**
@@ -979,8 +973,8 @@ public interface DBClient {
     //     * @return 视图列表
     //     */
     //    default <T extends DBView> List<T> selectViews(String schema) {
-    //        return this.selectViews(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema));
+    //        return this.selectViews(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema));
     //    }
 
     /**
@@ -1006,7 +1000,7 @@ public interface DBClient {
     //     * @return 建表语句
     //     */
     //    default String showCreateTable(String schema, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateTable(level.database(schema), level.schema(schema), tableName);
     //    }
 
@@ -1061,7 +1055,7 @@ public interface DBClient {
     //     * @return 索引列表
     //     */
     //    default <T extends DBIndex> List<T> selectIndexes(String scope) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        DBIndexSelectParam param = new DBIndexSelectParam(level.database(scope), level.schema(scope), null);
     //        this.applyScope(param, scope);
     //        return this.selectIndexes(param);
@@ -1092,7 +1086,7 @@ public interface DBClient {
     //     * @param table  表名称
     //     */
     //    default void clearTable(String schema, String table) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.clearTable(level.database(schema), level.schema(schema), table);
     //    }
 
@@ -1128,8 +1122,8 @@ public interface DBClient {
     //     * @return 视图
     //     */
     //    default <T extends DBView> T selectViewSimple(String schema, String viewName) {
-    //        return this.selectViewSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), viewName);
+    //        return this.selectViewSimple(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema), viewName);
     //    }
 
     //    /**
@@ -1140,7 +1134,7 @@ public interface DBClient {
     //     * @return 是否存在
     //     */
     //    default boolean existView(String schema, String viewName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.existView(level.database(schema), level.schema(schema), viewName);
     //    }
 
@@ -1155,7 +1149,7 @@ public interface DBClient {
         if (view == null || StringUtil.isBlank(view.getName())) {
             return;
         }
-        String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.dialect());
+        String sql = "DROP VIEW " + DBUtil.wrap(view.getDbName(), view.getSchema(), view.getName(), this.getDialect());
         this.executeSqlSimple(view.getDbName(), view.getSchema(), sql);
     }
 
@@ -1192,7 +1186,7 @@ public interface DBClient {
     //     * @return 建视图语句
     //     */
     //    default String showCreateView(String schema, String viewName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateView(level.database(schema), level.schema(schema), viewName);
     //    }
 
@@ -1233,7 +1227,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateView(String database, String schema, String viewName) {
-        DBView view = new DBViewBase(this.dialect());
+        DBView view = new DBViewBase(this.getDialect());
         view.setDbName(database);
         view.setSchema(schema);
         view.setName(viewName);
@@ -1247,7 +1241,7 @@ public interface DBClient {
     //     * @return 视图数量
     //     */
     //    default int viewSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.viewSize(level.database(dbName), level.schema(dbName));
     //    }
 
@@ -1286,8 +1280,8 @@ public interface DBClient {
     //     * @return 表
     //     */
     //    default <T extends DBTable> T selectTableSimple(String schema, String tableName) {
-    //        return this.selectTableSimple(this.dialect().scopeLevel().database(schema),
-    //                this.dialect().scopeLevel().schema(schema), tableName);
+    //        return this.selectTableSimple(this.getDialect().scopeLevel().database(schema),
+    //                this.getDialect().scopeLevel().schema(schema), tableName);
     //    }
 
     //    /**
@@ -1298,7 +1292,7 @@ public interface DBClient {
     //     * @param newName 表新名
     //     */
     //    default void renameTable(String schema, String oldName, String newName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.renameTable(level.database(schema), level.schema(schema), oldName, newName);
     //    }
 
@@ -1320,7 +1314,7 @@ public interface DBClient {
     //     * @return 检查约束列表
     //     */
     //    default <T extends DBCheck> List<T> selectChecks(String scope, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectChecks(level.database(scope), level.schema(scope), tableName);
     //    }
 
@@ -1382,7 +1376,7 @@ public interface DBClient {
     //     * @return 外键列表
     //     */
     //    default <T extends DBForeignKey> List<T> selectForeignKeys(String schema, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectForeignKeys(level.database(schema), level.schema(schema), tableName);
     //    }
 
@@ -1418,7 +1412,7 @@ public interface DBClient {
     //     * @return 字段列表
     //     */
     //    default <T extends DBColumn> List<T> selectColumns(String schema, String objectName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectColumns(level.database(schema), level.schema(schema), objectName);
     //    }
 
@@ -1446,7 +1440,7 @@ public interface DBClient {
     //     * @return 主键字段名称
     //     */
     //    default List<String> selectPrimaryKeys(String schema, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectPrimaryKeys(level.database(schema), level.schema(schema), tableName);
     //    }
 
@@ -1478,7 +1472,7 @@ public interface DBClient {
     //     * @return 是否存在主键
     //     */
     //    default boolean existPrimaryKey(String schema, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.existPrimaryKey(level.database(schema), level.schema(schema), tableName);
     //    }
 
@@ -1518,7 +1512,7 @@ public interface DBClient {
     //     * @return 索引列表
     //     */
     //    default <T extends DBIndex> List<T> selectIndexes(String scope, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectIndexes(level.database(scope), level.schema(scope), tableName);
     //    }
 
@@ -1551,7 +1545,7 @@ public interface DBClient {
     //     * @return 索引定义
     //     */
     //    default String selectIndexDefinition(String scope, String indexName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectIndexDefinition(level.database(scope), level.schema(scope), indexName);
     //    }
 
@@ -1575,7 +1569,7 @@ public interface DBClient {
     //     * @return 是否存在
     //     */
     //    default boolean existIndex(String scope, String indexName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.existIndex(level.database(scope), level.schema(scope), indexName);
     //    }
 
@@ -1617,7 +1611,7 @@ public interface DBClient {
      */
     @Deprecated
     default boolean existIndex(String database, String scope, String indexName) {
-        DBIndex index = new DBIndexBase(this.dialect());
+        DBIndex index = new DBIndexBase(this.getDialect());
         index.setDbName(database);
         index.setSchema(scope);
         index.setName(indexName);
@@ -1638,7 +1632,7 @@ public interface DBClient {
         if (index == null || StringUtil.isBlank(index.getName())) {
             return;
         }
-        DBDialect dialect = this.dialect();
+        DBDialect dialect = this.getDialect();
         String indexName = index.getName();
         String tableName = index.getTableName();
         if (dialect.indexDropOnTable()) {
@@ -1674,7 +1668,7 @@ public interface DBClient {
         if (StringUtil.isBlank(indexName)) {
             return;
         }
-        DBIndex index = new DBIndexBase(this.dialect());
+        DBIndex index = new DBIndexBase(this.getDialect());
         index.setDbName(database);
         index.setSchema(schema);
         index.setName(indexName);
@@ -1689,7 +1683,7 @@ public interface DBClient {
     //     * @return 触发器列表
     //     */
     //    default <T extends DBTrigger> List<T> selectTriggers(String scope, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectTriggers(level.database(scope), level.schema(scope), tableName);
     //    }
 
@@ -1717,7 +1711,7 @@ public interface DBClient {
     //     * @return 触发器列表
     //     */
     //    default <T extends DBTrigger> List<T> selectTriggers(String scope) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        DBTriggerSelectParam param = new DBTriggerSelectParam(level.database(scope), level.schema(scope), null);
     //        param.setFull(true);
     //        this.applyScope(param, scope);
@@ -1732,7 +1726,7 @@ public interface DBClient {
     //     * @return 触发器定义
     //     */
     //    default String selectTriggerDefinition(String scope, String triggerName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectTriggerDefinition(level.database(scope), level.schema(scope), triggerName);
     //    }
 
@@ -1793,7 +1787,7 @@ public interface DBClient {
     //     * @return 是否存在
     //     */
     //    default boolean existTrigger(String scope, String triggerName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.existTrigger(level.database(scope), level.schema(scope), triggerName);
     //    }
 
@@ -1837,7 +1831,7 @@ public interface DBClient {
     @Deprecated
 
     default boolean existTrigger(String database, String scope, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase(this.dialect());
+        DBTrigger trigger = new DBTriggerBase(this.getDialect());
         trigger.setDbName(database);
         trigger.setSchema(scope);
         trigger.setName(triggerName);
@@ -1875,7 +1869,7 @@ public interface DBClient {
      * @param triggerName 触发器名称
      */
     default void dropTriggerIfExists(String database, String schema, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase(this.dialect());
+        DBTrigger trigger = new DBTriggerBase(this.getDialect());
         trigger.setDbName(database);
         trigger.setSchema(schema);
         trigger.setName(triggerName);
@@ -1890,7 +1884,7 @@ public interface DBClient {
     //     * @param tableName   表名称
     //     */
     //    default void dropTrigger(String scope, String triggerName, String tableName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.dropTrigger(level.database(scope), level.schema(scope), triggerName, tableName);
     //    }
 
@@ -1906,7 +1900,7 @@ public interface DBClient {
     //     * @return 建触发器语句
     //     */
     //    default String showCreateTrigger(String schema, String triggerName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateTrigger(level.database(schema), level.schema(schema), triggerName);
     //    }
 
@@ -1957,7 +1951,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateTrigger(String database, String schema, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase(this.dialect());
+        DBTrigger trigger = new DBTriggerBase(this.getDialect());
         trigger.setDbName(database);
         trigger.setSchema(schema);
         trigger.setName(triggerName);
@@ -1995,7 +1989,7 @@ public interface DBClient {
     //     * @param sqlList SQL 列表
     //     */
     //    default void executeTriggerSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.executeTriggerSql(level.database(scope), level.schema(scope), sqlList);
     //    }
 
@@ -2034,7 +2028,7 @@ public interface DBClient {
     //     * @return 是否存在
     //     */
     //    default boolean existType(String scope, String typeName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.existType(level.database(scope), level.schema(scope), typeName);
     //    }
 
@@ -2104,7 +2098,7 @@ public interface DBClient {
     //     * @param sqlList SQL 列表
     //     */
     //    default void executeIndexSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.executeIndexSql(level.database(scope), level.schema(scope), sqlList);
     //    }
 
@@ -2125,7 +2119,7 @@ public interface DBClient {
     //     * @param objectType 对象类型
     //     */
     //    default void dropType(String scope, String typeName, String objectType) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.dropType(level.database(scope), level.schema(scope), typeName, objectType);
     //    }
 
@@ -2138,7 +2132,7 @@ public interface DBClient {
      * @param objectType 对象类型
      */
     default void dropType(String database, String scope, String typeName, String objectType) {
-        DBTypeDefinition definition = new DBTypeDefinitionBase(this.dialect());
+        DBTypeDefinition definition = new DBTypeDefinitionBase(this.getDialect());
         definition.setName(typeName);
         definition.setSchema(scope);
         definition.setDbName(database);
@@ -2187,7 +2181,7 @@ public interface DBClient {
     //     * @return 类型定义列表
     //     */
     //    default <T extends DBTypeDefinition> List<T> selectTypes(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectTypes(level.database(schema), level.schema(schema));
     //    }
 
@@ -2232,7 +2226,7 @@ public interface DBClient {
     //     * @param sqlList SQL 列表
     //     */
     //    default void executeTypeSql(String scope, List<String> sqlList) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.executeTypeSql(level.database(scope), level.schema(scope), sqlList);
     //    }
 
@@ -2320,7 +2314,7 @@ public interface DBClient {
     //     * @return 结果
     //     */
     //    default <T extends DBSequence> List<T> selectSequencesSimple(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectSequencesSimple(level.database(schema), level.schema(schema));
     //    }
 
@@ -2374,7 +2368,7 @@ public interface DBClient {
     //     * @param newSequenceName 新序列名称
     //     */
     //    default void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.cloneSequence(level.database(schema), level.schema(schema), sequenceName, newSequenceName);
     //    }
 
@@ -2396,7 +2390,7 @@ public interface DBClient {
      * @throws SQLException SQL 异常
      */
     default void dropSequence(DBSequence sequence) throws SQLException {
-        String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.dialect());
+        String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), this.getDialect());
         this.printSql(sql);
         Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
         statement.executeUpdate(sql);
@@ -2415,7 +2409,7 @@ public interface DBClient {
         if (StringUtil.isBlank(sequenceName)) {
             return;
         }
-        DBSequence sequence = new DBSequenceBase(this.dialect());
+        DBSequence sequence = new DBSequenceBase(this.getDialect());
         sequence.setDbName(database);
         sequence.setSchema(schema);
         sequence.setName(sequenceName);
@@ -2432,7 +2426,7 @@ public interface DBClient {
     //     * @return 建序列语句
     //     */
     //    default String showCreateSequence(String schema, String sequenceName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateSequence(level.database(schema), level.schema(schema), sequenceName);
     //    }
 
@@ -2474,7 +2468,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateSequence(String database, String schema, String sequenceName) {
-        DBSequence sequence = new DBSequenceBase(this.dialect());
+        DBSequence sequence = new DBSequenceBase(this.getDialect());
         sequence.setDbName(database);
         sequence.setSchema(schema);
         sequence.setName(sequenceName);
@@ -2547,7 +2541,7 @@ public interface DBClient {
     //     * @return 函数
     //     */
     //    default <T extends DBFunction> T selectFunction(String schema, String functionName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectFunction(level.database(schema), level.schema(schema), functionName);
     //    }
 
@@ -2601,7 +2595,7 @@ public interface DBClient {
     //     * @return 函数列表
     //     */
     //    default <T extends DBFunction> List<T> selectFunctions(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectFunctions(level.database(schema), level.schema(schema));
     //    }
 
@@ -2627,7 +2621,7 @@ public interface DBClient {
     //     * @return 存储过程列表
     //     */
     //    default <T extends DBProcedure> List<T> selectProceduresSimple(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectProceduresSimple(level.database(schema), level.schema(schema));
     //    }
 
@@ -2667,7 +2661,7 @@ public interface DBClient {
     //     * @return 存储过程
     //     */
     //    default <T extends DBProcedure> T selectProcedure(String schema, String procedureName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectProcedure(level.database(schema), level.schema(schema), procedureName);
     //    }
 
@@ -2696,7 +2690,7 @@ public interface DBClient {
     //     * @return 函数
     //     */
     //    default <T extends DBFunction> T selectFunctionSimple(String schema, String functionName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectFunctionSimple(level.database(schema), level.schema(schema), functionName);
     //    }
 
@@ -2733,7 +2727,7 @@ public interface DBClient {
     //     * @return 存储过程列表
     //     */
     //    default <T extends DBProcedure> List<T> selectProcedures(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectProcedures(level.database(schema), level.schema(schema));
     //    }
 
@@ -2891,7 +2885,7 @@ public interface DBClient {
      * @param function 函数
      */
     default void dropFunction(DBFunction function) throws Exception {
-        String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getDbName(), function.getSchema(), function.getName(), this.dialect());
+        String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getDbName(), function.getSchema(), function.getName(), this.getDialect());
         this.printSql(sql);
         Statement statement = this.connection(function.getDbName(), function.getSchema()).createStatement();
         statement.executeUpdate(sql);
@@ -2913,7 +2907,7 @@ public interface DBClient {
         DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, functionName);
         this.applyScope(param, database, schema);
         if (!this.selectFunctions(param).isEmpty()) {
-            DBFunction function = new DBFunctionBase(this.dialect());
+            DBFunction function = new DBFunctionBase(this.getDialect());
             function.setDbName(database);
             function.setSchema(schema);
             function.setName(functionName);
@@ -2929,7 +2923,7 @@ public interface DBClient {
     //     * @return 函数列表
     //     */
     //    default <T extends DBFunction> List<T> selectFunctionsSimple(String schema) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectFunctionsSimple(level.database(schema), level.schema(schema));
     //    }
 
@@ -2939,7 +2933,7 @@ public interface DBClient {
      * @param procedure 存储过程
      */
     default void dropProcedure(DBProcedure procedure) throws Exception {
-        String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), procedure.getName(), this.dialect());
+        String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), procedure.getName(), this.getDialect());
         this.printSql(sql);
         Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
         statement.executeUpdate(sql);
@@ -2961,7 +2955,7 @@ public interface DBClient {
         DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, procedureName);
         this.applyScope(param, database, schema);
         if (!this.<DBProcedure>selectProcedures(param).isEmpty()) {
-            DBProcedure procedure = new DBProcedureBase(this.dialect());
+            DBProcedure procedure = new DBProcedureBase(this.getDialect());
             procedure.setDbName(database);
             procedure.setSchema(schema);
             procedure.setName(procedureName);
@@ -2977,7 +2971,7 @@ public interface DBClient {
     //     * @return 存储过程
     //     */
     //    default <T extends DBProcedure> T selectProcedureSimple(String schema, String procedureName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.selectProcedureSimple(level.database(schema), level.schema(schema), procedureName);
     //    }
 
@@ -2989,7 +2983,7 @@ public interface DBClient {
     //     * @return 建函数语句
     //     */
     //    default String showCreateFunction(String schema, String functionName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateFunction(level.database(schema), level.schema(schema), functionName);
     //    }
 
@@ -3026,7 +3020,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateFunction(String database, String schema, String functionName) {
-        DBFunction function = new DBFunctionBase(this.dialect());
+        DBFunction function = new DBFunctionBase(this.getDialect());
         function.setDbName(database);
         function.setSchema(schema);
         function.setName(functionName);
@@ -3041,7 +3035,7 @@ public interface DBClient {
     //     * @return 建存储过程语句
     //     */
     //    default String showCreateProcedure(String schema, String procedureName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.showCreateProcedure(level.database(schema), level.schema(schema), procedureName);
     //    }
 
@@ -3078,7 +3072,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateProcedure(String database, String schema, String procedureName) {
-        DBProcedure procedure = new DBProcedureBase(this.dialect());
+        DBProcedure procedure = new DBProcedureBase(this.getDialect());
         procedure.setDbName(database);
         procedure.setSchema(schema);
         procedure.setName(procedureName);
@@ -3092,7 +3086,7 @@ public interface DBClient {
     //     * @return 函数数量
     //     */
     //    default int functionSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.functionSize(level.database(dbName), level.schema(dbName));
     //    }
 
@@ -3114,7 +3108,7 @@ public interface DBClient {
     //     * @return 存储过程数量
     //     */
     //    default int procedureSize(String dbName) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        return this.procedureSize(level.database(dbName), level.schema(dbName));
     //    }
 
@@ -3363,7 +3357,7 @@ public interface DBClient {
         Connection connection;
         try {
             this.printSql(sql);
-            List<String> sqlList = DBSqlParser.getParser(sql, this.dialect()).parseSql();
+            List<String> sqlList = DBSqlParser.getParser(sql, this.getDialect()).parseSql();
             if (StringUtil.isNotBlank(name)) {
                 connection = this.connection(name);
             } else {
@@ -3421,7 +3415,7 @@ public interface DBClient {
     //     */
     //    @Deprecated
     //    default void executeSqlSimple(String schema, String sql) {
-    //        DBScopeLevel level = this.dialect().scopeLevel();
+    //        DBScopeLevel level = this.getDialect().scopeLevel();
     //        this.executeSqlSimple(level.database(schema), level.schema(schema), sql);
     //    }
 
@@ -3822,9 +3816,9 @@ public interface DBClient {
     default void renameEvent(String database, String schema, String oldEventName, String newEventName) {
         String dbName = this.scopeOf(database, schema);
         StringBuilder sql = new StringBuilder("ALTER EVENT ");
-        sql.append(DBUtil.wrap(dbName, oldEventName, this.dialect()))
+        sql.append(DBUtil.wrap(dbName, oldEventName, this.getDialect()))
                 .append(" RENAME TO ")
-                .append(DBUtil.wrap(dbName, newEventName, this.dialect()));
+                .append(DBUtil.wrap(dbName, newEventName, this.getDialect()));
         this.executeSqlSimple(database, schema, sql.toString());
     }
 
@@ -3837,16 +3831,16 @@ public interface DBClient {
      * @param newEventName 新事件名称
      */
     default void cloneEvent(String database, String schema, String eventName, String newEventName) {
-        DBEvent sourceEvent = new DBEventBase(this.dialect());
+        DBEvent sourceEvent = new DBEventBase(this.getDialect());
         sourceEvent.setDbName(database);
         sourceEvent.setSchema(schema);
         sourceEvent.setName(eventName);
         String sql = this.showCreateEvent(sourceEvent);
         String dbName = this.scopeOf(database, schema);
-        sql = sql.replace("EVENT " + DBUtil.wrap(eventName, this.dialect()),
-                "EVENT " + DBUtil.wrap(newEventName, this.dialect()));
-        sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, this.dialect()),
-                "EVENT " + DBUtil.wrap(dbName, newEventName, this.dialect()));
+        sql = sql.replace("EVENT " + DBUtil.wrap(eventName, this.getDialect()),
+                "EVENT " + DBUtil.wrap(newEventName, this.getDialect()));
+        sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, this.getDialect()),
+                "EVENT " + DBUtil.wrap(dbName, newEventName, this.getDialect()));
         this.executeSqlSimple(database, schema, sql);
     }
 
@@ -3856,7 +3850,7 @@ public interface DBClient {
      * @param event 事件
      */
     default void dropEvent(DBEvent event) {
-        String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
+        String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.getDialect());
         this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
     }
 
@@ -3941,7 +3935,7 @@ public interface DBClient {
      * @deprecated 改用对象入口 {@link #showCreateEvent(DBEvent)}
      */
     default String showCreateEvent(String database, String schema, String eventName) {
-        DBEvent event = new DBEventBase(this.dialect());
+        DBEvent event = new DBEventBase(this.getDialect());
         event.setDbName(database);
         event.setSchema(schema);
         event.setName(eventName);
@@ -3961,7 +3955,7 @@ public interface DBClient {
             return null;
         }
         try {
-            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.dialect());
+            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(event.getName(), this.getDialect());
             this.printSql(sql);
             try (Statement statement = this.connection(event.getDbName(), event.getSchema()).createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
@@ -4003,7 +3997,7 @@ public interface DBClient {
      * @return 事件定义语句
      */
     default String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
-        DBDialect dialect = this.dialect();
+        DBDialect dialect = this.getDialect();
         DBEvent event = param.event();
         String dbName = param.getDbName() == null ? event.getDbName() : param.getDbName();
         StringBuilder sql = new StringBuilder(action);

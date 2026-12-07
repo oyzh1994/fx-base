@@ -21,7 +21,7 @@
   |---|---|---|
   | `getConnManager()` / `getProperties()` | 连接管理器 / 属性表 | |
   | `getProperty/hasProperty/putProperty` | 属性读写 | 基于 `getProperties()` 判空 |
-  | `isReadonly()` / `dialect()` | 只读模式 / 方言 | |
+  | `isReadonly()` / `getDialect()` | 只读模式 / 方言 | |
   | `tableSize/viewSize/procedureSize/functionSize(dbName)` | 各类对象数量 | |
   | `selectVersion()` / `selectProduct()` | 数据库版本 / 产品 | |
   | `insertBatch(dbName,sqlList)` | 批量插入 | 返回插入行数 |
