@@ -230,6 +230,9 @@ public interface DBClient extends DBDialectObject {
      * 新建连接
      * <p>
      * 按方言的连接作用域（单连接/模式/库/库+模式）解析实际作用域后创建连接。
+     * 这里每个分支都必须走 {@code newConnection}：作用域只决定把哪个名称交给连接管理器，
+     * 不能复用作用域缓存中的既有连接，否则「新建」会拿到别人正在改 autoCommit 的连接
+     * （按库划分的方言尤其容易踩：库级缓存是全局共用的）。
      *
      * @param database 库名称，可为空
      * @param schema   模式名称，可为空
@@ -241,8 +244,8 @@ public interface DBClient extends DBDialectObject {
         return switch (scope) {
             case SINGLE -> this.getConnManager().newConnection(null);
             case SCHEMA -> this.getConnManager().newConnection(schema);
-            case DATABASE -> this.getConnManager().connection(database);
-            case DATABASE_SCHEMA -> this.getConnManager().connection(database, schema);
+            case DATABASE -> this.getConnManager().newConnection(database);
+            case DATABASE_SCHEMA -> this.getConnManager().newConnection(database, schema);
         };
     }
 

@@ -15,6 +15,10 @@ import java.util.List;
  *     <li>{@link #supportSchema()}：是否存在模式（schema）层级</li>
  *     <li>{@link #connectionScope()}：连接按哪一级划分</li>
  * </ul>
+ * <p>
+ * 注意「层级存在」与「连接能切换层级」是两件事：{@link #connectionScope()} 只描述连接的
+ * 复用粒度，不代表会话能切换模式。能否切换取决于驱动与服务端是否提供会话级默认模式，
+ * 二者都没有的方言（SQL Server）只能按库划分连接，模式限定交给语句（见 {@link #SQLSERVER}）。
  *
  * @author oyzh
  * @since 2026-09-01
@@ -57,9 +61,27 @@ public enum DBDialect {
     POSTGRESQL(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
-     * SQL Server，库 + 模式分层，连接按库 + 模式划分
+     * SQL Server，库 + 模式分层，连接按库划分
+     * <p>
+     * 这里之所以不是按「库 + 模式」划分，是因为 SQL Server 无法在连接层指定模式：
+     * <ul>
+     *     <li>驱动：mssql-jdbc 的 {@code SQLServerConnection#setSchema} 是空实现，只
+     *     {@code addWarning("在此驱动程序版本中，setSchema 无操作")} 后直接返回；{@code getSchema()}
+     *     执行的是 {@code SELECT SCHEMA_NAME()}，即登录主体的默认模式，恒为 {@code dbo}
+     *     （或该账号的 {@code DEFAULT_SCHEMA}）</li>
+     *     <li>服务端：对象名解析顺序为 {@code sys} → 调用者的 {@code DEFAULT_SCHEMA} → {@code dbo}，
+     *     而 {@code DEFAULT_SCHEMA} 是数据库主体的属性、不是会话状态；T-SQL 没有 {@code SET SCHEMA}
+     *     （DB2 有 {@code SET SCHEMA}、Oracle 有 {@code ALTER SESSION SET CURRENT_SCHEMA}、
+     *     PostgreSQL 有连接属性 {@code currentSchema}，所以它们能在连接层生效）</li>
+     * </ul>
+     * 按「库 + 模式」划分的后果是「假作用域」：每个模式多开一条物理连接，而该连接的会话
+     * 仍然是登录默认模式，即「缓存键写着某模式、会话实际是 dbo」。因此这里按库划分，
+     * 一个库共用一条连接，模式限定由 SQL 自身承担（执行前为未限定对象补 {@code [模式].}）。
+     * <p>
+     * {@link #scopeLevel()} 仍为 {@link DBScopeLevel#SCHEMA}：对象是按模式划分的，
+     * 单参数 API 传入的依旧是模式名，客户端也仍按「库 + 模式」两个入参调用。
      */
-    SQLSERVER(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, true),
+    SQLSERVER(true, true, DBConnectionScope.DATABASE, DBScopeLevel.SCHEMA, true),
 
     /**
      * Oracle，按模式划分连接
@@ -136,6 +158,9 @@ public enum DBDialect {
 
     /**
      * 获取连接划分方式
+     * <p>
+     * 只描述连接的复用粒度，不代表会话能切换模式；能切换成按模式划分的前提是该方言
+     * 存在会话级默认模式（PostgreSQL 的连接属性、Oracle / DB2 的会话语句）。
      *
      * @return 连接划分方式
      */

@@ -73,28 +73,28 @@ public abstract class DBConnManager implements AutoCloseable {
     private static final String SCOPE_KEY_SEPARATOR = "\u0001";
 
     /**
-     * 作用域连接键，库与模式都为空时使用空串占位
+     * 作用域连接键占位符
      * <p>
-     * {@link ConcurrentHashMap} 不接受空键，而「库与模式都未指定」是合法调用
-     * （连接使用配置中的默认库），因此必须给出非空键。
+     * 库或模式未指定时用空串占位：{@link ConcurrentHashMap} 不接受空键，而「库与模式都未指定」
+     * 是合法调用（连接使用配置中的默认库）。
      */
     private static final String SCOPE_KEY_EMPTY = "";
 
     /**
      * 获取作用域连接键
+     * <p>
+     * 分隔符必须始终保留，即使库或模式只有一边为空：
+     * 「库 + 模式」与「只有模式」是两种不同的作用域——前者按该库建连接，后者按配置库建连接
+     * 再切换模式。若单边为空时直接拿名称做键，`(db, null)` 与 `(null, db)` 会命中同一项，
+     * 拿到的是另一侧的连接（例如把模式名误填进库名位置时，会静默复用配置库的连接）。
      *
      * @param database 库名称，可为空
      * @param schema   模式名称，可为空
      * @return 作用域连接键
      */
     protected String scopeKey(String database, String schema) {
-        if (database == null) {
-            return schema == null ? SCOPE_KEY_EMPTY : schema;
-        }
-        if (schema == null) {
-            return database;
-        }
-        return database + SCOPE_KEY_SEPARATOR + schema;
+        return StringUtil.blankToDefault(database, SCOPE_KEY_EMPTY) + SCOPE_KEY_SEPARATOR
+                + StringUtil.blankToDefault(schema, SCOPE_KEY_EMPTY);
     }
 
     /**
@@ -479,6 +479,10 @@ public abstract class DBConnManager implements AutoCloseable {
      * <p>
      * 默认实现先按库创建连接，再设置模式；模式仅部分数据库（如 PostgreSQL）支持，
      * 不支持模式的数据库可在子类中覆盖。
+     * <p>
+     * 注意 {@link Connection#setSchema(String)} 不保证生效：SQL Server 驱动该方法是空实现，
+     * 只加一条警告就返回，连接仍是登录主体的默认模式（通常 dbo）。因此方言若不能真正切换
+     * 会话模式，就不应声明按模式（或库 + 模式）划分连接，见 {@code DBDialect#SQLSERVER}。
      *
      * @param database 库名称，为空时使用配置中的库
      * @param schema   模式名称，可为空
