@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBEvent;
+import cn.oyzh.fx.db.event.DBEvent;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**

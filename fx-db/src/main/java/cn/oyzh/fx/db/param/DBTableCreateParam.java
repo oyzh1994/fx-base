@@ -1,16 +1,16 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.check.DBCheck;
+import cn.oyzh.fx.db.check.DBChecks;
+import cn.oyzh.fx.db.foreignKey.DBForeignKey;
+import cn.oyzh.fx.db.foreignKey.DBForeignKeys;
+import cn.oyzh.fx.db.index.DBIndex;
+import cn.oyzh.fx.db.index.DBIndexs;
 import cn.oyzh.fx.db.DBScopeBase;
-import cn.oyzh.fx.db.DBTable;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.trigger.DBTrigger;
+import cn.oyzh.fx.db.trigger.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 

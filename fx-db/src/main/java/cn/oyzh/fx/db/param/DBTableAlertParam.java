@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.column.DBColumn;
 
 import java.util.List;

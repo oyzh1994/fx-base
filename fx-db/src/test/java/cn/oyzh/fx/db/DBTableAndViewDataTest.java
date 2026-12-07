@@ -2,6 +2,8 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.table.DBTable;
+import cn.oyzh.fx.db.view.DBView;
 import org.junit.Assert;
 import org.junit.Test;
 

@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.routine.DBFunction;
 
 /**
  * 函数修改参数

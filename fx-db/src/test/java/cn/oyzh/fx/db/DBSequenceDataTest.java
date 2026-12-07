@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.sequence.DBSequence;
 import javafx.beans.property.SimpleObjectProperty;
 import org.junit.Assert;
 import org.junit.Test;

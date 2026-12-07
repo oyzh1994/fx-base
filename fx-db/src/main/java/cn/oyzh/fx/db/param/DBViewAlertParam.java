@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 
 /**
  * 视图修改参数

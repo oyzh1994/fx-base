@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.sequence.DBSequence;
 
 /**
  * 序列修改参数

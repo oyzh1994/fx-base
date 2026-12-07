@@ -2,7 +2,6 @@ package cn.oyzh.fx.db.data.ui;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBRoutineSchema;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 
 import java.util.List;

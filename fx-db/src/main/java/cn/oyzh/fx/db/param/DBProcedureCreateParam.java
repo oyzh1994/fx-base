@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.param;
 
-import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.routine.DBProcedure;
 import cn.oyzh.fx.db.DBScopeBase;
 
 /**

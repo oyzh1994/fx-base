@@ -2,7 +2,7 @@ package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBScopeBase;
-import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.sequence.DBSequence;
 
 /**
  * 序列创建参数

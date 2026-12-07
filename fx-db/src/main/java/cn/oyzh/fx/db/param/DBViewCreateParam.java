@@ -1,7 +1,7 @@
 package cn.oyzh.fx.db.param;
 
 import cn.oyzh.fx.db.DBScopeBase;
-import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.view.DBView;
 
 /**
  * 视图创建参数
