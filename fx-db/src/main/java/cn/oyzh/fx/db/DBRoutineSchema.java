@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
@@ -17,7 +18,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBRoutineSchema extends DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBRoutineSchema extends DBNameObject, DBDialectObject, DBDatabaseObject, DBSchemaObject {
 
     /*
      * 程序定义

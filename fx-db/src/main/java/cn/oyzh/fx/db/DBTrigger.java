@@ -2,6 +2,7 @@ package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import cn.oyzh.fx.db.object.DBTableNameObject;
@@ -17,7 +18,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBTrigger extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
+public interface DBTrigger extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
      * 获取触发策略。

@@ -835,7 +835,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateTable(String database, String schema, String tableName) {
-        DBTable table = new DBTableBase();
+        DBTable table = new DBTableBase(this.dialect());
         table.setDbName(database);
         table.setSchema(schema);
         table.setName(tableName);
@@ -1233,7 +1233,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateView(String database, String schema, String viewName) {
-        DBView view = new DBViewBase();
+        DBView view = new DBViewBase(this.dialect());
         view.setDbName(database);
         view.setSchema(schema);
         view.setName(viewName);
@@ -1616,9 +1616,8 @@ public interface DBClient {
      * @deprecated 改用对象入口 {@link #existIndex(DBIndex)}
      */
     @Deprecated
-
     default boolean existIndex(String database, String scope, String indexName) {
-        DBIndex index = new DBIndexBase();
+        DBIndex index = new DBIndexBase(this.dialect());
         index.setDbName(database);
         index.setSchema(scope);
         index.setName(indexName);
@@ -1675,7 +1674,7 @@ public interface DBClient {
         if (StringUtil.isBlank(indexName)) {
             return;
         }
-        DBIndex index = new DBIndexBase();
+        DBIndex index = new DBIndexBase(this.dialect());
         index.setDbName(database);
         index.setSchema(schema);
         index.setName(indexName);
@@ -1838,7 +1837,7 @@ public interface DBClient {
     @Deprecated
 
     default boolean existTrigger(String database, String scope, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase();
+        DBTrigger trigger = new DBTriggerBase(this.dialect());
         trigger.setDbName(database);
         trigger.setSchema(scope);
         trigger.setName(triggerName);
@@ -1876,7 +1875,7 @@ public interface DBClient {
      * @param triggerName 触发器名称
      */
     default void dropTriggerIfExists(String database, String schema, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase();
+        DBTrigger trigger = new DBTriggerBase(this.dialect());
         trigger.setDbName(database);
         trigger.setSchema(schema);
         trigger.setName(triggerName);
@@ -1958,7 +1957,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateTrigger(String database, String schema, String triggerName) {
-        DBTrigger trigger = new DBTriggerBase();
+        DBTrigger trigger = new DBTriggerBase(this.dialect());
         trigger.setDbName(database);
         trigger.setSchema(schema);
         trigger.setName(triggerName);
@@ -2139,7 +2138,7 @@ public interface DBClient {
      * @param objectType 对象类型
      */
     default void dropType(String database, String scope, String typeName, String objectType) {
-        DBTypeDefinition definition = new DBTypeDefinitionBase();
+        DBTypeDefinition definition = new DBTypeDefinitionBase(this.dialect());
         definition.setName(typeName);
         definition.setSchema(scope);
         definition.setDbName(database);
@@ -2416,7 +2415,7 @@ public interface DBClient {
         if (StringUtil.isBlank(sequenceName)) {
             return;
         }
-        DBSequence sequence = new DBSequenceBase();
+        DBSequence sequence = new DBSequenceBase(this.dialect());
         sequence.setDbName(database);
         sequence.setSchema(schema);
         sequence.setName(sequenceName);
@@ -2475,7 +2474,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateSequence(String database, String schema, String sequenceName) {
-        DBSequence sequence = new DBSequenceBase();
+        DBSequence sequence = new DBSequenceBase(this.dialect());
         sequence.setDbName(database);
         sequence.setSchema(schema);
         sequence.setName(sequenceName);
@@ -2913,8 +2912,8 @@ public interface DBClient {
         }
         DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, functionName);
         this.applyScope(param, database, schema);
-        if (!this.<DBFunction>selectFunctions(param).isEmpty()) {
-            DBFunction function = new DBFunctionBase();
+        if (!this.selectFunctions(param).isEmpty()) {
+            DBFunction function = new DBFunctionBase(this.dialect());
             function.setDbName(database);
             function.setSchema(schema);
             function.setName(functionName);
@@ -2962,7 +2961,7 @@ public interface DBClient {
         DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, procedureName);
         this.applyScope(param, database, schema);
         if (!this.<DBProcedure>selectProcedures(param).isEmpty()) {
-            DBProcedure procedure = new DBProcedureBase();
+            DBProcedure procedure = new DBProcedureBase(this.dialect());
             procedure.setDbName(database);
             procedure.setSchema(schema);
             procedure.setName(procedureName);
@@ -3027,7 +3026,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateFunction(String database, String schema, String functionName) {
-        DBFunction function = new DBFunctionBase();
+        DBFunction function = new DBFunctionBase(this.dialect());
         function.setDbName(database);
         function.setSchema(schema);
         function.setName(functionName);
@@ -3079,7 +3078,7 @@ public interface DBClient {
     @Deprecated
 
     default String showCreateProcedure(String database, String schema, String procedureName) {
-        DBProcedure procedure = new DBProcedureBase();
+        DBProcedure procedure = new DBProcedureBase(this.dialect());
         procedure.setDbName(database);
         procedure.setSchema(schema);
         procedure.setName(procedureName);
@@ -3838,7 +3837,7 @@ public interface DBClient {
      * @param newEventName 新事件名称
      */
     default void cloneEvent(String database, String schema, String eventName, String newEventName) {
-        DBEvent sourceEvent = new DBEventBase();
+        DBEvent sourceEvent = new DBEventBase(this.dialect());
         sourceEvent.setDbName(database);
         sourceEvent.setSchema(schema);
         sourceEvent.setName(eventName);
@@ -3942,7 +3941,7 @@ public interface DBClient {
      * @deprecated 改用对象入口 {@link #showCreateEvent(DBEvent)}
      */
     default String showCreateEvent(String database, String schema, String eventName) {
-        DBEvent event = new DBEventBase();
+        DBEvent event = new DBEventBase(this.dialect());
         event.setDbName(database);
         event.setSchema(schema);
         event.setName(eventName);

@@ -13,4 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBTableBase extends DBObject implements DBTable {
 
+    private final DBDialect dialect;
+
+    public DBTableBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

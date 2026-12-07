@@ -1,6 +1,8 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 
 /**
@@ -12,5 +14,5 @@ import cn.oyzh.fx.db.object.DBSchemaObject;
  * @author oyzh
  * @since 2026-12-04
  */
-public interface DBProcedure extends DBName, DBDatabaseObject, DBSchemaObject {
+public interface DBProcedure extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
 }

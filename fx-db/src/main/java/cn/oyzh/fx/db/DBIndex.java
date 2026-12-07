@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
@@ -24,7 +25,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-28
  */
-public interface DBIndex extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
+public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
      * 普通索引类型。

@@ -4,6 +4,7 @@ import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
@@ -21,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-01
  */
-public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
+public interface DBColumn extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
      * 普通列类型。
@@ -37,12 +38,13 @@ public interface DBColumn extends DBNameObject, DBDatabaseObject, DBSchemaObject
      * 方言
      */
 
-    /**
-     * 获取字段所属数据库方言。
-     *
-     * @return 数据库方言
-     */
-    DBDialect getDialect();
+//    /**
+//     * 获取字段所属数据库方言。
+//     *
+//     * @return 数据库方言
+//     */
+//    DBDialect getDialect();
+    // 方言契约已上提到公共接口 DBDialectObject，此处保留原声明备查，待清理。
 
     /*
      * 字段类型

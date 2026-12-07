@@ -18,4 +18,15 @@ public class DBViewBase extends DBObject implements DBView {
     public DBColumns<?> newColumns() {
         return new DBColumns<>();
     }
+
+    private final DBDialect dialect;
+
+    public DBViewBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

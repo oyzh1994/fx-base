@@ -38,5 +38,9 @@ public class DBSequenceDataTest {
     }
 
     private static final class TestSequence extends DBObject implements DBSequence {
+        @Override
+        public DBDialect getDialect() {
+            return null;
+        }
     }
 }

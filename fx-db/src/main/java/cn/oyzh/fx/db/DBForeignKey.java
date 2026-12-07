@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import cn.oyzh.fx.db.object.DBTableNameObject;
@@ -22,7 +23,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBForeignKey extends DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
+public interface DBForeignKey extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject, DBTableNameObject {
 
     /**
      * 获取外键字段列表。

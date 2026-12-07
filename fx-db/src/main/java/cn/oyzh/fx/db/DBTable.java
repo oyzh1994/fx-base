@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
@@ -18,7 +19,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBTable extends DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBTable extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /**
      * 获取注释。

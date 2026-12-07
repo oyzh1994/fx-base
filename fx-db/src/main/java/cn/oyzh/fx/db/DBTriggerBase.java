@@ -13,4 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBTriggerBase extends DBObject implements DBTrigger {
 
+    private final DBDialect dialect;
+
+    public DBTriggerBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

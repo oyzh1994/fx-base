@@ -3,6 +3,7 @@ package cn.oyzh.fx.db;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
@@ -23,7 +24,7 @@ import java.util.Date;
  * @author oyzh
  * @since 2026-12-05
  */
-public interface DBEvent extends DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBEvent extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /*
      * 调度类型

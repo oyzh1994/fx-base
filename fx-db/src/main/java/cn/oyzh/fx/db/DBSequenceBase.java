@@ -13,4 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBSequenceBase extends DBObject implements DBSequence {
 
+    private final DBDialect dialect;
+
+    public DBSequenceBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

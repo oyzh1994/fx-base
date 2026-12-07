@@ -55,5 +55,9 @@ public class DBIndexDataTest {
     }
 
     private static final class TestIndex extends DBObject implements DBIndex {
+        @Override
+        public DBDialect getDialect() {
+            return null;
+        }
     }
 }

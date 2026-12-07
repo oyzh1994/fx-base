@@ -13,4 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBEventBase extends DBObject implements DBEvent {
 
+    private final DBDialect dialect;
+
+    public DBEventBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

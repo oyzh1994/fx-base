@@ -6,6 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
@@ -24,7 +25,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBView extends DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBView extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /**
      * 获取注释。

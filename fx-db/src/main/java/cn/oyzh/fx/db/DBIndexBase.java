@@ -14,4 +14,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBIndexBase extends DBObject implements DBIndex {
 
+    private final DBDialect dialect;
+
+    public DBIndexBase(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 }

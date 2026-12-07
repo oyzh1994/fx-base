@@ -13,13 +13,14 @@ import cn.oyzh.fx.db.object.DBObject;
  */
 public class DBFunctionBase extends DBObject implements DBFunction {
 
-    @Override
-    public String getName() {
-        return this.getDataString("name");
+    private final DBDialect dialect;
+
+    public DBFunctionBase(DBDialect dialect) {
+        this.dialect = dialect;
     }
 
     @Override
-    public void setName(String name) {
-        this.putData("name", name);
+    public final DBDialect getDialect() {
+        return dialect;
     }
 }

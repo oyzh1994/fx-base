@@ -57,6 +57,10 @@ public class DBTableAndViewDataTest {
     }
 
     private static final class TestTable extends DBObject implements DBTable {
+        @Override
+        public DBDialect getDialect() {
+            return null;
+        }
     }
 
     private static final class TestView extends DBObject implements DBView {
@@ -64,6 +68,11 @@ public class DBTableAndViewDataTest {
         @Override
         public DBColumns<?> newColumns() {
             return new DBColumns<>();
+        }
+
+        @Override
+        public DBDialect getDialect() {
+            return null;
         }
     }
 }
