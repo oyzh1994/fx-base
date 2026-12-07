@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.sql;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.SqlEditor;
 
@@ -10,9 +11,19 @@ import cn.oyzh.fx.editor.incubator.control.SqlEditor;
  * @author oyzh
  * @since 2026-11-30
  */
-public class DBSqlEditor extends SqlEditor {
+public class DBSqlEditor extends SqlEditor implements DBDialectObject {
 
+    /**
+     * 方言
+     */
     private DBDialect dialect;
+
+    public DBSqlEditor() {
+    }
+
+    public DBSqlEditor(DBDialect dialect) {
+        this.dialect = dialect;
+    }
 
     /**
      * 设置Dialect
@@ -28,7 +39,7 @@ public class DBSqlEditor extends SqlEditor {
      *
      * @return 获取到的Dialect
      */
-    public DBDialect getDialect() {
+    public final DBDialect getDialect() {
         return dialect;
     }
 
