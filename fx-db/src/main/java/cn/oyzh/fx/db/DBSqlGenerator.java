@@ -1,6 +1,8 @@
 package cn.oyzh.fx.db;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBDialectObject;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,7 +12,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-01
  */
-public class DBSqlGenerator {
+public abstract class DBSqlGenerator implements DBDialectObject {
 
     /**
      * SQL列表
@@ -21,6 +23,20 @@ public class DBSqlGenerator {
      * SQL构建器
      */
     protected StringBuilder sqlBuilder = new StringBuilder();
+
+    /**
+     * 方言
+     */
+    private final DBDialect dialect;
+
+    public DBSqlGenerator(DBDialect dialect) {
+        this.dialect = dialect;
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return dialect;
+    }
 
     /**
      * 构建SQL列表，并将构建器中的内容置于列表首位

@@ -2761,6 +2761,158 @@ public class MenuItemHelper {
     public static FXMenuItem addSequence(Runnable action) {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.addSequence(), new AddSVGGlyph(), action);
     }
+
+    /**
+     * 设计索引
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem designIndex(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.designIndex(), new DesignSVGGlyph(), action);
+    }
+
+    /**
+     * 设计触发器
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem designTrigger(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.designTrigger(), new DesignSVGGlyph(), action);
+    }
+
+    /**
+     * 设计类型
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem designType(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.designType(), new DesignSVGGlyph(), action);
+    }
+
+    /**
+     * 新增索引
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem addIndex(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.addIndex(), new AddSVGGlyph(), action);
+    }
+
+    /**
+     * 新增触发器
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem addTrigger(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.addTrigger(), new AddSVGGlyph(), action);
+    }
+
+    /**
+     * 新增类型
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem addType(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.addType(), new AddSVGGlyph(), action);
+    }
+
+    /**
+     * 重命名索引
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem renameIndex(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.renameIndex(), new RenameSVGGlyph(), action);
+    }
+
+    /**
+     * 重命名触发器
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem renameTrigger(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.renameTrigger(), new RenameSVGGlyph(), action);
+    }
+
+    /**
+     * 重命名类型
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem renameType(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.renameType(), new RenameSVGGlyph(), action);
+    }
+
+    /**
+     * 克隆索引
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem cloneIndex(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.cloneIndex(), new CopySVGGlyph(), action);
+    }
+
+    /**
+     * 克隆触发器
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem cloneTrigger(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.cloneTrigger(), new CopySVGGlyph(), action);
+    }
+
+    /**
+     * 克隆类型
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem cloneType(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.cloneType(), new CopySVGGlyph(), action);
+    }
+
+    /**
+     * 删除类型
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem deleteType(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.deleteType(), new DeleteSVGGlyph(), action);
+    }
+
+
+    /**
+     * 删除索引
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem deleteIndex(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.deleteIndex(), new DeleteSVGGlyph(), action);
+    }
+
+    /**
+     * 删除触发器
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem deleteTrigger(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.deleteTrigger(), new DeleteSVGGlyph(), action);
+    }
+
 }
 
 
