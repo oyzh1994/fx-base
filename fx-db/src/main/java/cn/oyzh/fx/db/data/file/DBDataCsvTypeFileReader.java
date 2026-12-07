@@ -100,7 +100,7 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
     private void init(DBDataImportConfig config) throws IOException {
         this.skipTo(config.getColumnIndex());
         if (!this.records.hasNext()) {
-            throw new IOException("CSV 文件中不存在索引为 " + config.getColumnIndex() + " 的列名记录");
+            throw new IOException("No column name record at index " + config.getColumnIndex() + " in the CSV file");
         }
         CSVRecord header = this.records.next();
         this.nextRecordIndex++;
@@ -125,7 +125,7 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
     private void skipTo(int recordIndex) throws IOException {
         while (this.nextRecordIndex < recordIndex) {
             if (!this.records.hasNext()) {
-                throw new IOException("CSV 文件中不存在索引为 " + recordIndex + " 的记录");
+                throw new IOException("No record at index " + recordIndex + " in the CSV file");
             }
             this.records.next();
             this.nextRecordIndex++;
@@ -140,8 +140,8 @@ public class DBDataCsvTypeFileReader extends DBDataTypeFileReader {
         CSVRecord record = this.records.next();
         this.nextRecordIndex++;
         if (record.size() != this.columns.size()) {
-            throw new IOException("CSV 第 " + record.getRecordNumber() + " 条记录包含 " + record.size()
-                    + " 个字段，但列名包含 " + this.columns.size() + " 个字段");
+            throw new IOException("CSV record " + record.getRecordNumber() + " contains " + record.size()
+                    + " fields, but the header contains " + this.columns.size() + " fields");
         }
         Map<String, Object> object = new HashMap<>();
         for (int index = 0; index < this.columns.size(); index++) {

@@ -4187,7 +4187,7 @@ public interface DBClient extends DBDialectObject {
      * @return 事件实例
      */
     default DBEvent newEvent() {
-        throw new UnsupportedOperationException("当前方言未实现事件模型");
+        throw new UnsupportedOperationException("Event model is not supported by the current dialect");
     }
 
     /**
@@ -4218,7 +4218,7 @@ public interface DBClient extends DBDialectObject {
 //        this.executeSqlSimple(param.getDbName(), param.getSchema(), this.eventCreateSql(param));
 //    }
     default void createEvent(DBEventCreateParam<?> param) {
-        throw new UnsupportedOperationException("当前方言未实现事件");
+        throw new UnsupportedOperationException("Events are not supported by the current dialect");
     }
 
     /**
@@ -4231,7 +4231,7 @@ public interface DBClient extends DBDialectObject {
 //        this.executeSqlSimple(param.getDbName(), param.getSchema(), this.eventAlertSql(param));
 //    }
     default void alertEvent(DBEventAlertParam<?> param) {
-        throw new UnsupportedOperationException("当前方言未实现事件");
+        throw new UnsupportedOperationException("Events are not supported by the current dialect");
     }
 
     /**
@@ -4253,7 +4253,7 @@ public interface DBClient extends DBDialectObject {
 //        this.executeSqlSimple(database, schema, sql.toString());
 //    }
     default void renameEvent(DBRenameParam param) {
-        throw new UnsupportedOperationException("当前方言未实现事件");
+        throw new UnsupportedOperationException("Events are not supported by the current dialect");
     }
 
     /**
@@ -4280,7 +4280,7 @@ public interface DBClient extends DBDialectObject {
 //        this.executeSqlSimple(database, schema, sql);
 //    }
     default void cloneEvent(DBCloneParam param) {
-        throw new UnsupportedOperationException("当前方言未实现事件");
+        throw new UnsupportedOperationException("Events are not supported by the current dialect");
     }
 
     /**
@@ -4294,7 +4294,7 @@ public interface DBClient extends DBDialectObject {
 //        this.executeSqlSimple(event.getDbName(), event.getSchema(), sql);
 //    }
     default void dropEvent(DBEvent event) {
-        throw new UnsupportedOperationException("当前方言未实现事件");
+        throw new UnsupportedOperationException("Events are not supported by the current dialect");
     }
 
     /**
@@ -4499,7 +4499,7 @@ public interface DBClient extends DBDialectObject {
 //        return this.eventDefinitionSql("CREATE", param);
 //    }
 //    default String eventCreateSql(DBEventCreateParam<?> param) {
-//        throw new UnsupportedOperationException("当前方言未实现事件");
+//        throw new UnsupportedOperationException("Events are not supported by the current dialect");
 //    }
 
     /**
@@ -4513,7 +4513,7 @@ public interface DBClient extends DBDialectObject {
 //        return this.eventDefinitionSql("ALTER", param);
 //    }
 //    default String eventAlertSql(DBEventAlertParam<?> param) {
-//        throw new UnsupportedOperationException("当前方言未实现事件");
+//        throw new UnsupportedOperationException("Events are not supported by the current dialect");
 //    }
 
     /**
@@ -4564,7 +4564,7 @@ public interface DBClient extends DBDialectObject {
 //        return sql.toString();
 //    }
 //    default String eventDefinitionSql(String action, DBEventCreateParam<?> param) {
-//        throw new UnsupportedOperationException("当前方言未实现事件");
+//        throw new UnsupportedOperationException("Events are not supported by the current dialect");
 //    }
 
     /**
