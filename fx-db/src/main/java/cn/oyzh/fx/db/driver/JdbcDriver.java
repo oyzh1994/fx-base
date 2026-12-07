@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.driver.DriverArtifact;
 import cn.oyzh.common.driver.DriverDefinition;
+import cn.oyzh.common.driver.DriverProtocol;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +26,7 @@ public class JdbcDriver implements DriverDefinition {
     /**
      * JDBC 驱动协议。
      */
-    public static final String PROTOCOL_JDBC = "jdbc";
+    public static final String PROTOCOL_JDBC = DriverProtocol.JDBC.id();
 
     /**
      * 驱动唯一标识，形如 mysql-9。
