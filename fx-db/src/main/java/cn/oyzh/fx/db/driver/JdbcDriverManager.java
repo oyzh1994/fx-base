@@ -1,5 +1,10 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverLeaseTracker;
+import cn.oyzh.common.driver.DriverClassLoader;
+import cn.oyzh.common.driver.DriverCoordinate;
+import cn.oyzh.common.driver.DriverDownloader;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -22,7 +27,6 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -47,12 +51,12 @@ public class JdbcDriverManager {
     /**
      * 隔离加载器，按「驱动 ID@版本」缓存。
      */
-    private final Map<String, JdbcDriverClassLoader> loaders = new ConcurrentHashMap<>();
+    private final Map<String, DriverClassLoader> loaders = new ConcurrentHashMap<>();
 
     /**
-     * 驱动版本的活动连接租约。
+     * 驱动版本的活动连接租约，与其他协议共用同一套计数规则。
      */
-    private final Map<String, AtomicInteger> activeConnections = new ConcurrentHashMap<>();
+    private final DriverLeaseTracker leases = new DriverLeaseTracker();
 
     /**
      * 驱动加载、租约和卸载互斥锁。
@@ -155,11 +159,11 @@ public class JdbcDriverManager {
         if (driver == null || StringUtil.isBlank(driver.getMaven())) {
             return List.of();
         }
-        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(driver.getMaven());
+        DriverCoordinate.Parsed parsed = DriverCoordinate.parse(driver.getMaven());
         if (parsed == null) {
             return List.of();
         }
-        List<String> versions = new ArrayList<>(JdbcDriverDownloader.versions(
+        List<String> versions = new ArrayList<>(DriverDownloader.versions(
                 this.registry.registryBase(), parsed.groupId(), parsed.artifactId(),
                 this.registry.mirrors()));
         String prefix = driver.getVersionPrefix() == null ? "" : driver.getVersionPrefix().trim();
@@ -212,15 +216,15 @@ public class JdbcDriverManager {
         if (StringUtil.isBlank(version)) {
             version = this.resolveTargetVersion(driver);
         }
-        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(driver.getMaven());
+        DriverCoordinate.Parsed parsed = DriverCoordinate.parse(driver.getMaven());
         if (parsed == null) {
             throw new IllegalArgumentException("invalid maven coordinate: " + driver.getMaven());
         }
-        String coordinate = JdbcDriverCoordinate.withVersion(driver.getMaven(), version);
+        String coordinate = DriverCoordinate.withVersion(driver.getMaven(), version);
         if (StringUtil.isBlank(coordinate)) {
             throw new IllegalArgumentException("invalid target version: " + version);
         }
-        String fileName = JdbcDriverCoordinate.jarFileName(coordinate);
+        String fileName = DriverCoordinate.jarFileName(coordinate);
         if (StringUtil.isBlank(fileName)) {
             throw new IllegalArgumentException("invalid jar file name: " + coordinate);
         }
@@ -230,23 +234,23 @@ public class JdbcDriverManager {
         if (!target.startsWith(versionDir)) {
             throw new IllegalArgumentException("invalid target path");
         }
-        List<JdbcDriverArtifactResolver.ResolvedArtifact> dependencies =
-                JdbcDriverArtifactResolver.resolve(this.registry.registryBase(),
+        List<DriverArtifactResolver.ResolvedArtifact> dependencies =
+                DriverArtifactResolver.resolve(this.registry.registryBase(),
                         driver, version, coordinate, fileName, this.registry.mirrors());
         this.closeLoader(driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version);
         if (progress != null) {
             progress.accept("0%");
         }
-        List<JdbcDriverArtifactResolver.ResolvedArtifact> artifacts = new ArrayList<>();
-        artifacts.add(new JdbcDriverArtifactResolver.ResolvedArtifact(coordinate, true));
+        List<DriverArtifactResolver.ResolvedArtifact> artifacts = new ArrayList<>();
+        artifacts.add(new DriverArtifactResolver.ResolvedArtifact(coordinate, true));
         artifacts.addAll(dependencies);
         List<String> installedDependencies = new ArrayList<>();
         for (int i = 0; i < artifacts.size(); i++) {
-            JdbcDriverArtifactResolver.ResolvedArtifact artifact = artifacts.get(i);
-            String artifactFile = JdbcDriverCoordinate.jarFileName(artifact.coordinate());
+            DriverArtifactResolver.ResolvedArtifact artifact = artifacts.get(i);
+            String artifactFile = DriverCoordinate.jarFileName(artifact.coordinate());
             int fileIndex = i;
             try {
-                JdbcDriverDownloader.download(this.registry.registryBase(), artifact.coordinate(),
+                DriverDownloader.download(this.registry.registryBase(), artifact.coordinate(),
                         versionDir.resolve(artifactFile), this.registry.mirrors(), text ->
                                 reportOverallProgress(progress, fileIndex, artifacts.size(), text));
                 if (i > 0) {
@@ -439,7 +443,7 @@ public class JdbcDriverManager {
         driver.setId(id);
         driver.setName(StringUtil.isBlank(name) ? typeValue : name.trim());
         driver.setType(typeValue);
-        driver.setProtocol(JdbcDriver.PROTOCOL_JDBC);
+        driver.setProtocols(List.of(JdbcDriver.PROTOCOL_JDBC));
         driver.setJarDir(jarDir);
         driver.setDriverClass(driverClass.trim());
         driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(typeValue));
@@ -550,9 +554,7 @@ public class JdbcDriverManager {
      * @return 活动连接数量
      */
     public int activeConnectionCount(String driverId, String source, String version) {
-        AtomicInteger count = this.activeConnections.get(
-                this.loaderKey(driverId, source, version));
-        return count == null ? 0 : count.get();
+        return this.leases.count(this.loaderKey(driverId, source, version));
     }
 
     /**
@@ -601,7 +603,7 @@ public class JdbcDriverManager {
         if (!this.registry.isVersionInstalled(driver, target)) {
             return new VerifyResult(false, "jar missing: " + this.missingJars(driver, target));
         }
-        JdbcDriverClassLoader loader = null;
+        DriverClassLoader loader = null;
         Thread thread = Thread.currentThread();
         ClassLoader previousContext = null;
         try {
@@ -675,7 +677,7 @@ public class JdbcDriverManager {
                               String url, Properties props) throws Exception {
         JdbcDriverVersion target = this.requireVersion(driver, version, source);
         String key = this.loaderKey(driver.getId(), target.getSource(), target.getVersion());
-        JdbcDriverClassLoader loader;
+        DriverClassLoader loader;
         synchronized (this.lifecycleLock) {
             String jdkError = JdbcDriverUtil.jdkCompatibilityError(driver);
             if (jdkError != null) {
@@ -777,11 +779,11 @@ public class JdbcDriverManager {
         if (driver == null || StringUtil.isBlank(driver.getMaven())) {
             return null;
         }
-        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(driver.getMaven());
+        DriverCoordinate.Parsed parsed = DriverCoordinate.parse(driver.getMaven());
         if (parsed == null) {
             return null;
         }
-        return JdbcDriverDownloader.latestVersion(this.registry.registryBase(),
+        return DriverDownloader.latestVersion(this.registry.registryBase(),
                 parsed.groupId(), parsed.artifactId(), this.registry.mirrors(),
                 driver.getVersionPrefix());
     }
@@ -944,10 +946,7 @@ public class JdbcDriverManager {
      * @param key 键
      */
     private void acquireLease(String key) {
-        this.activeConnections.compute(key,
-                (ignored, count) -> count == null
-                        ? new AtomicInteger(1)
-                        : increment(count));
+        this.leases.acquire(key);
     }
 
     /**
@@ -956,19 +955,7 @@ public class JdbcDriverManager {
      * @param key 键
      */
     private void releaseLease(String key) {
-        this.activeConnections.computeIfPresent(key, (ignored, count) ->
-                count.decrementAndGet() <= 0 ? null : count);
-    }
-
-    /**
-     * 获取increment
-     *
-     * @param count 数量
-     * @return 处理结果
-     */
-    private static AtomicInteger increment(AtomicInteger count) {
-        count.incrementAndGet();
-        return count;
+        this.leases.release(key);
     }
 
     /**
@@ -996,10 +983,10 @@ public class JdbcDriverManager {
      */
     private String resolveTargetVersion(JdbcDriver driver) throws Exception {
         String target = driver.getLatestVersion();
-        JdbcDriverCoordinate.Parsed parsed = JdbcDriverCoordinate.parse(driver.getMaven());
+        DriverCoordinate.Parsed parsed = DriverCoordinate.parse(driver.getMaven());
         if (parsed != null) {
             try {
-                String remote = JdbcDriverDownloader.latestVersion(this.registry.registryBase(),
+                String remote = DriverDownloader.latestVersion(this.registry.registryBase(),
                         parsed.groupId(), parsed.artifactId(), this.registry.mirrors(),
                         driver.getVersionPrefix());
                 if (!StringUtil.isBlank(remote)
@@ -1070,7 +1057,7 @@ public class JdbcDriverManager {
      * @param key 键
      */
     private void closeLoaderByKey(String key) {
-        JdbcDriverClassLoader loader = key == null ? null : this.loaders.remove(key);
+        DriverClassLoader loader = key == null ? null : this.loaders.remove(key);
         if (loader == null) {
             return;
         }
@@ -1088,7 +1075,7 @@ public class JdbcDriverManager {
      * @return 处理结果
      * @throws IOException 异常
      */
-    private JdbcDriverClassLoader newLoader(JdbcDriverVersion version) throws IOException {
+    private DriverClassLoader newLoader(JdbcDriverVersion version) throws IOException {
         List<Path> paths = this.registry.jarPaths(version);
         if (paths.isEmpty()) {
             throw new IOException("no jar configured for driver version: " + version.displayVersion());
@@ -1104,7 +1091,7 @@ public class JdbcDriverManager {
         for (int i = 0; i < this.additionalClassPath.size(); i++) {
             urls[paths.size() + i] = this.additionalClassPath.get(i);
         }
-        return new JdbcDriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
+        return new DriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
     }
 
     /**

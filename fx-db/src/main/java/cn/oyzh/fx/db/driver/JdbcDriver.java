@@ -1,5 +1,8 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverArtifact;
+import cn.oyzh.common.driver.DriverDefinition;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,25 +13,19 @@ import java.util.List;
  * 与 ClassLoader。{@code latestVersion} 是清单声明的默认版本，安装时可选择
  * 仓库中的任意可用版本。{@code transient} 字段为运行时状态，不写入元数据文件。</p>
  *
+ * <p>通用的「解析依赖、下载制品、写元数据」流程在 base-common 的
+ * {@link cn.oyzh.common.driver.DriverDefinition} 中声明，本类只补充 JDBC 专有字段
+ * （数据库类型、URL 模板、驱动类、服务端版本区间等）。</p>
+ *
  * @author oyzh
  * @since 2026-11-29
  */
-public class JdbcDriver {
+public class JdbcDriver implements DriverDefinition {
 
     /**
      * JDBC 驱动协议。
      */
     public static final String PROTOCOL_JDBC = "jdbc";
-
-    /**
-     * 依赖模式：从真实 POM 解析。
-     */
-    public static final String DEPENDENCY_MODE_POM = "pom";
-
-    /**
-     * 依赖模式：仅使用清单显式声明的附加制品。
-     */
-    public static final String DEPENDENCY_MODE_DECLARED = "declared";
 
     /**
      * 驱动唯一标识，形如 mysql-9。
@@ -46,9 +43,9 @@ public class JdbcDriver {
     private String type;
 
     /**
-     * 驱动协议，为后续扩展非 JDBC 驱动预留。
+     * 驱动服务的协议列表，JDBC 驱动固定为 {@code jdbc}。
      */
-    private String protocol = PROTOCOL_JDBC;
+    private List<String> protocols = new ArrayList<>(List.of(PROTOCOL_JDBC));
 
     /**
      * 驱动要求的 JDK 主版本；为空表示跟随驱动制品默认目标版本。
@@ -73,7 +70,7 @@ public class JdbcDriver {
     /**
      * declared 模式下显式声明的附加驱动制品。
      */
-    private List<JdbcDriverArtifact> artifacts = new ArrayList<>();
+    private List<DriverArtifact> artifacts = new ArrayList<>();
 
     /**
      * 落到 drivers 目录的文件名。
@@ -190,6 +187,7 @@ public class JdbcDriver {
      *
      * @return 获取到的标识
      */
+    @Override
     public String getId() {
         return id;
     }
@@ -240,21 +238,25 @@ public class JdbcDriver {
     }
 
     /**
-     * 获取Protocol
+     * 获取协议列表
      *
-     * @return 获取到的Protocol
+     * @return 获取到的协议列表
      */
-    public String getProtocol() {
-        return protocol;
+    @Override
+    public List<String> getProtocols() {
+        if (this.protocols == null) {
+            this.protocols = new ArrayList<>();
+        }
+        return this.protocols;
     }
 
     /**
-     * 设置Protocol
+     * 设置协议列表
      *
-     * @param protocol 参数
+     * @param protocols 协议列表
      */
-    public void setProtocol(String protocol) {
-        this.protocol = protocol;
+    public void setProtocols(List<String> protocols) {
+        this.protocols = protocols == null ? new ArrayList<>() : new ArrayList<>(protocols);
     }
 
     /**
@@ -262,6 +264,7 @@ public class JdbcDriver {
      *
      * @return 获取到的Jdk目标
      */
+    @Override
     public String getJdkTarget() {
         return jdkTarget;
     }
@@ -280,6 +283,7 @@ public class JdbcDriver {
      *
      * @return 获取到的Maven
      */
+    @Override
     public String getMaven() {
         return maven;
     }
@@ -298,6 +302,7 @@ public class JdbcDriver {
      *
      * @return 获取到的DependencyPom
      */
+    @Override
     public String getDependencyPom() {
         return dependencyPom;
     }
@@ -316,6 +321,7 @@ public class JdbcDriver {
      *
      * @return 获取到的Dependency模式
      */
+    @Override
     public String getDependencyMode() {
         return dependencyMode;
     }
@@ -334,7 +340,8 @@ public class JdbcDriver {
      *
      * @return 获取到的Artifacts
      */
-    public List<JdbcDriverArtifact> getArtifacts() {
+    @Override
+    public List<DriverArtifact> getArtifacts() {
         if (this.artifacts == null) {
             this.artifacts = new ArrayList<>();
         }
@@ -346,7 +353,7 @@ public class JdbcDriver {
      *
      * @param artifacts 参数
      */
-    public void setArtifacts(List<JdbcDriverArtifact> artifacts) {
+    public void setArtifacts(List<DriverArtifact> artifacts) {
         this.artifacts = artifacts == null
                 ? new ArrayList<>() : new ArrayList<>(artifacts);
     }

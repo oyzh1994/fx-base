@@ -591,7 +591,9 @@ public abstract class DBConnManager implements AutoCloseable {
         List<ProviderTarget> candidates =
                 compatible.isEmpty() ? incompatible : compatible;
         candidates.sort(Comparator
-                .comparingInt((ProviderTarget target) -> target.driver().isDefault() ? 0 : 1)
+                // 自动选择时优先用清单声明的版本：连接页的「自动选择」就是「跟清单走」
+                .comparingInt((ProviderTarget target) -> isManifestVersion(target) ? 0 : 1)
+                .thenComparingInt((ProviderTarget target) -> target.driver().isDefault() ? 0 : 1)
                 .thenComparing(Comparator.comparingLong(
                         (ProviderTarget target) -> target.version().getInstalledAt()).reversed())
                 .thenComparing(target -> target.version().getVersion(),
@@ -599,6 +601,19 @@ public abstract class DBConnManager implements AutoCloseable {
                 .thenComparingInt(target ->
                         JdbcDriverVersion.SOURCE_REMOTE.equals(target.version().getSource()) ? 0 : 1));
         return candidates.isEmpty() ? new ProviderTarget(required, null) : candidates.get(0);
+    }
+
+    /**
+     * 已安装版本是否就是清单声明的默认版本。
+     *
+     * @param target 候选
+     * @return 与清单版本一致返回 true
+     */
+    private static boolean isManifestVersion(ProviderTarget target) {
+        String required = target.driver().version();
+        String installed = target.version().getVersion();
+        return required != null && installed != null
+                && JdbcDriverUtil.versionComparator().compare(installed, required) == 0;
     }
 
     /**

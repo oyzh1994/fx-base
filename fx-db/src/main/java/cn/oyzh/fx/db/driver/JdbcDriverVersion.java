@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverVersionEntry;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,25 +12,14 @@ import java.util.List;
  * 独立的 ClassLoader。远程版本由 Maven 坐标下载，本地版本由用户导入到
  * drivers 目录下的独立子目录。</p>
  *
+ * <p>与协议无关的版本字段由 base-common 的
+ * {@link cn.oyzh.common.driver.DriverVersionEntry} 声明，本类补充
+ * {@code coordinate}（远程下载来源）与 {@code driverClass}（JDBC 入口类）。</p>
+ *
  * @author oyzh
  * @since 2026-11-29
  */
-public class JdbcDriverVersion {
-
-    /**
-     * 来源：仓库下载。
-     */
-    public static final String SOURCE_REMOTE = "remote";
-
-    /**
-     * 来源：本地导入。
-     */
-    public static final String SOURCE_LOCAL = "local";
-
-    /**
-     * 无法从 jar 识别版本时使用的默认版本。
-     */
-    public static final String UNKNOWN_VERSION = "unknown";
+public class JdbcDriverVersion implements DriverVersionEntry {
 
     /**
      * 版本号，例如 9.7.0 或 2.5.252；本地驱动可能为空。
@@ -85,6 +76,7 @@ public class JdbcDriverVersion {
      *
      * @return 获取到的版本
      */
+    @Override
     public String getVersion() {
         return version;
     }
@@ -139,6 +131,7 @@ public class JdbcDriverVersion {
      *
      * @return 获取到的DepFiles
      */
+    @Override
     public List<String> getDepFiles() {
         if (this.depFiles == null) {
             this.depFiles = new ArrayList<>();
@@ -160,6 +153,7 @@ public class JdbcDriverVersion {
      *
      * @return 获取到的Jar目录
      */
+    @Override
     public String getJarDir() {
         return jarDir;
     }
@@ -196,6 +190,7 @@ public class JdbcDriverVersion {
      *
      * @return 获取到的来源
      */
+    @Override
     public String getSource() {
         return source;
     }
@@ -250,8 +245,19 @@ public class JdbcDriverVersion {
      *
      * @return 是否满足条件
      */
+    @Override
     public boolean isInstalled() {
         return installed;
+    }
+
+    /**
+     * 协议入口类，JDBC 为 {@code java.sql.Driver} 实现类。
+     *
+     * @return 入口类名，可为空
+     */
+    @Override
+    public String getEntryClass() {
+        return this.driverClass;
     }
 
     /**

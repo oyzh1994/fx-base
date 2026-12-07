@@ -6,12 +6,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
 import java.util.regex.Matcher;
@@ -28,9 +26,6 @@ import java.util.zip.ZipFile;
 public final class JdbcDriverUtil {
 
     private static final String SERVICE_RESOURCE = "META-INF/services/java.sql.Driver";
-
-    private static final Pattern VERSION_PATTERN =
-            Pattern.compile("(\\d+(?:\\.\\d+){1,5}(?:[._-][A-Za-z0-9]+)*)\\.jar$");
 
     /**
      * 构造JdbcDriverUtil实例
@@ -102,26 +97,7 @@ public final class JdbcDriverUtil {
      * @return 版本号，无法识别返回空串
      */
     public static String readVersion(Path jar) {
-        if (jar == null || !Files.isRegularFile(jar)) {
-            return "";
-        }
-        try (JarFile jarFile = new JarFile(jar.toFile())) {
-            Attributes attributes = jarFile.getManifest() == null
-                    ? null : jarFile.getManifest().getMainAttributes();
-            if (attributes != null) {
-                String version = firstNotBlank(
-                        attributes.getValue("Implementation-Version"),
-                        attributes.getValue("Bundle-Version"));
-                if (version != null) {
-                    return version.trim();
-                }
-            }
-        } catch (IOException ignored) {
-            // 继续从文件名推断
-        }
-        String jarName = jar.getFileName().toString();
-        Matcher matcher = VERSION_PATTERN.matcher(jarName);
-        return matcher.find() ? matcher.group(1) : "";
+        return cn.oyzh.common.driver.DriverJars.readVersion(jar);
     }
 
     /**
@@ -130,29 +106,7 @@ public final class JdbcDriverUtil {
      * @return 比较器
      */
     public static Comparator<String> versionComparator() {
-        return (left, right) -> {
-            String a = left == null ? "" : left.trim();
-            String b = right == null ? "" : right.trim();
-            String[] partsA = a.split("(?<=\\D)(?=\\d)|(?<=\\d)(?=\\D)|[._-]");
-            String[] partsB = b.split("(?<=\\D)(?=\\d)|(?<=\\d)(?=\\D)|[._-]");
-            int length = Math.max(partsA.length, partsB.length);
-            for (int i = 0; i < length; i++) {
-                String partA = i < partsA.length ? partsA[i] : "";
-                String partB = i < partsB.length ? partsB[i] : "";
-                boolean numericA = partA.chars().allMatch(Character::isDigit) && !partA.isEmpty();
-                boolean numericB = partB.chars().allMatch(Character::isDigit) && !partB.isEmpty();
-                int result;
-                if (numericA && numericB) {
-                    result = Long.compare(Long.parseLong(partA), Long.parseLong(partB));
-                } else {
-                    result = partA.compareToIgnoreCase(partB);
-                }
-                if (result != 0) {
-                    return result;
-                }
-            }
-            return 0;
-        };
+        return cn.oyzh.common.driver.DriverVersions.comparator();
     }
 
     /**
@@ -226,7 +180,50 @@ public final class JdbcDriverUtil {
                 }
             }
         }
-        return JdbcDriverCoordinate.inferType(jarName, driverClass);
+        return inferType(jarName, driverClass);
+    }
+
+    /**
+     * 根据 jar 名或驱动类名推断数据库类型。
+     *
+     * <p>纯 JDBC 语义（数据库类型是大写下划线标识），因此留在本模块，
+     * 与协议无关的坐标解析不需要知道数据库类型。</p>
+     *
+     * @param jarName     jar 文件名
+     * @param driverClass 驱动类名
+     * @return 数据库类型，无法识别时返回 CUSTOM
+     */
+    public static String inferType(String jarName, String driverClass) {
+        String text = ((jarName == null ? "" : jarName) + " " + (driverClass == null ? "" : driverClass))
+                .toLowerCase(java.util.Locale.ROOT);
+        if (text.contains("mysql") && !text.contains("mariadb")) {
+            return "MYSQL";
+        }
+        if (text.contains("mariadb")) {
+            return "MARIADB";
+        }
+        if (text.contains("postgres")) {
+            return "POSTGRESQL";
+        }
+        if (text.contains("db2jcc") || text.contains("com.ibm.db2") || text.contains("jcc-")) {
+            return "DB2";
+        }
+        if (text.contains("oracle") || text.contains("ojdbc")) {
+            return "ORACLE";
+        }
+        if (text.contains("dmjdbc") || text.contains("dameng") || text.contains("jdbc.driver.dmdriver")) {
+            return "DM";
+        }
+        if (text.contains("sqlserver") || text.contains("mssql")) {
+            return "SQLSERVER";
+        }
+        if (text.contains("sqlite")) {
+            return "SQLITE";
+        }
+        if (text.contains("h2") && (text.contains("org.h2.driver") || text.contains("-h2-") || text.startsWith("h2-"))) {
+            return "H2";
+        }
+        return "CUSTOM";
     }
 
     /**
@@ -306,20 +303,5 @@ public final class JdbcDriverUtil {
             current = current.getCause();
         }
         return StringUtil.isEmpty(message) ? ex.getClass().getSimpleName() : message.toString();
-    }
-
-    /**
-     * 获取firstNotBlank
-     *
-     * @param values 值列表
-     * @return 结果字符串
-     */
-    private static String firstNotBlank(String... values) {
-        for (String value : values) {
-            if (!StringUtil.isBlank(value)) {
-                return value;
-            }
-        }
-        return null;
     }
 }
