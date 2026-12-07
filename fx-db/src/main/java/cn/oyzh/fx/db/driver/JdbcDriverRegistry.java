@@ -1,5 +1,9 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverCoordinate;
+import cn.oyzh.common.driver.DriverJars;
+import cn.oyzh.common.driver.DriverLayout;
+import cn.oyzh.common.driver.DriverMirror;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import com.alibaba.fastjson2.JSON;
@@ -22,8 +26,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -39,15 +41,9 @@ import java.util.stream.Stream;
 public class JdbcDriverRegistry {
 
     /**
-     * 驱动版本元数据文件名。
+     * 驱动版本元数据文件名，与其他协议共用同一布局。
      */
-    public static final String METADATA_FILE = "meta.json";
-
-    /**
-     * 从任意版本文本中提取可落目录的版本号。
-     */
-    private static final Pattern VERSION_VALUE =
-            Pattern.compile("(\\d+(?:\\.\\d+){1,5}(?:[._-][A-Za-z0-9]+)*)");
+    public static final String METADATA_FILE = DriverLayout.METADATA_FILE;
 
     /**
      * 驱动存放目录。
@@ -67,7 +63,7 @@ public class JdbcDriverRegistry {
     /**
      * 由内置清单配置的 Maven 镜像。
      */
-    private volatile List<JdbcDriverMirror> mirrors = List.of();
+    private volatile List<DriverMirror> mirrors = List.of();
 
     /**
      * 构造JdbcDriverRegistry实例
@@ -107,7 +103,7 @@ public class JdbcDriverRegistry {
      * @param registryBase 仓库根地址
      */
     public void setRegistryBase(String registryBase) {
-        this.registryBase = JdbcDriverCoordinate.normalizeBase(registryBase);
+        this.registryBase = DriverCoordinate.normalizeBase(registryBase);
     }
 
     /**
@@ -115,8 +111,8 @@ public class JdbcDriverRegistry {
      *
      * @return 镜像列表
      */
-    public List<JdbcDriverMirror> mirrors() {
-        List<JdbcDriverMirror> current = this.mirrors;
+    public List<DriverMirror> mirrors() {
+        List<DriverMirror> current = this.mirrors;
         if (current != null && !current.isEmpty()) {
             return current;
         }
@@ -189,19 +185,7 @@ public class JdbcDriverRegistry {
      */
     public static String versionDirName(String identifier, String source,
                                         String version, String jdkTarget) {
-        String identifierValue = StringUtil.isBlank(identifier)
-                ? "CUSTOM" : identifier.trim();
-        String origin = JdbcDriverVersion.SOURCE_LOCAL.equals(source)
-                ? JdbcDriverVersion.SOURCE_LOCAL : JdbcDriverVersion.SOURCE_REMOTE;
-        String value = normalizeVersion(version);
-        if (StringUtil.isBlank(value)) {
-            value = JdbcDriverVersion.UNKNOWN_VERSION;
-        }
-        String name = safeSegment(identifierValue) + "-" + origin + "-" + safeSegment(value);
-        if (StringUtil.isNotBlank(jdkTarget)) {
-            name += "-jdk" + safeSegment(jdkTarget.trim());
-        }
-        return name;
+        return DriverLayout.versionDirName(identifier, source, version, jdkTarget);
     }
 
     /**
@@ -226,12 +210,7 @@ public class JdbcDriverRegistry {
      * @return 处理结果
      */
     public Path versionDir(String identifier, String source, String version, String jdkTarget) {
-        Path dir = this.driversDir.resolve(
-                versionDirName(identifier, source, version, jdkTarget)).normalize();
-        if (!dir.startsWith(this.driversDir)) {
-            throw new IllegalArgumentException("invalid driver version directory");
-        }
-        return dir;
+        return DriverLayout.versionDir(this.driversDir, identifier, source, version, jdkTarget);
     }
 
     /**
@@ -288,7 +267,7 @@ public class JdbcDriverRegistry {
         root.put("id", driver.getId());
         root.put("name", driver.getName());
         root.put("type", driver.getType());
-        root.put("protocol", driver.getProtocol());
+        root.put("protocols", driver.getProtocols());
         if (StringUtil.isNotBlank(driver.getJdkTarget())) {
             root.put("jdkTarget", driver.getJdkTarget());
         }
@@ -431,11 +410,7 @@ public class JdbcDriverRegistry {
      * @return 结果字符串
      */
     public static String normalizeVersion(String version) {
-        if (StringUtil.isBlank(version)) {
-            return "";
-        }
-        Matcher matcher = VERSION_VALUE.matcher(version.trim());
-        return matcher.find() ? matcher.group(1) : "";
+        return DriverLayout.normalizeVersion(version);
     }
 
     /**
@@ -467,12 +442,17 @@ public class JdbcDriverRegistry {
      */
     private void readVersionDirectory(List<JdbcDriver> drivers,
                                       Map<String, JdbcDriver> customDrivers, Path dir) {
-        DirectoryIdentity identity = parseDirectoryName(dir.getFileName().toString());
+        DriverLayout.DirName identity = parseDirectoryName(dir.getFileName().toString());
         if (identity == null) {
             return;
         }
         JSONObject metadata = this.readMetadata(dir);
         if (metadata == null) {
+            return;
+        }
+        // 驱动目录被所有协议共用，只接管 JDBC 的版本目录，
+        // 否则 smb/s3 等协议的版本目录会被误当成 JDBC 驱动加载
+        if (!bindsJdbc(readProtocols(metadata))) {
             return;
         }
         List<Path> jars = this.jarFiles(dir);
@@ -519,7 +499,9 @@ public class JdbcDriverRegistry {
                 driver.setName(StringUtil.isBlank(metadata.getString("name"))
                         ? type + " " + versionValue : metadata.getString("name"));
                 driver.setType(type);
-                driver.setProtocol(readProtocol(metadata));
+                List<String> protocols = readProtocols(metadata);
+                driver.setProtocols(protocols.isEmpty()
+                        ? List.of(JdbcDriver.PROTOCOL_JDBC) : protocols);
                 driver.setJdkTarget(metadata.getString("jdkTarget"));
                 driver.setDriverClass(metadata.getString("driverClass"));
                 driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(type));
@@ -632,14 +614,46 @@ public class JdbcDriverRegistry {
     }
 
     /**
-     * 读取Protocol
+     * 读取协议列表。
      *
-     * @param metadata 参数
-     * @return 结果字符串
+     * <p>清单与元数据统一使用 {@code protocols}，不再写单个 {@code protocol}。
+     * 老版本装好的驱动目录里只有单数的 {@code protocol}，这里兼容读取，
+     * 否则升级应用后已安装的 JDBC 驱动会全部「消失」，只能重装。</p>
+     *
+     * @param metadata 元数据
+     * @return 协议列表，未声明时按 JDBC 处理
      */
-    private static String readProtocol(JSONObject metadata) {
-        String protocol = metadata.getString("protocol");
-        return StringUtil.isBlank(protocol) ? JdbcDriver.PROTOCOL_JDBC : protocol.trim();
+    private static List<String> readProtocols(JSONObject metadata) {
+        JSONArray array = metadata.getJSONArray("protocols");
+        if (array == null || array.isEmpty()) {
+            String legacy = metadata.getString("protocol");
+            // 单数键也没有时沿用老规则：默认就是 JDBC 驱动
+            return List.of(StringUtil.isBlank(legacy)
+                    ? JdbcDriver.PROTOCOL_JDBC : legacy.trim());
+        }
+        List<String> protocols = new ArrayList<>();
+        for (int i = 0; i < array.size(); i++) {
+            String protocol = array.getString(i);
+            if (StringUtil.isNotBlank(protocol)) {
+                protocols.add(protocol.trim());
+            }
+        }
+        return protocols;
+    }
+
+    /**
+     * 判断协议列表是否包含 JDBC。
+     *
+     * @param protocols 协议列表
+     * @return 包含返回 true
+     */
+    private static boolean bindsJdbc(List<String> protocols) {
+        for (String protocol : protocols) {
+            if (JdbcDriver.PROTOCOL_JDBC.equalsIgnoreCase(protocol)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -663,17 +677,7 @@ public class JdbcDriverRegistry {
      * @return 结果集合
      */
     private List<Path> jarFiles(Path dir) {
-        if (dir == null || !Files.isDirectory(dir)) {
-            return List.of();
-        }
-        try (Stream<Path> stream = Files.list(dir)) {
-            return stream.filter(Files::isRegularFile)
-                    .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar"))
-                    .sorted(Comparator.comparing(path -> path.getFileName().toString()))
-                    .toList();
-        } catch (IOException ex) {
-            return List.of();
-        }
+        return DriverJars.listJars(dir);
     }
 
     /**
@@ -700,7 +704,7 @@ public class JdbcDriverRegistry {
             JSONObject root = JSON.parseObject(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
             String base = root.getString("registryBase");
             if (this.registryBase == null && base != null) {
-                this.registryBase = JdbcDriverCoordinate.normalizeBase(base);
+                this.registryBase = DriverCoordinate.normalizeBase(base);
             }
             this.mirrors = this.readMirrors(root.getJSONArray("mirrors"));
             JSONArray array = root.getJSONArray("drivers");
@@ -716,23 +720,23 @@ public class JdbcDriverRegistry {
      * @param array 数组
      * @return 结果集合
      */
-    private List<JdbcDriverMirror> readMirrors(JSONArray array) {
+    private List<DriverMirror> readMirrors(JSONArray array) {
         if (array == null || array.isEmpty()) {
             return List.of();
         }
-        List<JdbcDriverMirror> result = new ArrayList<>();
+        List<DriverMirror> result = new ArrayList<>();
         Set<String> bases = new LinkedHashSet<>();
         for (int i = 0; i < array.size(); i++) {
             try {
-                JdbcDriverMirror mirror = array.getObject(i, JdbcDriverMirror.class);
+                DriverMirror mirror = array.getObject(i, DriverMirror.class);
                 if (mirror == null) {
                     continue;
                 }
-                String base = JdbcDriverCoordinate.normalizeBase(mirror.baseUrl());
+                String base = DriverCoordinate.normalizeBase(mirror.baseUrl());
                 if (StringUtil.isBlank(base) || !bases.add(base)) {
                     continue;
                 }
-                result.add(new JdbcDriverMirror(
+                result.add(new DriverMirror(
                         StringUtil.isBlank(mirror.name()) ? "mirror-" + (i + 1) : mirror.name(),
                         base, mirror.domestic()));
             } catch (Exception ex) {
@@ -770,20 +774,8 @@ public class JdbcDriverRegistry {
      * @param dirName 目录名称
      * @return 处理结果
      */
-    private static DirectoryIdentity parseDirectoryName(String dirName) {
-        int local = dirName.lastIndexOf("-" + JdbcDriverVersion.SOURCE_LOCAL + "-");
-        int remote = dirName.lastIndexOf("-" + JdbcDriverVersion.SOURCE_REMOTE + "-");
-        int marker = Math.max(local, remote);
-        if (marker <= 0) {
-            return null;
-        }
-        String identifier = dirName.substring(0, marker);
-        String source = local > remote ? JdbcDriverVersion.SOURCE_LOCAL : JdbcDriverVersion.SOURCE_REMOTE;
-        String version = dirName.substring(marker + source.length() + 2);
-        if (StringUtil.isBlank(identifier) || StringUtil.isBlank(version)) {
-            return null;
-        }
-        return new DirectoryIdentity(identifier, source, version);
+    private static DriverLayout.DirName parseDirectoryName(String dirName) {
+        return DriverLayout.parse(dirName);
     }
 
     /**
@@ -793,9 +785,6 @@ public class JdbcDriverRegistry {
      * @return 结果字符串
      */
     private static String safeSegment(String value) {
-        return value.replaceAll("[^A-Za-z0-9._-]", "_");
-    }
-
-    private record DirectoryIdentity(String identifier, String source, String version) {
+        return DriverLayout.safeSegment(value);
     }
 }

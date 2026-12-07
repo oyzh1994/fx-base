@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverDependencyResolver;
 import org.junit.Test;
 
 import java.util.List;
@@ -56,7 +57,7 @@ public class JdbcDriverDependencyResolverTest {
                         """),
                 "com.example:shared:2.0", pom(""));
 
-        List<String> dependencies = JdbcDriverDependencyResolver.resolve(
+        List<String> dependencies = DriverDependencyResolver.resolve(
                 driver, "1.0", poms::get);
         assertTrue(dependencies.contains("com.example:near:1.0"));
         assertTrue(dependencies.contains("com.example:far:1.0"));
@@ -120,7 +121,7 @@ public class JdbcDriverDependencyResolverTest {
                 "com.example:bundle-artifact:1.0", pom(""),
                 "com.example:profile-runtime:1.0", pom(""));
 
-        List<String> dependencies = JdbcDriverDependencyResolver.resolve(
+        List<String> dependencies = DriverDependencyResolver.resolve(
                 driver, "1.0", poms::get);
         assertEquals(List.of(
                 "com.example:classified:1.0@all",
@@ -170,7 +171,7 @@ public class JdbcDriverDependencyResolverTest {
                         """),
                 "com.example:managed:2.5", pom(""));
         assertEquals(List.of("com.example:managed:2.5"),
-                JdbcDriverDependencyResolver.resolve(driver, "1.0", poms::get));
+                DriverDependencyResolver.resolve(driver, "1.0", poms::get));
     }
 
     /**
@@ -209,7 +210,7 @@ public class JdbcDriverDependencyResolverTest {
                         """),
                 "com.example:runtime:2.0", pom(""));
         assertEquals(List.of("com.example:runtime:2.0"),
-                JdbcDriverDependencyResolver.resolve(
+                DriverDependencyResolver.resolve(
                         relocated, "1.0", relocatedPoms::get));
 
         JdbcDriver missing = driver("com.example:missing-root:1.0");
@@ -224,7 +225,7 @@ public class JdbcDriverDependencyResolverTest {
                         </dependencies>
                         """));
         try {
-            JdbcDriverDependencyResolver.resolve(missing, "1.0", missingPoms::get);
+            DriverDependencyResolver.resolve(missing, "1.0", missingPoms::get);
             org.junit.Assert.fail("missing dependency POM should fail");
         } catch (IllegalArgumentException ex) {
             assertTrue(ex.getMessage().contains("com.example:missing:1.0"));

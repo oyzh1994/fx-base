@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.driver;
 
+import cn.oyzh.common.driver.DriverDownloader;
+import cn.oyzh.common.driver.DriverMirror;
 import org.junit.Test;
 
 import java.util.List;
@@ -17,17 +19,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class JdbcDriverMirrorOrderTest {
 
-    private static final JdbcDriverMirror ALIYUN =
-            new JdbcDriverMirror("aliyun-public", "https://maven.aliyun.com/repository/public", true);
+    private static final DriverMirror ALIYUN =
+            new DriverMirror("aliyun-public", "https://maven.aliyun.com/repository/public", true);
 
-    private static final JdbcDriverMirror HUAWEI =
-            new JdbcDriverMirror("huawei", "https://repo.huaweicloud.com/repository/maven", true);
+    private static final DriverMirror HUAWEI =
+            new DriverMirror("huawei", "https://repo.huaweicloud.com/repository/maven", true);
 
-    private static final JdbcDriverMirror CENTRAL =
-            new JdbcDriverMirror("maven-central", "https://repo1.maven.org/maven2", false);
+    private static final DriverMirror CENTRAL =
+            new DriverMirror("maven-central", "https://repo1.maven.org/maven2", false);
 
-    private static final JdbcDriverMirror GOOGLE =
-            new JdbcDriverMirror("google-central",
+    private static final DriverMirror GOOGLE =
+            new DriverMirror("google-central",
                     "https://maven-central.storage-download.googleapis.com/maven2", false);
 
     /**
@@ -35,9 +37,9 @@ public class JdbcDriverMirrorOrderTest {
      */
     @Test
     public void fasterMirrorWinsAcrossRegion() {
-        List<JdbcDriverMirror> order = JdbcDriverDownloader.orderMirrors(List.of(
-                new JdbcDriverDownloader.MirrorProbe(ALIYUN, 320),
-                new JdbcDriverDownloader.MirrorProbe(CENTRAL, 80)), true);
+        List<DriverMirror> order = DriverDownloader.orderMirrors(List.of(
+                new DriverDownloader.MirrorProbe(ALIYUN, 320),
+                new DriverDownloader.MirrorProbe(CENTRAL, 80)), true);
         assertEquals(CENTRAL, order.get(0));
         assertEquals(ALIYUN, order.get(1));
     }
@@ -47,12 +49,12 @@ public class JdbcDriverMirrorOrderTest {
      */
     @Test
     public void failedProbesFallBackToDomesticInMainland() {
-        List<JdbcDriverMirror> order = JdbcDriverDownloader.orderMirrors(List.of(
-                new JdbcDriverDownloader.MirrorProbe(CENTRAL, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(GOOGLE, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(HUAWEI, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(ALIYUN, Long.MAX_VALUE)), true);
-        assertEquals(2, order.stream().filter(JdbcDriverMirror::domestic).count());
+        List<DriverMirror> order = DriverDownloader.orderMirrors(List.of(
+                new DriverDownloader.MirrorProbe(CENTRAL, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(GOOGLE, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(HUAWEI, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(ALIYUN, Long.MAX_VALUE)), true);
+        assertEquals(2, order.stream().filter(DriverMirror::domestic).count());
         assertTrue(order.get(0).domestic());
         assertTrue(order.get(1).domestic());
         assertEquals(CENTRAL, order.get(2));
@@ -64,11 +66,11 @@ public class JdbcDriverMirrorOrderTest {
      */
     @Test
     public void failedProbesFallBackToOverseasAbroad() {
-        List<JdbcDriverMirror> order = JdbcDriverDownloader.orderMirrors(List.of(
-                new JdbcDriverDownloader.MirrorProbe(HUAWEI, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(CENTRAL, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(ALIYUN, Long.MAX_VALUE),
-                new JdbcDriverDownloader.MirrorProbe(GOOGLE, Long.MAX_VALUE)), false);
+        List<DriverMirror> order = DriverDownloader.orderMirrors(List.of(
+                new DriverDownloader.MirrorProbe(HUAWEI, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(CENTRAL, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(ALIYUN, Long.MAX_VALUE),
+                new DriverDownloader.MirrorProbe(GOOGLE, Long.MAX_VALUE)), false);
         assertEquals(CENTRAL, order.get(0));
         assertEquals(GOOGLE, order.get(1));
         assertEquals(2, order.stream().filter(mirror -> !mirror.domestic()).count());
@@ -79,10 +81,10 @@ public class JdbcDriverMirrorOrderTest {
      */
     @Test
     public void emptyAndSingleInputsAreSafe() {
-        assertTrue(JdbcDriverDownloader.orderMirrors(List.of(), true).isEmpty());
-        assertTrue(JdbcDriverDownloader.orderMirrors(null, false).isEmpty());
-        List<JdbcDriverMirror> single = JdbcDriverDownloader.orderMirrors(List.of(
-                new JdbcDriverDownloader.MirrorProbe(ALIYUN, 10)), false);
+        assertTrue(DriverDownloader.orderMirrors(List.of(), true).isEmpty());
+        assertTrue(DriverDownloader.orderMirrors(null, false).isEmpty());
+        List<DriverMirror> single = DriverDownloader.orderMirrors(List.of(
+                new DriverDownloader.MirrorProbe(ALIYUN, 10)), false);
         assertEquals(List.of(ALIYUN), single);
     }
 }
