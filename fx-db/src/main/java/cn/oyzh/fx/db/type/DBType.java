@@ -74,6 +74,28 @@ public interface DBType extends DBDialectObject, DBNameObject, DBDatabaseObject,
     }
 
     /*
+     * 级联删除
+     */
+
+    /**
+     * 删除时是否级联清理依赖对象。
+     *
+     * @return 是否级联删除
+     */
+    default boolean isCascade() {
+        return Boolean.TRUE.equals(this.getDataBoolean("cascade"));
+    }
+
+    /**
+     * 设置删除时是否级联清理依赖对象。
+     *
+     * @param cascade 是否级联删除
+     */
+    default void setCascade(boolean cascade) {
+        this.putData("cascade", cascade);
+    }
+
+    /*
      * 创建语句和类型体
      */
 
@@ -254,6 +276,7 @@ public interface DBType extends DBDialectObject, DBNameObject, DBDatabaseObject,
         this.setSchema(this.getSchema());
         this.setObjectType(this.getObjectType());
         this.setDependencies(this.getDependencies());
+        this.setCascade(this.isCascade());
         this.setBodyDefinition(this.getBodyDefinition());
         this.setCreateDefinition(this.getCreateDefinition());
     }
@@ -271,6 +294,7 @@ public interface DBType extends DBDialectObject, DBNameObject, DBDatabaseObject,
         this.setSchema(definition.getSchema());
         this.setObjectType(definition.getObjectType());
         this.setBodyDefinition(definition.getBodyDefinition());
+        this.setCascade(definition.isCascade());
         this.setCreateDefinition(definition.getCreateDefinition());
         this.setDependencies(new ArrayList<>(definition.getDependencies()));
     }
