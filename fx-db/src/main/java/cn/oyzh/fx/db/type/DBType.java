@@ -22,7 +22,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-25
  */
-public interface DBTypeDefinition extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBType extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
 
     /*
      * 对象类型
@@ -263,7 +263,7 @@ public interface DBTypeDefinition extends DBDialectObject, DBNameObject, DBDatab
      *
      * @param definition 源类型定义，允许为 {@code null}
      */
-    default void copyTypeDefinition(DBTypeDefinition definition) {
+    default void copyTypeDefinition(DBType definition) {
         if (definition == null) {
             return;
         }

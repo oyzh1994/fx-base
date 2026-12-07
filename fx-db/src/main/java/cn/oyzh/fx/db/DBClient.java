@@ -57,8 +57,8 @@ import cn.oyzh.fx.db.table.DBTable;
 import cn.oyzh.fx.db.table.DBTableBase;
 import cn.oyzh.fx.db.trigger.DBTrigger;
 import cn.oyzh.fx.db.trigger.DBTriggerBase;
-import cn.oyzh.fx.db.type.DBTypeDefinition;
-import cn.oyzh.fx.db.type.DBTypeDefinitionBase;
+import cn.oyzh.fx.db.type.DBType;
+import cn.oyzh.fx.db.type.DBTypeBase;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.view.DBView;
 import cn.oyzh.fx.db.view.DBViewBase;
@@ -1574,11 +1574,11 @@ public interface DBClient extends DBDialectObject {
      * 查询索引定义
      *
      * @param database  库名称，可为空
-     * @param scope     模式名称
+     * @param schema     模式名称
      * @param indexName 索引名称
      * @return 索引定义
      */
-    default String selectIndexDefinition(String database, String scope, String indexName) {
+    default String selectIndexDefinition(String database, String schema, String indexName) {
         return null;
     }
 
@@ -1613,28 +1613,19 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
-     * 索引是否存在
-     *
-     * @param database  库名称，可为空
-     * @param scope     模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     * @deprecated 零散参数不可控，改用 {@link #existIndex(DBIndex)}
-     */
-    /**
      * 索引是否存在（过渡入口）
      *
      * @param database  库名称，可为空
-     * @param scope     模式名称
+     * @param schema     模式名称
      * @param indexName 索引名称
      * @return 是否存在
      * @deprecated 改用对象入口 {@link #existIndex(DBIndex)}
      */
     @Deprecated
-    default boolean existIndex(String database, String scope, String indexName) {
+    default boolean existIndex(String database, String schema, String indexName) {
         DBIndex index = new DBIndexBase(this.getDialect());
         index.setDbName(database);
-        index.setSchema(scope);
+        index.setSchema(schema);
         index.setName(indexName);
         return this.existIndex(index);
     }
@@ -1777,11 +1768,11 @@ public interface DBClient extends DBDialectObject {
      * 执行索引相关 SQL（指定库）
      *
      * @param database 库名称，可为空
-     * @param scope    模式名称
+     * @param schema    模式名称
      * @param sqlList  SQL 列表
      */
-    default void executeIndexSql(String database, String scope, List<String> sqlList) {
-        this.executeSqlList(database, scope, sqlList);
+    default void executeIndexSql(String database, String schema, List<String> sqlList) {
+        this.executeSqlList(database, schema, sqlList);
     }
 
     // ===== 触发器 =====
@@ -1832,29 +1823,19 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
-     * 触发器是否存在
-     *
-     * @param database    库名称，可为空
-     * @param scope       模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     * @deprecated 零散参数不可控，改用 {@link #existTrigger(DBTrigger)}
-     */
-    /**
      * 触发器是否存在（过渡入口）
      *
      * @param database    库名称，可为空
-     * @param scope       模式名称
+     * @param schema       模式名称
      * @param triggerName 触发器名称
      * @return 是否存在
      * @deprecated 改用对象入口 {@link #existTrigger(DBTrigger)}
      */
     @Deprecated
-
-    default boolean existTrigger(String database, String scope, String triggerName) {
+    default boolean existTrigger(String database, String schema, String triggerName) {
         DBTrigger trigger = new DBTriggerBase(this.getDialect());
         trigger.setDbName(database);
-        trigger.setSchema(scope);
+        trigger.setSchema(schema);
         trigger.setName(triggerName);
         return this.existTrigger(trigger);
     }
@@ -2018,11 +1999,11 @@ public interface DBClient extends DBDialectObject {
      * 执行触发器相关 SQL（指定库）
      *
      * @param database 库名称，可为空
-     * @param scope    模式名称
+     * @param schema    模式名称
      * @param sqlList  SQL 列表
      */
-    default void executeTriggerSql(String database, String scope, List<String> sqlList) {
-        this.executeSqlList(database, scope, sqlList);
+    default void executeTriggerSql(String database, String schema, List<String> sqlList) {
+        this.executeSqlList(database, schema, sqlList);
     }
 
     // ===== 类型 =====
@@ -2037,7 +2018,7 @@ public interface DBClient extends DBDialectObject {
      * @param <T> 泛型类型
      * @return 类型列表
      */
-    default <T extends DBTypeDefinition> List<T> selectTypes(DBTypeSelectParam param) {
+    default <T extends DBType> List<T> selectTypes(DBTypeSelectParam param) {
         return List.of();
     }
 
@@ -2059,32 +2040,32 @@ public interface DBClient extends DBDialectObject {
      * 通用实现：基于 {@link #selectTypes(DBTypeSelectParam)} 按名称匹配。
      *
      * @param database 库名称，可为空
-     * @param scope    模式名称
+     * @param schema    模式名称
      * @param typeName 类型名称
      * @return 是否存在
      */
-    default boolean existType(String database, String scope, String typeName) {
-        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
-        this.applyScope(param, database, scope);
-        return this.<DBTypeDefinition>selectTypes(param).stream()
+    default boolean existType(String database, String schema, String typeName) {
+        DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
+        this.applyScope(param, database, schema);
+        return this.<DBType>selectTypes(param).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName));
     }
 
     /**
      * 创建类型
      *
-     * @param definition 类型
+     * @param type 类型
      */
-    default void createType(DBTypeDefinition definition) {
+    default void createType(DBType type) {
 
     }
 
     /**
      * 修改类型
      *
-     * @param definition 类型定义
+     * @param type 类型定义
      */
-    default void alertType(DBTypeDefinition definition) {
+    default void alertType(DBType type) {
 
     }
 
@@ -2126,9 +2107,9 @@ public interface DBClient extends DBDialectObject {
     /**
      * 删除类型
      *
-     * @param definition 类型
+     * @param type 类型
      */
-    default void dropType(DBTypeDefinition definition) {
+    default void dropType(DBType type) {
 
     }
 
@@ -2148,14 +2129,14 @@ public interface DBClient extends DBDialectObject {
      * 删除类型（指定库）
      *
      * @param database   库名称，可为空
-     * @param scope      模式名称
+     * @param schema      模式名称
      * @param typeName   类型名称
      * @param objectType 对象类型
      */
-    default void dropType(String database, String scope, String typeName, String objectType) {
-        DBTypeDefinition definition = new DBTypeDefinitionBase(this.getDialect());
+    default void dropType(String database, String schema, String typeName, String objectType) {
+        DBType definition = new DBTypeBase(this.getDialect());
         definition.setName(typeName);
-        definition.setSchema(scope);
+        definition.setSchema(schema);
         definition.setDbName(database);
         definition.setObjectType(objectType);
         this.dropType(definition);
@@ -2233,7 +2214,7 @@ public interface DBClient extends DBDialectObject {
     default String showCreateType(String database, String schema, String typeName) {
         DBTypeSelectParam param = new DBTypeSelectParam(database, schema, typeName);
         this.applyScope(param, database, schema);
-        DBTypeDefinition definition = this.<DBTypeDefinition>selectTypes(param).stream()
+        DBType definition = this.<DBType>selectTypes(param).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
                 .findFirst()
                 .orElse(null);
@@ -2255,11 +2236,11 @@ public interface DBClient extends DBDialectObject {
      * 执行类型相关 SQL（指定库）
      *
      * @param database 库名称，可为空
-     * @param scope    模式名称
+     * @param schema    模式名称
      * @param sqlList  SQL 列表
      */
-    default void executeTypeSql(String database, String scope, List<String> sqlList) {
-        this.executeSqlList(database, scope, sqlList);
+    default void executeTypeSql(String database, String schema, List<String> sqlList) {
+        this.executeSqlList(database, schema, sqlList);
     }
 
     // ===== 序列 =====
@@ -2289,7 +2270,7 @@ public interface DBClient extends DBDialectObject {
         if (param == null) {
             return null;
         }
-        List<DBSequence> sequences = this.<DBSequence>selectSequences(param);
+        List<DBSequence> sequences = this.selectSequences(param);
         if (StringUtil.isBlank(param.getSequenceName())) {
             return sequences.stream().findFirst().orElse(null);
         }
