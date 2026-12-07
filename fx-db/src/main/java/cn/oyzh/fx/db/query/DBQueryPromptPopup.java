@@ -261,10 +261,15 @@ public abstract class DBQueryPromptPopup<E extends DBQueryPromptItem, T extends 
      * @param content 文本
      */
     protected void replaceText(DBQueryEditor editor, String content) {
-        editor.replaceText(this.token.getStartIndex(), this.token.getEndIndex(), content);
-        int caretPos = editor.caretPosition();
-        int targetPos = this.token.getEndIndex() + content.length();
-        if (caretPos != targetPos) {
+        int length = editor.getLength();
+        int startIndex = Math.max(0, Math.min(this.token.getStartIndex(), length));
+        int endIndex = Math.max(startIndex, Math.min(this.token.getEndIndex(), length));
+        editor.replaceText(startIndex, endIndex, content);
+        // 光标应停在插入内容末尾，而不是「原结束位置 + 新内容长度」。
+        // 在已有文本中间补全时两者不同，后者会把光标推进到后续文本中，
+        // 导致随后输入的点号等字符插入到错误位置。
+        int targetPos = Math.min(startIndex + content.length(), editor.getLength());
+        if (editor.caretPosition() != targetPos) {
             editor.positionCaret(targetPos);
         }
     }
