@@ -6,6 +6,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicLong;
 
 /**
@@ -213,7 +214,7 @@ public final class XProxy {
         }
         StringBuilder hex = new StringBuilder(message.length * 3);
         for (byte b : message) {
-            hex.append(String.format("%02x", b & 0xFF));
+            hex.append(String.format(Locale.ROOT, "%02x", b & 0xFF));
         }
         try {
             raw.write((id + " " + (clientToServer ? "C>S " : "S>C ")).getBytes());
@@ -232,7 +233,7 @@ public final class XProxy {
      */
     static synchronized void logSetup(byte[] message) {
         try {
-            log.write(String.format("%6d C>S setup byteOrder=%c protocol=%d.%d%n",
+            log.write(String.format(Locale.ROOT, "%6d C>S setup byteOrder=%c protocol=%d.%d%n",
                     System.currentTimeMillis() - started.get(), (char) message[0],
                     message[2] & 0xFF, message[4] & 0xFF).getBytes());
             log.flush();
@@ -250,15 +251,15 @@ public final class XProxy {
      */
     static synchronized void describe(byte[] message, boolean clientToServer, String id) {
         StringBuilder line = new StringBuilder();
-        line.append(String.format("%6d %s %s ", System.currentTimeMillis() - started.get(),
+        line.append(String.format(Locale.ROOT, "%6d %s %s ", System.currentTimeMillis() - started.get(),
                 id, clientToServer ? "C>S" : "S>C"));
         int type = message[0] & 0xFF;
         if (clientToServer) {
-            line.append(String.format("req %-3d %-24s", type, name(type)));
+            line.append(String.format(Locale.ROOT, "req %-3d %-24s", type, name(type)));
             if (type >= 128 && message.length > 1) {
                 // An extension request's minor opcode: the only label two servers' extension
                 // traffic can be compared by, since they number the extensions differently.
-                line.append(String.format(" minor=%-3d", message[1] & 0xFF));
+                line.append(String.format(Locale.ROOT, " minor=%-3d", message[1] & 0xFF));
             }
             if (message.length >= 12) {
                 line.append(" win=0x").append(Integer.toHexString(card32(message, 4)));
@@ -295,12 +296,12 @@ public final class XProxy {
                         .append(card16(message, 18));
             }
         } else if (type == 1) {
-            line.append(String.format("reply      %-20s", ""));
+            line.append(String.format(Locale.ROOT, "reply      %-20s", ""));
         } else if (type == 0) {
-            line.append(String.format("error %-18s", "code=" + (message[1] & 0xFF)
+            line.append(String.format(Locale.ROOT, "error %-18s", "code=" + (message[1] & 0xFF)
                     + " request=" + (message[10] & 0xFF)));
         } else {
-            line.append(String.format("evt %-3d %-20s", type, name(type)));
+            line.append(String.format(Locale.ROOT, "evt %-3d %-20s", type, name(type)));
             if (message.length >= 32) {
                 line.append(" win=0x").append(Integer.toHexString(card32(message, 12)));
                 if (type == 7 || type == 8) {                           // EnterNotify/LeaveNotify
@@ -514,10 +515,10 @@ public final class XProxy {
         }
         StringBuilder hex = new StringBuilder();
         for (byte b : data) {
-            hex.append(String.format("%02x", b));
+            hex.append(String.format(Locale.ROOT, "%02x", b));
         }
         synchronized (XProxy.class) {
-            log.write(String.format("%6d %s %d bytes %s%n", System.currentTimeMillis() - started.get(),
+            log.write(String.format(Locale.ROOT, "%6d %s %d bytes %s%n", System.currentTimeMillis() - started.get(),
                     tag, count, hex).getBytes());
             log.flush();
         }

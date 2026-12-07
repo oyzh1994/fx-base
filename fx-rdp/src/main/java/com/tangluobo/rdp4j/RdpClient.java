@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.clipboard.FixedClipChannel;
 import com.tangluobo.rdp4j.frontend.RdpFrontend;
@@ -496,7 +498,7 @@ public class RdpClient {
                         return;
                     }
                     if (rdpLayer instanceof RdpPatch patch) {
-                        JulLog.info(String.format("[DIAG #%d] totalPDUs=%d, bitmapUpdates=%d, rdp5Packets=%d, sent=%d, recv=%d, connected=%b, active=%b, rdp5=%b, licenceIssued=%b, securityType=%s",
+                        JulLog.info(String.format(Locale.ROOT, "[DIAG #%d] totalPDUs=%d, bitmapUpdates=%d, rdp5Packets=%d, sent=%d, recv=%d, connected=%b, active=%b, rdp5=%b, licenceIssued=%b, securityType=%s",
                                 count[0], patch.getTotalPduCount(), patch.getBitmapUpdateCount(), patch.getRdp5PacketCount(),
                                 com.tangluobo.rdp4j.RdpTlsFix.RdpTransport.getSendPktCount(), com.tangluobo.rdp4j.RdpTlsFix.RdpTransport.getRecvPktCount(),
                                 rdpLayer.isConnected(), state.isActive(), state.isRDP5(), state.isLicenceIssued(),

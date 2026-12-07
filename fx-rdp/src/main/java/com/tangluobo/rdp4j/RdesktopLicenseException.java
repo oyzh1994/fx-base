@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import com.tangluobo.rdp4j.RdesktopException;
 
 public class RdesktopLicenseException extends RdesktopException {
@@ -27,7 +29,7 @@ public class RdesktopLicenseException extends RdesktopException {
 	 * @param state 状态
 	 */
 	public RdesktopLicenseException(int reason, int state) {
-		super(String.format("%s (%s)", licenseErrorReason(reason), getStateName(state)));
+		super(String.format(Locale.ROOT, "%s (%s)", licenseErrorReason(reason), getStateName(state)));
 		this.reason = reason;
 		this.state = state;
 	}
@@ -40,7 +42,7 @@ public class RdesktopLicenseException extends RdesktopException {
 	 * @param cause 异常
 	 */
 	public RdesktopLicenseException(int reason, int state, Throwable cause) {
-		super(String.format("%s (%s)", licenseErrorReason(reason), getStateName(state)), cause);
+		super(String.format(Locale.ROOT, "%s (%s)", licenseErrorReason(reason), getStateName(state)), cause);
 		this.reason = reason;
 		this.state = state;
 	}
@@ -110,7 +112,7 @@ public class RdesktopLicenseException extends RdesktopException {
 		case LICENSE_ERROR_INVALID_MAC:
 			return "Invalid MAC.";
 		default:
-			return String.format("Unknown license error 0x%x", reason);
+			return String.format(Locale.ROOT, "Unknown license error 0x%x", reason);
 		}
 	}
 }

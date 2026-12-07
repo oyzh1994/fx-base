@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -89,7 +90,7 @@ public final class SyncProbe {
             // its stride is the one field a probe cannot guess without reading the reply.
             StringBuilder hex = new StringBuilder();
             for (int i = 32; i < Math.min(listReply.length, 96); i++) {
-                hex.append(String.format("%02x", listReply[i]));
+                hex.append(String.format(Locale.ROOT, "%02x", listReply[i]));
             }
             System.out.println("    payload[32..]: " + hex);
             // The entries themselves are **not** decoded, and that is deliberate. The name is a

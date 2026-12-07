@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -147,7 +148,7 @@ public final class FontProbe {
      * @return 结果字符串
      */
     private static String metric(byte[] reply, int at) {
-        return String.format("lb=%d rb=%d width=%d asc=%d desc=%d attr=0x%x",
+        return String.format(Locale.ROOT, "lb=%d rb=%d width=%d asc=%d desc=%d attr=0x%x",
                 (short) RawXClient.readShort(reply, at), (short) RawXClient.readShort(reply, at + 2),
                 (short) RawXClient.readShort(reply, at + 4),
                 (short) RawXClient.readShort(reply, at + 6),

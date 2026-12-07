@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -131,7 +132,7 @@ public final class DamageProbe {
             if (System.getenv("DAMAGE_HEX") != null) {
                 StringBuilder hex = new StringBuilder();
                 for (byte b : event) {
-                    hex.append(String.format("%02x", b));
+                    hex.append(String.format(Locale.ROOT, "%02x", b));
                 }
                 System.out.println("  raw: " + hex);
             }

@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.Packet;
 
@@ -46,7 +48,7 @@ public class NTLMResponse implements PacketPayload {
 		if ((state.getFlags() & NTLM.NTLMSSP_NEGOTIATE_TARGET_INFO) != 0) {
 			byte[] avBytes = ntlmp.getOffsetArray();
 			state.setAvPairs(avBytes.length == 0 ? null : new NTLMAVPairs(avBytes));
-			JulLog.debug(String.format("NTLM Target Info : %s", state.getAvPairs()));
+			JulLog.debug(String.format(Locale.ROOT, "NTLM Target Info : %s", state.getAvPairs()));
 		}
 		if ((state.getFlags() & NTLM.NTLMSSP_NEGOTIATE_VERSION) != 0) {
 			Packet p = new Packet(8);
@@ -55,7 +57,7 @@ public class NTLMResponse implements PacketPayload {
 			// Challenge中的Version描述服务器，不能覆盖客户端自身版本。
 			NTLMVersion serverVersion = new NTLMVersion();
 			serverVersion.read(p);
-			JulLog.debug(String.format("NTLM Server Version : %s", serverVersion));
+			JulLog.debug(String.format(Locale.ROOT, "NTLM Server Version : %s", serverVersion));
 		}
 	}
 }

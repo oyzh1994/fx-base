@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Locale;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -89,7 +90,7 @@ class TightEncoderTest {
         TightEncoder.writeCompactLength(out, length);
         StringBuilder hex = new StringBuilder();
         for (byte value : out.toByteArray()) {
-            hex.append(String.format("%02x", value));
+            hex.append(String.format(Locale.ROOT, "%02x", value));
         }
         return hex.toString();
     }

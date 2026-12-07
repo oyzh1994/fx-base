@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import javafx.scene.paint.Color;
 
 import java.util.List;
+import java.util.Locale;
 
 
 /**
@@ -35,9 +36,9 @@ public class FXColorUtil {
         int scaledBlue = (int) (color.getBlue() * 255);
 
         // 将整数转换为16进制，并确保每个颜色分量都是两位数
-        String hexRed = Integer.toHexString(scaledRed).toUpperCase();
-        String hexGreen = Integer.toHexString(scaledGreen).toUpperCase();
-        String hexBlue = Integer.toHexString(scaledBlue).toUpperCase();
+        String hexRed = Integer.toHexString(scaledRed).toUpperCase(Locale.ROOT);
+        String hexGreen = Integer.toHexString(scaledGreen).toUpperCase(Locale.ROOT);
+        String hexBlue = Integer.toHexString(scaledBlue).toUpperCase(Locale.ROOT);
 
         hexRed = hexRed.length() == 1 ? "0" + hexRed : hexRed;
         hexGreen = hexGreen.length() == 1 ? "0" + hexGreen : hexGreen;

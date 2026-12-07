@@ -14,6 +14,8 @@
 // Created on 03-Sep-2003
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -633,7 +635,7 @@ public class Packet {
 	public Packet setPosition(int position) {
 		if (position > bb.capacity() || position < 0) {
 			throw new ArrayIndexOutOfBoundsException(
-					String.format("Set position to %d failed in a capacity of %d", position, bb.capacity()));
+					String.format(Locale.ROOT, "Set position to %d failed in a capacity of %d", position, bb.capacity()));
 		}
 		bb.position(position);
 		return this;

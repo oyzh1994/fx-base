@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.CredSspTokenMode;
 import com.tangluobo.rdp4j.HexDump;
@@ -202,7 +204,7 @@ public class NLA {
 		}
 		NTLMAuthenticate auth = new NTLMAuthenticate(ntlm);
 		byte[] authData = auth.write().getBytes();
-		JulLog.info(String.format("NTLM Authenticate flags=0x%08x, mic=%b, tokenLength=%d",
+		JulLog.info(String.format(Locale.ROOT, "NTLM Authenticate flags=0x%08x, mic=%b, tokenLength=%d",
 				ntlm.getFlags(), micRequired, authData.length));
 		
 

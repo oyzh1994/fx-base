@@ -6,6 +6,8 @@
  */
 package com.tangluobo.rdp4j.graphics;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.IContext;
 import com.tangluobo.rdp4j.IContext.ReadyType;
@@ -263,7 +265,7 @@ public class RdesktopCanvas {
                 }
                 break;
             default:
-                JulLog.error(String.format("Unknown cursor bpp %d", xorBpp));
+                JulLog.error(String.format(Locale.ROOT, "Unknown cursor bpp %d", xorBpp));
                 return null;
         }
         return createCustomCursor(pixels, nWidth, nHeight, nXDst, nYDst, cache_idx);
@@ -1206,7 +1208,7 @@ public class RdesktopCanvas {
     protected RdpCursor createCustomCursor(int[] pixels, int width, int height,
                                            int hotspotX, int hotspotY, int cache_idx) {
         if (JulLog.isDebugEnabled())
-            JulLog.debug(String.format("Creating custom cursor at %d,%d (cached %d)",
+            JulLog.debug(String.format(Locale.ROOT, "Creating custom cursor at %d,%d (cached %d)",
                     hotspotX, hotspotY, cache_idx));
         return backstore.createCursor("", hotspotX, hotspotY, pixels, width, height);
     }

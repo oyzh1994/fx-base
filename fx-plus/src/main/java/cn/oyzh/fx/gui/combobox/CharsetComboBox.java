@@ -7,6 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.geometry.Insets;
 
 import java.nio.charset.Charset;
+import java.util.Locale;
 
 /**
  * 字符集选择框
@@ -66,8 +67,8 @@ public class CharsetComboBox extends FXComboBox<String> {
         if (StringUtil.isBlank(charset)) {
             this.selectFirst();
         } else {
-            charset = charset.toLowerCase().replace("_", "-");
-            super.select(charset.toLowerCase());
+            charset = charset.toLowerCase(Locale.ROOT).replace("_", "-");
+            super.select(charset.toLowerCase(Locale.ROOT));
         }
         this.setIgnoreChanged(false);
     }
@@ -86,7 +87,7 @@ public class CharsetComboBox extends FXComboBox<String> {
         this.setPadding(Insets.EMPTY);
         this.addItem("");
         for (Charset charset : Charset.availableCharsets().values()) {
-            this.addItem(charset.displayName().toLowerCase());
+            this.addItem(charset.displayName().toLowerCase(Locale.ROOT));
         }
         super.initNode();
     }

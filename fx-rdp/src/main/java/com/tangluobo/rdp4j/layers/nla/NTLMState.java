@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import com.tangluobo.rdp4j.Packet;
@@ -296,7 +298,7 @@ public class NTLMState implements NTLM {
 			f.add("NTLMSSP_NEGOTIATE_UNICODE");
 		}
 		JulLog.debug(
-				String.format("Flags: %d (decimal) %x (hex) %s (bin) %s (flags)", flags, flags, Integer.toBinaryString(flags), f));
+				String.format(Locale.ROOT, "Flags: %d (decimal) %x (hex) %s (bin) %s (flags)", flags, flags, Integer.toBinaryString(flags), f));
 	}
 
 	/**
@@ -574,7 +576,7 @@ public class NTLMState implements NTLM {
 	 */
 	public byte[] lmowfv1(char[] password, String user, String domain) throws RdesktopCryptoException {
 		try {
-			byte[] passwordBytes = Utilities.padBytes(new String(password).toUpperCase().getBytes(NTLMState.STANDARD_ENCODING), 14);
+			byte[] passwordBytes = Utilities.padBytes(new String(password).toUpperCase(Locale.ROOT).getBytes(NTLMState.STANDARD_ENCODING), 14);
 			byte[] magic = "KGS!@#$%".getBytes("US-ASCII");
 			Cipher des = Cipher.getInstance("DES");
 			des.init(1, new SecretKeySpec(Utilities.padBytes(Utilities.slice(passwordBytes, 0, 7), 8), "DES"));
@@ -626,7 +628,7 @@ public class NTLMState implements NTLM {
 			Mac mac = Mac.getInstance("HmacMD5");
 			SecretKeySpec secretKeySpec = new SecretKeySpec(ntowf(password), "HmacMD5");
 			mac.init(secretKeySpec);
-			mac.update((StringUtil.blankToDefault(user, "").toUpperCase() + StringUtil.blankToDefault(domain, ""))
+			mac.update((StringUtil.blankToDefault(user, "").toUpperCase(Locale.ROOT) + StringUtil.blankToDefault(domain, ""))
 					.getBytes(UNICODE_ENCODING));
 			return mac.doFinal();
 		} catch (Exception e) {

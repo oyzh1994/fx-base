@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import com.tangluobo.rdp4j.Packet;
@@ -147,7 +149,7 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 	public void read(Packet packet) throws IOException {
 		while (true) {
 			int id = packet.getLittleEndian16();
-			JulLog.debug(String.format("Read %s (%d, %02x)", toName(id), id, id));
+			JulLog.debug(String.format(Locale.ROOT, "Read %s (%d, %02x)", toName(id), id, id));
 			switch (id) {
 			case MSV_AV_EOL:
 				if (packet.getLittleEndian16() != 0)
@@ -199,7 +201,7 @@ public class NTLMAVPairs implements com.tangluobo.rdp4j.layers.nla.PacketPayload
 				break;
 			default:
 				int len = packet.getLittleEndian16();
-				JulLog.warn(String.format("Unknown AvId %d (%02x), skipping %d bytes.", id, id, len));
+				JulLog.warn(String.format(Locale.ROOT, "Unknown AvId %d (%02x), skipping %d bytes.", id, id, len));
 				packet.incrementPosition(len);
 				break;
 			}

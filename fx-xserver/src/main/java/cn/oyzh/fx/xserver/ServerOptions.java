@@ -3,6 +3,7 @@ package cn.oyzh.fx.xserver;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Command line options for the server. Parsed in X-server style so that the usual
@@ -35,7 +36,7 @@ public final class ServerOptions {
          * @return 处理结果
          */
         public static Backend parse(String value) {
-            return switch (value.toLowerCase()) {
+            return switch (value.toLowerCase(Locale.ROOT)) {
                 case "javafx", "fx" -> JAVAFX;
                 case "swing", "awt" -> SWING;
                 case "headless", "none", "xvfb" -> HEADLESS;
@@ -340,7 +341,7 @@ public final class ServerOptions {
      * @param value 值
      */
     void parseGeometry(String value) {
-        String[] parts = value.toLowerCase().split("x");
+        String[] parts = value.toLowerCase(Locale.ROOT).split("x");
         if (parts.length < 2) {
             throw new IllegalArgumentException("invalid geometry '" + value + "', expected WxH or WxHxD");
         }

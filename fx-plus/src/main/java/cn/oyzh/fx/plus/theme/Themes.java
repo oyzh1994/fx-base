@@ -51,6 +51,7 @@ import cn.oyzh.fx.plus.theme.original.PrimerLightTheme;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 主题列表
@@ -401,7 +402,7 @@ public class Themes {
         if (name == null) {
             return PRIMER_LIGHT;
         }
-        return switch (name.toUpperCase()) {
+        return switch (name.toUpperCase(Locale.ROOT)) {
             case "PRIMER LIGHT", "PRIMER_LIGHT" -> PRIMER_LIGHT;
             case "PRIMER DARK", "PRIMER_DARK" -> PRIMER_DARK;
             case "NORD LIGHT", "NORD_LIGHT" -> NORD_LIGHT;

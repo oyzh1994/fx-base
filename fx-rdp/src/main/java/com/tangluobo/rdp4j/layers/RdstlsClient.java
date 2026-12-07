@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.RdesktopException;
 import com.tangluobo.rdp4j.RdstlsCredentials;
@@ -195,7 +197,7 @@ final class RdstlsClient {
             case 0x00000533 -> "账号已禁用(0x00000533)";
             case 0x00000773 -> "必须修改密码(0x00000773)";
             case 0x00000775 -> "账号已锁定(0x00000775)";
-            default -> String.format("错误码0x%08x", resultCode);
+            default -> String.format(Locale.ROOT, "错误码0x%08x", resultCode);
         };
     }
 }

@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import java.io.IOException;
 
 public class HResultException extends IOException {
@@ -92,7 +94,7 @@ public class HResultException extends IOException {
 	@Override
 	public String getMessage() {
 		StringBuilder i = new StringBuilder();
-		i.append(String.format("[%s] ", severity));
+		i.append(String.format(Locale.ROOT, "[%s] ", severity));
 		if (customer)
 			i.append("(Customer Defined) ");
 		if (ntStatus)
@@ -256,8 +258,8 @@ public class HResultException extends IOException {
 			i.append("Unknown");
 			break;
 		}
-		i.append(String.format(" (0x%x:%d)", facility, facility));
-		i.append(String.format(" Code: [0x%x:%d]", code, code));
+		i.append(String.format(Locale.ROOT, " (0x%x:%d)", facility, facility));
+		i.append(String.format(Locale.ROOT, " Code: [0x%x:%d]", code, code));
 		return i.toString();
 	}
 }

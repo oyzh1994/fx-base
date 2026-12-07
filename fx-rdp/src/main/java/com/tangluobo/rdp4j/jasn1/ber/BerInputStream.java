@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.jasn1.ber;
 
+import java.util.Locale;
+
 import com.tangluobo.rdp4j.jasn1.ber.BerTag;
 import com.tangluobo.rdp4j.jasn1.ber.types.BerBitString;
 import com.tangluobo.rdp4j.jasn1.ber.types.BerBoolean;
@@ -148,11 +150,11 @@ public class BerInputStream extends FilterInputStream {
 				type.decode(this, false);
 				break;
 			default:
-				throw new UnsupportedOperationException(String.format("Unknown tag %d (%x)", tag.tagNumber, tag.tagNumber));
+				throw new UnsupportedOperationException(String.format(Locale.ROOT, "Unknown tag %d (%x)", tag.tagNumber, tag.tagNumber));
 			}
 			break;
 		default:
-			throw new UnsupportedOperationException(String.format("Unknown tag %d (%x)", tag.tagClass, tag.tagClass));
+			throw new UnsupportedOperationException(String.format(Locale.ROOT, "Unknown tag %d (%x)", tag.tagClass, tag.tagClass));
 		}
 		return type;
 	}

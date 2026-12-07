@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
+import java.util.Locale;
 
 /**
  * Hex 查看器核心组件 — 三列布局（偏移 | 十六进制 | 原始文本）
@@ -184,7 +185,7 @@ public class HexViewerComponent extends VBox {
         StringBuilder sb = new StringBuilder();
         for (long[] s : selections) {
             for (long i = s[0]; i <= s[1]; i++) {
-                sb.append(String.format("%02X ", readByte(i)));
+                sb.append(String.format(Locale.ROOT, "%02X ", readByte(i)));
             }
         }
         return sb.toString().trim();
@@ -391,7 +392,7 @@ public class HexViewerComponent extends VBox {
      * @return 结果字符串
      */
     private static String toWeb(Color c) {
-        return String.format("#%02X%02X%02X", (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
+        return String.format(Locale.ROOT, "#%02X%02X%02X", (int)(c.getRed()*255), (int)(c.getGreen()*255), (int)(c.getBlue()*255));
     }
 
     /**
@@ -713,7 +714,7 @@ public class HexViewerComponent extends VBox {
             g.fillRect(OFFSET_X - 2, y, 8 * charW + 6, lineH);
         }
         g.setFill(rowHovered ? hexHC() : offC());
-        g.fillText(String.format("%08X", off), OFFSET_X, y);
+        g.fillText(String.format(Locale.ROOT, "%08X", off), OFFSET_X, y);
     }
 
     /**
@@ -733,7 +734,7 @@ public class HexViewerComponent extends VBox {
             boolean hov = (hoverByte == off);
             if (sel) { g.setFill(selBg()); g.fillRect(cx - 0.5, y, cw, lineH); }
             g.setFill(hov ? hexHC() : hexC());
-            g.fillText(String.format("%02X", data[i] & 0xFF), cx, y);
+            g.fillText(String.format(Locale.ROOT, "%02X", data[i] & 0xFF), cx, y);
             cx += cw;
             if ((i + 1) % 8 == 0 && i < data.length - 1) cx += hexGapX;
         }

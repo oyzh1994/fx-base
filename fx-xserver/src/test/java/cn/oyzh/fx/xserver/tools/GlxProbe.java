@@ -1,6 +1,7 @@
 package cn.oyzh.fx.xserver.tools;
 
 import java.io.IOException;
+import java.util.Locale;
 
 /**
  * The GLX questions a client asks, printed field by field and as bytes - the harness for B6.
@@ -535,9 +536,9 @@ public final class GlxProbe {
                     System.out.println("    " + line);
                 }
                 line = new StringBuilder();
-                line.append(String.format("%04x  ", i));
+                line.append(String.format(Locale.ROOT, "%04x  ", i));
             }
-            line.append(String.format("%02x ", bytes[i] & 0xFF));
+            line.append(String.format(Locale.ROOT, "%02x ", bytes[i] & 0xFF));
         }
         if (line.length() > 0) {
             System.out.println("    " + line);

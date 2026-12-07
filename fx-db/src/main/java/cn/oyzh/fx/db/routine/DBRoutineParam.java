@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.routine;
 
+import java.util.Locale;
+
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBNameObject;
@@ -339,7 +341,7 @@ public interface DBRoutineParam extends DBNameObject {
      * @return 规范化后的字符集
      */
     default String normalizeCharset(String charset) {
-        return charset == null ? null : charset.toUpperCase();
+        return charset == null ? null : charset.toUpperCase(Locale.ROOT);
     }
 
     /*
@@ -398,7 +400,7 @@ public interface DBRoutineParam extends DBNameObject {
      * @return 规范化后的排序
      */
     default String normalizeCollation(String collation) {
-        return collation == null ? null : collation.toUpperCase();
+        return collation == null ? null : collation.toUpperCase(Locale.ROOT);
     }
 
     /*

@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.query;
 
 import java.util.regex.Matcher;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -86,7 +87,7 @@ public class DBSqlQueryToken extends DBQueryToken {
         Matcher matcher = CONTEXT_PATTERN.matcher(content);
         String context = null;
         while (matcher.find()) {
-            context = matcher.group(1).toUpperCase().replaceAll("\\s+", " ");
+            context = matcher.group(1).toUpperCase(Locale.ROOT).replaceAll("\\s+", " ");
         }
         return context;
     }

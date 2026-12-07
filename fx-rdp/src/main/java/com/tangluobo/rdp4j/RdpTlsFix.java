@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.io.IO;
 import com.tangluobo.rdp4j.layers.ISO;
@@ -170,7 +172,7 @@ public class RdpTlsFix {
                 int dumpLen = Math.min(avail, 8);
                 StringBuilder hexSb = new StringBuilder("[SEND #" + count + "] len=" + buffer.getEnd() + " hex:");
                 for (int i = 0; i < dumpLen; i++) {
-                    hexSb.append(String.format(" %02x", buffer.get8()));
+                    hexSb.append(String.format(Locale.ROOT, " %02x", buffer.get8()));
                 }
                 buffer.setPosition(savePos);
                 JulLog.trace(hexSb.toString());
@@ -192,14 +194,14 @@ public class RdpTlsFix {
                 int dumpLen = Math.min(avail, 8);
                 StringBuilder hexSb = new StringBuilder("[RECV #" + count + "] len=" + length + " totalAvail=" + avail + " hex:");
                 for (int i = 0; i < dumpLen; i++) {
-                    hexSb.append(String.format(" %02x", result.get8()));
+                    hexSb.append(String.format(Locale.ROOT, " %02x", result.get8()));
                 }
                 result.setPosition(savePos);
                 // 检查第一个字节是否为RDP5 fast-path (低2位为0)
                 int firstByte = result.get8();
                 result.setPosition(savePos);
                 boolean isFastPath = (firstByte & 0x03) == 0;
-                hexSb.append(String.format(" firstByte=0x%02x fastPath=%b", firstByte, isFastPath));
+                hexSb.append(String.format(Locale.ROOT, " firstByte=0x%02x fastPath=%b", firstByte, isFastPath));
                 JulLog.trace(hexSb.toString());
             }
             return result;
@@ -222,7 +224,7 @@ public class RdpTlsFix {
                         bufferedData = new byte[bufferedBytes];
                         din.readFully(bufferedData);
                         StringBuilder hex = new StringBuilder();
-                        for (byte b : bufferedData) hex.append(String.format("%02x ", b));
+                        for (byte b : bufferedData) hex.append(String.format(Locale.ROOT, "%02x ", b));
                         JulLog.warn("BufferedInputStream预读 " + bufferedBytes + " 字节: " + hex);
                     } else {
                         JulLog.info("BufferedInputStream无预读数据（available=0）");

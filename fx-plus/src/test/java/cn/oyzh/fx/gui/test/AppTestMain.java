@@ -38,6 +38,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.UnaryOperator;
 
 /**
@@ -311,7 +312,7 @@ public class AppTestMain extends Application {
                     return true; // 如果输入为空，显示所有
                 }
                 // 检查项目是否包含输入的字符串（忽略大小写）
-                return item.toLowerCase().contains(newValue.toLowerCase());
+                return item.toLowerCase(Locale.ROOT).contains(newValue.toLowerCase(Locale.ROOT));
             });
             comboBox1.show();
         });

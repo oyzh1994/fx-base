@@ -7,6 +7,7 @@ import cn.oyzh.i18n.I18nHelper;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 
 /**
@@ -25,7 +26,7 @@ public class CharsetTextField extends SelectTextFiled<String> {
     private List<String> charsets(){
         List<String> list = new ArrayList<>();
         for (Charset value : Charset.availableCharsets().values()) {
-            list.add(value.displayName().toLowerCase());
+            list.add(value.displayName().toLowerCase(Locale.ROOT));
         }
         return list;
     }
@@ -80,8 +81,8 @@ public class CharsetTextField extends SelectTextFiled<String> {
         if (StringUtil.isBlank(charset)) {
             this.selectFirstItem();
         } else {
-            charset = charset.toLowerCase().replace("_", "-");
-            super.selectItem(charset.toLowerCase());
+            charset = charset.toLowerCase(Locale.ROOT).replace("_", "-");
+            super.selectItem(charset.toLowerCase(Locale.ROOT));
         }
         this.setIgnoreChanged(false);
     }

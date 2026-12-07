@@ -11,6 +11,8 @@
  */
 package com.tangluobo.rdp4j.layers;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import com.tangluobo.rdp4j.CredentialProvider;
@@ -716,7 +718,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 			JulLog.debug("Rdp.RDP_POINTER_CACHED");
 		int cache_idx = data.getLittleEndian16();
 		if (JulLog.isDebugEnabled())
-			JulLog.debug(String.format("Setting cache cursor %d", cache_idx));
+			JulLog.debug(String.format(Locale.ROOT, "Setting cache cursor %d", cache_idx));
 		try {
 			state.getCanvas().getDisplay().setCursor(state.getCache().getCursor(cache_idx));
 		} catch (RdesktopException e) {
@@ -999,7 +1001,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		int v = data.getLittleEndian32();
 		int vv = v & 0xff;
 		if (JulLog.isDebugEnabled())
-			JulLog.debug(String.format("Received set error PDU (%d - %d) [%s]", v, vv, data));
+			JulLog.debug(String.format(Locale.ROOT, "Received set error PDU (%d - %d) [%s]", v, vv, data));
 		return v;
 	}
 
@@ -1012,7 +1014,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	protected int processServerStatusPdu(Packet data) {
 		int v = data.getLittleEndian32();
 		if (JulLog.isDebugEnabled())
-			JulLog.debug(String.format("Received server status PDU (%d) [%s]", v, data));
+			JulLog.debug(String.format(Locale.ROOT, "Received server status PDU (%d) [%s]", v, data));
 		return v;
 	}
 
@@ -1262,7 +1264,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	private void processDemandActive(Packet data) throws RdesktopException, IOException {
 		int type[] = new int[1];
 		state.setShareId(data.getLittleEndian32());
-		JulLog.info(String.format("Share ID is %d (%04x)", state.getShareId(), state.getShareId()));
+		JulLog.info(String.format(Locale.ROOT, "Share ID is %d (%04x)", state.getShareId(), state.getShareId()));
 		int len_src_descriptor = data.getLittleEndian16();
 		int len_combined_caps = data.getLittleEndian16();
 		data.incrementPosition(len_src_descriptor); // in_uint8s(s,
@@ -1717,10 +1719,10 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 		data.setLittleEndian16(RDP_CAPLEN_GENERAL);
 		data.setLittleEndian16(
 				state.getOptions().getOsMajor()); /* OS major type */
-		JulLog.info(String.format("     OS Major: %d", state.getOptions().getOsMajor()));
+		JulLog.info(String.format(Locale.ROOT, "     OS Major: %d", state.getOptions().getOsMajor()));
 		data.setLittleEndian16(
 				state.getOptions().getOsMinor()); /* OS minor type */
-		JulLog.info(String.format("     OS Minor: %d", state.getOptions().getOsMinor()));
+		JulLog.info(String.format(Locale.ROOT, "     OS Minor: %d", state.getOptions().getOsMinor()));
 		data.setLittleEndian16(0x200); /* Protocol version */
 		data.setLittleEndian16(state.isRDP5() ? 0x40d : 0);
 		// data.setLittleEndian16(Options.use_rdp5 ? 0x1d04 : 0); // this seems
@@ -2160,7 +2162,7 @@ public class Rdp implements com.tangluobo.rdp4j.layers.Layer<com.tangluobo.rdp4j
 	 */
 	static void processShareCaps(State state, Packet data) {
 		state.setServerChannelId(data.getLittleEndian16());
-		JulLog.info(String.format("Server channel is %d (%04x)", state.getServerChannelId(), state.getServerChannelId()));
+		JulLog.info(String.format(Locale.ROOT, "Server channel is %d (%04x)", state.getServerChannelId(), state.getServerChannelId()));
 	}
 
 	/**

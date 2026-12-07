@@ -5,6 +5,8 @@
  */
 package com.tangluobo.rdp4j.layers;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import com.tangluobo.rdp4j.IContext;
@@ -62,11 +64,11 @@ public class ISO implements Layer<MCS> {
 		transport.connect(io);
 		int[] code = new int[1];
 		// this.in = new InputStreamReader(rdpsock.getInputStream());
-		JulLog.info(String.format("Connecting with %s enabled.", state.getOptions().getSecurityTypes()));
+		JulLog.info(String.format(Locale.ROOT, "Connecting with %s enabled.", state.getOptions().getSecurityTypes()));
 		send_connection_request();
 		Packet neg = receiveMessage(code);
 		if (code[0] != CONNECTION_CONFIRM) {
-			throw new RdesktopException("Expected CC got:" + Integer.toHexString(code[0]).toUpperCase());
+			throw new RdesktopException("Expected CC got:" + Integer.toHexString(code[0]).toUpperCase(Locale.ROOT));
 		}
 		if (state.isRDP5() && neg.getPosition() < neg.capacity()) {
 			int result = neg.get8();
@@ -76,7 +78,7 @@ public class ISO implements Layer<MCS> {
 				int selectedProtocol = neg.getLittleEndian32();
 				state.setNegotiated();
 				List<SecurityType> supportedTypes = Arrays.asList(SecurityType.fromMasks(selectedProtocol));
-				JulLog.info(String.format("Server supports: %s", supportedTypes));
+				JulLog.info(String.format(Locale.ROOT, "Server supports: %s", supportedTypes));
 				SecurityType wanted = state.getSecurityType();
 				if (!supportedTypes.contains(wanted)) {
 					List<SecurityType> weSupport = new ArrayList<>(state.getOptions().getSecurityTypes());
@@ -84,7 +86,7 @@ public class ISO implements Layer<MCS> {
 					if (weSupport.isEmpty())
 						throw new RdesktopException("We do not support any of the security protocols the server wants to use.");
 					SecurityType alt = weSupport.get(weSupport.size() - 1);
-					JulLog.warn(String.format("Server does not support requested security type %s, downgrading to %s.", wanted, alt));
+					JulLog.warn(String.format(Locale.ROOT, "Server does not support requested security type %s, downgrading to %s.", wanted, alt));
 					state.setSecurityType(alt);
 				}
 			}
@@ -104,7 +106,7 @@ public class ISO implements Layer<MCS> {
 				case 0x0000006:
 					throw new IOException("SSL_WITH_USER_AUTH_REQUIRED_BY_SERVER. The server requires that the client support Enhanced RDP Security (section 5.4) with TLS 1.0, 1.1 or 1.2 (section 5.4.5.1) and certificate-based client authentication.");
 				default:
-					throw new IOException(String.format("Unknown error code 0x%0000000x."));
+					throw new IOException(String.format(Locale.ROOT, "Unknown error code 0x%0000000x."));
 				}
 			}
 		} else {
@@ -114,7 +116,7 @@ public class ISO implements Layer<MCS> {
 				state.setServerBpp(8);
 			}
 			if (state.getSecurityType().ordinal() > SecurityType.STANDARD.ordinal()) {
-				JulLog.warn(String.format("Downgrading security type to %s from %s because no negotiation.", SecurityType.STANDARD, state.getSecurityType()));
+				JulLog.warn(String.format(Locale.ROOT, "Downgrading security type to %s from %s because no negotiation.", SecurityType.STANDARD, state.getSecurityType()));
 				state.setSecurityType(SecurityType.STANDARD);
 			}
 		}

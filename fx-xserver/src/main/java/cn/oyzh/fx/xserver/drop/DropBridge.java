@@ -11,6 +11,7 @@ import cn.oyzh.common.log.JulLog;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A drag from the host's desktop into a forwarded application, which is XDND.
@@ -633,7 +634,7 @@ public final class DropBridge {
             if (plain) {
                 out.append((char) c);
             } else {
-                out.append('%').append(String.format("%02X", c));
+                out.append('%').append(String.format(Locale.ROOT, "%02X", c));
             }
         }
         return out.toString();

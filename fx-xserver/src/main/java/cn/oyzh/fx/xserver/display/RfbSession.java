@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * One remote framebuffer (RFB, "VNC") connection: the handshake, the client's own messages, and the
@@ -1165,7 +1166,7 @@ final class RfbSession implements Runnable {
                 // and "why is the picture soft" is answered by how many of these went out.
                 JulLog.debug("VNC client {}: {}x{}+{}+{} as Tight/JPEG quality {} ({}/9), {} bytes",
                         peer(), width, height, rectangle.x, rectangle.y,
-                        String.format("%.2f", jpegQuality / 9f * 0.55f + 0.25f), jpegQuality,
+                        String.format(Locale.ROOT, "%.2f", jpegQuality / 9f * 0.55f + 0.25f), jpegQuality,
                         jpeg.length);
                 writeInt(ENCODING_TIGHT);
                 out.write(TightEncoder.CONTROL_JPEG);

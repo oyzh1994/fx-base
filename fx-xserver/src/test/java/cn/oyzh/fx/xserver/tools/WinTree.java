@@ -3,6 +3,7 @@ package cn.oyzh.fx.xserver.tools;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.net.Socket;
+import java.util.Locale;
 
 /**
  * Bare-protocol client that prints the server's window tree: geometry, attributes and titles.
@@ -64,7 +65,7 @@ public class WinTree {
         for (int i = 0; i < depth; i++) {
             line.append("  ");
         }
-        line.append(String.format("0x%08x %dx%d%+d%+d depth=%d class=%d map=%d override=%d border=%d",
+        line.append(String.format(Locale.ROOT, "0x%08x %dx%d%+d%+d depth=%d class=%d map=%d override=%d border=%d",
                 window, geometry[2], geometry[3], geometry[0], geometry[1], geometry[4],
                 attributes[0], attributes[1], attributes[2], geometry[5]));
         String title = text(window, netWmName);

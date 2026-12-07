@@ -7,6 +7,7 @@ import javafx.animation.AnimationTimer;
 import javafx.geometry.Insets;
 
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 
 /**
  * 十六进制视图状态标签控件
@@ -65,12 +66,12 @@ public class HexStatusLabel extends FXLabel implements Destroyable {
         long size = hexView.getFileSize();
         long focus = hexView.getFocusByte();
         long selSize = hexView.getSelectionSize();
-        String info = String.format(
+        String info = String.format(Locale.ROOT,
                 "Offset: 0x%X / 0x%X (%s) | %d columns",
                 focus, size, NumberUtil.formatSize(size), hexView.getBytesPerRow()
         );
         if (selSize > 0) {
-            info += String.format(" | selected: %d bytes", selSize);
+            info += String.format(Locale.ROOT, " | selected: %d bytes", selSize);
         }
         String finalInfo = info;
         this.text(finalInfo);

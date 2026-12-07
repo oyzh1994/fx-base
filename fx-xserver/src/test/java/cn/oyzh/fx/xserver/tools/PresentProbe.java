@@ -9,6 +9,7 @@ import com.github.moaxcp.x11.protocol.present.QueryVersion;
 import com.github.moaxcp.x11.protocol.present.SelectInput;
 import cn.oyzh.fx.xserver.test.RawXClient;
 import java.io.ByteArrayOutputStream;
+import java.util.Locale;
 
 /**
  * The Present extension as a client uses it - the harness for the last of B5's three, and the path a
@@ -79,8 +80,8 @@ public final class PresentProbe {
             int pixmapGc = client.createGC(client.allocateId(), client.root(), PIXMAP_COLOR);
             client.fillRectangle(pixmap, pixmapGc, 0, 0, 100, 80);
             client.flush();
-            System.out.println("  window painted #" + String.format("%06X", WINDOW_COLOR)
-                    + ", pixmap painted #" + String.format("%06X", PIXMAP_COLOR));
+            System.out.println("  window painted #" + String.format(Locale.ROOT, "%06X", WINDOW_COLOR)
+                    + ", pixmap painted #" + String.format(Locale.ROOT, "%06X", PIXMAP_COLOR));
 
             // Subscribe before presenting, or the completion event has nowhere to go. The event
             // context id is the client's own, as every id a client names is.
@@ -131,7 +132,7 @@ public final class PresentProbe {
             }
             client.readTimeoutMillis(1500);
             int pixel = client.pixelAt(window, 50, 40);
-            System.out.println("  window at 20,20 now reads " + String.format("#%08X", pixel)
+            System.out.println("  window at 20,20 now reads " + String.format(Locale.ROOT, "#%08X", pixel)
                     + (pixel == (0xFF000000 | PIXMAP_COLOR)
                             ? " (the pixmap arrived)" : " (the pixmap did not arrive)"));
 

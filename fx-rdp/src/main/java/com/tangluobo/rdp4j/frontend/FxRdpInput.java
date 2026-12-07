@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.frontend;
 
+import java.util.Locale;
+
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.tangluobo.rdp4j.RdpInput;
@@ -552,7 +554,7 @@ public final class FxRdpInput implements RdpInput {
      * 刷新Local锁键状态
      */
     private void refreshLocalLockKeyState() {
-        if (!System.getProperty("os.name", "").toLowerCase().contains("win")) {
+        if (!System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
             return;
         }
         try {

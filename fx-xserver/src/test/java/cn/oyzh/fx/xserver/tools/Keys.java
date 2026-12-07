@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -156,7 +157,7 @@ public final class Keys {
      * @return 结果字符串
      */
     private static String describe(char c) {
-        return c < 0x20 || c > 0x7E ? String.format("U+%04X", (int) c) : "'" + c + "'";
+        return c < 0x20 || c > 0x7E ? String.format(Locale.ROOT, "U+%04X", (int) c) : "'" + c + "'";
     }
 
     /**

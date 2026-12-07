@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -282,7 +283,7 @@ class BitmapFontTest {
      * @return 结果字符串
      */
     private static String metric(byte[] reply, int at) {
-        return String.format("lb=%d rb=%d width=%d asc=%d desc=%d",
+        return String.format(Locale.ROOT, "lb=%d rb=%d width=%d asc=%d desc=%d",
                 (short) RawXClient.readShort(reply, at), (short) RawXClient.readShort(reply, at + 2),
                 (short) RawXClient.readShort(reply, at + 4),
                 (short) RawXClient.readShort(reply, at + 6),

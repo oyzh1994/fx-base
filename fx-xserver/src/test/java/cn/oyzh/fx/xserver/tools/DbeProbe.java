@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -590,7 +591,7 @@ public final class DbeProbe {
      * @param rgb 参数
      */
     private static String colour(int rgb) {
-        return String.format("#%06X", rgb & 0xFFFFFF);
+        return String.format(Locale.ROOT, "#%06X", rgb & 0xFFFFFF);
     }
 
     /**
@@ -603,7 +604,7 @@ public final class DbeProbe {
      */
     private static String pixel(RawXClient client, int drawable, int x, int y) throws Exception {
         byte[] image = client.getImage(drawable, x, y, 1, 1, PLANES);
-        return String.format("#%02X%02X%02X", image[34] & 0xFF, image[33] & 0xFF, image[32] & 0xFF);
+        return String.format(Locale.ROOT, "#%02X%02X%02X", image[34] & 0xFF, image[33] & 0xFF, image[32] & 0xFF);
     }
 
     /**
@@ -633,7 +634,7 @@ public final class DbeProbe {
     private static String hex(byte[] bytes, int count) {
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < count && i < bytes.length; i++) {
-            out.append(String.format("%02x ", bytes[i]));
+            out.append(String.format(Locale.ROOT, "%02x ", bytes[i]));
         }
         return out.toString().trim();
     }

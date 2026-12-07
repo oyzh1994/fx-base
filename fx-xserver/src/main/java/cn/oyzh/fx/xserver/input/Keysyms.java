@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.input;
+import java.util.Locale;
 
 /**
  * X11 keysyms.
@@ -156,6 +157,6 @@ public final class Keysyms {
         if (keysym >= 0x20 && keysym < 0x7F) {
             return String.valueOf((char) keysym);
         }
-        return String.format("0x%04X", keysym);
+        return String.format(Locale.ROOT, "0x%04X", keysym);
     }
 }

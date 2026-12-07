@@ -28,6 +28,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Locale;
 
 /**
  * JavaFX Hex 查看器
@@ -113,9 +114,9 @@ public class HexViewer2 extends Application {
     private void refreshStatusBar() {
         javafx.scene.paint.Color bg = hexViewer.getStatusBg();
         javafx.scene.paint.Color fg = hexViewer.getStatusFg();
-        String bgStyle = String.format("-fx-background-color: #%02X%02X%02X;",
+        String bgStyle = String.format(Locale.ROOT, "-fx-background-color: #%02X%02X%02X;",
                 (int)(bg.getRed()*255), (int)(bg.getGreen()*255), (int)(bg.getBlue()*255));
-        String fgStyle = String.format("-fx-text-fill: #%02X%02X%02X; -fx-font-size: 12; -fx-padding: 2 6;",
+        String fgStyle = String.format(Locale.ROOT, "-fx-text-fill: #%02X%02X%02X; -fx-font-size: 12; -fx-padding: 2 6;",
                 (int)(fg.getRed()*255), (int)(fg.getGreen()*255), (int)(fg.getBlue()*255));
         Platform.runLater(() -> {
             statusBar.setStyle(bgStyle);
@@ -134,9 +135,9 @@ public class HexViewer2 extends Application {
         }
         long focus = hexViewer.getFocusByte();
         long selSize = hexViewer.getSelectionSize();
-        String info = String.format("Offset: 0x%X / 0x%X (%s) | %d 列",
+        String info = String.format(Locale.ROOT, "Offset: 0x%X / 0x%X (%s) | %d 列",
                 focus, size, formatSize(size), hexViewer.getBytesPerRow());
-        if (selSize > 0) info += String.format(" | 选中: %d bytes", selSize);
+        if (selSize > 0) info += String.format(Locale.ROOT, " | 选中: %d bytes", selSize);
         String finalInfo = info;
         Platform.runLater(() -> statusLabel.setText(finalInfo));
     }
@@ -149,7 +150,7 @@ public class HexViewer2 extends Application {
      * @param owner 参数
      */
     private void showGotoDialog(Stage owner) {
-        TextInputDialog dlg = new TextInputDialog(String.format("%X", hexViewer.getFocusByte()));
+        TextInputDialog dlg = new TextInputDialog(String.format(Locale.ROOT, "%X", hexViewer.getFocusByte()));
         dlg.setTitle("跳转到偏移");
         dlg.setHeaderText("输入偏移地址 (十六进制)");
         dlg.setContentText("偏移:");
@@ -237,7 +238,7 @@ public class HexViewer2 extends Application {
      */
     private static String formatSize(long sz) {
         if (sz < 1024) return sz + " B";
-        if (sz < 1048576) return String.format("%.1f KB", sz / 1024.0);
-        return String.format("%.1f MB", sz / 1048576.0);
+        if (sz < 1048576) return String.format(Locale.ROOT, "%.1f KB", sz / 1024.0);
+        return String.format(Locale.ROOT, "%.1f MB", sz / 1048576.0);
     }
 }

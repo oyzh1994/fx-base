@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 /**
  * Asks a server the XInput2 questions a client asks as it starts, and prints every reply <b>as bytes
@@ -823,7 +824,7 @@ public final class XiProbe {
      * @param value 值
      */
     private static String fixed(int value) {
-        return (value >> 16) + "." + String.format("%04d", ((value & 0xFFFF) * 10000) >> 16);
+        return (value >> 16) + "." + String.format(Locale.ROOT, "%04d", ((value & 0xFFFF) * 10000) >> 16);
     }
 
     /**
@@ -1196,9 +1197,9 @@ public final class XiProbe {
                     System.out.println("    " + line);
                 }
                 line = new StringBuilder();
-                line.append(String.format("%04x  ", i));
+                line.append(String.format(Locale.ROOT, "%04x  ", i));
             }
-            line.append(String.format("%02x ", bytes[i] & 0xFF));
+            line.append(String.format(Locale.ROOT, "%02x ", bytes[i] & 0xFF));
         }
         if (line.length() > 0) {
             System.out.println("    " + line);

@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 /**
  * Asks a server the XKB questions a client asks as it starts, and prints every reply <b>as bytes</b>.
@@ -613,12 +614,12 @@ public final class XkbProbe {
         for (int i = 0; i < syms && at + 8 <= map.length; i++) {
             int width = map[at + 5] & 0xFF;
             int nSyms = Wire.readShort(map, at + 6);
-            StringBuilder row = new StringBuilder(String.format(
+            StringBuilder row = new StringBuilder(String.format(Locale.ROOT,
                     "  symmap kc%d: kt=%d,%d,%d,%d groupInfo=0x%x width=%d nSyms=%d =",
                     firstKeySym + i, map[at] & 0xFF, map[at + 1] & 0xFF, map[at + 2] & 0xFF,
                     map[at + 3] & 0xFF, map[at + 4] & 0xFF, width, nSyms));
             for (int level = 0; level < nSyms; level++) {
-                row.append(String.format(" 0x%x", Wire.readInt(map, at + 8 + level * 4)));
+                row.append(String.format(Locale.ROOT, " 0x%x", Wire.readInt(map, at + 8 + level * 4)));
             }
             System.out.println(row);
             at += 8 + nSyms * 4;
@@ -646,7 +647,7 @@ public final class XkbProbe {
     private static String hex(byte[] message) {
         StringBuilder text = new StringBuilder();
         for (byte b : message) {
-            text.append(String.format("%02x ", b & 0xFF));
+            text.append(String.format(Locale.ROOT, "%02x ", b & 0xFF));
         }
         return text.toString();
     }

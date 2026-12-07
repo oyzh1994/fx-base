@@ -1,4 +1,5 @@
 package cn.oyzh.fx.db.ui;
+import java.util.Locale;
 
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -120,7 +121,7 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
     @Override
     public void select(String type) {
         if (type != null) {
-            super.select(type.toUpperCase());
+            super.select(type.toUpperCase(Locale.ROOT));
         } else {
             super.clearSelection();
         }

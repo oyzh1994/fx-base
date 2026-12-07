@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.query;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -146,8 +147,8 @@ public abstract class DBSqlQueryTokenAnalyzer<E extends DBQueryPromptItem, T ext
         if (input == null || input.isEmpty()) {
             return EMPTY_CORRELATION;
         }
-        String left = candidate.toUpperCase();
-        String right = input.toUpperCase();
+        String left = candidate.toUpperCase(Locale.ROOT);
+        String right = input.toUpperCase(Locale.ROOT);
         if (left.equals(right)) {
             return 2.0;
         }

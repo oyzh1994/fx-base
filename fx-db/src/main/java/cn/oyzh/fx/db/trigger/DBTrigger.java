@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.trigger;
 
+import java.util.Locale;
+
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBDialectObject;
@@ -45,7 +47,7 @@ public interface DBTrigger extends DBDialectObject, DBNameObject, DBDatabaseObje
      * @param manipulation 触发操作
      */
     default void setPolicy(String timing, String manipulation) {
-        this.setPolicy(timing.toUpperCase() + " " + manipulation.toUpperCase());
+        this.setPolicy(timing.toUpperCase(Locale.ROOT) + " " + manipulation.toUpperCase(Locale.ROOT));
     }
 
     /**

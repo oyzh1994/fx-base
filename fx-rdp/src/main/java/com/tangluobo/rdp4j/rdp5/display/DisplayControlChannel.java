@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.rdp5.display;
 
+import java.util.Locale;
+
 import com.tangluobo.rdp4j.Packet;
 import com.tangluobo.rdp4j.RdesktopException;
 import com.tangluobo.rdp4j.SecurityType;
@@ -115,7 +117,7 @@ public class DisplayControlChannel extends VChannel {
 			area += l.getArea();
 		}
 		if (area > getMaxArea()) {
-			throw new RdesktopException(String.format("%s exceeds maximum area supported by server (%d)", area, getMaxArea()));
+			throw new RdesktopException(String.format(Locale.ROOT, "%s exceeds maximum area supported by server (%d)", area, getMaxArea()));
 		}
 		int totLen = DISPLAYCONTROL_PDU_TYPE_MONITOR_LAYOUT_LEN + (40 * layout.size());
 		Packet p = super.init(totLen);

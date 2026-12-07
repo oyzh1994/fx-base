@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.clipboard;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.Packet;
 import com.tangluobo.rdp4j.RdesktopException;
@@ -934,7 +936,7 @@ public class FixedClipChannel extends ClipChannel {
                         }
                         name.append((char) ch);
                     }
-                    if (name.length() > 0 && name.toString().toLowerCase().contains("filegroupdescriptorw")) {
+                    if (name.length() > 0 && name.toString().toLowerCase(Locale.ROOT).contains("filegroupdescriptorw")) {
                         fileFormatId = id;
                     } else {
                         formats.add(id);
@@ -966,7 +968,7 @@ public class FixedClipChannel extends ClipChannel {
                             name.append((char) ch);
                         }
                     }
-                    if (name.length() > 0 && name.toString().toLowerCase().contains("filegroupdescriptorw")) {
+                    if (name.length() > 0 && name.toString().toLowerCase(Locale.ROOT).contains("filegroupdescriptorw")) {
                         fileFormatId = id;
                     } else {
                         formats.add(id);

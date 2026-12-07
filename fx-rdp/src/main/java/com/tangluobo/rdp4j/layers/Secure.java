@@ -5,6 +5,8 @@
  */
 package com.tangluobo.rdp4j.layers;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.IContext;
 import com.tangluobo.rdp4j.Licence;
@@ -159,7 +161,7 @@ public class Secure implements Layer<Rdp> {
 	 */
 	public void connect(IO io) throws UnknownHostException, IOException, RdesktopException, SocketException, OrderException {
 		Packet mcs_data = this.sendMcsData();
-		JulLog.info(String.format("Requested server bpp is %d", state.getServerBpp()));
+		JulLog.info(String.format(Locale.ROOT, "Requested server bpp is %d", state.getServerBpp()));
 		mcsLayer.connect(io, mcs_data);
 		this.processMcsData(mcs_data);
 		if (state.getSecurityType() == SecurityType.STANDARD) {
@@ -180,7 +182,7 @@ public class Secure implements Layer<Rdp> {
 		try {
 			byte[] buffer = null;
 			if (JulLog.isDebugEnabled())
-				JulLog.debug(String.format("Decrypting %d bytes", data.length));
+				JulLog.debug(String.format(Locale.ROOT, "Decrypting %d bytes", data.length));
 			if (this.dec_count == 4096) {
 				decryptKey = this.update(decryptKey, decryptUpdateKey);
 				this.rc4_dec.init(Cipher.DECRYPT_MODE, new SecretKeySpec(decryptKey, "RC4"));
@@ -212,7 +214,7 @@ public class Secure implements Layer<Rdp> {
 		try {
 			byte[] buffer = null;
 			if (JulLog.isDebugEnabled())
-				JulLog.debug(String.format("Decrypting %d bytes (fixed length)", data.length));
+				JulLog.debug(String.format(Locale.ROOT, "Decrypting %d bytes (fixed length)", data.length));
 			if (this.dec_count == 4096) {
 				decryptKey = this.update(decryptKey, decryptUpdateKey);
 				this.rc4_dec.init(Cipher.DECRYPT_MODE, new SecretKeySpec(decryptKey, "RC4"));
@@ -540,7 +542,7 @@ public class Secure implements Layer<Rdp> {
 		int encryptionLevel = data.getLittleEndian32(); // 1 = low, 2 = medium,
 														// 3 = high, 4 = FIPS
 		state.setSessionKeyEncryptionMethod(0);
-		JulLog.debug(String.format("Key size %d, encryption level %d", serverSessionKeyEncryptionMethod, encryptionLevel));
+		JulLog.debug(String.format(Locale.ROOT, "Key size %d, encryption level %d", serverSessionKeyEncryptionMethod, encryptionLevel));
 		if (encryptionLevel == 0) { // no encryption
 			return;
 		}
@@ -613,7 +615,7 @@ public class Secure implements Layer<Rdp> {
 			}
 		} else {
 			int nocerts = data.getLittleEndian32(); // number of certificates
-			JulLog.debug(String.format("We're going for the RDP5-style encryption (%d certfificates)", nocerts));
+			JulLog.debug(String.format(Locale.ROOT, "We're going for the RDP5-style encryption (%d certfificates)", nocerts));
 			int cacert_len = data.getLittleEndian32();
 			data.incrementPosition(cacert_len);
 			int cert_len = data.getLittleEndian32();
@@ -984,7 +986,7 @@ public class Secure implements Layer<Rdp> {
 		// compatible
 		// :-)
 		/* Unicode name of client, padded to 32 bytes */
-		buffer.outUnicodeString(state.getWorkstationName().toUpperCase(), hostlen);
+		buffer.outUnicodeString(state.getWorkstationName().toUpperCase(Locale.ROOT), hostlen);
 		buffer.incrementPosition(30 - hostlen);
 		buffer.setLittleEndian32(4);
 		buffer.setLittleEndian32(0);
@@ -1098,7 +1100,7 @@ public class Secure implements Layer<Rdp> {
 	 */
 	private void sendClientSecurityData(Packet buffer) {
 		JulLog.debug(
-				String.format("Request encryption method %d for session keys", state.getOptions().getSessionKeyEncryptionMethod()));
+				String.format(Locale.ROOT, "Request encryption method %d for session keys", state.getOptions().getSessionKeyEncryptionMethod()));
 		buffer.setLittleEndian16(SEC_TAG_CLI_CRYPT);
 		buffer.setLittleEndian16(12); // length
 		buffer.setLittleEndian32(state.getOptions().getSessionKeyEncryptionMethod());

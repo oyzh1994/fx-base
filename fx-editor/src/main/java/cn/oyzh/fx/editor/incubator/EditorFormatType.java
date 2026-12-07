@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 编辑器格式类型
@@ -215,7 +216,7 @@ public enum EditorFormatType {
         //if (this == CPP_H) {
         //    return CPP.getSyntaxesName();
         //}
-        return this.toString().toLowerCase().replace("_", "-");
+        return this.toString().toLowerCase(Locale.ROOT).replace("_", "-");
     }
 
     /**

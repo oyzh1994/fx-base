@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.rdp5.VChannel;
 import com.tangluobo.rdp4j.rdp5.VChannels;
@@ -73,7 +75,7 @@ public class FixedVChannels extends VChannels {
         int count = channelPacketCounts.merge(mcsChannel, 1, Integer::sum);
         int logInterval = "cliprdr".equals(channel.name()) ? 5000 : 100;
         if (count <= 2 || count % logInterval == 0) {
-            JulLog.info(String.format("[VCHAN] 通道%s(%s) 收到第%d个数据包, %d字节",
+            JulLog.info(String.format(Locale.ROOT, "[VCHAN] 通道%s(%s) 收到第%d个数据包, %d字节",
                     mcsChannel, channel.name(), count, packet.getEnd() - packet.getPosition()));
         }
 

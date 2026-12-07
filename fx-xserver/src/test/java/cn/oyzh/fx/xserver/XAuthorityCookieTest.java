@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver;
+import java.util.Locale;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +31,7 @@ class XAuthorityCookieTest {
         byte[] cookie = XAuthorityCookie.generate();
         String hex = XAuthorityCookie.toHex(cookie);
         assertArrayEquals(cookie, XAuthorityCookie.parseHex(hex));
-        assertArrayEquals(cookie, XAuthorityCookie.parseHex("0X" + hex.toUpperCase()));
+        assertArrayEquals(cookie, XAuthorityCookie.parseHex("0X" + hex.toUpperCase(Locale.ROOT)));
     }
 
     /**

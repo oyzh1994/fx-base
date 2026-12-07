@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import com.tangluobo.rdp4j.RdesktopException;
 
 import java.io.ByteArrayOutputStream;
@@ -87,7 +89,7 @@ final class Rdp8BulkDecompressor {
             return outputSegment(input, 1, input.length - 1);
         }
         if (descriptor != SEGMENTED_MULTIPART) {
-            throw new RdesktopException(String.format("无效的RDP8分段标识: 0x%02x", descriptor));
+            throw new RdesktopException(String.format(Locale.ROOT, "无效的RDP8分段标识: 0x%02x", descriptor));
         }
         if (input.length < 7) {
             throw new RdesktopException("RDP8多段数据头不完整");

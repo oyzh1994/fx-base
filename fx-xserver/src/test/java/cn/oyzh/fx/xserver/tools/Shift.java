@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 /**
  * Diff cost between two captures at every offset in ±4 pixels: says whether two renders disagree in
@@ -38,7 +39,7 @@ public class Shift {
                         }
                     }
                 }
-                row.append(String.format("%6d", diff));
+                row.append(String.format(Locale.ROOT, "%6d", diff));
             }
             System.out.println("dy=" + dy + row);
         }

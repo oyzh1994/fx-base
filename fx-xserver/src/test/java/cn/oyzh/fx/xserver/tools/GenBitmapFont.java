@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -326,7 +327,7 @@ public final class GenBitmapFont {
                         width, height, image.length, pen[to - 1]);
                 StringBuilder hex = new StringBuilder();
                 for (int i = 32; i < 72 && i < image.length; i++) {
-                    hex.append(String.format("%02x ", image[i] & 0xFF));
+                    hex.append(String.format(Locale.ROOT, "%02x ", image[i] & 0xFF));
                 }
                 System.err.println("  data[0..40]: " + hex);
                 // and a few pixels of the 'A' cell
@@ -336,7 +337,7 @@ public final class GenBitmapFont {
                     for (int col = 0; col < 6; col++) {
                         int at = 32 + row * stride + (penA + col) * 4;
                         for (int k = 0; k < 4 && at + k < image.length; k++) {
-                            raw.append(String.format("%02x ", image[at + k] & 0xFF));
+                            raw.append(String.format(Locale.ROOT, "%02x ", image[at + k] & 0xFF));
                         }
                         raw.append("| ");
                     }
@@ -527,7 +528,7 @@ public final class GenBitmapFont {
         if (ch >= 0x21 && ch < 0x7F) {
             return "'" + (char) ch + "'";
         }
-        return String.format("0x%02x", ch);
+        return String.format(Locale.ROOT, "0x%02x", ch);
     }
 
     /**

@@ -1,5 +1,7 @@
 package cn.oyzh.fx.db.index;
 
+import java.util.Locale;
+
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
@@ -161,7 +163,7 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
                 || StringUtil.equalsIgnoreCase(this.getType(), TYPE_UNIQUE)) {
             return null;
         }
-        return this.getType().toUpperCase();
+        return this.getType().toUpperCase(Locale.ROOT);
     }
 
     /**

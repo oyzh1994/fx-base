@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.rdp5.VChannel;
 
@@ -160,7 +162,7 @@ public class RdpsndChannel extends VChannel {
             StringBuilder hex = new StringBuilder();
             int dumpLen = Math.min(data.length, 16);
             for (int i = 0; i < dumpLen; i++) {
-                hex.append(String.format("%02x ", data[i]));
+                hex.append(String.format(Locale.ROOT, "%02x ", data[i]));
             }
             int msgType = data[0] & 0xFF;
             String message = "rdpsnd: 收到通道数据 " + data.length + "字节: " + hex.toString().trim();

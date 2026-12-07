@@ -34,6 +34,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.BlockingQueue;
@@ -4611,7 +4612,7 @@ final class TerminalViewTest {
      * @return 是否满足条件
      */
     private static boolean isWindows() {
-        return System.getProperty("os.name", "").toLowerCase().contains("win");
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
     }
 
     /**
@@ -4620,7 +4621,7 @@ final class TerminalViewTest {
      * @return 是否满足条件
      */
     private static boolean isMac() {
-        var os = System.getProperty("os.name", "").toLowerCase();
+        var os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         return os.contains("mac") || os.contains("darwin");
     }
 

@@ -5,6 +5,8 @@
  */
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.system.OSUtil;
 import com.tangluobo.rdp4j.CacheBackend;
 import com.tangluobo.rdp4j.CredSspTokenMode;
@@ -315,7 +317,7 @@ public class Options {
 			this.clientAddressFamily = clientAddressFamily;
 		default:
 			throw new IllegalArgumentException(
-					String.format("Must be one of AF_INET(0x%x), AF_INET6(0x%x) or AUTO(-1)", Rdp.AF_INET, Rdp.AF_INET6));
+					String.format(Locale.ROOT, "Must be one of AF_INET(0x%x), AF_INET6(0x%x) or AUTO(-1)", Rdp.AF_INET, Rdp.AF_INET6));
 		}
 	}
 

@@ -117,7 +117,7 @@ public class VncKeyboardConvertor {
      * @param locale 区域设置，为空时按英文布局处理
      */
     public VncKeyboardConvertor(Locale locale) {
-        this.keyboardLayout = locale != null ? locale.getLanguage().toLowerCase() : "en";
+        this.keyboardLayout = locale != null ? locale.getLanguage().toLowerCase(Locale.ROOT) : "en";
         this.capsLockOn = false;
     }
 

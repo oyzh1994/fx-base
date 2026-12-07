@@ -11,6 +11,8 @@
  */
 package com.tangluobo.rdp4j.rdp5;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.Packet;
 import com.tangluobo.rdp4j.RdesktopException;
@@ -89,14 +91,14 @@ public class VChannels implements Iterable<VChannel> {
 			}
 		}
 		if (i >= num_channels) {
-			JulLog.warn(String.format("Data from unknown channel %d", mcsChannel));
+			JulLog.warn(String.format(Locale.ROOT, "Data from unknown channel %d", mcsChannel));
 			return;
 		}
 		data.getLittleEndian32(); // length
 		flags = data.getLittleEndian32();
 		if (((flags & CHANNEL_FLAG_FIRST) != 0) && ((flags & CHANNEL_FLAG_LAST) != 0)) {
 			// single fragment - pass straight up
-			JulLog.debug(String.format("%s will process packet", channel));
+			JulLog.debug(String.format(Locale.ROOT, "%s will process packet", channel));
 			channel.process(data);
 		} else {
 			// append to the defragmentation buffer
@@ -107,7 +109,7 @@ public class VChannels implements Iterable<VChannel> {
 				Packet fullpacket = new Packet(fragment_buffer.length);
 				fullpacket.copyFromByteArray(fragment_buffer, 0, 0, fragment_buffer.length);
 				// process the entire reconstructed packet
-				JulLog.debug(String.format("%s will process fully constructed packet", channel));
+				JulLog.debug(String.format(Locale.ROOT, "%s will process fully constructed packet", channel));
 				channel.process(fullpacket);
 				fragment_buffer = null;
 			}

@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.layers.ISO;
 import com.tangluobo.rdp4j.layers.MCS;
@@ -120,7 +122,7 @@ public class RdpIsoFix {
 
                 version = s.get8();
                 if (JulLog.isTraceEnabled()) {
-                    JulLog.trace("[RdpIso] 收到header: version=0x" + String.format("%02x", version));
+                    JulLog.trace("[RdpIso] 收到header: version=0x" + String.format(Locale.ROOT, "%02x", version));
                 }
 
                 if (version == 3) {
@@ -165,7 +167,7 @@ public class RdpIsoFix {
                     boolean shortform = false;
 
                     if (JulLog.isTraceEnabled()) {
-                        JulLog.trace("[FAST-PATH] version=0x" + String.format("%02x", version)
+                        JulLog.trace("[FAST-PATH] version=0x" + String.format(Locale.ROOT, "%02x", version)
                                 + ", length=" + length + ", encrypted=" + encrypted + ", shortform=" + shortform);
                     }
 
@@ -208,7 +210,7 @@ public class RdpIsoFix {
             }
 
             // 其他X.224类型（Connection Confirm等）
-            JulLog.info("[SLOW-PATH] Non-DT X.224 type=0x" + String.format("%02x", type));
+            JulLog.info("[SLOW-PATH] Non-DT X.224 type=0x" + String.format(Locale.ROOT, "%02x", type));
             s.incrementPosition(5); // dst_ref(2) + src_ref(2) + class(1)
             return s;
         }

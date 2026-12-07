@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.sound;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.Packet;
 import com.tangluobo.rdp4j.RdesktopException;
@@ -352,7 +354,7 @@ public class RdpSoundChannel extends VChannel {
             JulLog.warn("无可播放的音频格式，远程音频将被禁用");
         } else {
             AudioFormatEntry first = clientFormats.get(0);
-            JulLog.info(String.format("已应答音频格式: %d个，首个: PCM %dHz %dbit %d声道",
+            JulLog.info(String.format(Locale.ROOT, "已应答音频格式: %d个，首个: PCM %dHz %dbit %d声道",
                     clientFormats.size(), first.samplesPerSec, first.bitsPerSample, first.channels));
             player.start();
         }

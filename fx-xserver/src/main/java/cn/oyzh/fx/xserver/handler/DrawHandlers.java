@@ -39,6 +39,7 @@ import cn.oyzh.fx.xserver.resource.XWindow;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Drawing requests.
@@ -243,7 +244,7 @@ public final class DrawHandlers {
         java.util.LinkedHashSet<String> seen = new java.util.LinkedHashSet<>();
         for (int row = 0; row < height; row++) {
             for (int column = 0; column < width; column++) {
-                seen.add(String.format("%02x", store.pixel(x + column, y + row) & 0xFF));
+                seen.add(String.format(Locale.ROOT, "%02x", store.pixel(x + column, y + row) & 0xFF));
             }
         }
         return String.join(",", seen);

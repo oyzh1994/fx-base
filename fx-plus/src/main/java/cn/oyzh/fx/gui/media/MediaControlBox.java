@@ -20,6 +20,7 @@ import javafx.scene.media.MediaPlayer;
 import javafx.util.Duration;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.Locale;
 
 
 /**
@@ -319,7 +320,7 @@ public class MediaControlBox extends FXVBox implements Destroyable {
             minutes = 0;
             seconds = totalSeconds;
         }
-        return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+        return String.format(Locale.ROOT, "%02d:%02d:%02d", hours, minutes, seconds);
     }
 
     @Override

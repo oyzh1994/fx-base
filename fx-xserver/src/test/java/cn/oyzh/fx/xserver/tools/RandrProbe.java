@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 /**
  * Asks a server the RandR questions {@code xrandr} asks, and prints the replies <b>as bytes</b>.
@@ -192,7 +193,7 @@ public final class RandrProbe {
     private static String hex(byte[] message) {
         StringBuilder text = new StringBuilder();
         for (int i = 0; i < Math.min(message.length, 72); i++) {
-            text.append(String.format("%02x", message[i] & 0xFF));
+            text.append(String.format(Locale.ROOT, "%02x", message[i] & 0xFF));
             text.append(i % 4 == 3 ? " " : "");
         }
         return text.toString();

@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.test.RawXClient;
 
@@ -81,7 +82,7 @@ public final class CompositeProbe {
             client.fillRectangle(window, gc, 0, 0, 200, 150);
             client.flush();
             System.out.println("  window=0x" + Integer.toHexString(window)
-                    + " painted #" + String.format("%06X", WINDOW_COLOR));
+                    + " painted #" + String.format(Locale.ROOT, "%06X", WINDOW_COLOR));
 
             // The overlay window is where the compositor draws what it has composited. A server
             // whose screen *is* the composited result may answer None, which is a measurement and
@@ -154,7 +155,7 @@ public final class CompositeProbe {
             client.flush();
             int pixmapPixel = client.pixelAt(pixmap, 100, 75);
             System.out.println("  RedirectWindow(Automatic) + NameWindowPixmap -> pixmap pixel at 100,75 = "
-                    + String.format("#%08X", pixmapPixel)
+                    + String.format(Locale.ROOT, "#%08X", pixmapPixel)
                     + (pixmapPixel == (0xFF000000 | WINDOW_COLOR)
                             ? " (the window's own colour)" : ""));
 
@@ -169,9 +170,9 @@ public final class CompositeProbe {
             client.flush();
             int pixmapAfter = client.pixelAt(pixmap, 100, 75);
             int screenAfter = client.pixelAt(client.root(), 130, 105);
-            System.out.println("  repainted #" + String.format("%06X", secondColor)
-                    + " while redirected: pixmap at 100,75 = " + String.format("#%08X", pixmapAfter)
-                    + ", screen at 130,105 = " + String.format("#%08X", screenAfter)
+            System.out.println("  repainted #" + String.format(Locale.ROOT, "%06X", secondColor)
+                    + " while redirected: pixmap at 100,75 = " + String.format(Locale.ROOT, "#%08X", pixmapAfter)
+                    + ", screen at 130,105 = " + String.format(Locale.ROOT, "#%08X", screenAfter)
                     + (screenAfter == (0xFF000000 | secondColor)
                             ? " (the screen followed - this server composited it)"
                             : " (the screen did not follow - neither does the reference)"));
@@ -186,7 +187,7 @@ public final class CompositeProbe {
             client.flush();
             int covered = client.pixelAt(pixmap, 100, 75);
             System.out.println("  after a window covers part of it, the named pixmap at 100,75 = "
-                    + String.format("#%08X", covered));
+                    + String.format(Locale.ROOT, "#%08X", covered));
 
             // **Drawing *into* a window's pixmap**: the specification calls the contents the
             // window's, so a client that writes there is doing something undefined - and what a
@@ -197,7 +198,7 @@ public final class CompositeProbe {
                 client.flush();
                 int afterFill = client.pixelAt(pixmap, 5, 5);
                 System.out.println("  drawing into the named pixmap: accepted, pixel at 5,5 = "
-                        + String.format("#%08X", afterFill));
+                        + String.format(Locale.ROOT, "#%08X", afterFill));
             } catch (Exception e) {
                 System.out.println("  drawing into the named pixmap: refused (" + e.getMessage() + ")");
             }

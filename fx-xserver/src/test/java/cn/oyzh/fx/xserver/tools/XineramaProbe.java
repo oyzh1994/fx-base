@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 /**
  * Asks a server every question Xinerama has, and prints the answers.
@@ -139,7 +140,7 @@ public final class XineramaProbe {
         int count = Wire.readInt(reply, 8);
         StringBuilder heads = new StringBuilder();
         for (int i = 0; i < Math.min(count, 8); i++) {
-            heads.append(String.format(" [%d,%d %dx%d]", Wire.readShort(reply, 32 + i * 8),
+            heads.append(String.format(Locale.ROOT, " [%d,%d %dx%d]", Wire.readShort(reply, 32 + i * 8),
                     Wire.readShort(reply, 34 + i * 8), Wire.readShort(reply, 36 + i * 8),
                     Wire.readShort(reply, 38 + i * 8)));
         }

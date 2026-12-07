@@ -19,6 +19,7 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -220,7 +221,7 @@ public abstract class DBTerminalPane extends TerminalPane implements DBScope {
 
         // header
         for (int i = 0; i < colCount; i++) {
-            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
+            sb.append(String.format(Locale.ROOT, "%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
         }
         sb.append(this.lineEndingText());
 
@@ -236,7 +237,7 @@ public abstract class DBTerminalPane extends TerminalPane implements DBScope {
             for (int i = 0; i < colCount; i++) {
                 Object val = record.getValue(columns.get(i).getName());
                 String str = val == null ? "NULL" : val.toString();
-                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
+                sb.append(String.format(Locale.ROOT, "%-" + (colWidths[i] + 2) + "s", str));
             }
             sb.append(this.lineEndingText());
         }

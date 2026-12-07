@@ -16,6 +16,7 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 文件选择器纯逻辑测试（不依赖 JavaFX 界面，可直接以 JUnit 运行）
@@ -220,7 +221,7 @@ public class FileChooserLogicTest {
         Assert.assertEquals(10, entry.getSize());
         Assert.assertTrue(entry.getLastModified() > 0);
         Assert.assertFalse(entry.getLastModifiedText().isEmpty());
-        Assert.assertTrue(entry.getTypeText().toUpperCase().contains("TXT"));
+        Assert.assertTrue(entry.getTypeText().toUpperCase(Locale.ROOT).contains("TXT"));
         Assert.assertNull(FileChooserEntry.of(null));
     }
 

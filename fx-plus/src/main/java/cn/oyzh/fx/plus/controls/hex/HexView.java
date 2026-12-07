@@ -38,6 +38,7 @@ import java.nio.channels.FileChannel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 十六进制视图控件 — 三列布局（偏移 | 十六进制 | 原始文本）
@@ -387,7 +388,7 @@ public class HexView extends FXVBox implements Destroyable {
         StringBuilder sb = new StringBuilder();
         for (long[] s : selections) {
             for (long i = s[0]; i <= s[1]; i++) {
-                sb.append(String.format("%02X ", readByte(i)));
+                sb.append(String.format(Locale.ROOT, "%02X ", readByte(i)));
             }
         }
         return sb.toString().trim();
@@ -1028,7 +1029,7 @@ public class HexView extends FXVBox implements Destroyable {
             g.fillRect(OFFSET_X - 2, y, 8 * charW + 6, lineH);
         }
         g.setFill(rowHovered ? hexHC() : offC());
-        g.fillText(String.format("%08X", off), OFFSET_X, y);
+        g.fillText(String.format(Locale.ROOT, "%08X", off), OFFSET_X, y);
     }
 
     /**
@@ -1051,7 +1052,7 @@ public class HexView extends FXVBox implements Destroyable {
                 g.fillRect(cx - 0.5, y, cw, lineH);
             }
             g.setFill(hov ? hexHC() : hexC());
-            g.fillText(String.format("%02X", data[i] & 0xFF), cx, y);
+            g.fillText(String.format(Locale.ROOT, "%02X", data[i] & 0xFF), cx, y);
             cx += cw;
             if ((i + 1) % 8 == 0 && i < data.length - 1) {
                 cx += hexGapX;

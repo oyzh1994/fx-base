@@ -75,6 +75,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -4337,7 +4338,7 @@ public interface DBClient extends DBDialectObject {
         if (StringUtil.isBlank(objectName) || StringUtil.isBlank(objectType)) {
             return;
         }
-        switch (objectType.toUpperCase()) {
+        switch (objectType.toUpperCase(Locale.ROOT)) {
             case "TABLE" -> {
                 DBTable table = new DBTableBase(this.getDialect());
                 table.setDbName(database);
@@ -4614,7 +4615,7 @@ public interface DBClient extends DBDialectObject {
 //        if (StringUtil.containsIgnoreCase(status, "SLAVE")) {
 //            return "DISABLE ON SLAVE";
 //        }
-//        return status.toUpperCase();
+//        return status.toUpperCase(Locale.ROOT);
 //    }
 //    default String eventStatusClause(DBEvent event) {
 //        return null;

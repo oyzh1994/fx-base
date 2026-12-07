@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.layers.Rdp;
 import com.tangluobo.rdp4j.rdp5.VChannels;
@@ -78,7 +80,7 @@ public class RdpPatch extends Rdp {
         boolean isSSL = stateRef.getSecurityType().isSSL();
 
         if (JulLog.isTraceEnabled()) {
-            JulLog.trace(String.format("[RDP5 #%d] encryption=%b, shortform=%b, securityType=%s, dataSize=%d",
+            JulLog.trace(String.format(Locale.ROOT, "[RDP5 #%d] encryption=%b, shortform=%b, securityType=%s, dataSize=%d",
                     pktNum, encryption, shortform, stateRef.getSecurityType(), s.getEnd() - s.getPosition()));
         }
 
@@ -136,7 +138,7 @@ public class RdpPatch extends Rdp {
             }
 
             if (JulLog.isTraceEnabled()) {
-                JulLog.trace(String.format("[RDP5 #%d] updateHeader=0x%02x, updateCode=%d, frag=%d, comp=%d(compFlags=0x%02x), length=%d",
+                JulLog.trace(String.format(Locale.ROOT, "[RDP5 #%d] updateHeader=0x%02x, updateCode=%d, frag=%d, comp=%d(compFlags=0x%02x), length=%d",
                         pktNum, updateHeader, updateCode, fragmentation, compression, compressionFlags, length));
             }
 
@@ -247,7 +249,7 @@ public class RdpPatch extends Rdp {
                 break;
             default:
                 JulLog.warn("Unimplemented RDP5 updateCode " + type
-                        + " (updateHeader=0x" + String.format("%02x", updateHeader) + ")");
+                        + " (updateHeader=0x" + String.format(Locale.ROOT, "%02x", updateHeader) + ")");
         }
     }
 
@@ -263,7 +265,7 @@ public class RdpPatch extends Rdp {
         int pos = data.getPosition();
         int n_updates = data.getLittleEndian16();
         if (JulLog.isTraceEnabled()) {
-            JulLog.trace(String.format("[BITMAP UPDATE #%d] n_updates=%d", count, n_updates));
+            JulLog.trace(String.format(Locale.ROOT, "[BITMAP UPDATE #%d] n_updates=%d", count, n_updates));
         }
         data.setPosition(pos);
         super.processBitmapUpdates(data);
@@ -286,7 +288,7 @@ public class RdpPatch extends Rdp {
                     StringBuilder sb = new StringBuilder("[BITMAP #" + count + "] pixels(" + w + "x" + h + "):");
                     for (int x : xs)
                         for (int y : ys) {
-                            sb.append(String.format(" (%d,%d)=%06x", x, y, display.getRGB(x, y) & 0xFFFFFF));
+                            sb.append(String.format(Locale.ROOT, " (%d,%d)=%06x", x, y, display.getRGB(x, y) & 0xFFFFFF));
                         }
                     JulLog.trace(sb.toString());
                 }
@@ -474,13 +476,13 @@ public class RdpPatch extends Rdp {
                     if (pduHistory.size() >= 32) {
                         pduHistory.remove(0);
                     }
-                    pduHistory.add(String.format("#%d:%s%s", pduCount, pduName, dataSubType.isEmpty() ? "" : dataSubType.split("=")[1].replace(")", "").replace("(", "")));
-                    JulLog.info(String.format("[MAINLOOP] PDU #%d: type=%s(%d)%s, dataSize=%d",
+                    pduHistory.add(String.format(Locale.ROOT, "#%d:%s%s", pduCount, pduName, dataSubType.isEmpty() ? "" : dataSubType.split("=")[1].replace(")", "").replace("(", "")));
+                    JulLog.info(String.format(Locale.ROOT, "[MAINLOOP] PDU #%d: type=%s(%d)%s, dataSize=%d",
                             pduCount, pduName, pduType, dataSubType, dataAvail));
 
                     // DEMAND_ACTIVE处理后，记录关键状态
                     if (pduType == 1) {
-                        JulLog.info(String.format("[CAPS] serverBpp=%d, width=%d, height=%d, rdp5=%b, serverChannelId=%d, shareId=%d",
+                        JulLog.info(String.format(Locale.ROOT, "[CAPS] serverBpp=%d, width=%d, height=%d, rdp5=%b, serverChannelId=%d, shareId=%d",
                                 stateRef.getServerBpp(), stateRef.getWidth(), stateRef.getHeight(),
                                 stateRef.isRDP5(), stateRef.getServerChannelId(), stateRef.getShareId()));
                     }
@@ -491,7 +493,7 @@ public class RdpPatch extends Rdp {
                         int dumpLen = Math.min(dataAvail, 32);
                         StringBuilder hexSb = new StringBuilder("[MAINLOOP] PDU #" + pduCount + " hex:");
                         for (int i = 0; i < dumpLen; i++) {
-                            hexSb.append(String.format(" %02x", data.get8()));
+                            hexSb.append(String.format(Locale.ROOT, " %02x", data.get8()));
                         }
                         data.setPosition(savePos);
                         JulLog.info(hexSb.toString());
@@ -507,7 +509,7 @@ public class RdpPatch extends Rdp {
                 } catch (java.lang.reflect.InvocationTargetException e) {
                     Throwable cause = e.getCause();
                     if (cause instanceof RdesktopException) {
-                        JulLog.error( String.format("[MAINLOOP] processPacket error at PDU #%d: %s", pduCount, cause.getMessage()));
+                        JulLog.error( String.format(Locale.ROOT, "[MAINLOOP] processPacket error at PDU #%d: %s", pduCount, cause.getMessage()));
                         throw (RdesktopException) cause;
                     }
                     if (cause instanceof IOException)
@@ -522,7 +524,7 @@ public class RdpPatch extends Rdp {
                 }
                 long processMs = System.currentTimeMillis() - processStart;
                 if (DIAGNOSTICS_ENABLED && processMs > 100) {
-                    JulLog.info(String.format("[MAINLOOP] PDU #%d (%s) processPacket耗时 %dms", pduCount, pduName, processMs));
+                    JulLog.info(String.format(Locale.ROOT, "[MAINLOOP] PDU #%d (%s) processPacket耗时 %dms", pduCount, pduName, processMs));
                 }
 
                 // 检测服务器是否发送了错误PDU (RDP_DATA_PDU_SET_ERROR)
@@ -551,7 +553,7 @@ public class RdpPatch extends Rdp {
                             int nextPkt = nextPacketField.getInt(this);
                             if (stream != null) {
                                 Packet p = (Packet) stream;
-                                JulLog.info(String.format("[MAINLOOP] After PDU #%d: stream pos=%d end=%d, next_packet=%d, remaining=%d",
+                                JulLog.info(String.format(Locale.ROOT, "[MAINLOOP] After PDU #%d: stream pos=%d end=%d, next_packet=%d, remaining=%d",
                                         pduCount, p.getPosition(), p.getEnd(), nextPkt, p.getEnd() - nextPkt));
                             }
                         }

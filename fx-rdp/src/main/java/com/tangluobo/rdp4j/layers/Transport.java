@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.HexDump;
 import com.tangluobo.rdp4j.Packet;
@@ -164,7 +166,7 @@ public class Transport implements Layer<com.tangluobo.rdp4j.layers.ISO> {
 			in.readFully(packet, 0, length);
 		} catch (IOException ioe) {
 			if (JulLog.isDebugEnabled()) {
-				JulLog.debug(String.format("I/O error reading packet. Expected up to %d bytes.", length));
+				JulLog.debug(String.format(Locale.ROOT, "I/O error reading packet. Expected up to %d bytes.", length));
 				HexDump.encode(packet, "Packet payload (read so far) contains");
 			}
 			throw ioe;

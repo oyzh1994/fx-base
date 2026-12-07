@@ -1,5 +1,7 @@
 package com.tangluobo.rdp4j.layers.nla;
 
+import java.util.Locale;
+
 import cn.oyzh.common.log.JulLog;
 import com.tangluobo.rdp4j.jasn1.ber.types.BerContextSpecific;
 import com.tangluobo.rdp4j.jasn1.ber.types.BerInteger;
@@ -178,7 +180,7 @@ public class TSRequest implements BerPayload {
 			BerContextSpecific negoSeq = new BerContextSpecific(negoToken, 0);
 			BerSequence negoSeqs = new BerSequence(negoSeq);
 			BerSequence negoTokens = new BerSequence(negoSeqs);
-			JulLog.info(String.format("Added SPNEGO structure"));
+			JulLog.info(String.format(Locale.ROOT, "Added SPNEGO structure"));
 			seq.add(new BerContextSpecific(negoTokens, 1));
 		}
 		if (authInfo != null) {
@@ -189,7 +191,7 @@ public class TSRequest implements BerPayload {
 			 * that is negotiated under the SPNEGO package. The authInfo field
 			 * carries the message signature and then the encrypted data.
 			 */
-			JulLog.info(String.format("Added TSCredentials structure"));
+			JulLog.info(String.format(Locale.ROOT, "Added TSCredentials structure"));
 			seq.add(new BerContextSpecific(new BerOctetString(authInfo), 2));
 		}
 		/*
@@ -206,7 +208,7 @@ public class TSRequest implements BerPayload {
 		 * encryption key that is negotiated under SPNEGO.
 		 */
 		if (pubKeyAuth != null) {
-			JulLog.info(String.format("Added pubkeyAuth structure"));
+			JulLog.info(String.format(Locale.ROOT, "Added pubkeyAuth structure"));
 			seq.add(new BerContextSpecific(new BerOctetString(pubKeyAuth), 3));
 		}
 		/*
@@ -216,7 +218,7 @@ public class TSRequest implements BerPayload {
 		 * failed and be able to display a descriptive error to the user.<9>
 		 */
 		if (errorCode != null) {
-			JulLog.info(String.format("Added errorCode structure"));
+			JulLog.info(String.format(Locale.ROOT, "Added errorCode structure"));
 			seq.add(new BerContextSpecific(new BerInteger(errorCode), 4));
 		}
 		if (clientNonce != null) {

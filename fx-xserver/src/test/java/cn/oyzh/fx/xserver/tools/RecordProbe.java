@@ -1,4 +1,5 @@
 package cn.oyzh.fx.xserver.tools;
+import java.util.Locale;
 
 import cn.oyzh.fx.xserver.client.ClientConnection;
 import cn.oyzh.fx.xserver.test.RawXClient;
@@ -1203,7 +1204,7 @@ public final class RecordProbe {
     private static String hex(byte[] bytes) {
         StringBuilder text = new StringBuilder();
         for (byte value : bytes) {
-            text.append(String.format("%02x", value));
+            text.append(String.format(Locale.ROOT, "%02x", value));
         }
         return text.toString();
     }
