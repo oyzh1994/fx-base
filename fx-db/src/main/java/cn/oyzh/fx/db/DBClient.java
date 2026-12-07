@@ -171,6 +171,21 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
+     * 获取指定库上的会话默认模式
+     * <p>
+     * 供终端 {@code use <database>} 使用：切库之后会话实际生效的模式变了，提示符与后续语句
+     * 都要跟着走，而「默认模式」只有服务端知道。连接层能切模式的方言直接由连接属性决定，
+     * 无需实现；只有「按库建连接、会话模式由登录主体决定」的方言（SQL Server 的
+     * {@code DEFAULT_SCHEMA}）需要回答，其余方言返回 {@code null} 表示无此维度。
+     *
+     * @param database 库名称，可为空，空时取配置库
+     * @return 会话默认模式，无法确定时返回 {@code null}
+     */
+    default String defaultSchema(String database) {
+        return null;
+    }
+
+    /**
      * 获取默认连接
      *
      * @return 连接
