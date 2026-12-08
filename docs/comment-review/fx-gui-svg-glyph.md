@@ -1,10 +1,10 @@
 # fx-gui SVG 图标控件（svg.glyph）
 
 - 覆盖包：`cn.oyzh.fx.gui.svg.glyph` 及其子包 `database` / `page` / `key` / `layout` / `alert` / `file`。
-- 全部为 SVG 图标控件：继承 `cn.oyzh.fx.plus.controls.svg.SVGGlyph`（部分子类重写 `sizeScaling/widthScaling/heightScaling` 缩放比）。
+- 全部为 SVG 图标控件：继承 `cn.oyzh.fx.plus.controls.svg.SVGGlyph`（统一按路径包围盒等比适配，旧的 `sizeScaling/widthScaling/heightScaling` 手工缩放已撤销并注释保留）。
 - 共性结构：无参构造 `super("<svg 路径>")` 加载图标；`(String size)` 构造 `this()` 后 `setSizeStr(size)`；部分类含被注释掉的 `initNode()`（设置提示文本），属死代码，未展开。
 - 已跳过整文件被注释的死代码：`svg/glyph/FileSVGGlyph.java`、`svg/glyph/FolderSVGGlyph.java`（注意 `file/FileSVGGlyph.java`、`file/FolderSVGGlyph.java` 为正常代码，保留）。
-- `CancelSVGGlyph` 继承 `CloseSVGGlyph`（复用 close.svg，缩放 0.75）。
+- `CancelSVGGlyph` 继承 `CloseSVGGlyph`（复用 close.svg，原 0.75 手工缩放已撤销）。
 
 
 ## 通用图标（svg.glyph 根目录）

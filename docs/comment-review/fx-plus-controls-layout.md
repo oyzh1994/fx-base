@@ -289,7 +289,8 @@
 ---
 
 ## ScalingSVGGlyph（已停用）
-- 缩放逻辑已全部合并到 `SVGGlyph`（`sizeScaling/widthScaling/heightScaling`，`contentScaleX/contentScaleY` 按加载出的路径高度动态等比计算）。
+- 缩放逻辑已全部合并到 `SVGGlyph`：`contentScaleX/contentScaleY` 按加载出的路径包围盒长边等比适配（与 ICloud 图标同一算法）。
+- `sizeScaling/widthScaling/heightScaling` 手工缩放及 `calculateSize` 中按高度差补 `Insets` 的边距屏障均已撤销，旧代码保留为注释。
 - 原类文件整体保留为注释，仅作历史参考，不再参与编译；相关子类已直接继承 `SVGGlyph`。
 
 ---

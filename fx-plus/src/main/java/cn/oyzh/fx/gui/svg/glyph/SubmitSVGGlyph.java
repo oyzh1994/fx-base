@@ -27,18 +27,20 @@ public class SubmitSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double sizeScaling() {
-        return 0.9;
-    }
+    // 已停用手工缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
+//    @Override
+//    public double sizeScaling() {
+//        return 0.9;
+//    }
 
-    @Override
-    public double widthScaling() {
-        return 1.1;
-    }
-
-    @Override
-    public double heightScaling() {
-        return 0.9;
-    }
+    // 已停用手工宽/高缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
+//    @Override
+//    public double widthScaling() {
+//        return 1.1;
+//    }
+//
+//    @Override
+//    public double heightScaling() {
+//        return 0.9;
+//    }
 }

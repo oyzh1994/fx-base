@@ -17,6 +17,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
@@ -312,21 +313,24 @@ public class HighlightTextFieldSkin extends FXTextFieldSkin {
             }
         };
         this.heightListener = (observable, oldValue, newValue) -> {
-            double val = newValue.doubleValue();
-            Insets insets = this.getSkinnable().getPadding();
-            if (insets != null) {
-                val -= insets.getTop();
-                val -= insets.getBottom();
-            }
-            double nHeight = NodeUtil.getHeight(this.regex);
-            val -= (nHeight / 2);
-            val /= 2;
-            Insets insets1 = new Insets(val, 0, 0, 0);
-            HBox.setMargin(this.clear, insets1);
-            Insets insets2 = new Insets(val, 0, 0, 8);
-            HBox.setMargin(this.matchCase, insets2);
-            HBox.setMargin(this.regex, insets2);
-            HBox.setMargin(this.wholeWord, insets2);
+            // 旧屏障：按图标高度动态计算上边距，把不对称图标“垫”到垂直居中位置。
+            // 已撤销：SVGGlyph 统一按路径包围盒长边等比适配，图标不再溢出容器；
+            // 现由图标区的 HBox 对齐 + 间距完成居中，不再逐图标加边距。
+//            double val = newValue.doubleValue();
+//            Insets insets = this.getSkinnable().getPadding();
+//            if (insets != null) {
+//                val -= insets.getTop();
+//                val -= insets.getBottom();
+//            }
+//            double nHeight = NodeUtil.getHeight(this.regex);
+//            val -= (nHeight / 2);
+//            val /= 2;
+//            Insets insets1 = new Insets(val, 0, 0, 0);
+//            HBox.setMargin(this.clear, insets1);
+//            Insets insets2 = new Insets(val, 0, 0, 8);
+//            HBox.setMargin(this.matchCase, insets2);
+//            HBox.setMargin(this.regex, insets2);
+//            HBox.setMargin(this.wholeWord, insets2);
         };
     }
 
@@ -353,6 +357,9 @@ public class HighlightTextFieldSkin extends FXTextFieldSkin {
             this.matchCase.addEventFilter(MouseEvent.MOUSE_CLICKED, this.matchCaseMouseClickHandler);
 
             FXHBox hBox = new FXHBox();
+            // 取代旧的逐图标上边距屏障：统一垂直居中，图标之间保留固定间距
+            hBox.setAlignment(Pos.CENTER_LEFT);
+            hBox.setSpacing(8);
             hBox.addChild(this.clear);
             hBox.addChild(this.matchCase);
             hBox.addChild(this.wholeWord);

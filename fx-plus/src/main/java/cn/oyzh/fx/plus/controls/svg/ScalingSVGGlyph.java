@@ -53,8 +53,8 @@
 //        super(url, size);
 //    }
 //
-//    // 以下缩放方法已合并到 SVGGlyph，并由 contentScaleX/contentScaleY 按加载出的路径高度动态计算，
-//    // 保留注释以兼容现有子类，待清理。
+//    // 以下缩放方法已合并到 SVGGlyph，并由 contentScaleX/contentScaleY 按路径包围盒长边等比适配；
+//    // 旧的 size/width/height 手工缩放和 calculateSize 里的 Insets 边距屏障均已撤销，保留注释仅作历史参考。
 //
 //    //@Override
 //    //protected double[] calculateSize(double size) {
@@ -71,6 +71,7 @@
 //    //    if (this.heightScaling() != 1.0) {
 //    //        h *= this.heightScaling();
 //    //    }
+//    //    // 旧不对称图标的边距屏障（已撤销）：按高度差补 Insets，统一等比适配后不再需要
 //    //    if (h != size) {
 //    //        Insets padding = this.getPadding();
 //    //        Insets insets;

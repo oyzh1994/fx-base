@@ -14,6 +14,7 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.i18n.I18nManager;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
@@ -540,19 +541,22 @@ public class PageBox<T> extends FXHBox {
 
         Insets insets0 = new Insets(0, 0, 0, 3);
         //        Insets insets1 = new Insets(1, 0, 0, 3);
+        // 取代旧的动态 padding 屏障：图标统一按路径包围盒等比适配，不再需要按高度补内边距，
+        // 分页控件整体垂直居中即可。
+        this.setAlignment(Pos.CENTER_LEFT);
         this.heightProperty().addListener((observable, oldValue, newValue) -> {
             try {
                 //                double h1 = (newValue.doubleValue() - this.jump.getRealHeight()) / 2 - 1;
                 //                Insets insets1 = new Insets(h1, 0, 0, 0);
                 //                this.jump.setPadding(insets1);
                 HBox.setMargin(this.jump, insets0);
-                double h2 = (newValue.doubleValue() - this.prevBtn.getRealHeight()) / 2;
-                Insets insets2 = new Insets(h2, 0, 0, 0);
-                this.prevBtn.setPadding(insets2);
-                this.nextBtn.setPadding(insets2);
-                this.lastBtn.setPadding(insets2);
-                this.firstBtn.setPadding(insets2);
-                this.settingBtn.setPadding(insets2);
+//                double h2 = (newValue.doubleValue() - this.prevBtn.getRealHeight()) / 2;
+//                Insets insets2 = new Insets(h2, 0, 0, 0);
+//                this.prevBtn.setPadding(insets2);
+//                this.nextBtn.setPadding(insets2);
+//                this.lastBtn.setPadding(insets2);
+//                this.firstBtn.setPadding(insets2);
+//                this.settingBtn.setPadding(insets2);
                 HBox.setMargin(this.prevBtn, insets0);
                 HBox.setMargin(this.nextBtn, insets0);
                 HBox.setMargin(this.lastBtn, insets0);

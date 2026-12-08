@@ -54,6 +54,8 @@ public class PasswordTextFieldSkin extends ActionTextFieldSkin {
         this.button.setVisible(shouldBeVisible);
     }
 
+//    // 旧不对称图标屏障（已撤销）：曾给眼睛图标额外加宽 1.2 倍；
+//    // 现由 SVGGlyph 按路径包围盒等比适配，不再需要手工加宽。
 //    @Override
 //    protected void setButtonSize(double size) {
 //        this.button.setSize(size * 1.2, size);
