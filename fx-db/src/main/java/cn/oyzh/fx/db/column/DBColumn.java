@@ -65,7 +65,12 @@ public interface DBColumn extends DBDialectObject, DBNameObject, DBDatabaseObjec
      * @param type 字段类型
      */
     default void setType(String type) {
-        type = StringUtil.toUpperCase(StringUtil.trim(type));
+        // 类型名保留数据库给出的原始大小写：PostgreSQL 用 FORMAT_TYPE 输出 "char"、character varying，
+        // SQL Server 输出 nvarchar；统一大写会把引用标识符改坏（"char" 变成不存在的 "CHAR"）。
+        // 类型比较一律用忽略大小写（DBColumnFieldManager#matchesType），不依赖这里的写法。
+        // 原实现（已由下方取代，待清理）：
+        // type = StringUtil.toUpperCase(StringUtil.trim(type));
+        type = StringUtil.trim(type);
         this.typeProperty().set(type);
         this.putData("type", type);
     }
