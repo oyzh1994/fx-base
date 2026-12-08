@@ -61,7 +61,6 @@
         <javafx.version>27.0.1</javafx.version>
         <!-- <javafx.version>26.0.1</javafx.version> -->
         <!-- <javafx.version>25.0.3</javafx.version> -->
-        <jspecify.version>1.0.0</jspecify.version>
         <snakeyaml.version>2.5</snakeyaml.version>
         <atlantafx.version>3.0.0</atlantafx.version>
         <tm4javafx.version>0.1.0</tm4javafx.version>
