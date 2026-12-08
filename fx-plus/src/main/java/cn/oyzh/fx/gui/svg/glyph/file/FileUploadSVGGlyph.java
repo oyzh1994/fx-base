@@ -26,4 +26,14 @@ public class FileUploadSVGGlyph extends SVGGlyph {
         this();
         this.setSizeStr(size);
     }
+
+    @Override
+    public double heightScaling() {
+        return 0.9;
+    }
+
+    @Override
+    public double widthScaling() {
+        return 1.1;
+    }
 }

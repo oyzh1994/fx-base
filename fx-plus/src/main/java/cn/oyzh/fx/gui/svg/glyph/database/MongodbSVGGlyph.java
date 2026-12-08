@@ -27,8 +27,8 @@ public class MongodbSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double widthScaling() {
-        return 0.7;
-    }
+//    @Override
+//    public double widthScaling() {
+//        return 0.7;
+//    }
 }

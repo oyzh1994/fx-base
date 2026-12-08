@@ -60,7 +60,9 @@ import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.RunFileSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.RunSqlFileSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.file.FileAddSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.file.FileSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.file.FolderAddSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.llm.RestoreSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.menu.MenuItemManager;
@@ -2679,7 +2681,17 @@ public class MenuItemHelper {
      * @return 菜单项
      */
     public static FXMenuItem touchFile(Runnable action) {
-        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.touchFile(), new FileSVGGlyph(), action);
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.touchFile(), new FileAddSVGGlyph(), action);
+    }
+
+    /**
+     * 新建文件。
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem mkdir(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.mkdir(), new FileAddSVGGlyph(), action);
     }
 
     /**

@@ -363,6 +363,9 @@ public class FileChooserLogicTest {
         // 主目录与驱动器必须存在
         Assert.assertTrue(places.stream().anyMatch(place -> place.getType() == FileChooserUtil.PlaceType.HOME));
         Assert.assertTrue(places.stream().anyMatch(place -> place.getType() == FileChooserUtil.PlaceType.DRIVE));
+        // 磁盘根目录与已挂载卷共用同一磁盘图标（与 Windows 盘符一致），网络位置仍用独立图标
+        Assert.assertEquals(FileChooserUtil.ICON_VOLUME, FileChooserUtil.ICON_DRIVE);
+        Assert.assertNotEquals(FileChooserUtil.ICON_NETWORK, FileChooserUtil.ICON_DRIVE);
         // 音乐/视频/图片为可选位置，存在时必须有独立图标，且不能与主目录图标相同
         for (FileChooserUtil.Place place : places) {
             if (place.getType() == FileChooserUtil.PlaceType.MUSIC) {
@@ -384,6 +387,9 @@ public class FileChooserLogicTest {
             }
             if (place.getType() == FileChooserUtil.PlaceType.CLOUD) {
                 Assert.assertEquals(FileChooserUtil.ICON_CLOUD, place.getIconPath());
+            }
+            if (place.getType() == FileChooserUtil.PlaceType.DRIVE) {
+                Assert.assertEquals(FileChooserUtil.ICON_DRIVE, place.getIconPath());
             }
             if (place.getType() == FileChooserUtil.PlaceType.VOLUME) {
                 Assert.assertEquals(FileChooserUtil.ICON_VOLUME, place.getIconPath());

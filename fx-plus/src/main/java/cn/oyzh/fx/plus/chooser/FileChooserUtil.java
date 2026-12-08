@@ -261,14 +261,15 @@ public class FileChooserUtil {
     public static final String ICON_DOCUMENT = "/fx-svg/file/t/file-text.svg";
 
     /**
-     * 磁盘/驱动器图标
+     * 磁盘/驱动器图标（与 Windows 盘符一致：系统根目录和已挂载卷使用同一个磁盘图标）
      */
-    public static final String ICON_DRIVE = "/fx-svg/sever.svg";
+    // public static final String ICON_DRIVE = "/fx-svg/sever.svg"; // 原服务器图标，已由下方磁盘图标取代
+    public static final String ICON_DRIVE = "/fx-svg/hard-drive.svg";
 
     /**
-     * 可移动/外挂卷图标
+     * 可移动/外挂卷图标（与系统根目录共用磁盘图标）
      */
-    public static final String ICON_VOLUME = "/fx-svg/hard-drive.svg";
+    public static final String ICON_VOLUME = ICON_DRIVE;
 
     /**
      * 网络位置图标
