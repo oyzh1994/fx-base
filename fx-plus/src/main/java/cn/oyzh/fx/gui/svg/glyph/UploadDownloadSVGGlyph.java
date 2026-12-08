@@ -27,9 +27,8 @@ public class UploadDownloadSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    // 已停用手工宽/高缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
-//    @Override
-//    public double heightScaling() {
-//        return 0.875;
-//    }
+    @Override
+    public double heightScaling() {
+        return 0.875;
+    }
 }

@@ -53,8 +53,8 @@
 //        super(url, size);
 //    }
 //
-//    // 以下缩放方法已合并到 SVGGlyph，并由 contentScaleX/contentScaleY 按路径包围盒长边等比适配；
-//    // 旧的 size/width/height 手工缩放和 calculateSize 里的 Insets 边距屏障均已撤销，保留注释仅作历史参考。
+//    // 以下缩放方法已合并到 SVGGlyph：size/width/height 手工缩放保留，并在 contentScaleX/contentScaleY 中
+//    // 叠加到按路径包围盒长边的等比基准之上；仅 calculateSize 里的 Insets 边距屏障已撤销，保留注释仅作历史参考。
 //
 //    //@Override
 //    //protected double[] calculateSize(double size) {

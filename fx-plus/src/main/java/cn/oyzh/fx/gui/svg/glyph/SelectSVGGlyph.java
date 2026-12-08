@@ -27,14 +27,13 @@ public class SelectSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    // 已停用手工宽/高缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
-//    @Override
-//    public double heightScaling() {
-//        return 0.6;
-//    }
-//
-//    @Override
-//    public double widthScaling() {
-//        return 0.9;
-//    }
+    @Override
+    public double heightScaling() {
+        return 0.6;
+    }
+
+    @Override
+    public double widthScaling() {
+        return 0.9;
+    }
 }

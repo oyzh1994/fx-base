@@ -27,9 +27,8 @@ public class PositioningSVGGlyph  extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    // 已停用手工缩放：统一由 SVGGlyph#contentScaleX/contentScaleY 按路径包围盒等比适配
-//    @Override
-//    public double sizeScaling() {
-//        return 1.05;
-//    }
+    @Override
+    public double sizeScaling() {
+        return 1.05;
+    }
 }

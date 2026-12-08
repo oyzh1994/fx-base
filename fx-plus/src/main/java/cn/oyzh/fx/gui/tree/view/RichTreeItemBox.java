@@ -26,6 +26,11 @@ import java.util.List;
 public class RichTreeItemBox extends FXPane {
 
     /**
+     * 名称与 extra 之间的间距（全局统一，不再逐节点特例化）
+     */
+    private static final double NAME_EXTRA_GAP = 2;
+
+    /**
      * 构造富功能树节点内容盒
      */
     public RichTreeItemBox() {
@@ -314,7 +319,7 @@ public class RichTreeItemBox extends FXPane {
             } else if ("name".equals(child.getId())) {
                 centerY = NodeUtil.getHeight(child) / 2;
                 child.setLayoutY(0);
-                x += NodeUtil.getWidth(child) + 7;
+                x += NodeUtil.getWidth(child) + NAME_EXTRA_GAP;
             } else if ("trailing".equals(child.getId())) {
                 child.setLayoutY(Math.max(0, centerY - NodeUtil.getHeight(child) / 2));
                 x += NodeUtil.getWidth(child);

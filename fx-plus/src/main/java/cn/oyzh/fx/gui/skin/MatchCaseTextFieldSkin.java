@@ -153,7 +153,7 @@ public class MatchCaseTextFieldSkin extends ActionTextFieldSkin {
     }
 
 //    // 旧不对称图标屏障（已撤销）：曾把“匹配大小写”图标压到 0.8 倍高；
-//    // 现由 SVGGlyph 按路径包围盒等比适配，不再需要手工压高。
+//    // 现由 SVGGlyph 按路径包围盒等比适配，图标自身的手工缩放覆写保留，不再需要在此手工压高。
 //    @Override
 //    protected void setButtonSize(double size) {
 //        super.button.setSize(size, size * 0.8);

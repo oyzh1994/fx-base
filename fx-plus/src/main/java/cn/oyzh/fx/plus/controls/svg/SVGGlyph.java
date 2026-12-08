@@ -399,54 +399,53 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
         return new double[]{w, h};
     }
 
-//    /**
-//     * 当设置标准大小时，缩放此组件大小
-//     * 已停用：属于旧的不对称图标特异化补偿，现统一由 contentScaleX/contentScaleY 按路径包围盒等比适配
-//     *
-//     * @return 结果
-//     */
-//    public double sizeScaling() {
-//        return 1.d;
-//    }
+    /**
+     * 当设置标准大小时，缩放此组件大小（等比，不引起拉伸）
+     *
+     * @return 结果
+     */
+    public double sizeScaling() {
+        return 1.d;
+    }
 
-//    /**
-//     * 当设置标准大小时，缩放此组件宽大小
-//     * 已停用：宽/高分别缩放会拉伸图标，统一由 contentScaleX/contentScaleY 按路径包围盒等比适配
-//     *
-//     * @return 结果
-//     */
-//    public double widthScaling() {
-//        return 1.d;
-//    }
-//
-//    /**
-//     * 当设置标准大小时，缩放此组件高大小
-//     * 已停用：宽/高分别缩放会拉伸图标，统一由 contentScaleX/contentScaleY 按路径包围盒等比适配
-//     *
-//     * @return 结果
-//     */
-//    public double heightScaling() {
-//        return 1.d;
-//    }
+    /**
+     * 当设置标准大小时，缩放此组件宽大小
+     * 供需要非等比微调视觉大小的子类覆写
+     *
+     * @return 结果
+     */
+    public double widthScaling() {
+        return 1.d;
+    }
+
+    /**
+     * 当设置标准大小时，缩放此组件高大小
+     * 供需要非等比微调视觉大小的子类覆写
+     *
+     * @return 结果
+     */
+    public double heightScaling() {
+        return 1.d;
+    }
 
     /**
      * 获取内容X轴缩放比例
-     * 与 Y 轴共用路径包围盒长边作为基准，等比缩放，避免图标被拉伸或溢出容器
+     * 以路径包围盒长边为等比基准（不溢出容器），再叠加子类特意设置的整体/宽缩放
      *
      * @return 结果
      */
     protected double contentScaleX() {
-        return this.ratio(true);
+        return this.sizeScaling() * this.widthScaling() * this.ratio(true);
     }
 
     /**
      * 获取内容Y轴缩放比例
-     * 与 X 轴共用路径包围盒长边作为基准，等比缩放
+     * 与 X 轴共用长边等比基准，再叠加子类特意设置的整体/高缩放
      *
      * @return 结果
      */
     protected double contentScaleY() {
-        return this.ratio(false);
+        return this.sizeScaling() * this.heightScaling() * this.ratio(false);
     }
 
 //    /**
