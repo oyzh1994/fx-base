@@ -1,14 +1,11 @@
 package cn.oyzh.fx.gui.text.field;
 
 import cn.oyzh.common.util.NumberUtil;
-import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.gui.skin.DigitalTextFieldSkin;
 import cn.oyzh.fx.plus.converter.DigitalConverter;
 import javafx.scene.control.TextFormatter;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.function.UnaryOperator;
 
 /**
@@ -100,7 +97,7 @@ public abstract class DigitalTextField extends LimitTextField {
     /**
      * 文本格式器
      */
-    protected final TextFormatter<String> textFormatter;
+    protected TextFormatter<String> textFormatter;
 
     /**
      * 构造数字文本输入框
@@ -108,12 +105,6 @@ public abstract class DigitalTextField extends LimitTextField {
      * @param maxLen 最大长度
      */
     public DigitalTextField(Long maxLen) {
-        // 创建文本格式化器
-        this.textFormatter = new TextFormatter<>(this.getConverter(), null, this.createFilter());
-        // 将TextFormatter对象设置到文本字段中
-        this.setTextFormatter(this.textFormatter);
-        // 监听值变化
-        this.textFormatter.valueProperty().addListener((observableValue, number, t1) -> this.valueChanged(t1));
         this.setMaxLen(maxLen);
     }
 
@@ -244,6 +235,55 @@ public abstract class DigitalTextField extends LimitTextField {
     }
 
     /**
+     * 规范化数字输入文本。
+     *
+     * <p>中文输入法在「中文标点」状态下输入小数点是全角句号「。」，数字键盘也可能送出
+     * 逗号作为小数点，全角数字同样会出现。这些字符过不了数字校验，会被过滤器静默丢弃，
+     * 用户看到的现象就是「数字能输入，但小数点输不进去」。这里在过滤前统一折算成半角。</p>
+     *
+     * @param text 原始文本
+     * @return 规范化文本
+     */
+    public static String normalizeInput(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        StringBuilder builder = new StringBuilder(text.length());
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c >= '０' && c <= '９') {
+                // 全角数字
+                builder.append((char) ('0' + (c - '０')));
+            } else if (c == '。' || c == '．' || c == '，' || c == ',') {
+                // 全角句号/全角点/全角逗号/逗号都按小数点处理
+                builder.append('.');
+            } else if (c == '＋') {
+                builder.append('+');
+            } else if (c == '－') {
+                builder.append('-');
+            } else {
+                builder.append(c);
+            }
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 把本次变更插入的文本折算成半角数字字符。
+     *
+     * @param change 变更
+     * @return 折算后的控件新文本
+     */
+    protected static String normalizeChange(TextFormatter.Change change) {
+        String added = change.getText();
+        String normalized = normalizeInput(added);
+        if (added != null && !added.equals(normalized)) {
+            change.setText(normalized);
+        }
+        return change.getControlNewText();
+    }
+
+    /**
      * 设置值，如果超出最大值或最小值，将设置为最大值或最小值
      *
      * @param value 值
@@ -299,6 +339,13 @@ public abstract class DigitalTextField extends LimitTextField {
 
     @Override
     public void initNode() {
+        // 创建文本格式化器
+        this.textFormatter = new TextFormatter<>(this.getConverter(), null, this.createFilter());
+        // 将TextFormatter对象设置到文本字段中
+        this.setTextFormatter(this.textFormatter);
+        // 监听值变化
+        this.textFormatter.valueProperty().addListener((observableValue, number, t1) -> this.valueChanged(t1));
+        // 焦点
         this.focusedProperty().addListener((observable, oldValue, newValue) -> {
             if (newValue) {
                 this.onFocus();

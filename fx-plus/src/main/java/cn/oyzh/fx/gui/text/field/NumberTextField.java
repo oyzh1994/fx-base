@@ -82,7 +82,8 @@ public class NumberTextField extends DigitalTextField {
         return change -> {
             if (change.isAdded() || change.isReplaced() || change.isContentChange()) {
                 try {
-                    String text = change.getControlNewText();
+                    // 全角数字/符号先折算成半角，避免中文输入法下整段输入被丢弃
+                    String text = normalizeChange(change);
                     // 如果文本为空、"+"、"-"，则不进行任何操作，直接返回原change对象
                     if (StringUtil.isEmpty(text) || StringUtil.equalsAny(text, "+", "-")) {
                         return change;
