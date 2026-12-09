@@ -1,9 +1,13 @@
 package cn.oyzh.fx.db.ui;
 import java.util.Locale;
+import java.util.Objects;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import javafx.beans.value.ChangeListener;
+import javafx.util.StringConverter;
 
 /**
  * db字段类型选择框
@@ -17,6 +21,23 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
      * 数据库方言
      */
     private DBDialect dialect;
+
+    /**
+     * 构造字段类型选择框：选项统一大写展示，但选中值保留调用方文本的大小写。
+     */
+    public DBFiledTypeComboBox() {
+        this.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(String item) {
+                return item == null ? "" : item.toUpperCase(Locale.ROOT);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return text;
+            }
+        });
+    }
 
     /**
      * 设置数据库方言并加载对应方言的字段类型
@@ -118,12 +139,55 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
         return DBColumnFieldManager.exampleValue(this.dialect, this.getSelectedItem());
     }
 
+    /**
+     * 类型变更监听：只有文本真正变化才回调，大小写差异不算变化。
+     *
+     * <p>字段类型在数据库里可能是 {@code char}、{@code varchar} 这类原始写法，
+     * 下拉项统一大写展示。用户重新选中同一类型时，不能因为展示大小写不同就
+     * 把模型标成「已变更」。</p>
+     *
+     * @param listener 变更监听
+     */
+    @Override
+    public void selectedItemChanged(ChangeListener<String> listener) {
+        super.selectedItemChanged((observable, oldValue, newValue) -> {
+            if (StringUtil.equalsIgnoreCase(oldValue, newValue)) {
+                return;
+            }
+            listener.changed(observable, oldValue, newValue);
+        });
+    }
+
+    /**
+     * 选择类型：保留调用方文本的大小写作为选中值，展示仍统一大写。
+     *
+     * <p>服务端读到的类型可能是 {@code char}、{@code varchar} 这类原始写法，
+     * 选项列表统一大写。若直接选中大写项，监听器会把大写文本写回模型，
+     * 仅因大小写不同就把字段标成「已变更」。这里把命中的选项替换成调用方
+     * 原文，再由转换器负责大写展示，使回填前后的文本完全一致。</p>
+     *
+     * @param type 类型文本，为空则清空选择
+     */
     @Override
     public void select(String type) {
-        if (type != null) {
-            super.select(type.toUpperCase(Locale.ROOT));
-        } else {
+        if (type == null) {
             super.clearSelection();
+            return;
         }
+        int index = -1;
+        for (int i = 0; i < this.getItems().size(); i++) {
+            if (StringUtil.equalsIgnoreCase(this.getItems().get(i), type)) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            super.select(type);
+            return;
+        }
+        if (!Objects.equals(this.getItems().get(index), type)) {
+            this.setItem(index, type);
+        }
+        super.select(type);
     }
 }
