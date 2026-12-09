@@ -28,18 +28,13 @@ public class Apply1SVGGlyph extends SVGGlyph {
     }
 
     @Override
-    public double sizeScaling() {
-        return 0.9;
-    }
-
-    @Override
     public double widthScaling() {
-        return 1.1;
+        return 0.9;
     }
 
     @Override
     public double heightScaling() {
-        return 0.9;
+        return 1.1;
     }
 
 }

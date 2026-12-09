@@ -32,4 +32,14 @@ public class ExportSVGGlyph extends SVGGlyph {
 //        this.setTipText(I18nHelper.export());
 //        super.initNode();
 //    }
+
+    @Override
+    public double widthScaling() {
+        return 1.1;
+    }
+
+    @Override
+    public double heightScaling() {
+        return 0.9;
+    }
 }

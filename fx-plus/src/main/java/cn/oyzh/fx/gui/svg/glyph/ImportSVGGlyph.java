@@ -32,4 +32,14 @@ public class ImportSVGGlyph extends SVGGlyph {
 //        this.setTipText(I18nHelper._import());
 //        super.initNode();
 //    }
+
+    @Override
+    public double widthScaling() {
+        return 1.1;
+    }
+
+    @Override
+    public double heightScaling() {
+        return 0.9;
+    }
 }
