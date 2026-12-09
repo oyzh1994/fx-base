@@ -26,4 +26,9 @@ public class ApplySVGGlyph extends SVGGlyph {
         this();
         this.setSizeStr(size);
     }
+
+    @Override
+    public double heightScaling() {
+        return 1.1;
+    }
 }
