@@ -27,13 +27,13 @@ public class SelectSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double heightScaling() {
-        return 0.6;
-    }
-
+//    @Override
+//    public double heightScaling() {
+//        return 0.6;
+//    }
+//
     @Override
     public double widthScaling() {
-        return 0.9;
+        return 1.1;
     }
 }

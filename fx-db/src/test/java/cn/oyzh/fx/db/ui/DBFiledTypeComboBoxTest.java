@@ -67,7 +67,7 @@ public class DBFiledTypeComboBoxTest {
             combo.select("CHAR");
             assertEquals(1, changes.get());
             combo.getItems().add("char");
-            combo.getSelectionModel().select("char");
+            combo.select("char");
             assertEquals("char", combo.getSelectedItem());
             assertEquals(1, changes.get());
         });
@@ -86,9 +86,26 @@ public class DBFiledTypeComboBoxTest {
             AtomicInteger changes = new AtomicInteger();
             combo.selectedItemChanged((observable, oldValue, newValue) -> changes.incrementAndGet());
             combo.select("char");
-            combo.getSelectionModel().select("VARCHAR");
+            combo.select("VARCHAR");
             assertEquals("VARCHAR", combo.getSelectedItem());
             assertEquals(2, changes.get());
+        });
+    }
+
+    /**
+     * 用户直接输入自定义类型时作为当前值并通知变更
+     */
+    @Test
+    public void typedCustomTypeBecomesValue() throws Exception {
+        runOnFx(() -> {
+            DBFiledTypeComboBox combo = new DBFiledTypeComboBox();
+            combo.setDialect(DBDialect.POSTGRESQL);
+            AtomicInteger changes = new AtomicInteger();
+            combo.selectedItemChanged((observable, oldValue, newValue) -> changes.incrementAndGet());
+            combo.setText("DEMO.MY_STATUS");
+            assertEquals("DEMO.MY_STATUS", combo.getSelectedItem());
+            assertEquals("DEMO.MY_STATUS", combo.getValue());
+            assertEquals(1, changes.get());
         });
     }
 

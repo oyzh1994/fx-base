@@ -1,21 +1,31 @@
 package cn.oyzh.fx.db.ui;
-import java.util.Locale;
-import java.util.Objects;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.util.StringConverter;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
+
 /**
- * db字段类型选择框
+ * db字段类型选择框：既可输入自定义类型，也可从方言类型列表中选择。
+ *
+ * <p>底层复用 {@link SelectTextFiled} 的输入+候选弹窗能力，对外保留原下拉框的
+ * 选择/取值接口，设计页与函数页无需改动。选项统一大写展示，但选中的原文
+ * （如 {@code char}）会保留，避免仅大小写不同就被标记为已变更。</p>
  *
  * @author oyzh
  * @since 2026-09-02
  */
-public class DBFiledTypeComboBox extends FXComboBox<String> {
+public class DBFiledTypeComboBox extends SelectTextFiled<String> {
 
     /**
      * 数据库方言
@@ -23,10 +33,35 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
     private DBDialect dialect;
 
     /**
+     * 大写展示转换器
+     */
+    private StringConverter<String> converter;
+
+    /**
+     * 当前类型值，保留调用方原始大小写或用户输入文本
+     */
+    private String value;
+
+    /**
+     * 当前类型属性，供设计页监听未保存状态
+     */
+    private final SimpleObjectProperty<String> selectedItemProperty = new SimpleObjectProperty<>(this, "selectedItem");
+
+    /**
+     * 程序化回填标志，避免把回填文本当成用户输入
+     */
+    private boolean internal;
+
+    /**
+     * 类型变更监听器
+     */
+    private final List<ChangeListener<String>> listeners = new ArrayList<>();
+
+    /**
      * 构造字段类型选择框：选项统一大写展示，但选中值保留调用方文本的大小写。
      */
     public DBFiledTypeComboBox() {
-        this.setConverter(new StringConverter<>() {
+        this.converter = new StringConverter<>() {
             @Override
             public String toString(String item) {
                 return item == null ? "" : item.toUpperCase(Locale.ROOT);
@@ -36,7 +71,51 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
             public String fromString(String text) {
                 return text;
             }
+        };
+        this.skin().setConverter(this.converter);
+        // 弹窗中选中候选项时同步当前值
+        super.selectedItemChanged(this::onSkinSelected);
+        // 用户直接输入自定义类型时同步当前值
+        this.textProperty().addListener((observable, oldText, newText) -> {
+            if (this.internal) {
+                return;
+            }
+            this.updateValue(StringUtil.isBlank(newText) ? null : newText.trim(), true);
         });
+    }
+
+    /**
+     * 弹窗候选项被选中
+     *
+     * @param item 候选项
+     */
+    private void onSkinSelected(String item) {
+        if (this.internal) {
+            return;
+        }
+        this.updateValue(item, true);
+    }
+
+    /**
+     * 更新当前值并通知监听器
+     *
+     * @param value  新值
+     * @param notify 是否通知
+     */
+    private void updateValue(String value, boolean notify) {
+        String oldValue = this.value;
+        if (Objects.equals(oldValue, value)) {
+            return;
+        }
+        this.value = value;
+        this.selectedItemProperty.set(value);
+        // 仅大小写不同不算变化，与原来的下拉框行为保持一致
+        boolean caseOnly = StringUtil.equalsIgnoreCase(oldValue, value);
+        if (notify && !caseOnly && !this.isIgnoreChanged()) {
+            for (ChangeListener<String> listener : new ArrayList<>(this.listeners)) {
+                listener.changed(this.textProperty(), oldValue, value);
+            }
+        }
     }
 
     /**
@@ -46,7 +125,7 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
      */
     public void setDialect(DBDialect dialect) {
         this.dialect = dialect;
-        this.setItem(DBColumnFieldManager.fieldNames(dialect));
+        this.setItemList(new ArrayList<>(DBColumnFieldManager.fieldNames(dialect)));
     }
 
     /**
@@ -56,6 +135,143 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
      */
     public DBDialect getDialect() {
         return dialect;
+    }
+
+    /**
+     * 设置候选项
+     *
+     * @param items 候选项
+     */
+    public void setItem(Collection<String> items) {
+        this.setItemList(items == null ? new ArrayList<>() : new ArrayList<>(items));
+    }
+
+    /**
+     * 获取候选项
+     *
+     * @return 候选项
+     */
+    public List<String> getItems() {
+        List<String> items = this.getItemList();
+        return items == null ? List.of() : items;
+    }
+
+    /**
+     * 获取展示转换器
+     *
+     * @return 转换器
+     */
+    public StringConverter<String> getConverter() {
+        return converter;
+    }
+
+    /**
+     * 设置展示转换器
+     *
+     * @param converter 转换器
+     */
+    public void setConverter(StringConverter<String> converter) {
+        this.converter = converter;
+        this.skin().setConverter(converter);
+    }
+
+    /**
+     * 选择类型：保留调用方文本的大小写作为当前值，展示仍统一大写。
+     *
+     * <p>服务端读到的类型可能是 {@code char}、{@code varchar} 这类原始写法，
+     * 候选项统一大写。若直接选中大写项，监听器会把大写文本写回模型，
+     * 仅因大小写不同就把字段标成「已变更」。这里把命中的候选项替换成调用方
+     * 原文，再由转换器负责大写展示，使回填前后的文本完全一致。</p>
+     *
+     * @param type 类型文本，为空则清空选择
+     */
+    public void select(String type) {
+        if (StringUtil.isBlank(type)) {
+            this.internal = true;
+            try {
+                super.clearSelection();
+                this.text(null);
+            } finally {
+                this.internal = false;
+            }
+            this.updateValue(null, true);
+            return;
+        }
+        List<String> items = this.getItemList();
+        if (items != null) {
+            boolean matched = false;
+            for (int i = 0; i < items.size(); i++) {
+                if (StringUtil.equalsIgnoreCase(items.get(i), type)) {
+                    items.set(i, type);
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) {
+                items.add(0, type);
+            }
+        }
+        this.internal = true;
+        try {
+            super.selectItem(type);
+        } finally {
+            this.internal = false;
+        }
+        this.updateValue(type, true);
+    }
+
+    /**
+     * 类型为空时选中首个候选，否则选中给定类型
+     *
+     * @param type 类型文本
+     */
+    public void selectFirstIfNull(String type) {
+        if (StringUtil.isBlank(type)) {
+            List<String> items = this.getItems();
+            if (!items.isEmpty()) {
+                this.select(items.get(0));
+            }
+        } else {
+            this.select(type);
+        }
+    }
+
+    /**
+     * 类型变更监听：只有文本真正变化才回调，大小写差异不算变化。
+     *
+     * @param listener 变更监听
+     */
+    public void selectedItemChanged(ChangeListener<String> listener) {
+        this.listeners.add(listener);
+    }
+
+    /**
+     * 当前选中的类型：用户输入自定义类型时也返回输入文本。
+     *
+     * @return 类型文本
+     */
+    @Override
+    public String getSelectedItem() {
+        return this.value;
+    }
+
+    /**
+     * 当前类型属性，供设计页监听未保存状态
+     *
+     * @return 类型属性
+     */
+    public ReadOnlyObjectProperty<String> selectedItemProperty() {
+        return this.selectedItemProperty;
+    }
+
+    /**
+     * 当前值：与选中的类型一致，保留原始大小写。
+     *
+     * @return 类型文本
+     */
+    @Override
+    public String getValue() {
+        return this.getSelectedItem();
     }
 
     /**
@@ -137,57 +353,5 @@ public class DBFiledTypeComboBox extends FXComboBox<String> {
      */
     public Object exampleValue() {
         return DBColumnFieldManager.exampleValue(this.dialect, this.getSelectedItem());
-    }
-
-    /**
-     * 类型变更监听：只有文本真正变化才回调，大小写差异不算变化。
-     *
-     * <p>字段类型在数据库里可能是 {@code char}、{@code varchar} 这类原始写法，
-     * 下拉项统一大写展示。用户重新选中同一类型时，不能因为展示大小写不同就
-     * 把模型标成「已变更」。</p>
-     *
-     * @param listener 变更监听
-     */
-    @Override
-    public void selectedItemChanged(ChangeListener<String> listener) {
-        super.selectedItemChanged((observable, oldValue, newValue) -> {
-            if (StringUtil.equalsIgnoreCase(oldValue, newValue)) {
-                return;
-            }
-            listener.changed(observable, oldValue, newValue);
-        });
-    }
-
-    /**
-     * 选择类型：保留调用方文本的大小写作为选中值，展示仍统一大写。
-     *
-     * <p>服务端读到的类型可能是 {@code char}、{@code varchar} 这类原始写法，
-     * 选项列表统一大写。若直接选中大写项，监听器会把大写文本写回模型，
-     * 仅因大小写不同就把字段标成「已变更」。这里把命中的选项替换成调用方
-     * 原文，再由转换器负责大写展示，使回填前后的文本完全一致。</p>
-     *
-     * @param type 类型文本，为空则清空选择
-     */
-    @Override
-    public void select(String type) {
-        if (type == null) {
-            super.clearSelection();
-            return;
-        }
-        int index = -1;
-        for (int i = 0; i < this.getItems().size(); i++) {
-            if (StringUtil.equalsIgnoreCase(this.getItems().get(i), type)) {
-                index = i;
-                break;
-            }
-        }
-        if (index < 0) {
-            super.select(type);
-            return;
-        }
-        if (!Objects.equals(this.getItems().get(index), type)) {
-            this.setItem(index, type);
-        }
-        super.select(type);
     }
 }
