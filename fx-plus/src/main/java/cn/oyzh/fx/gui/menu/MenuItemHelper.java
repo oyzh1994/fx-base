@@ -2065,6 +2065,36 @@ public class MenuItemHelper {
     }
 
     /**
+     * 索引信息。
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem indexInfo(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.indexInfo(), new InfoSVGGlyph(), action);
+    }
+
+    /**
+     * 触发器信息。
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem triggerInfo(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.triggerInfo(), new InfoSVGGlyph(), action);
+    }
+
+    /**
+     * 类型信息。
+     *
+     * @param action 执行动作
+     * @return 菜单项
+     */
+    public static FXMenuItem typeInfo(Runnable action) {
+        return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.typeInfo(), new InfoSVGGlyph(), action);
+    }
+
+    /**
      * 复制。
      *
      * @param action 执行动作
