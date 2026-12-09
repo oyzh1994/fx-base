@@ -160,6 +160,41 @@ public class FXChooserTest {
     }
 
     /**
+     * 默认保留扩展名不匹配的条目（置灰而非隐藏），并随配置复制
+     */
+    @Test
+    public void testListUnmatchedDefault() {
+        Assert.assertTrue("默认应保留不匹配条目并置灰", new FileChooserOption().isListUnmatched());
+        FileChooserOption option = new FileChooserOption(FileChooserMode.FILE).setListUnmatched(false);
+        Assert.assertFalse(new FXChooser(option).isListUnmatched());
+        Assert.assertTrue(new FXChooser(FileChooserMode.FILE).isListUnmatched());
+    }
+
+    /**
+     * 保留不匹配项时列表完整，由调用方按 matches 判定置灰；关闭时直接过滤
+     */
+    @Test
+    public void testListKeepsUnmatchedEntries() throws Exception {
+        File dir = Files.createTempDirectory("fx-chooser-unmatched").toFile();
+        Assert.assertTrue(new File(dir, "keep.txt").createNewFile());
+        Assert.assertTrue(new File(dir, "drop.json").createNewFile());
+        Assert.assertTrue(new File(dir, "folder").mkdir());
+        List<FileExtensionFilter> filters = List.of(FXChooserHelper.txtExtensionFilter());
+
+        // 保留不匹配项：目录 + 两个文件都在，只有 txt 可选中
+        List<FileChooserEntry> all = FileChooserUtil.list(dir, false, filters, true);
+        Assert.assertEquals(3, all.size());
+        Assert.assertEquals(1, all.stream().filter(entry -> FileChooserUtil.matches(entry, filters)
+                && !entry.isDirectory()).count());
+        Assert.assertTrue(all.stream().anyMatch(entry -> "drop.json".equals(entry.getName())));
+
+        // 关闭后按过滤器剔除，目录始终保留
+        List<FileChooserEntry> filtered = FileChooserUtil.list(dir, false, filters, false);
+        Assert.assertEquals(2, filtered.size());
+        Assert.assertFalse(filtered.stream().anyMatch(entry -> "drop.json".equals(entry.getName())));
+    }
+
+    /**
      * 避免直接依赖 I18nHelper 的方法名拼写
      */
     private static final class I18nHelperName {

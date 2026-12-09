@@ -1270,8 +1270,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
             if (!(node instanceof TableRow<?> rawRow) || rawRow.isEmpty() || rawRow.getItem() == null) {
                 continue;
             }
-            // 目录模式下文件不可选，框选时直接跳过
-            if (!this.mode.isFileSelectable() && !((FileChooserEntry) rawRow.getItem()).isDirectory()) {
+            // 目录模式下文件不可选、过滤器不匹配的条目不可选，框选时直接跳过
+            FileChooserEntry entry = (FileChooserEntry) rawRow.getItem();
+            if ((!this.mode.isFileSelectable() && !entry.isDirectory()) || this.isUnmatched(entry)) {
                 continue;
             }
             Bounds bounds = this.table.sceneToLocal(rawRow.localToScene(rawRow.getBoundsInLocal()));
@@ -1915,6 +1916,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 return;
             }
             FileChooserEntry item = row.getItem();
+            // 过滤器不匹配的条目置灰且不可选中
+            if (this.isUnmatched(item)) {
+                event.consume();
+                return;
+            }
             this.lastInteracted = item;
             if (event.getButton() == MouseButton.PRIMARY) {
                 // 目录模式下文件不可选，忽略单击
@@ -1932,6 +1938,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 return;
             }
             FileChooserEntry item = row.getItem();
+            if (this.isUnmatched(item)) {
+                event.consume();
+                return;
+            }
             if (item.isDirectory()) {
                 this.navigate(item.getFile());
             } else if (this.mode.isFileSelectable()) {
@@ -1943,6 +1953,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
         // 右键时先选中该行，保证菜单作用于正确的条目
         row.setOnContextMenuRequested(event -> {
             if (row.isEmpty() || row.getItem() == null || row.getItem().isGroupHeader()) {
+                event.consume();
+                return;
+            }
+            // 过滤器不匹配的条目不可选中，右键菜单也没有可用动作
+            if (this.isUnmatched(row.getItem())) {
                 event.consume();
                 return;
             }
@@ -1973,11 +1988,55 @@ public class FXFilePicker extends Stage implements StageAdapter {
         if (!this.mode.isFileSelectable() && !item.isDirectory()) {
             return true;
         }
+        if (this.isUnmatched(item)) {
+            return true;
+        }
         if (this.exclusive && this.selection.size() > 0) {
             boolean selectedDirectory = this.selection.get(0).isDirectory();
             return selectedDirectory != item.isDirectory();
         }
         return false;
+    }
+
+    /**
+     * 条目扩展名是否与当前过滤器不符（保留不匹配项时，这类条目置灰且不可选中）
+     *
+     * @param item 条目
+     * @return 结果
+     */
+    private boolean isUnmatched(FileChooserEntry item) {
+        if (!this.option.isListUnmatched() || item == null || item.isGroupHeader() || item.isDirectory()) {
+            return false;
+        }
+        return !FileChooserUtil.matches(item, this.currentFilters());
+    }
+
+    /**
+     * 清理选中集中的不匹配条目
+     * <p>
+     * 选中变更回调中不能直接修改选中模型，故异步清理，避免破坏 JavaFX 内部状态。
+     */
+    private void dropUnmatchedSelection() {
+        if (this.table == null) {
+            return;
+        }
+        Platform.runLater(() -> {
+            this.adjustingSelection = true;
+            try {
+                List<FileChooserEntry> current = new ArrayList<>(this.table.getSelectionModel().getSelectedItems());
+                for (FileChooserEntry item : current) {
+                    if (this.isUnmatched(item)) {
+                        int index = this.items.indexOf(item);
+                        if (index >= 0) {
+                            this.table.getSelectionModel().clearSelection(index);
+                        }
+                    }
+                }
+            } finally {
+                this.adjustingSelection = false;
+            }
+            this.updateState();
+        });
     }
 
     /**
@@ -1992,6 +2051,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
         }
         List<FileChooserEntry> selected = new ArrayList<>(this.table.getSelectionModel().getSelectedItems());
         selected.removeIf(FileChooserEntry::isGroupHeader);
+        // 保留不匹配项时，扩展名不符的条目不能进入选中集
+        if (selected.removeIf(this::isUnmatched)) {
+            this.dropUnmatchedSelection();
+        }
         if (this.exclusive && selected.size() > 1) {
             boolean hasDirectory = selected.stream().anyMatch(FileChooserEntry::isDirectory);
             boolean hasFile = selected.stream().anyMatch(item -> !item.isDirectory());
@@ -2815,7 +2878,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
             return;
         }
         List<FileChooserEntry> list = FileChooserUtil.list(this.currentDirectory,
-                this.option.isShowHidden(), this.currentFilters());
+                this.option.isShowHidden(), this.currentFilters(), this.option.isListUnmatched());
         this.allItems.clear();
         this.allItems.addAll(list);
         String keyword = this.searchField == null ? null : this.searchField.getText();
@@ -3360,16 +3423,21 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 if (event.getButton() != MouseButton.PRIMARY) {
                     return;
                 }
-                FXFilePicker.this.lastInteracted = entry;
-                // 目录模式下文件不可选
-                if (!FXFilePicker.this.mode.isFileSelectable() && !entry.isDirectory()) {
+                // 目录模式下文件不可选、过滤器不匹配的条目不可选
+                if ((!FXFilePicker.this.mode.isFileSelectable() && !entry.isDirectory())
+                        || FXFilePicker.this.isUnmatched(entry)) {
                     event.consume();
                     return;
                 }
+                FXFilePicker.this.lastInteracted = entry;
                 FXFilePicker.this.onGridCellPressed(entry, event);
             });
             this.setOnMouseClicked(event -> {
                 if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2) {
+                    return;
+                }
+                if (FXFilePicker.this.isUnmatched(entry)) {
+                    event.consume();
                     return;
                 }
                 if (entry.isDirectory()) {
@@ -3380,6 +3448,10 @@ public class FXFilePicker extends Stage implements StageAdapter {
                 }
             });
             this.setOnContextMenuRequested(event -> {
+                if (FXFilePicker.this.isUnmatched(entry)) {
+                    event.consume();
+                    return;
+                }
                 if (!FXFilePicker.this.selection.contains(entry)) {
                     FXFilePicker.this.lastInteracted = entry;
                     if (!FXFilePicker.this.multiple) {
