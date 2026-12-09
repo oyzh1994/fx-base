@@ -214,6 +214,13 @@ public class DBNodeUtil {
             YearTextField textField = new YearTextField();
             textField.setValue(object);
             node = textField;
+        } else if (column.exampleValue() != null) {
+            // 复杂字面量类型（如 INTERVAL、网络地址、枚举字节串等）手输困难，
+            // 已配置示例值的统一用示例值输入框，聚焦时点示例按钮即可填入。
+            ExampleTextField textField = new ExampleTextField();
+            textField.setExample(column.exampleValue());
+            textField.setValue(object);
+            node = textField;
         } else {
             FXTextField textField = new FXTextField();
             textField.setValue(object);
@@ -274,6 +281,11 @@ public class DBNodeUtil {
             node = new DateTimeTextField();
         } else if (column.supportBinary()) {
             node = new ChooseFileTextField();
+        } else if (column.exampleValue() != null) {
+            // 复杂字面量类型（如 INTERVAL）无专用组件，提供示例值输入框
+            ExampleTextField textField = new ExampleTextField();
+            textField.setExample(column.exampleValue());
+            node = textField;
         } else {
             node = new ClearableTextField();
         }
