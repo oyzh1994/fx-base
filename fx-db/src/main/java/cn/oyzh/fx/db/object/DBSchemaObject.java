@@ -25,10 +25,13 @@ public interface DBSchemaObject extends DBBaseObject {
     /**
      * 设置模式名称。
      *
+     * <p>模式名称是对象的归属上下文，不是用户编辑项，
+     * 因此写入时同步原始快照，不参与变更判定。</p>
+     *
      * @param schema 模式名称
      */
     default void setSchema(String schema) {
-        this.putData("schema", StringUtil.trim(schema));
+        this.putContextData("schema", StringUtil.trim(schema));
     }
 
     /**

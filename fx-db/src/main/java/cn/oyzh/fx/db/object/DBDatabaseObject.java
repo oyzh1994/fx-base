@@ -25,10 +25,13 @@ public interface DBDatabaseObject extends DBBaseObject {
     /**
      * 设置数据库名称。
      *
+     * <p>数据库名称是对象的归属上下文，不是用户编辑项，
+     * 因此写入时同步原始快照，不参与变更判定。</p>
+     *
      * @param dbName 数据库名称
      */
     default void setDbName(String dbName) {
-        this.putData("dbName", dbName);
+        this.putContextData("dbName", dbName);
     }
 
     /**

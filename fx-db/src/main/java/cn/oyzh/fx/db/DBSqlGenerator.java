@@ -17,12 +17,12 @@ public abstract class DBSqlGenerator implements DBDialectObject {
     /**
      * SQL列表
      */
-    protected List<String> sqlList = new ArrayList<>();
+    protected final List<String> sqlList = new ArrayList<>();
 
     /**
      * SQL构建器
      */
-    protected StringBuilder sqlBuilder = new StringBuilder();
+    protected final StringBuilder sqlBuilder = new StringBuilder();
 
     /**
      * 方言

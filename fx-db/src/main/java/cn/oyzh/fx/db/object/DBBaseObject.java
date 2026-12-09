@@ -144,6 +144,26 @@ public interface DBBaseObject {
     }
 
     /**
+     * 设置指定键的上下文数据。
+     *
+     * <p>库名、模式名、所属表名等归属信息由外部环境注入（例如设计页在加载后
+     * 把当前库补进集合），用户在设计页并不能编辑它们，因此写入时同步原始快照，
+     * 不参与变更判定；否则从数据库读出时缺失的归属信息一旦被补全，整行会被
+     * 误标为已变更。</p>
+     *
+     * @param key   键
+     * @param value 上下文数据
+     */
+    default void putContextData(String key, Object value) {
+        this.currentData().put(key, value);
+        if (this.originalData() != null) {
+            this.originalData().put(key, value);
+        }
+        this.changedFlag().remove(key);
+        this.setChanged(!this.changedFlag().isEmpty());
+    }
+
+    /**
      * 获取指定键的当前数据
      *
      * @param key 键

@@ -22,10 +22,13 @@ public interface DBTableNameObject extends DBBaseObject {
     /**
      * 设置所属表名称。
      *
+     * <p>所属表名称是对象的归属上下文，不是用户编辑项，
+     * 因此写入时同步原始快照，不参与变更判定。</p>
+     *
      * @param tableName 表名称
      */
     default void setTableName(String tableName) {
-        this.putData("tableName", StringUtil.trim(tableName));
+        this.putContextData("tableName", StringUtil.trim(tableName));
     }
 
     /**
