@@ -96,7 +96,7 @@ public class SearchTextFieldSkin extends ClearableTextFieldSkin {
     /**
      * 按键事件处理器：回车搜索、上下方向键切换历史
      */
-    private EventHandler<? super KeyEvent> onKeyPressed = event -> {
+    private final EventHandler<? super KeyEvent> onKeyPressed = event -> {
         if (event.getCode() == KeyCode.ENTER) {
             this.onSearch(this.getText());
         } else if (event.getCode() == KeyCode.UP) {
@@ -124,7 +124,7 @@ public class SearchTextFieldSkin extends ClearableTextFieldSkin {
     /**
      * 鼠标按下事件处理器：关闭历史弹窗
      */
-    private EventHandler<? super MouseEvent> onMousePressed = event -> {
+    private final EventHandler<? super MouseEvent> onMousePressed = event -> {
         this.closePopup();
     };
 

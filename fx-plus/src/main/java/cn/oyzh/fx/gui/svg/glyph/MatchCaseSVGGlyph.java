@@ -27,8 +27,8 @@ public class MatchCaseSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double heightScaling() {
-        return 0.83;
-    }
+//    @Override
+//    public double heightScaling() {
+//        return 0.83;
+//    }
 }
