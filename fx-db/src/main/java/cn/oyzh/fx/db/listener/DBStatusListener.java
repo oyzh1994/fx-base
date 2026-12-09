@@ -31,8 +31,24 @@ public abstract class DBStatusListener implements ChangeListener<Object>, Destro
      * @param key 监听器键值
      */
     public DBStatusListener(String key) {
+        this(key, true);
+    }
+
+    /**
+     * 以指定键值创建监听器
+     *
+     * <p>同一键值允许注册多个监听器（同一张表的记录页和设计页可能同时打开）。
+     * 管理器需要把通知转发给多个监听器时会创建一个聚合监听器，
+     * 聚合监听器自身不参与注册，否则会和被聚合的监听器互相递归。</p>
+     *
+     * @param key      监听器键值
+     * @param register 是否注册到管理器
+     */
+    protected DBStatusListener(String key, boolean register) {
         this.key = key;
-        DBStatusListenerManager.addListener(this);
+        if (register) {
+            DBStatusListenerManager.addListener(this);
+        }
     }
 
     /**

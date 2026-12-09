@@ -319,6 +319,10 @@ public class DBUtil {
 
     /**
      * 包装
+     * <p>
+     * 任一侧为空时按单级处理：字符串直接拼接会把 Java 的 {@code null} 变成 SQL 里的
+     * {@code null} 标识符（例如 {@code ON null.`t1`}），这类语句必然语法错误，
+     * 而且报错信息完全看不出真正缺的是哪个作用域。
      *
      * @param mainName 主名称
      * @param subName  子名称
@@ -326,6 +330,12 @@ public class DBUtil {
      * @return 结果
      */
     public static String wrap(String mainName, String subName, DBDialect dialect) {
+        if (mainName == null) {
+            return wrap(subName, dialect);
+        }
+        if (subName == null) {
+            return wrap(mainName, dialect);
+        }
         return wrap(mainName, dialect) + "." + wrap(subName, dialect);
     }
 
