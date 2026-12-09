@@ -784,6 +784,20 @@ public class FileChooserUtil {
      * @return 条目列表，目录不存在或不可读时返回空列表
      */
     public static List<FileChooserEntry> list(File directory, boolean showHidden, List<FileExtensionFilter> filters) {
+        return list(directory, showHidden, filters, false);
+    }
+
+    /**
+     * 列出目录下的条目
+     *
+     * @param directory     目录
+     * @param showHidden    是否显示隐藏项
+     * @param filters       扩展名过滤器
+     * @param listUnmatched 是否保留扩展名不匹配的条目，为 true 时由调用方负责置灰禁用
+     * @return 条目列表，目录不存在或不可读时返回空列表
+     */
+    public static List<FileChooserEntry> list(File directory, boolean showHidden, List<FileExtensionFilter> filters,
+                                              boolean listUnmatched) {
         List<FileChooserEntry> list = new ArrayList<>();
         if (directory == null || !directory.isDirectory()) {
             return list;
@@ -805,7 +819,7 @@ public class FileChooserUtil {
             if (!showHidden && entry.isHidden()) {
                 continue;
             }
-            if (!matches(entry, filters)) {
+            if (!listUnmatched && !matches(entry, filters)) {
                 continue;
             }
             list.add(entry);

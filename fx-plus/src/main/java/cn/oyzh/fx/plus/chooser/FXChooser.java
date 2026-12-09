@@ -73,6 +73,7 @@ public class FXChooser extends FileChooserOption {
             this.setTitle(option.getTitle());
             this.setConfirmText(option.getConfirmText());
             this.setShowHidden(option.isShowHidden());
+            this.setListUnmatched(option.isListUnmatched());
             this.setRememberDirectory(option.isRememberDirectory());
             this.setSave(option.isSave());
             this.setView(option.getView());
@@ -136,6 +137,12 @@ public class FXChooser extends FileChooserOption {
     @Override
     public FXChooser setShowHidden(boolean showHidden) {
         super.setShowHidden(showHidden);
+        return this;
+    }
+
+    @Override
+    public FXChooser setListUnmatched(boolean listUnmatched) {
+        super.setListUnmatched(listUnmatched);
         return this;
     }
 

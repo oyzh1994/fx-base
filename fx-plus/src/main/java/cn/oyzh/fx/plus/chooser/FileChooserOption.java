@@ -69,6 +69,14 @@ public class FileChooserOption {
     private boolean showHidden;
 
     /**
+     * 是否保留扩展名不匹配的条目，默认是
+     * <p>
+     * 置为 true 时列表仍展示目录下的全部文件，不匹配过滤器的条目不隐藏而是置灰且不可选中，
+     * 与系统文件选择器的表现保持一致；置为 false 时直接过滤掉不匹配的条目。
+     */
+    private boolean listUnmatched = true;
+
+    /**
      * 是否记住上次访问的目录，默认是
      */
     private boolean rememberDirectory = true;
@@ -312,6 +320,29 @@ public class FileChooserOption {
      */
     public FileChooserOption setShowHidden(boolean showHidden) {
         this.showHidden = showHidden;
+        return this;
+    }
+
+    /**
+     * 是否保留扩展名不匹配的条目
+     *
+     * @return 结果
+     */
+    public boolean isListUnmatched() {
+        return listUnmatched;
+    }
+
+    /**
+     * 设置是否保留扩展名不匹配的条目
+     * <p>
+     * 为 true 时不匹配的条目仍显示在列表中，只是置灰且不可选中（与系统文件选择器一致）；
+     * 为 false 时直接过滤掉。
+     *
+     * @param listUnmatched 是否保留不匹配条目
+     * @return 当前配置
+     */
+    public FileChooserOption setListUnmatched(boolean listUnmatched) {
+        this.listUnmatched = listUnmatched;
         return this;
     }
 

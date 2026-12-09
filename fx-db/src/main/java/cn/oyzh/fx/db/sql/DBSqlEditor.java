@@ -34,11 +34,7 @@ public class DBSqlEditor extends SqlEditor implements DBDialectObject {
         this.dialect = dialect;
     }
 
-    /**
-     * 获取Dialect
-     *
-     * @return 获取到的Dialect
-     */
+    @Override
     public final DBDialect getDialect() {
         return dialect;
     }
