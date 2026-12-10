@@ -2619,6 +2619,213 @@ public interface DBClient extends DBDialectObject {
         this.executeSqlList(database, schema, sqlList);
     }
 
+    // ===== 安全重建 =====
+
+    /**
+     * 可抛出受检异常的 DDL 动作
+     */
+    @FunctionalInterface
+    interface DdlAction {
+        void run() throws Exception;
+    }
+
+    /**
+     * 把建对象语句文本解析为可逐条执行的 SQL 列表（剔除空语句）
+     *
+     * @param definition 建对象语句
+     * @return SQL 列表；定义为空时返回空列表
+     */
+    default List<String> parseDdlList(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return List.of();
+        }
+        return DBSqlParser.parseSql(definition, this.getDialect()).stream()
+                .filter(StringUtil::isNotBlank)
+                .toList();
+    }
+
+    /**
+     * 先建后删地重建对象（改名场景）。
+     * <p>
+     * 顺序必须是「先按新名称创建，成功后再删除旧对象」：新名称创建失败（例如重名）
+     * 时直接抛出，旧对象完全没有被触碰，不会像「先删后建」那样丢失。
+     * 删除旧对象失败时回滚：删除刚创建的新对象，避免新旧两个对象同时残留；
+     * 回滚动作自身失败时作为 suppressed 异常附带，仍抛出原始的删除异常。
+     * <p>
+     * 说明：MySQL/Oracle/SQL Server 等方言的 DDL 隐式提交，无法靠 JDBC 事务回滚，
+     * 因此这里用「先建 + 失败补偿」在应用层面保证与事务等价的最终一致性。
+     * 支持 DDL 事务的方言（如 DB2）可在子类覆写为单事务实现。
+     *
+     * @param objectDesc         对象描述，用于异常信息
+     * @param createNew          按新名称创建对象的动作
+     * @param dropOld            删除旧对象的动作
+     * @param dropNewCompensation 删除新建对象的补偿动作，可为 null
+     */
+    default void rebuildCreateFirst(String objectDesc, DdlAction createNew,
+                                    DdlAction dropOld, DdlAction dropNewCompensation) {
+        try {
+            createNew.run();
+        } catch (Exception ex) {
+            throw new DBException("Create new " + objectDesc + " failed; original object is untouched: "
+                    + ex.getMessage(), ex);
+        }
+        try {
+            dropOld.run();
+        } catch (Exception ex) {
+            if (dropNewCompensation != null) {
+                try {
+                    dropNewCompensation.run();
+                } catch (Exception compEx) {
+                    ex.addSuppressed(compEx);
+                }
+            }
+            throw new DBException("Drop old " + objectDesc + " failed after new object was created: "
+                    + ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * 先删后建地重建对象（同名重建场景，例如原样改定义时新旧同名、无法共存）。
+     * <p>
+     * 删除成功后新对象创建失败时，用旧定义恢复旧对象，避免对象丢失。
+     *
+     * @param objectDesc 对象描述，用于异常信息
+     * @param dropOld    删除旧对象的动作
+     * @param createNew  创建新对象的动作
+     * @param restoreOld 用旧定义恢复旧对象的动作，可为 null
+     */
+    default void rebuildDropFirst(String objectDesc, DdlAction dropOld,
+                                  DdlAction createNew, DdlAction restoreOld) {
+        try {
+            dropOld.run();
+        } catch (Exception ex) {
+            throw new DBException("Drop old " + objectDesc + " failed: " + ex.getMessage(), ex);
+        }
+        try {
+            createNew.run();
+        } catch (Exception ex) {
+            if (restoreOld != null) {
+                try {
+                    restoreOld.run();
+                } catch (Exception restoreEx) {
+                    ex.addSuppressed(restoreEx);
+                }
+            }
+            throw new DBException("Create new " + objectDesc + " failed; original object restore attempted: "
+                    + ex.getMessage(), ex);
+        }
+    }
+
+    /**
+     * 安全重建索引（设计页保存入口）。
+     * <p>
+     * 调用方只传原对象、新名称与新定义文本，是否改名、删建顺序与失败补偿全部由本方法统一编排。
+     * 新名称与原名不同（改名）时先建后删；相同（同名重建）时先删后建并在失败时用旧定义恢复。
+     *
+     * @param index      原索引对象（含库名、模式名、表名）
+     * @param newName    新索引名称
+     * @param definition 新定义文本
+     */
+    default void rebuildIndex(DBIndex index, String newName, String definition) {
+        List<String> newSqlList = this.parseDdlList(definition);
+        if (newSqlList.isEmpty()) {
+            throw new DBException("Invalid index definition: " + index.getName());
+        }
+        String oldName = index.getName();
+        String database = index.getDbName();
+        String schema = index.getSchema();
+        if (!StringUtil.equalsIgnoreCase(oldName, newName)) {
+            // 改名：先按新名建、成功后再删旧；删旧失败则补偿删新
+            DBIndex created = new DBIndexBase(this.getDialect());
+            created.setDbName(database);
+            created.setSchema(schema);
+            created.setTableName(index.getTableName());
+            created.setName(newName);
+            this.rebuildCreateFirst("index " + oldName,
+                    () -> this.executeIndexSql(database, schema, newSqlList),
+                    () -> this.dropIndex(index),
+                    () -> this.dropIndex(created));
+        } else {
+            // 同名重建：先删后建，建失败用旧定义恢复
+            String oldDefinition = this.selectIndexDefinition(index);
+            this.rebuildDropFirst("index " + oldName,
+                    () -> this.dropIndex(index),
+                    () -> this.executeIndexSql(database, schema, newSqlList),
+                    StringUtil.isBlank(oldDefinition) ? null
+                            : () -> this.executeIndexSql(database, schema, this.parseDdlList(oldDefinition)));
+        }
+    }
+
+    /**
+     * 安全重建触发器（设计页保存与树节点改名入口）
+     *
+     * @param trigger    原触发器对象
+     * @param newName    新触发器名称
+     * @param definition 新定义文本
+     */
+    default void rebuildTrigger(DBTrigger trigger, String newName, String definition) {
+        List<String> newSqlList = this.parseDdlList(definition);
+        if (newSqlList.isEmpty()) {
+            throw new DBException("Invalid trigger definition: " + trigger.getName());
+        }
+        String oldName = trigger.getName();
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        if (!StringUtil.equalsIgnoreCase(oldName, newName)) {
+            DBTrigger created = new DBTriggerBase(this.getDialect());
+            created.setDbName(database);
+            created.setSchema(schema);
+            created.setTableName(trigger.getTableName());
+            created.setName(newName);
+            this.rebuildCreateFirst("trigger " + oldName,
+                    () -> this.executeTriggerSql(database, schema, newSqlList),
+                    () -> this.dropTrigger(trigger),
+                    () -> this.dropTrigger(created));
+        } else {
+            String oldDefinition = this.showCreateTrigger(trigger);
+            this.rebuildDropFirst("trigger " + oldName,
+                    () -> this.dropTrigger(trigger),
+                    () -> this.executeTriggerSql(database, schema, newSqlList),
+                    StringUtil.isBlank(oldDefinition) ? null
+                            : () -> this.executeTriggerSql(database, schema, this.parseDdlList(oldDefinition)));
+        }
+    }
+
+    /**
+     * 安全重建类型（设计页保存与树节点改名入口）
+     *
+     * @param type       原类型对象
+     * @param newName    新类型名称
+     * @param definition 新定义文本
+     */
+    default void rebuildType(DBType type, String newName, String definition) {
+        List<String> newSqlList = this.parseDdlList(definition);
+        if (newSqlList.isEmpty()) {
+            throw new DBException("Invalid type definition: " + type.getName());
+        }
+        String oldName = type.getName();
+        String database = type.getDbName();
+        String schema = type.getSchema();
+        if (!StringUtil.equalsIgnoreCase(oldName, newName)) {
+            DBType created = new DBTypeBase(this.getDialect());
+            created.setDbName(database);
+            created.setSchema(schema);
+            created.setName(newName);
+            created.setObjectType(type.getObjectType());
+            this.rebuildCreateFirst("type " + oldName,
+                    () -> this.executeTypeSql(database, schema, newSqlList),
+                    () -> this.dropType(type),
+                    () -> this.dropType(created));
+        } else {
+            String oldDefinition = this.showCreateType(type);
+            this.rebuildDropFirst("type " + oldName,
+                    () -> this.dropType(type),
+                    () -> this.executeTypeSql(database, schema, newSqlList),
+                    StringUtil.isBlank(oldDefinition) ? null
+                            : () -> this.executeTypeSql(database, schema, this.parseDdlList(oldDefinition)));
+        }
+    }
+
     // ===== 序列 =====
 
     //    /**
