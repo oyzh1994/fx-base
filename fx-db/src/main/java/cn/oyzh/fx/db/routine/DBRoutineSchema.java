@@ -119,6 +119,40 @@ public interface DBRoutineSchema extends DBNameObject, DBDialectObject, DBDataba
     }
 
     /*
+     * 具体名称（DB2 等支持重载的方言用 SPECIFICNAME 唯一标识例程）
+     */
+
+    /**
+     * 获取具体名称。
+     * <p>
+     * DB2 允许同一模式下存在同名重载例程，ROUTINENAME 不能唯一定位；
+     * SPECIFICNAME 才是唯一标识。不支持该概念的方言返回空即可。
+     *
+     * @return 具体名称
+     */
+    default String getSpecificName() {
+        return this.getDataString("specificName");
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    default void setSpecificName(String specificName) {
+        this.putData("specificName", specificName);
+    }
+
+    /**
+     * 获取具体名称属性。
+     *
+     * @return 具体名称属性
+     */
+    default SimpleStringProperty specificNameProperty() {
+        return DBObjectUtil.stringProperty(this, "specificName");
+    }
+
+    /*
      * 注释与定义者
      */
 

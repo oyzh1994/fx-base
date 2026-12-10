@@ -21,6 +21,11 @@ public class DBProcedureSelectParam extends DBScopeBase {
     private String procedureName;
 
     /**
+     * 具体名称（DB2 SPECIFICNAME，用于同名重载精确定位）
+     */
+    private String specificName;
+
+    /**
      * 构造过程查询参数
      *
      * @param dbName 数据库名称
@@ -66,5 +71,23 @@ public class DBProcedureSelectParam extends DBScopeBase {
      */
     public void setProcedureName(String procedureName) {
         this.procedureName = procedureName;
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return this.specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }

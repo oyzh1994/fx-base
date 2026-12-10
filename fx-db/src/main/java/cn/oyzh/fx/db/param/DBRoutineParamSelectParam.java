@@ -21,6 +21,11 @@ public class DBRoutineParamSelectParam extends DBScopeBase {
     private String routineType;
 
     /**
+     * 具体名称（DB2 SPECIFICNAME，用于同名重载精确定位）
+     */
+    private String specificName;
+
+    /**
      * 构造参数
      */
     public DBRoutineParamSelectParam(String dbName, String schema, String routineName, String routineType) {
@@ -63,5 +68,23 @@ public class DBRoutineParamSelectParam extends DBScopeBase {
      */
     public void setRoutineType(String routineType) {
         this.routineType = routineType;
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return this.specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }

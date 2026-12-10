@@ -21,6 +21,11 @@ public class DBRenameParam extends DBScopeBase {
     private String newName;
 
     /**
+     * 具体名称（DB2 的 SPECIFICNAME，用于重载例程精确定位；其他方言为空）
+     */
+    private String specificName;
+
+    /**
      * 构造参数
      */
     public DBRenameParam(String dbName, String schema, String name, String newName) {
@@ -63,5 +68,23 @@ public class DBRenameParam extends DBScopeBase {
      */
     public void setNewName(String newName) {
         this.newName = newName;
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return this.specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }
