@@ -1,0 +1,67 @@
+package cn.oyzh.fx.db.foreignKey;
+
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.object.DBDialectObject;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
+import java.util.List;
+
+/**
+ * 数据库外键更新策略（ON UPDATE）下拉选择框。
+ *
+ * <p>ON UPDATE 的级联能力在各方言间差异比 ON DELETE 更大，因此与
+ * {@link DBForeignKeyDeletePolicyComboBox} 分开维护：</p>
+ * <ul>
+ *     <li>Oracle：根本不支持 ON UPDATE 级联，仅 NO ACTION（默认值，无对应子句），下拉只给 NO ACTION</li>
+ *     <li>DB2：ON UPDATE 仅 RESTRICT / NO ACTION，不支持 CASCADE / SET NULL / SET DEFAULT</li>
+ *     <li>SQL Server：CASCADE / SET NULL / SET DEFAULT / NO ACTION（无 RESTRICT）</li>
+ *     <li>MySQL / MariaDB：CASCADE / RESTRICT / SET NULL / NO ACTION（InnoDB 拒绝 SET DEFAULT）</li>
+ *     <li>PostgreSQL / SQLite / H2：五种动作齐全</li>
+ *     <li>达梦：实测与 ON DELETE 一致，五种齐全（SET DEFAULT 要求列有默认值）</li>
+ * </ul>
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public class DBForeignKeyUpdatePolicyComboBox extends FXComboBox<String> implements DBDialectObject {
+
+    private final DBDialect dialect;
+
+    /**
+     * 构造并初始化外键更新策略下拉选择框
+     *
+     * @param dialect 数据库方言
+     */
+    public DBForeignKeyUpdatePolicyComboBox(DBDialect dialect) {
+        this.dialect = dialect;
+        this.init();
+    }
+
+    /**
+     * 初始化外键更新策略下拉选项
+     */
+    public void init() {
+        List<String> items = switch (this.getDialect()) {
+            // Oracle 不支持 ON UPDATE 级联，只留默认的 NO ACTION
+            case ORACLE -> List.of("NO ACTION");
+            // DB2 的 ON UPDATE 仅 RESTRICT / NO ACTION
+            case DB2 -> List.of("NO ACTION", "RESTRICT");
+            // SQL Server: 无 RESTRICT，支持 SET DEFAULT
+            case SQLSERVER -> List.of("CASCADE", "NO ACTION", "SET NULL", "SET DEFAULT");
+            // MySQL / MariaDB: 支持 RESTRICT，无 SET DEFAULT
+            case MYSQL, MARIADB -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
+            // PostgreSQL / SQLite / H2 / 达梦: 五种动作齐全
+            case POSTGRESQL, SQLITE, H2, DAMENG ->
+                    List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL", "SET DEFAULT");
+            // MongoDB 等无外键概念的方言回落常规集合
+            default -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
+        };
+        this.clearItems();
+        this.addItems(items);
+    }
+
+    @Override
+    public final DBDialect getDialect() {
+        return this.dialect;
+    }
+}
