@@ -34,4 +34,14 @@ public class DBException extends RuntimeException {
     public DBException(Throwable cause) {
         super(cause);
     }
+
+    /**
+     * 构造异常
+     *
+     * @param message 异常信息
+     * @param cause   原因
+     */
+    public DBException(String message, Throwable cause) {
+        super(message, cause);
+    }
 }
