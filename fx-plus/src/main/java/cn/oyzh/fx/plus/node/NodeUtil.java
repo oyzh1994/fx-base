@@ -748,30 +748,38 @@ public class NodeUtil {
      * @param obj 节点
      */
     public static void display(Object obj) {
-        if (obj instanceof Node node) {
-            if (!node.visibleProperty().isBound()) {
-                node.setVisible(true);
+        try {
+            if (obj instanceof TableColumnBase<?, ?> node) {
+                if (!node.visibleProperty().isBound()) {
+                    node.setVisible(true);
+                }
+            } else if (obj instanceof Node node) {
+                if (!node.visibleProperty().isBound()) {
+                    node.setVisible(true);
+                }
+                if (!node.managedProperty().isBound()) {
+                    node.setManaged(true);
+                }
+            } else if (obj instanceof MenuItem item) {
+                if (!item.visibleProperty().isBound()) {
+                    item.setVisible(true);
+                }
+            } else if (obj instanceof Tab tab) {
+                if (tab.getContent() != null && !tab.getContent().visibleProperty().isBound()) {
+                    tab.getContent().setVisible(true);
+                }
+            } else if (obj instanceof Stage stage) {
+                if (!stage.isShowing()) {
+                    FXUtil.runWait(stage::show);
+                }
+            } else if (obj instanceof StageAdapter stage) {
+                // if (!stage.stage().isShowing()) {
+                //    FXUtil.runWait(stage.stage()::show);
+                //}
+                display(stage.stage());
             }
-            if (!node.managedProperty().isBound()) {
-                node.setManaged(true);
-            }
-        } else if (obj instanceof MenuItem item) {
-            if (!item.visibleProperty().isBound()) {
-                item.setVisible(true);
-            }
-        } else if (obj instanceof Tab tab) {
-            if (tab.getContent() != null && !tab.getContent().visibleProperty().isBound()) {
-                tab.getContent().setVisible(true);
-            }
-        } else if (obj instanceof Stage stage) {
-            if (!stage.isShowing()) {
-                FXUtil.runWait(stage::show);
-            }
-        } else if (obj instanceof StageAdapter stage) {
-            // if (!stage.stage().isShowing()) {
-            //    FXUtil.runWait(stage.stage()::show);
-            //}
-            display(stage.stage());
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
     }
 
@@ -782,7 +790,11 @@ public class NodeUtil {
      */
     public static void disappear(Object obj) {
         try {
-            if (obj instanceof Node node) {
+            if (obj instanceof TableColumnBase<?, ?> node) {
+                if (!node.visibleProperty().isBound()) {
+                    node.setVisible(false);
+                }
+            } else if (obj instanceof Node node) {
                 if (!node.visibleProperty().isBound()) {
                     node.setVisible(false);
                 }
