@@ -1,8 +1,6 @@
 package cn.oyzh.fx.db.query;
 
 import cn.oyzh.common.thread.TaskManager;
-import cn.oyzh.fx.db.query.ui.DBQueryPromptListView;
-import cn.oyzh.fx.db.query.util.DBQueryUtil;
 import cn.oyzh.fx.plus.controls.popup.FXPopup;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 import cn.oyzh.fx.plus.theme.ThemeManager;

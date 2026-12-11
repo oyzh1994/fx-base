@@ -1,6 +1,5 @@
-package cn.oyzh.fx.db.query.ui;
+package cn.oyzh.fx.db.query;
 
-import cn.oyzh.fx.db.query.DBQueryPromptItem;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.list.FXListView;

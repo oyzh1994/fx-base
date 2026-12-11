@@ -1,4 +1,4 @@
-package cn.oyzh.fx.db.query.util;
+package cn.oyzh.fx.db.query;
 
 import javafx.scene.input.KeyCode;
 
