@@ -649,6 +649,17 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
+     * 查询库名称列表
+     * <p>
+     * 默认返回空列表；支持库的方言可覆写此方法以返回真实名称。
+     *
+     * @return 库名称列表
+     */
+    default List<String> databaseNames() {
+        return List.of();
+    }
+
+    /**
      * 查询模式列表
      *
      * @param <T> 泛型类型
