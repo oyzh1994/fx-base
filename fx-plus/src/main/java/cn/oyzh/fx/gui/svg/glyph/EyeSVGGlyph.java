@@ -27,8 +27,8 @@ public class EyeSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    @Override
-    public double widthScaling() {
-        return 1.2;
-    }
+//    @Override
+//    public double widthScaling() {
+//        return 1.2;
+//    }
 }
