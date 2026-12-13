@@ -206,6 +206,13 @@ public abstract class FXTreeItem<V extends FXTreeItemValue> extends TreeItem<V> 
     }
 
     /**
+     * 加载子节点
+     */
+    public void loadChild() {
+
+    }
+
+    /**
      * 清除子节点
      */
     public void clearChild() {
@@ -326,6 +333,8 @@ public abstract class FXTreeItem<V extends FXTreeItemValue> extends TreeItem<V> 
      * 重载子节点
      */
     public void reloadChild() {
+        this.clearChild();
+        this.loadChild();
     }
 
     @Override

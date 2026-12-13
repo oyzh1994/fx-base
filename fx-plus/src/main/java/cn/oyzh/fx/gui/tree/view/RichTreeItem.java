@@ -197,11 +197,9 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
         super(treeView);
     }
 
-    /**
-     * 加载子节点
-     */
+    @Override
     public void loadChild() {
-
+        this.setLoaded(true);
     }
 
     /**
@@ -305,6 +303,7 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
             children.clear();
             this.refresh();
         });
+        this.setLoaded(false);
     }
 
     @Override
