@@ -16,8 +16,13 @@ import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.util.TreeViewUtil;
+import javafx.event.EventTarget;
+import javafx.scene.Node;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.input.KeyCode;
 
 import java.util.List;
@@ -63,16 +68,70 @@ public class FXTreeView extends TreeView implements FlexAdapter, Destroyable, No
     }
 
     /**
+     * 解析右键事件实际命中的树节点。
+     *
+     * <p>事件目标可能是单元格内的图标或文本；部分平台选中事件晚于右键事件，
+     * 此时不能用 still-selected 的旧节点生成菜单。找不到单元格时才回退到选中项。</p>
+     *
+     * @param event 右键事件
+     * @return 命中的树节点
+     */
+    private FXTreeItem<?> contextMenuTargetItem(ContextMenuEvent event) {
+        EventTarget target = event.getTarget();
+        if (target instanceof Node node) {
+            for (Node current = node; current != null; current = current.getParent()) {
+                if (current instanceof TreeCell<?> cell && cell.getTreeView() == this) {
+                    if (cell.getTreeItem() instanceof FXTreeItem<?> item) {
+                        return item;
+                    }
+                    return this.itemAtRow(cell.getIndex());
+                }
+            }
+        }
+        return this.getSelectedItem();
+    }
+
+    /**
+     * 按行号获取树节点。
+     *
+     * @param row 行号
+     * @return 树节点，行号无效时返回 null
+     */
+    private FXTreeItem<?> itemAtRow(int row) {
+        if (row < 0) {
+            return null;
+        }
+        try {
+            TreeItem<?> item = this.getTreeItem(row);
+            return item instanceof FXTreeItem<?> treeItem ? treeItem : null;
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    /**
      * 初始化事件监听器
      */
     protected void initEvenListener() {
-        // 右键菜单事件
-        this.setOnContextMenuRequested(e -> {
-            FXTreeItem<?> item = this.getSelectedItem();
-            if (item != null) {
-                this.showContextMenu(item.getMenuItems(), e.getScreenX() , e.getScreenY());
-            } else {
-                this.clearContextMenu();
+        // 右键菜单事件：必须在 Control 内置处理器之前接管，避免它先 show 出残留菜单。
+        this.addEventFilter(ContextMenuEvent.CONTEXT_MENU_REQUESTED, e -> {
+            try {
+                ContextMenu current = this.getContextMenu();
+                if (current != null) {
+                    current.hide();
+                    this.setContextMenu(null);
+                }
+                FXTreeItem<?> item = this.contextMenuTargetItem(e);
+                if (item != null) {
+                    if (this.getSelectedItem() != item) {
+                        this.select(item);
+                    }
+                    this.showContextMenu(item.getMenuItems(), e.getScreenX(), e.getScreenY());
+                } else {
+                    this.clearContextMenu();
+                }
+            } finally {
+                e.consume();
             }
         });
         // f2按键处理

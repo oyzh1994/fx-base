@@ -7,6 +7,7 @@ import cn.oyzh.fx.plus.adapter.LayoutAdapter;
 import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import javafx.application.Platform;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.scene.control.ContextMenu;
@@ -33,6 +34,32 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
      * 目标对象的弱引用
      */
     private WeakReference<Object> targetRef;
+
+    /**
+     * 隐藏时是否销毁菜单项。
+     *
+     * <p>菜单项通常由业务节点创建并复用，菜单只是借用引用；默认只解除引用，
+     * 不把文本、图形和动作清掉，否则下一次右键会得到不可见但仍占位的项目。</p>
+     */
+    private boolean destroyItemsOnHide = false;
+
+    /**
+     * 是否销毁菜单项。
+     *
+     * @return 是否销毁
+     */
+    public boolean isDestroyItemsOnHide() {
+        return this.destroyItemsOnHide;
+    }
+
+    /**
+     * 设置隐藏时是否销毁菜单项。
+     *
+     * @param destroyItemsOnHide 是否销毁
+     */
+    public void setDestroyItemsOnHide(boolean destroyItemsOnHide) {
+        this.destroyItemsOnHide = destroyItemsOnHide;
+    }
 
     /**
      * 构造上下文菜单
@@ -137,13 +164,8 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
         this.sizeToScene();
 //        this.setStyle("-fx-padding: 0 0 0 0;");
 //        this.getItems().addListener(this.itemsListener);
-        this.showingProperty().addListener((observable, oldValue, newValue) -> {
-            if (!newValue) {
-//                this.calcWidth();
-//            } else {
-                this.destroy();
-            }
-        });
+        this.showingProperty().addListener((observable, oldValue, newValue) ->
+                this.handleShowingChanged(newValue));
 //        this.prefWidthProperty().addListener((observable, oldValue, newValue) -> {
 //            if (!Double.isNaN(this.width) && newValue.doubleValue() != this.width) {
 //                this.getScene().getWindow().setWidth(this.width);
@@ -153,21 +175,46 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
         NodeAdapter.super.initNode();
     }
 
+    /**
+     * 处理显示状态变化。
+     *
+     * <p>隐藏通知可能晚于下一次 show 到达；延迟到下一帧复核，
+     * 只有菜单仍处于隐藏状态才清理。</p>
+     *
+     * @param showing 当前是否显示
+     */
+    private void handleShowingChanged(boolean showing) {
+        if (showing) {
+            return;
+        }
+        Platform.runLater(() -> {
+            if (!this.isShowing()) {
+                this.destroy();
+            }
+        });
+    }
+
     @Override
     public void destroy() {
-        for (MenuItem item : this.getItems()) {
-            if (item instanceof Destroyable menuItem) {
-                menuItem.destroy();
-            } else {
-                item.setText(null);
-                item.setGraphic(null);
-                item.setOnAction(null);
+        if (this.destroyItemsOnHide) {
+            for (MenuItem item : this.getItems()) {
+                if (item instanceof Destroyable menuItem) {
+                    menuItem.destroy();
+                } else {
+                    item.setText(null);
+                    item.setGraphic(null);
+                    item.setOnAction(null);
+                }
             }
         }
-        this.getItems().clear();
+        // 复用菜单项由业务节点持有：既不销毁，也不从旧菜单列表摘除，
+        // 避免旧 popup 的延迟隐藏把当前仍在显示的同名菜单清成空列表。
+        if (this.destroyItemsOnHide) {
+            this.getItems().clear();
+        }
         if (this.targetRef != null) {
             synchronized (this) {
-                ContextMenuManager.clearContextMenu(this.targetRef.get());
+                ContextMenuManager.clearContextMenu(this.targetRef.get(), this);
                 this.targetRef.clear();
                 this.targetRef = null;
             }
