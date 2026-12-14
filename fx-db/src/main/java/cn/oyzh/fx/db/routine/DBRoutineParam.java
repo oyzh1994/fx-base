@@ -1,13 +1,12 @@
 package cn.oyzh.fx.db.routine;
 
-import java.util.Locale;
-
-
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import javafx.beans.property.SimpleIntegerProperty;
 import javafx.beans.property.StringProperty;
+
+import java.util.Locale;
 
 /**
  * 存储过程/函数参数接口，统一维护名称、类型、模式、长度、小数位、值、字符集、
@@ -493,5 +492,42 @@ public interface DBRoutineParam extends DBNameObject {
         this.setCharset(param.getCharset());
         this.setCollation(param.getCollation());
         this.setPosition(param.getPosition());
+    }
+
+    /**
+     * 是否为返回值参数
+     *
+     * @return 结果
+     */
+    default boolean isReturnParam() {
+        return false;
+    }
+
+    /**
+     * 获取字段定义
+     *
+     * @return 字段定义
+     */
+    default String getDefinition() {
+        return this.getDefinition(false);
+    }
+
+    /**
+     * 获取字段定义
+     *
+     * @param mode 包含mode类型
+     * @return 字段定义
+     */
+    default String getDefinition(boolean mode) {
+        return null;
+    }
+
+    /**
+     * 获取类型定义（用于函数返回类型）。
+     *
+     * @return 类型定义
+     */
+    default String getTypeDefinition() {
+        return null;
     }
 }
