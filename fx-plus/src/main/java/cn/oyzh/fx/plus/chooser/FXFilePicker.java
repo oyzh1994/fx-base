@@ -77,11 +77,14 @@ import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 
 /**
  * 跨平台文件选择器（JavaFX 实现，不依赖任何系统原生对话框）
@@ -169,6 +172,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 表格（列表视图）
      */
     private TableView<FileChooserEntry> table;
+
+    /**
+     * 列表空白处右键菜单
+     */
+    private ContextMenu blankContextMenu;
 
     /**
      * 网格视图容器（FlowPane 承载网格单元格）
@@ -294,6 +302,11 @@ public class FXFilePicker extends Stage implements StageAdapter {
      * 当前分组方式
      */
     private FileChooserUtil.FileGroupMode groupMode = FileChooserUtil.FileGroupMode.NONE;
+
+    /**
+     * 分组标题与条目的分组序号，用于排序时保持分组结构
+     */
+    private final Map<FileChooserEntry, Integer> entryGroupIndex = new IdentityHashMap<>();
 
     /**
      * 是否正在同步视图下拉框，避免选中事件递归
@@ -999,43 +1012,53 @@ public class FXFilePicker extends Stage implements StageAdapter {
 
         // 名称列
         TableColumn<FileChooserEntry, FileChooserEntry> nameColumn = new TableColumn<>(I18nHelper.name());
+        nameColumn.setId("fc-col-name");
         nameColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
         nameColumn.setCellFactory(column -> new NameCell());
         nameColumn.setMinWidth(220);
         nameColumn.setPrefWidth(360);
-        nameColumn.setSortable(false);
+        nameColumn.setSortable(true);
+        nameColumn.setComparator(this.entryComparator(FileChooserUtil.comparator()));
 
         // 大小列
-        TableColumn<FileChooserEntry, String> sizeColumn = new TableColumn<>(I18nHelper.size());
-        sizeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getSizeText()));
-        sizeColumn.setCellFactory(column -> new TextCell(Pos.CENTER_RIGHT));
+        TableColumn<FileChooserEntry, FileChooserEntry> sizeColumn = new TableColumn<>(I18nHelper.size());
+        sizeColumn.setId("fc-col-size");
+        sizeColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
+        sizeColumn.setCellFactory(column -> new TextCell(Pos.CENTER_RIGHT, FileChooserEntry::getSizeText));
         sizeColumn.setPrefWidth(100);
         sizeColumn.setMinWidth(70);
         sizeColumn.setMaxWidth(150);
-        sizeColumn.setSortable(false);
+        sizeColumn.setSortable(true);
+        sizeColumn.setComparator(this.entryComparator(Comparator.comparingLong(FileChooserEntry::getSize)));
         sizeColumn.getStyleClass().add("fc-align-right");
 
         // 类型列
-        TableColumn<FileChooserEntry, String> typeColumn = new TableColumn<>(I18nHelper.type());
-        typeColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getTypeText()));
-        typeColumn.setCellFactory(column -> new TextCell(Pos.CENTER_LEFT));
+        TableColumn<FileChooserEntry, FileChooserEntry> typeColumn = new TableColumn<>(I18nHelper.type());
+        typeColumn.setId("fc-col-type");
+        typeColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
+        typeColumn.setCellFactory(column -> new TextCell(Pos.CENTER_LEFT, FileChooserEntry::getTypeText));
         typeColumn.setPrefWidth(130);
         typeColumn.setMinWidth(90);
         typeColumn.setMaxWidth(200);
-        typeColumn.setSortable(false);
+        typeColumn.setSortable(true);
+        typeColumn.setComparator(this.entryComparator(
+                Comparator.comparing(FileChooserEntry::getTypeText, String.CASE_INSENSITIVE_ORDER)));
 
         // 修改时间列
-        TableColumn<FileChooserEntry, String> modifiedColumn = new TableColumn<>(I18nHelper.updateTime());
-        modifiedColumn.setCellValueFactory(cell -> new ReadOnlyStringWrapper(cell.getValue().getLastModifiedText()));
-        modifiedColumn.setCellFactory(column -> new TextCell(Pos.CENTER_LEFT));
+        TableColumn<FileChooserEntry, FileChooserEntry> modifiedColumn = new TableColumn<>(I18nHelper.updateTime());
+        modifiedColumn.setId("fc-col-modified");
+        modifiedColumn.setCellValueFactory(cell -> new ReadOnlyObjectWrapper<>(cell.getValue()));
+        modifiedColumn.setCellFactory(column -> new TextCell(Pos.CENTER_LEFT, FileChooserEntry::getLastModifiedText));
         modifiedColumn.setPrefWidth(150);
         modifiedColumn.setMinWidth(120);
         modifiedColumn.setMaxWidth(200);
-        modifiedColumn.setSortable(false);
+        modifiedColumn.setSortable(true);
+        modifiedColumn.setComparator(this.entryComparator(Comparator.comparingLong(FileChooserEntry::getLastModified)));
 
         this.table.getColumns().addAll(nameColumn, sizeColumn, typeColumn, modifiedColumn);
         this.table.setRowFactory(view -> this.createRow());
         this.table.setContextMenu(this.buildContextMenu());
+        this.blankContextMenu = this.buildBlankContextMenu();
         // 空白处按住左键拖动可框选条目
         this.table.addEventFilter(MouseEvent.MOUSE_PRESSED, this::onTablePressed);
         this.table.addEventFilter(MouseEvent.MOUSE_DRAGGED, this::onTableDragged);
@@ -1953,6 +1976,9 @@ public class FXFilePicker extends Stage implements StageAdapter {
         // 右键时先选中该行，保证菜单作用于正确的条目
         row.setOnContextMenuRequested(event -> {
             if (row.isEmpty() || row.getItem() == null || row.getItem().isGroupHeader()) {
+                if (this.blankContextMenu != null) {
+                    this.blankContextMenu.show(row, event.getScreenX(), event.getScreenY());
+                }
                 event.consume();
                 return;
             }
@@ -2919,13 +2945,90 @@ public class FXFilePicker extends Stage implements StageAdapter {
     }
 
     /**
+     * 构造保留分组结构的条目比较器：先按分组聚拢，再按指定字段排序
+     *
+     * @param delegate 字段比较器
+     * @return 条目比较器
+     */
+    private Comparator<FileChooserEntry> entryComparator(Comparator<FileChooserEntry> delegate) {
+        return (left, right) -> {
+            if (left == null) {
+                return right == null ? 0 : -1;
+            }
+            if (right == null) {
+                return 1;
+            }
+            int group = Integer.compare(this.groupIndexOf(left), this.groupIndexOf(right));
+            if (group != 0) {
+                return group;
+            }
+            int rank = Integer.compare(this.groupRank(left), this.groupRank(right));
+            if (rank != 0) {
+                return rank;
+            }
+            if (left.isGroupHeader() || right.isGroupHeader()) {
+                return 0;
+            }
+            return delegate.compare(left, right);
+        };
+    }
+
+    /**
+     * 条目的分组序号
+     *
+     * @param entry 条目
+     * @return 分组序号
+     */
+    private int groupIndexOf(FileChooserEntry entry) {
+        if (this.groupMode == FileChooserUtil.FileGroupMode.NONE) {
+            return 0;
+        }
+        Integer index = this.entryGroupIndex.get(entry);
+        return index == null ? Integer.MAX_VALUE : index;
+    }
+
+    /**
+     * 分组标题须排在同组条目前面
+     *
+     * @param entry 条目
+     * @return 排序权重
+     */
+    private int groupRank(FileChooserEntry entry) {
+        return entry != null && entry.isGroupHeader() ? 0 : 1;
+    }
+
+    /**
+     * 构建列表空白处右键菜单
+     *
+     * @return 菜单
+     */
+    private ContextMenu buildBlankContextMenu() {
+        MenuItem newFolder = this.menuItem(FilePickerI18n.newFolder(), "/fx-svg/file/folder-add.svg",
+                event -> this.beginCreate(true));
+        newFolder.setId("fc-blank-new-folder");
+        MenuItem newFile = this.menuItem(FilePickerI18n.newFile(), "/fx-svg/file/file-add.svg",
+                event -> this.beginCreate(false));
+        newFile.setId("fc-blank-new-file");
+        MenuItem refresh = this.menuItem(I18nHelper.refresh(), "/fx-svg/reload.svg", event -> this.reload());
+        refresh.setId("fc-blank-refresh");
+        ContextMenu menu = new ContextMenu(newFolder, newFile, new SeparatorMenuItem(), refresh);
+        menu.setId("fc-blank-context-menu");
+        menu.getStyleClass().add("fc-context-menu");
+        return menu;
+    }
+
+    /**
      * 按当前分组方式插入分组标题
      *
      * @param source 过滤后的条目
      * @return 可直接设置到列表的条目（含分组标题）
      */
     private List<FileChooserEntry> groupEntries(List<FileChooserEntry> source) {
+        this.entryGroupIndex.clear();
         if (this.groupMode == FileChooserUtil.FileGroupMode.NONE) {
+            for (FileChooserEntry entry : source) {
+                this.entryGroupIndex.put(entry, 0);
+            }
             return new ArrayList<>(source);
         }
         Map<String, List<FileChooserEntry>> buckets = new LinkedHashMap<>();
@@ -2939,12 +3042,19 @@ public class FXFilePicker extends Stage implements StageAdapter {
             }
         }
         List<FileChooserEntry> result = new ArrayList<>();
+        int index = 0;
         for (Map.Entry<String, List<FileChooserEntry>> bucket : buckets.entrySet()) {
             if (bucket.getValue().isEmpty()) {
                 continue;
             }
-            result.add(FileChooserEntry.group(FilePickerI18n.groupKeyLabel(this.groupMode, bucket.getKey())));
-            result.addAll(bucket.getValue());
+            FileChooserEntry header = FileChooserEntry.group(FilePickerI18n.groupKeyLabel(this.groupMode, bucket.getKey()));
+            result.add(header);
+            this.entryGroupIndex.put(header, index);
+            for (FileChooserEntry entry : bucket.getValue()) {
+                result.add(entry);
+                this.entryGroupIndex.put(entry, index);
+            }
+            index++;
         }
         return result;
     }
@@ -3508,14 +3618,17 @@ public class FXFilePicker extends Stage implements StageAdapter {
     /**
      * 文本单元格
      */
-    private static class TextCell extends TableCell<FileChooserEntry, String> {
+    private static class TextCell extends TableCell<FileChooserEntry, FileChooserEntry> {
 
         private final Pos alignment;
 
+        private final Function<FileChooserEntry, String> textProvider;
+
         private final Label label = new Label();
 
-        TextCell(Pos alignment) {
+        TextCell(Pos alignment, Function<FileChooserEntry, String> textProvider) {
             this.alignment = alignment;
+            this.textProvider = textProvider;
             this.label.setMaxWidth(Double.MAX_VALUE);
             this.label.setAlignment(alignment);
             this.setText(null);
@@ -3523,13 +3636,13 @@ public class FXFilePicker extends Stage implements StageAdapter {
         }
 
         @Override
-        protected void updateItem(String item, boolean empty) {
+        protected void updateItem(FileChooserEntry item, boolean empty) {
             super.updateItem(item, empty);
             if (empty || item == null) {
                 this.label.setText("");
                 return;
             }
-            this.label.setText(item);
+            this.label.setText(this.textProvider.apply(item));
             this.label.setAlignment(this.alignment);
         }
     }
