@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 public record DBQuerySource(String schema, String name) {
 
     private static final String IDENTIFIER =
-            "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|\\[(?:[^\\]]|\\]\\])*\\]"
+            "(?:\"(?:[^\"]|\"\")*+\"|`(?:[^`]|``)*+`|\\[(?:[^\\]]|\\]\\])*+\\]"
                     + "|[\\p{L}_][\\p{L}\\p{N}_$#]*)";
 
     private static final Pattern SOURCE_NAME = Pattern.compile(

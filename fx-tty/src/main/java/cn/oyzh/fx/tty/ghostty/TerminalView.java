@@ -91,7 +91,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     private static final Duration RENDER_HOLD_TIMEOUT = Duration.seconds(1);
     private static final Font DEFAULT_FONT = Font.font("Monospaced", 14);
     private static final TerminalLinkMatcher BUILT_IN_LINK_MATCHER = new TerminalLinkMatcher(
-            Pattern.compile("(?i)\\bhttps?://(?:\\[[0-9a-f:]+(?:[:0-9a-f]*)+\\](?::[0-9]+)?|[\\w\\-.~:/?#@!$&*+,;=%]+(?:[\\(\\[]\\w*[\\)\\]])?)+(?<![,.])"),
+            Pattern.compile("(?i)\\bhttps?://(?:\\[[0-9a-f:]++\\](?::[0-9]++)?|[\\w\\-.~:/?#@!$&*+,;=%]++(?:[\\(\\[]\\w*+[\\)\\]])?+)(?<![,.])"),
             match -> openBuiltInWebPageUrl(match.group()));
 
     private final TerminalSession terminalSession;

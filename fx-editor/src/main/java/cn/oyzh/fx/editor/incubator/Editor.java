@@ -136,7 +136,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
             + "(?:(?:https?|ftps?|file|mailto|ssh|git|smb|ws|wss|telnet|redis|jdbc):(?://)?[" + HYPERLINK_URL_CHARS + "]+)"
             + "|(?:www\\.[" + HYPERLINK_URL_CHARS + "]+)"
             + "|(?:[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+)"
-            + "|(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:" + HYPERLINK_TLDS + ")(?::\\d{1,5})?(?:/[" + HYPERLINK_URL_CHARS + "]*)?)"
+            + "|(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?+\\.)++(?:" + HYPERLINK_TLDS + ")(?::\\d{1,5})?(?:/[" + HYPERLINK_URL_CHARS + "]*)?)"
             + ")");
 
     /**
