@@ -14,6 +14,7 @@ import cn.oyzh.fx.xserver.client.ProtocolException;
 
 import java.io.IOException;
 import java.util.Optional;
+import cn.oyzh.fx.xserver.resource.XResource;
 
 /**
  * XVideo (Xv): the extension a video player hands frames to, and the one this server has the least
@@ -258,7 +259,7 @@ public final class XVideoExtension implements Extension {
             server.resources().requireDrawable(client, video.drawable());
             if (video.minorOpcode() != STOP_VIDEO) {
                 server.resources().require(client, video.gc(),
-                        cn.oyzh.fx.xserver.resource.XResource.CLASS_GC, false);
+                        XResource.CLASS_GC, false);
             }
             throw badPort(video.port());
         }

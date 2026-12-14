@@ -22,6 +22,7 @@ import cn.oyzh.common.log.JulLog;
 
 import java.io.IOException;
 import java.util.List;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * Routes a decoded request to the handler that implements it.
@@ -162,7 +163,7 @@ public final class RequestDispatcher {
             throw new ProtocolException(ProtocolException.REQUEST, opcode & 0xFF,
                     "unknown extension opcode " + (opcode & 0xFF));
         }
-        if (!cn.oyzh.fx.xserver.extension.SecurityExtension.visibleToUntrusted(extension)
+        if (!SecurityExtension.visibleToUntrusted(extension)
                 && !client.isTrusted()) {
             // An extension an untrusted client may not see is not merely refused: it is not there,
             // and the answer is the one a client gets for an opcode that means nothing to this

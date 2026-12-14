@@ -84,6 +84,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.xserver.protocol.RenderDecoders;
 
 /**
  * RENDER.
@@ -254,8 +255,8 @@ public final class RenderExtension implements Extension {
             throws java.io.IOException {
         // Fourteen RENDER requests have a generated reader that throws on valid input; see
         // RenderDecoders. Everything else decodes normally.
-        if (cn.oyzh.fx.xserver.protocol.RenderDecoders.handles(minorOpcode)) {
-            return cn.oyzh.fx.xserver.protocol.RenderDecoders.decode(minorOpcode, in);
+        if (RenderDecoders.handles(minorOpcode)) {
+            return RenderDecoders.decode(minorOpcode, in);
         }
         return null;
     }

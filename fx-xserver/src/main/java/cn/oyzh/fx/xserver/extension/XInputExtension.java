@@ -17,6 +17,12 @@ import cn.oyzh.common.log.JulLog;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.xserver.handler.InputHandlers;
+import cn.oyzh.fx.xserver.input.DeviceTable;
+import cn.oyzh.fx.xserver.input.InputState;
+import cn.oyzh.fx.xserver.input.Keymap;
+import cn.oyzh.fx.xserver.resource.XCursor;
+import cn.oyzh.fx.xserver.resource.XResource;
 
 /**
  * XInput2, the part a toolkit actually asks for (backlog B4).
@@ -144,8 +150,8 @@ public final class XInputExtension implements Extension {
     private XServer server;
 
     /** The device model, which a client can change with {@code XIChangeHierarchy} (A48's second half). */
-    private final cn.oyzh.fx.xserver.input.DeviceTable devices =
-            new cn.oyzh.fx.xserver.input.DeviceTable();
+    private final DeviceTable devices =
+            new DeviceTable();
 
     /**
      * The clients that selected the device-state events, which are selectable on
@@ -418,10 +424,10 @@ public final class XInputExtension implements Extension {
             reply[8] = (byte) perKeycode;
             for (int i = 0; i < count; i++) {
                 int keycode = first + i;
-                if (keycode > cn.oyzh.fx.xserver.input.Keymap.MAX_KEYCODE) {
+                if (keycode > Keymap.MAX_KEYCODE) {
                     break;
                 }
-                int[] syms = cn.oyzh.fx.xserver.input.Keymap.keysymsFor(keycode);
+                int[] syms = Keymap.keysymsFor(keycode);
                 for (int level = 0; level < perKeycode; level++) {
                     int sym = syms != null && level < syms.length ? syms[level] : 0;
                     putCard32(reply, 32 + (i * perKeycode + level) * 4, sym, client.isBigEndian());
@@ -440,7 +446,7 @@ public final class XInputExtension implements Extension {
         // and keyboard, its four slaves, and the two XTEST slaves of the master that was added - and
         // not the added master pair itself. XI 1 is the core pointer's and keyboard's own model.
         List<int[]> listed = new ArrayList<>();
-        for (cn.oyzh.fx.xserver.input.DeviceTable.Device device : devices.all()) {
+        for (DeviceTable.Device device : devices.all()) {
             if (device.isMaster() && device.id() != XInputMasks.POINTER_DEVICE
                     && device.id() != XInputMasks.KEYBOARD_DEVICE) {
                 continue;
@@ -466,7 +472,7 @@ public final class XInputExtension implements Extension {
      * @param device 参数
      */
     private List<int[]> xi1Classes(int device) {
-        cn.oyzh.fx.xserver.input.DeviceTable.Device known = devices.byId(device);
+        DeviceTable.Device known = devices.byId(device);
         return known == null || known.isPointer()
                 ? List.of(new int[] {1, 4}, new int[] {2, 6})       // Button, Valuator
                 : List.of(new int[] {0, 2});                        // Key
@@ -499,7 +505,7 @@ public final class XInputExtension implements Extension {
      * @param device 参数
      */
     private String xi1Name(int device) {
-        cn.oyzh.fx.xserver.input.DeviceTable.Device known = devices.byId(device);
+        DeviceTable.Device known = devices.byId(device);
         return known == null ? "" : known.name();
     }
 
@@ -514,13 +520,13 @@ public final class XInputExtension implements Extension {
      */
     private void changeCursor(ChangeCursor request) {
         XWindow window = checkWindow(request.window());
-        cn.oyzh.fx.xserver.resource.XResource cursor =
+        XResource cursor =
                 request.cursor() == 0 ? null : server.resources().get(request.cursor());
         if (request.cursor() != 0
-                && !(cursor instanceof cn.oyzh.fx.xserver.resource.XCursor)) {
+                && !(cursor instanceof XCursor)) {
             throw ProtocolException.badCursor(request.cursor());
         }
-        window.setCursor((cn.oyzh.fx.xserver.resource.XCursor) cursor);
+        window.setCursor((XCursor) cursor);
         JulLog.debug("XInput2 sets the cursor of 0x{} to {}", Integer.toHexString(window.id()),
                 request.cursor() == 0 ? "none" : "0x" + Integer.toHexString(request.cursor()));
     }
@@ -622,10 +628,10 @@ public final class XInputExtension implements Extension {
      * @param query 查询
      */
     private void queryDevice(ClientConnection client, DeviceQuery query) {
-        List<cn.oyzh.fx.xserver.input.DeviceTable.Device> wanted =
+        List<DeviceTable.Device> wanted =
                 devicesFor(query.deviceId());
         List<byte[]> records = new ArrayList<>();
-        for (cn.oyzh.fx.xserver.input.DeviceTable.Device device : wanted) {
+        for (DeviceTable.Device device : wanted) {
             records.add(deviceRecord(device));
         }
         int body = records.stream().mapToInt(d -> d.length).sum();
@@ -648,13 +654,13 @@ public final class XInputExtension implements Extension {
      *
      * @param deviceId device标识
      */
-    private List<cn.oyzh.fx.xserver.input.DeviceTable.Device> devicesFor(
+    private List<DeviceTable.Device> devicesFor(
             int deviceId) {
         if (deviceId == XInputMasks.ALL_DEVICES || deviceId == XInputMasks.ALL_MASTER_DEVICES) {
             // XIAllMasterDevices takes the masters alone, which is what that selector means.
             return devices.forSelector(deviceId);
         }
-        cn.oyzh.fx.xserver.input.DeviceTable.Device device = devices.byId(deviceId);
+        DeviceTable.Device device = devices.byId(deviceId);
         if (device == null) {
             throw new ProtocolException((byte) (firstError() + ERROR_DEVICE), deviceId,
                     "bad device " + deviceId);
@@ -673,7 +679,7 @@ public final class XInputExtension implements Extension {
      *
      * @param device 参数
      */
-    private byte[] deviceRecord(cn.oyzh.fx.xserver.input.DeviceTable.Device device) {
+    private byte[] deviceRecord(DeviceTable.Device device) {
         if (device.isPointer()) {
             return pointerLike(device.id(), device.type(), device.attachment(), device.name(),
                     device.classSource());
@@ -702,7 +708,7 @@ public final class XInputExtension implements Extension {
         putCard16(buttonClass, 2, buttonClass.length / 4, false);
         putCard16(buttonClass, 4, source, false);
         putCard16(buttonClass, 6, BUTTONS, false);
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(server.screen());
+        InputState input = server.inputFor(server.screen());
         byte[][] classes = {
                 buttonClass,
                 valuatorClass(0, axisX, 0, server.screen().width(), input.pointerX(), source),
@@ -721,8 +727,8 @@ public final class XInputExtension implements Extension {
      * @param source 来源
      */
     private byte[] keyboardLike(int id, int type, int attachment, String name, int source) {
-        int first = cn.oyzh.fx.xserver.input.Keymap.MIN_KEYCODE;
-        int count = cn.oyzh.fx.xserver.input.Keymap.MAX_KEYCODE - first + 1;
+        int first = Keymap.MIN_KEYCODE;
+        int count = Keymap.MAX_KEYCODE - first + 1;
         byte[] keys = new byte[6 + 2 + count * 4];
         putCard16(keys, 0, 0, false);
         putCard16(keys, 2, keys.length / 4, false);
@@ -863,7 +869,7 @@ public final class XInputExtension implements Extension {
         }
         List<Integer> conflicts = new ArrayList<>();
         for (int modifier : request.modifiers()) {
-            for (cn.oyzh.fx.xserver.handler.InputHandlers.PassiveGrab armed
+            for (InputHandlers.PassiveGrab armed
                     : server.passiveGrabs()) {
                 if (armed.client() != client && armed.window() == window
                         && armed.pointer() == pointer && armed.detail() == request.detail()
@@ -878,7 +884,7 @@ public final class XInputExtension implements Extension {
             server.passiveGrabs().removeIf(grab -> grab.client() == client
                     && grab.window() == window && grab.pointer() == pointer
                     && grab.detail() == request.detail() && grab.modifiers() == core);
-            server.passiveGrabs().add(new cn.oyzh.fx.xserver.handler.InputHandlers
+            server.passiveGrabs().add(new InputHandlers
                     .PassiveGrab(client, window, request.ownerEvents(), coreMask, pointer,
                     request.detail(), core, request.grabMode(), request.grabMode()));
         }
@@ -1092,7 +1098,7 @@ public final class XInputExtension implements Extension {
                     flags |= MASTER_REMOVED | SLAVE_REMOVED;
                 }
                 case XI_ATTACH_SLAVE -> {
-                    cn.oyzh.fx.xserver.input.DeviceTable.Device slave =
+                    DeviceTable.Device slave =
                             devices.byId(change.deviceId());
                     if (slave == null || slave.isMaster()) {
                         throw new ProtocolException((byte) (firstError() + ERROR_DEVICE),
@@ -1106,7 +1112,7 @@ public final class XInputExtension implements Extension {
                     flags |= SLAVE_ATTACHED;
                 }
                 case XI_DETACH_SLAVE -> {
-                    cn.oyzh.fx.xserver.input.DeviceTable.Device slave =
+                    DeviceTable.Device slave =
                             devices.byId(change.deviceId());
                     if (slave == null || slave.isMaster()) {
                         throw new ProtocolException((byte) (firstError() + ERROR_DEVICE),
@@ -1131,7 +1137,7 @@ public final class XInputExtension implements Extension {
      * @param flags 参数
      */
     private void sendHierarchyChanged(int flags) {
-        List<cn.oyzh.fx.xserver.input.DeviceTable.Device> all = devices.all();
+        List<DeviceTable.Device> all = devices.all();
         for (ClientConnection client : deviceStateWatchers) {
             byte[] event = new byte[32 + all.size() * 12];
             event[0] = 35;                                  // GenericEvent
@@ -1144,7 +1150,7 @@ public final class XInputExtension implements Extension {
             putCard32(event, 16, flags, client.isBigEndian());
             putCard16(event, 20, all.size(), client.isBigEndian());
             int at = 32;
-            for (cn.oyzh.fx.xserver.input.DeviceTable.Device device : all) {
+            for (DeviceTable.Device device : all) {
                 putCard16(event, at, device.id(), client.isBigEndian());
                 putCard16(event, at + 2, device.attachment(), client.isBigEndian());
                 event[at + 4] = (byte) device.type();
@@ -1346,7 +1352,7 @@ public final class XInputExtension implements Extension {
      */
     private void queryPointer(ClientConnection client, XIQueryPointerRequest query) {
         XWindow window = checkWindow(query.window());
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(window.screen());
+        InputState input = server.inputFor(window.screen());
         XWindow child = childOf(window, input.pointerWindow());
         int screenX = input.pointerX();
         int screenY = input.pointerY();
@@ -1420,7 +1426,7 @@ public final class XInputExtension implements Extension {
         checkDevice(warp.deviceId());
         // The core warp takes screen coordinates and the XI2 one takes the destination's, so the
         // destination's origin is added here rather than by a second entry point into the pointer.
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(destination.screen());
+        InputState input = server.inputFor(destination.screen());
         input.warpPointer(destination.absoluteX() + warp.destinationX(),
                 destination.absoluteY() + warp.destinationY());
     }
@@ -1441,7 +1447,7 @@ public final class XInputExtension implements Extension {
         XWindow window = checkWindow(grab.window());
         checkDevice(grab.deviceId());
         boolean pointer = grab.deviceId() != XInputMasks.KEYBOARD_DEVICE;
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(window.screen());
+        InputState input = server.inputFor(window.screen());
         byte status = input.setDeviceGrab(client, window, !pointer, grab.ownerEvents(),
                 grab.eventMask(), coreMode(grab.thisDeviceMode()),
                 coreMode(grab.pairedDeviceMode()), grab.time());
@@ -1492,7 +1498,7 @@ public final class XInputExtension implements Extension {
         if (coreEvent == null) {
             return null;
         }
-        cn.oyzh.fx.xserver.resource.XResource resource =
+        XResource resource =
                 server.resources().get(coreEvent.window());
         if (!(resource instanceof XWindow window)) {
             return null;
@@ -1665,7 +1671,7 @@ public final class XInputExtension implements Extension {
      * @param device 参数
      */
     private int sourceOf(ClientConnection client, int device) {
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(client);
+        InputState input = server.inputFor(client);
         int source = input == null ? 0 : input.sourceDevice();
         // No source marks the host's own input, which a reference puts on its backend's pair
         // ("Xvfb mouse"/"Xvfb keyboard", 6/7); XTEST marks its slaves (4/5).
@@ -1919,11 +1925,11 @@ public final class XInputExtension implements Extension {
      * @param windowId 窗口标识
      */
     private int[] pointerAt(int windowId) {
-        cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(windowId);
+        XResource resource = server.resources().get(windowId);
         if (!(resource instanceof XWindow window)) {
             return new int[]{0, 0, 0, 0};
         }
-        cn.oyzh.fx.xserver.input.InputState input = server.inputFor(window.screen());
+        InputState input = server.inputFor(window.screen());
         int x = input.pointerX();
         int y = input.pointerY();
         return new int[]{x, y, x - window.absoluteX(), y - window.absoluteY()};
@@ -1939,7 +1945,7 @@ public final class XInputExtension implements Extension {
      * @param windowId 窗口标识
      */
     private int rootOf(int windowId) {
-        cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(windowId);
+        XResource resource = server.resources().get(windowId);
         return resource instanceof XWindow window ? window.root().id() : 0;
     }
 
@@ -1950,7 +1956,7 @@ public final class XInputExtension implements Extension {
      * @return 处理结果
      */
     private XWindow checkWindow(int id) {
-        cn.oyzh.fx.xserver.resource.XResource resource = server.resources().get(id);
+        XResource resource = server.resources().get(id);
         if (!(resource instanceof XWindow window)) {
             throw ProtocolException.badWindow(id);
         }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import cn.oyzh.fx.xserver.resource.XWindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -184,8 +185,8 @@ class TranslucentWindowTest {
             // per top level can show them (C8) - but the store is opaque, like the screen, because an
             // ordinary visual has no alpha to keep and the raster operations can produce any 32 bit
             // value.
-            cn.oyzh.fx.xserver.resource.XWindow resource =
-                    (cn.oyzh.fx.xserver.resource.XWindow) server.resources()
+            XWindow resource =
+                    (XWindow) server.resources()
                             .get(window);
             assertTrue(resource.keepsOwnPixels(), "every window but the root keeps its pixels");
             assertFalse(resource.ownPixels().keepsAlpha(),
@@ -229,8 +230,8 @@ class TranslucentWindowTest {
             sync(client, window);
             waitForColor(910, 10, BLUE, "painted");
 
-            cn.oyzh.fx.xserver.resource.XWindow resource =
-                    (cn.oyzh.fx.xserver.resource.XWindow) server.resources().get(window);
+            XWindow resource =
+                    (XWindow) server.resources().get(window);
             assertTrue(resource.keepsOwnPixels(), "an alpha visual keeps its pixels");
             assertEquals(40, resource.ownPixels().width(),
                     "the store is the window's own rectangle, not the screen's");

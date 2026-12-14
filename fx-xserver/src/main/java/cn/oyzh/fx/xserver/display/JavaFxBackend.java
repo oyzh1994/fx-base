@@ -44,6 +44,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.xserver.HostWindowStore;
 
 /**
  * Presents the screen in a JavaFX window.
@@ -877,7 +878,7 @@ public final class JavaFxBackend implements DisplayBackend {
             // no longer plugged in would put the window somewhere the user cannot reach it.
             javafx.geometry.Rectangle2D usable =
                     javafx.stage.Screen.getPrimary().getVisualBounds();
-            Point placed = cn.oyzh.fx.xserver.HostWindowStore.clamp(
+            Point placed = HostWindowStore.clamp(
                     new Point(x, y), (int) Math.round(stage.getWidth()),
                     (int) Math.round(stage.getHeight()),
                     new Rectangle((int) usable.getMinX(), (int) usable.getMinY(),

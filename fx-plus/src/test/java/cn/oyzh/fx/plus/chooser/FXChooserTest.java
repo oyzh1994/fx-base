@@ -7,6 +7,7 @@ import java.io.File;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.List;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * 统一选择器 FXChooser / FXChooserHelper 的逻辑测试
@@ -199,7 +200,7 @@ public class FXChooserTest {
      */
     private static final class I18nHelperName {
         static String jsonType() {
-            return cn.oyzh.i18n.I18nHelper.jsonType();
+            return I18nHelper.jsonType();
         }
     }
 }

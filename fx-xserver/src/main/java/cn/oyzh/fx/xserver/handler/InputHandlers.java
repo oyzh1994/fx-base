@@ -46,6 +46,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * Pointer, keyboard, focus and grab requests.
@@ -246,7 +247,7 @@ public final class InputHandlers {
         // The focus is machine-wide, so an untrusted connection may not move it onto a window that
         // is not its own - which includes the root (F7, measured: BadAccess). PointerRoot names no
         // window and is left alone, as a reference leaves it.
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client,
+        SecurityExtension.requireOwned(client,
                 pointerRoot ? null : window, "SetInputFocus");
         server.inputFor(client).setInputFocus(window, r.getRevertTo(), pointerRoot);
     }

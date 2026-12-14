@@ -15,6 +15,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import cn.oyzh.fx.xserver.resource.XPixmap;
 
 /**
  * Draws the X11 core protocol primitives into a {@link PixelStore}.
@@ -1692,7 +1693,7 @@ public final class Rasterizer {
         // framebuffer, so ask it for its own storage rather than requiring a Framebuffer.
         boolean srcReady = src != null && (!(src instanceof Framebuffer f) || f.allocated());
         boolean srcOpaque = src instanceof Framebuffer f ? !f.keepsAlpha()
-                : src instanceof cn.oyzh.fx.xserver.resource.XPixmap px && px.depth() < 32;
+                : src instanceof XPixmap px && px.depth() < 32;
         boolean dstOpaque = fastDst != null && !fastDst.keepsAlpha();
         if (plane < 0 && directCopy && boxIsClip && fastDst != null && srcReady
                 && (!dstOpaque || srcOpaque)

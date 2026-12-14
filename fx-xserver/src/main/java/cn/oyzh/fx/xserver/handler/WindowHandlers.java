@@ -62,6 +62,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.xserver.extension.DamageExtension;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * Window requests: creating, mapping, stacking, resizing and destroying windows, plus the queries
@@ -435,7 +437,7 @@ public final class WindowHandlers {
         }
         // And a DAMAGE object on it goes with it: a client that watched a window hears no more
         // about it, and the drawing path's index has to stop pointing at a window that is gone.
-        cn.oyzh.fx.xserver.extension.DamageExtension.drawableGone(server, window);
+        DamageExtension.drawableGone(server, window);
         // A window that is gone cannot be the window a grab is held on, nor the window that has the
         // input focus: X11 releases the one and reverts the other with the window, and a client that
         // grabs for a dialog or focuses one and then destroys it instead of putting things back
@@ -791,7 +793,7 @@ public final class WindowHandlers {
         XWindow target = window(client, r.getWindow());
         // Moving or resizing a window is not an untrusted connection's business when the window is
         // not its own, the root included (F7, measured: BadAccess).
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, target,
+        SecurityExtension.requireOwned(client, target,
                 "ConfigureWindow");
         applyConfigure(target, r, client);
     }
@@ -1536,7 +1538,7 @@ public final class WindowHandlers {
             }
             server.compositeOwnPixels(window, local);
             for (Rectangle area : areas) {
-                cn.oyzh.fx.xserver.extension.DamageExtension.drew(server, window, area);
+                DamageExtension.drew(server, window, area);
             }
             return;
         }
@@ -1563,7 +1565,7 @@ public final class WindowHandlers {
                 // tools/DamageProbe, where a reference server's accumulated damage covers the whole
                 // window once it has been mapped and this server (which hooked only the drawing
                 // requests) reported only what the client drew itself.
-                cn.oyzh.fx.xserver.extension.DamageExtension.drew(server, window, area);
+                DamageExtension.drew(server, window, area);
             }
         }
     }
@@ -2017,7 +2019,7 @@ public final class WindowHandlers {
                 // Pixels that came back changed the window's pixels like any other, and a client that
                 // watches damage is told about them.
                 for (Rectangle part : parts) {
-                    cn.oyzh.fx.xserver.extension.DamageExtension.drew(server, candidate, part);
+                    DamageExtension.drew(server, candidate, part);
                 }
             } else {
                 paintBackground(candidate, parts);

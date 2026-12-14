@@ -29,6 +29,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.InvocationTargetException;
+import cn.oyzh.fx.xserver.HostWindowStore;
 
 /**
  * Presents the screen in a Swing window.
@@ -144,7 +145,7 @@ public final class SwingBackend implements DisplayBackend {
             // otherwise put the window where the user cannot reach it.
             Rectangle usable = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
                     .getMaximumWindowBounds();
-            Point placed = cn.oyzh.fx.xserver.HostWindowStore.clamp(
+            Point placed = HostWindowStore.clamp(
                     new Point(x, y), frame.getWidth(), frame.getHeight(), usable);
             placingWindow = true;
             try {

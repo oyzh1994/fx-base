@@ -8,6 +8,7 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.Random;
+import cn.oyzh.fx.xserver.net.WebSocketListener;
 
 /**
  * A WebSocket client small enough to read, for the tests that need one.
@@ -70,7 +71,7 @@ public final class TinyWebSocket implements AutoCloseable {
             throw new IOException("the upgrade was refused: " + response);
         }
         String expected = "Sec-WebSocket-Accept: "
-                + cn.oyzh.fx.xserver.net.WebSocketListener.accept(key);
+                + WebSocketListener.accept(key);
         if (!response.contains(expected)) {
             throw new IOException("the handshake's accept does not match: " + response);
         }

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
+import cn.oyzh.fx.xserver.display.VisualInfo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -254,7 +255,7 @@ class TrayBridgeTest {
         int icon = client.allocateId();
         client.createWindowWithVisual(icon, client.root(), ICON_X, ICON_Y, ICON, ICON, 32,
                 server.screen().visuals().stream()
-                        .filter(cn.oyzh.fx.xserver.display.VisualInfo::hasAlpha)
+                        .filter(VisualInfo::hasAlpha)
                         .findFirst().orElseThrow().id(), 0x00000000);
         client.mapWindow(icon);
         client.queryInputFocus();

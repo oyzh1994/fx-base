@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import cn.oyzh.fx.xserver.client.ProtocolException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -137,7 +138,7 @@ class XvTest {
             // The drawable and the GC are checked *first* on the requests that carry them, which is
             // what a reference does: a GC of None is BadGContext rather than BadPort.
             client.sendRequest(putImage(opcode, port, client.root(), client.allocateId()));
-            assertEquals(cn.oyzh.fx.xserver.client.ProtocolException.GC, refusal(client),
+            assertEquals(ProtocolException.GC, refusal(client),
                     "a GC that does not exist is reported before the port is");
 
             client.sendRequest(putImage(opcode, port, client.root(), gc));

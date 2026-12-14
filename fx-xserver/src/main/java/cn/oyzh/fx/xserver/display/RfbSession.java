@@ -13,6 +13,7 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.fx.xserver.draw.Framebuffer;
 
 /**
  * One remote framebuffer (RFB, "VNC") connection: the handshake, the client's own messages, and the
@@ -1242,7 +1243,7 @@ final class RfbSession implements Runnable {
         if (sent == null) {
             return List.of(region);
         }
-        cn.oyzh.fx.xserver.draw.Framebuffer framebuffer = screen.framebuffer();
+        Framebuffer framebuffer = screen.framebuffer();
         if (!framebuffer.allocated()) {
             return List.of(region);
         }
@@ -1483,7 +1484,7 @@ final class RfbSession implements Runnable {
      * @param height 高度
      */
     private int[] regionPixels(Rectangle region, int width, int height) {
-        cn.oyzh.fx.xserver.draw.Framebuffer framebuffer = screen.framebuffer();
+        Framebuffer framebuffer = screen.framebuffer();
         int count = width * height;
         int[] pixels = regionBuffer;
         if (pixels == null || pixels.length < count) {

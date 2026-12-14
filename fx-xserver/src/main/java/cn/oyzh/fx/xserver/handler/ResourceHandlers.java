@@ -79,6 +79,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import cn.oyzh.fx.xserver.resource.FontPath;
 
 /**
  * The resource requests: graphics contexts, pixmaps, fonts, cursors and colormaps.
@@ -147,7 +148,7 @@ public final class ResourceHandlers {
             "courier", "courier-bold", "courier-oblique",
             "symbol", "lucida", "lucida-bold", "new century schoolbook",
             "terminal", "clean", "micro", "vga", "screen"));
-        names.addAll(cn.oyzh.fx.xserver.resource.BitmapFont.names());
+        names.addAll(BitmapFont.names());
         return List.copyOf(names);
     }
 
@@ -178,8 +179,8 @@ public final class ResourceHandlers {
      * do not have is looked up here before it is approximated, which is the half of D3 that makes a
      * {@code SetFontPath} mean something.
      */
-    private final cn.oyzh.fx.xserver.resource.FontPath fontPath =
-            new cn.oyzh.fx.xserver.resource.FontPath(
+    private final FontPath fontPath =
+            new FontPath(
                 java.nio.file.Path.of(System.getProperty("user.home", "."), ".fx-xserver", "fonts")
                             .toString());
 
@@ -593,7 +594,7 @@ public final class ResourceHandlers {
         // The built-in tables first - they are the fonts this server always has, whatever the path
         // says - then the font path, and only then the Java approximation, which exists so that a
         // client that asks for a font nobody here has still gets something it can draw with.
-        cn.oyzh.fx.xserver.resource.BitmapFont.Font fromFile = fontPath.open(name);
+        BitmapFont.Font fromFile = fontPath.open(name);
         XFont font = new XFont(r.getFid(), client, name, fromFile);
         server.resources().add(font);
     }

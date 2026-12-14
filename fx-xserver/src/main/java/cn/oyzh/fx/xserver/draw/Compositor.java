@@ -14,6 +14,7 @@ import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 import java.util.List;
+import cn.oyzh.fx.xserver.resource.XWindow;
 
 /**
  * RENDER's drawing engine: the compositing operators, the polygon rasterizer and the glyph
@@ -1173,7 +1174,7 @@ public final class Compositor {
         if (dst.window() == null || server == null) {
             return;
         }
-        cn.oyzh.fx.xserver.resource.XWindow window = dst.window();
+        XWindow window = dst.window();
         if (window.keepsOwnPixels()) {
             // RENDER drew into the window's own store, so what it wrote has to reach the screen from
             // there (B5). Only the region actually written is composited and marked: a window that

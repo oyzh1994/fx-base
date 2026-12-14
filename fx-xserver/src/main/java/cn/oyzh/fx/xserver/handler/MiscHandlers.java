@@ -37,6 +37,7 @@ import cn.oyzh.fx.xserver.input.InputState;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * Server level requests: extension lookup, screen saver and pointer/keyboard tuning, access
@@ -72,7 +73,7 @@ public final class MiscHandlers {
         // answers (F7): the answer and the request's opcode have to agree, or a client that checks
         // first and then sends would be told yes and refused.
         if (extension != null && !client.isTrusted()
-                && !cn.oyzh.fx.xserver.extension.SecurityExtension
+                && !SecurityExtension
                         .visibleToUntrusted(extension)) {
             extension = null;
         }
@@ -112,7 +113,7 @@ public final class MiscHandlers {
     private List<String> visibleToUntrusted() {
         List<String> names = new ArrayList<>();
         for (Extension extension : server.extensions().all()) {
-            if (cn.oyzh.fx.xserver.extension.SecurityExtension.visibleToUntrusted(extension)) {
+            if (SecurityExtension.visibleToUntrusted(extension)) {
                 names.add(extension.name());
             }
         }

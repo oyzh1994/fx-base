@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.sql;
 
 import cn.oyzh.common.db.OracleSqlDialect;
 import cn.oyzh.common.db.SqlDialects;
+import cn.oyzh.common.db.SqlDatabase;
 
 /**
  * Oracle分页SQL生成器，兼容11g的ROWNUM写法及12c+的OFFSET/FETCH写法。
@@ -30,7 +31,7 @@ public final class DBOraclePagination {
      * @return 分页SQL
      */
     public static String paginate(String sql, long offset, long limit, String productVersion) {
-        OracleSqlDialect dialect = (OracleSqlDialect) SqlDialects.get(cn.oyzh.common.db.SqlDatabase.ORACLE);
+        OracleSqlDialect dialect = (OracleSqlDialect) SqlDialects.get(SqlDatabase.ORACLE);
         return dialect.paginate(sql, offset, limit, dialect.supportsOffsetFetch(productVersion));
     }
 
@@ -41,7 +42,7 @@ public final class DBOraclePagination {
      * @return 是否支持
      */
     public static boolean supportsOffsetFetch(String productVersion) {
-        return ((OracleSqlDialect) SqlDialects.get(cn.oyzh.common.db.SqlDatabase.ORACLE))
+        return ((OracleSqlDialect) SqlDialects.get(SqlDatabase.ORACLE))
                 .supportsOffsetFetch(productVersion);
     }
 }

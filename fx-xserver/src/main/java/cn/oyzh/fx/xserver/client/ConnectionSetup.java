@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.List;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * The connection setup handshake: validates the client's credentials and answers with the
@@ -103,7 +104,7 @@ public final class ConnectionSetup {
         // which asks nobody for anything - still treats a connection that offers such a token as
         // untrusted, because `-ac` is "never refuse a client for a missing cookie", not "ignore the
         // credentials a client does offer" (F7).
-        cn.oyzh.fx.xserver.extension.SecurityExtension.Authorization authorization =
+        SecurityExtension.Authorization authorization =
                 server.security() == null ? null
                         : server.security().authorizationFor(authName, authData);
         if (authorization != null) {

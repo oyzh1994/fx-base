@@ -36,6 +36,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.xserver.drop.DropBridge;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
+import cn.oyzh.fx.xserver.tray.TrayBridge;
 
 /**
  * Atoms, window properties, selections and {@code SendEvent}.
@@ -120,7 +123,7 @@ public final class AtomHandlers {
      */
     public void changeProperty(ClientConnection client, ChangeProperty r) {
         XWindow window = window(client, r.getWindow());
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, window,
+        SecurityExtension.requireOwned(client, window,
                 "ChangeProperty");
         int property = r.getProperty();
         if (property == AtomTable.NONE) {
@@ -187,7 +190,7 @@ public final class AtomHandlers {
      */
     public void getProperty(ClientConnection client, GetProperty r) {
         XWindow window = window(client, r.getWindow());
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, window,
+        SecurityExtension.requireOwned(client, window,
                 "GetProperty");
         XProperty property = window.properties().get(r.getProperty());
         if (property == null) {
@@ -481,7 +484,7 @@ public final class AtomHandlers {
         // A selection is shared state rather than a drawable, so this is refused outright for an
         // untrusted connection: a reference refuses it BadAccess even when the window it names is
         // the client's own (measured).
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireTrusted(client,
+        SecurityExtension.requireTrusted(client,
                 "SetSelectionOwner");
         String name = selectionName(r.getSelection());
         XWindow owner = r.getOwner() == 0 ? null : window(client, r.getOwner());
@@ -545,7 +548,7 @@ public final class AtomHandlers {
                     r.getProperty(), r.getTime());
             return;
         }
-        cn.oyzh.fx.xserver.drop.DropBridge drops = server.dropBridge();
+        DropBridge drops = server.dropBridge();
         if (drops != null && ownerId != 0 && drops.ownsWindow(ownerId)) {
             drops.serve(requestor, r.getSelection(), r.getTarget(), r.getProperty(), r.getTime());
             return;
@@ -675,7 +678,7 @@ public final class AtomHandlers {
             bridge.selectionAnswered(
                     readCard32(bytes, SELECTION_NOTIFY_PROPERTY, senderBigEndian));
         }
-        cn.oyzh.fx.xserver.drop.DropBridge dragging = server.dropBridge();
+        DropBridge dragging = server.dropBridge();
         if (dragging != null && eventCode == SELECTION_NOTIFY
                 && dragging.ownsWindow(destination.id())) {
             // The same, for the other direction: a client answering the bridge's request for the
@@ -683,7 +686,7 @@ public final class AtomHandlers {
             dragging.selectionAnswered(
                     readCard32(bytes, SELECTION_NOTIFY_PROPERTY, senderBigEndian));
         }
-        cn.oyzh.fx.xserver.tray.TrayBridge tray = server.tray();
+        TrayBridge tray = server.tray();
         if (tray != null && eventCode == CLIENT_MESSAGE && tray.ownsWindow(destination.id())) {
             // A notification-area client asking to be displayed: SYSTEM_TRAY_REQUEST_DOCK, sent as a
             // ClientMessage to the selection's owner, which is the bridge. Its data is opcode,
@@ -695,7 +698,7 @@ public final class AtomHandlers {
             tray.clientMessage(readCard32(bytes, 8, senderBigEndian), data);
             return;
         }
-        cn.oyzh.fx.xserver.drop.DropBridge drops = server.dropBridge();
+        DropBridge drops = server.dropBridge();
         if (drops != null && eventCode == CLIENT_MESSAGE && drops.ownsWindow(destination.id())) {
             // The target answering the drag: XdndStatus says whether it will take the drop, and
             // XdndFinished says the conversation is over.

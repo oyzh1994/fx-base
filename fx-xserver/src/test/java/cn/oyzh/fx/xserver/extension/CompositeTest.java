@@ -8,6 +8,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import cn.oyzh.fx.xserver.resource.XWindow;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -240,7 +241,7 @@ class CompositeTest {
             // **The mechanism, and it is the assertion that bites**: mapping the server's own
             // surface allocates no store for it. Without that it is painted with its background -
             // the desktop colour - and, covering the whole screen, composited over everything.
-            assertEquals(null, ((cn.oyzh.fx.xserver.resource.XWindow)
+            assertEquals(null, ((XWindow)
                             server.resources().get(overlay)).ownPixelsIfAllocated(),
                     "the server's own surface has no pixels until a compositor draws there");
             assertEquals(0xFF000000 | GREEN, screenPixel(450, 450),
