@@ -751,22 +751,22 @@ public class NodeUtil {
         try {
             if (obj instanceof TableColumnBase<?, ?> node) {
                 if (!node.visibleProperty().isBound()) {
-                    node.setVisible(true);
+                    FXUtil.runWait(() -> node.setVisible(true));
                 }
             } else if (obj instanceof Node node) {
                 if (!node.visibleProperty().isBound()) {
-                    node.setVisible(true);
+                    FXUtil.runWait(() -> node.setVisible(true));
                 }
                 if (!node.managedProperty().isBound()) {
-                    node.setManaged(true);
+                    FXUtil.runWait(() -> node.setManaged(true));
                 }
             } else if (obj instanceof MenuItem item) {
                 if (!item.visibleProperty().isBound()) {
-                    item.setVisible(true);
+                    FXUtil.runWait(() -> item.setVisible(true));
                 }
             } else if (obj instanceof Tab tab) {
                 if (tab.getContent() != null && !tab.getContent().visibleProperty().isBound()) {
-                    tab.getContent().setVisible(true);
+                    FXUtil.runWait(() -> tab.getContent().setVisible(true));
                 }
             } else if (obj instanceof Stage stage) {
                 if (!stage.isShowing()) {
@@ -792,18 +792,18 @@ public class NodeUtil {
         try {
             if (obj instanceof TableColumnBase<?, ?> node) {
                 if (!node.visibleProperty().isBound()) {
-                    node.setVisible(false);
+                    FXUtil.runWait(() -> node.setVisible(false));
                 }
             } else if (obj instanceof Node node) {
                 if (!node.visibleProperty().isBound()) {
-                    node.setVisible(false);
+                    FXUtil.runWait(() -> node.setVisible(false));
                 }
                 if (!node.managedProperty().isBound()) {
-                    node.setManaged(false);
+                    FXUtil.runWait(() -> node.setManaged(false));
                 }
             } else if (obj instanceof MenuItem item) {
                 if (!item.visibleProperty().isBound()) {
-                    item.setVisible(false);
+                    FXUtil.runWait(() -> item.setVisible(false));
                 }
                 //            } else if (obj instanceof Tab tab) {
                 //                if (tab.getContent() != null && !tab.getContent().visibleProperty().isBound()) {
