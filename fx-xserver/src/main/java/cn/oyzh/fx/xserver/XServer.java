@@ -54,6 +54,34 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.locks.ReentrantLock;
+import cn.oyzh.fx.xserver.display.ScreenSaverState;
+import cn.oyzh.fx.xserver.display.VncBackend;
+import cn.oyzh.fx.xserver.draw.Compositor;
+import cn.oyzh.fx.xserver.drop.DropBridge;
+import cn.oyzh.fx.xserver.extension.BigRequestsExtension;
+import cn.oyzh.fx.xserver.extension.CompositeExtension;
+import cn.oyzh.fx.xserver.extension.DamageExtension;
+import cn.oyzh.fx.xserver.extension.DbeExtension;
+import cn.oyzh.fx.xserver.extension.DpmsExtension;
+import cn.oyzh.fx.xserver.extension.GlxExtension;
+import cn.oyzh.fx.xserver.extension.PresentExtension;
+import cn.oyzh.fx.xserver.extension.RandRExtension;
+import cn.oyzh.fx.xserver.extension.RecordExtension;
+import cn.oyzh.fx.xserver.extension.RenderExtension;
+import cn.oyzh.fx.xserver.extension.ResExtension;
+import cn.oyzh.fx.xserver.extension.ScreenSaverExtension;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
+import cn.oyzh.fx.xserver.extension.ShapeExtension;
+import cn.oyzh.fx.xserver.extension.SyncExtension;
+import cn.oyzh.fx.xserver.extension.XCMiscExtension;
+import cn.oyzh.fx.xserver.extension.XInputExtension;
+import cn.oyzh.fx.xserver.extension.XTestExtension;
+import cn.oyzh.fx.xserver.extension.XVideoExtension;
+import cn.oyzh.fx.xserver.extension.XgeExtension;
+import cn.oyzh.fx.xserver.extension.XineramaExtension;
+import cn.oyzh.fx.xserver.extension.XkbExtension;
+import cn.oyzh.fx.xserver.net.ControlListener;
+import cn.oyzh.fx.xserver.resource.ShapeState;
 
 /**
  * The X server itself: screens, the resource tables, connected clients and the request loop.
@@ -104,7 +132,7 @@ public final class XServer {
     /** The notification area, or null when this server has no menu bar to put icons in (C9). */
     private TrayBridge tray;
     /** The host drag bridge, or null when this server has no window to drop on. */
-    private cn.oyzh.fx.xserver.drop.DropBridge drops;
+    private DropBridge drops;
     /**
      * Where the host window was per client, or null until the first window opens. Lazy because a
      * server that never opens a window - every test, and a headless one - has nothing to remember
@@ -142,7 +170,7 @@ public final class XServer {
     private final ScreenSession masterSession;
     private ClientListener listener;
     /** The loopback command port, or null when the server was started without one (backlog D1). */
-    private cn.oyzh.fx.xserver.net.ControlListener control;
+    private ControlListener control;
 
     private ClientConnection serverGrabHolder;
     /**
@@ -270,45 +298,45 @@ public final class XServer {
      * <p>One per server rather than one per screen, because what would blank is the host window and
      * there is one of them - see {@link cn.oyzh.fx.xserver.display.ScreenSaverState}.
      */
-    private final cn.oyzh.fx.xserver.display.ScreenSaverState screenSaver =
-            new cn.oyzh.fx.xserver.display.ScreenSaverState();
+    private final ScreenSaverState screenSaver =
+            new ScreenSaverState();
 
-    private cn.oyzh.fx.xserver.extension.ScreenSaverExtension screenSaverExtension;
+    private ScreenSaverExtension screenSaverExtension;
 
-    private cn.oyzh.fx.xserver.extension.RandRExtension randrExtension;
+    private RandRExtension randrExtension;
 
     /** SECURITY, which the connection setup needs: a token is checked there, not at a request. */
-    private cn.oyzh.fx.xserver.extension.SecurityExtension securityExtension;
+    private SecurityExtension securityExtension;
 
     /**
      * The display's idle state, which the core screen-saver requests and MIT-SCREEN-SAVER share.
      */
-    public cn.oyzh.fx.xserver.display.ScreenSaverState screenSaver() {
+    public ScreenSaverState screenSaver() {
         return screenSaver;
     }
 
     /**
      * The MIT-SCREEN-SAVER extension, which the core {@code ForceScreenSaver} notifies through.
      */
-    public cn.oyzh.fx.xserver.extension.ScreenSaverExtension screenSaverExtension() {
+    public ScreenSaverExtension screenSaverExtension() {
         return screenSaverExtension;
     }
 
     /**
      * The RandR extension, which the screen-growth path notifies through.
      */
-    public cn.oyzh.fx.xserver.extension.RandRExtension randrExtension() {
+    public RandRExtension randrExtension() {
         return randrExtension;
     }
 
-    private cn.oyzh.fx.xserver.extension.XInputExtension xinputExtension;
+    private XInputExtension xinputExtension;
 
     /**
      * The XInput2 extension, which every event delivery asks whether a client wants the device
      * version instead (B4). Null before registration, which is why the callers ask for it through
      * {@link #xinput()} rather than holding it.
      */
-    public cn.oyzh.fx.xserver.extension.XInputExtension xinput() {
+    public XInputExtension xinput() {
         return xinputExtension;
     }
 
@@ -319,16 +347,16 @@ public final class XServer {
     private void registerExtensions() {
         // The counts are the number of event and error codes each extension defines; the registry
         // uses them to hand out non-overlapping ranges.
-        extensions.register(new cn.oyzh.fx.xserver.extension.BigRequestsExtension(), 0, 0);
-        extensions.register(new cn.oyzh.fx.xserver.extension.XCMiscExtension(), 0, 0);
-        extensions.register(new cn.oyzh.fx.xserver.extension.ShapeExtension(), 1, 1);
+        extensions.register(new BigRequestsExtension(), 0, 0);
+        extensions.register(new XCMiscExtension(), 0, 0);
+        extensions.register(new ShapeExtension(), 1, 1);
         // DAMAGE: one event (DamageNotify) and one error (BadDamage).
-        extensions.register(new cn.oyzh.fx.xserver.extension.DamageExtension(), 1, 1);
-        extensions.register(new cn.oyzh.fx.xserver.extension.XTestExtension(), 0, 1);
+        extensions.register(new DamageExtension(), 1, 1);
+        extensions.register(new XTestExtension(), 0, 1);
         extensions.register(new XFixesExtension(), 2, 1);
         // One screen is Xinerama's whole answer here, and it is an answer a client needs rather than
         // an extension it uses: xdotool segfaults in its own startup without it.
-        extensions.register(new cn.oyzh.fx.xserver.extension.XineramaExtension(), 0, 1);
+        extensions.register(new XineramaExtension(), 0, 1);
         // XKEYBOARD defines one error (the keyboard error) and events this server never sends - but
         // **its event range is still reserved, and reserving it is not bookkeeping**: a client
         // library installs its wire-to-event converter over the whole range a server advertises
@@ -340,19 +368,19 @@ public final class XServer {
         // reference answers base 85 (measured 2026-10-03, `xdpyinfo -ext XKEYBOARD` on both
         // servers); the exact number is the server's to choose, and only "outside the core event
         // numbers" matters. **The twelve event codes XKB 1.0 defines**, so nothing hands them out.
-        extensions.register(new cn.oyzh.fx.xserver.extension.XkbExtension(), 12, 1);
+        extensions.register(new XkbExtension(), 12, 1);
         // MIT-SCREEN-SAVER defines one event - the state-change notification - and no errors; DPMS
         // is requests and replies only. The screen saver extension is kept by name because the core
         // ForceScreenSaver is what raises its notification.
         this.screenSaverExtension =
-                extensions.register(new cn.oyzh.fx.xserver.extension.ScreenSaverExtension(),
+                extensions.register(new ScreenSaverExtension(),
                         1, 0);
-        extensions.register(new cn.oyzh.fx.xserver.extension.DpmsExtension(), 0, 0);
+        extensions.register(new DpmsExtension(), 0, 0);
         // RandR defines two events (the screen change and the generic notify) and four errors
         // (BadCrtc, BadMode, BadOutput, BadProvider, in the order the plugin reads them back). It is
         // kept by name because the screen-growth path is what raises its notification.
         this.randrExtension = extensions.register(
-                new cn.oyzh.fx.xserver.extension.RandRExtension(), 2, 4);
+                new RandRExtension(), 2, 4);
         // XInput2 defines one error (the device error) and no events of its own - what it sends are
         // generic events, which live at core event 35 and not in an extension's range - **and it
         // still has to reserve a range, which is the whole of A18**.
@@ -391,53 +419,53 @@ public final class XServer {
         // barrier answer land outside that range, which a client can only read as unknown (measured
         // 2026-10-04: ours answered 40 where a reference answers 141).
         this.xinputExtension = extensions.register(
-                new cn.oyzh.fx.xserver.extension.XInputExtension(), 16, 13);
+                new XInputExtension(), 16, 13);
         // GLX answers the handshake a software OpenGL client needs, and nothing that would need a
         // renderer: a client granted a direct context renders itself and blits (B6). Off unless
         // `--glx` asks for it, because advertising it changes what JavaFX does with its own drawing
         // (see ServerOptions.glx - a menu stops highlighting and a caret stops blinking).
         if (options.glx()) {
-            extensions.register(new cn.oyzh.fx.xserver.extension.GlxExtension(), 0, 0);
+            extensions.register(new GlxExtension(), 0, 0);
         }
         // RENDER defines no events and five errors: BadPictFormat, BadPicture, BadPictOp,
         // BadGlyphSet and BadGlyph, in the order the plugin reads them back.
-        var render = new cn.oyzh.fx.xserver.extension.RenderExtension();
+        var render = new RenderExtension();
         extensions.register(render, render.eventCount(), render.errorCount());
         // Composite defines no events and no errors: it is requests and replies, and the redirect it
         // sets is what stops a window being composited onto the screen (B5's third part). Registered
         // after RENDER because what a compositor draws with is RENDER.
-        extensions.register(new cn.oyzh.fx.xserver.extension.CompositeExtension(), 0, 0);
+        extensions.register(new CompositeExtension(), 0, 0);
         // SYNC defines two events (CounterNotify and AlarmNotify, in the plugin's numbering) and
         // three errors (BadCounter, BadAlarm and BadFence). Counters, fences and alarms: how a
         // client asks whether something has happened, and how it asks to be told when it does.
         // Registered with Composite because a compositor paces itself with fences and reads windows
         // through Composite.
-        extensions.register(new cn.oyzh.fx.xserver.extension.SyncExtension(), 2, 3);
+        extensions.register(new SyncExtension(), 2, 3);
         // Present defines no events of its own: its completion notifications are GenericEvents, which
         // live at core event 35 and not in an extension's range. One error, BadPresent.
-        extensions.register(new cn.oyzh.fx.xserver.extension.PresentExtension(), 0, 1);
+        extensions.register(new PresentExtension(), 0, 1);
         // The Generic Event Extension owns no requests but a version handshake, and no events or
         // errors of its own - its whole job is to tell a client that the generic events this server
         // already sends are findable the way the protocol intends (F4). Registered last so no
         // existing extension's opcode moves.
-        extensions.register(new cn.oyzh.fx.xserver.extension.XgeExtension(), 0, 0);
+        extensions.register(new XgeExtension(), 0, 0);
         // X-Resource is requests and replies only, so it too owns no event or error codes: it
         // answers who is using the memory, which E4's lazy allocation left with nothing to read
         // (F3). Registered last for the same reason as XGE.
-        extensions.register(new cn.oyzh.fx.xserver.extension.ResExtension(), 0, 0);
+        extensions.register(new ResExtension(), 0, 0);
         // RECORD is how a client is told what another client did (F2). It defines one error
         // (BadContext) and no events, so its event range is empty and QueryExtension reports zero for
         // it. Registered last so no existing extension's opcode moves.
-        extensions.register(new cn.oyzh.fx.xserver.extension.RecordExtension(), 0, 1);
+        extensions.register(new RecordExtension(), 0, 1);
         // DOUBLE-BUFFER defines no events and one error, BadBuffer, which is F5's extension.
-        extensions.register(new cn.oyzh.fx.xserver.extension.DbeExtension(), 0, 1);
+        extensions.register(new DbeExtension(), 0, 1);
         // SECURITY defines one event, AuthorizationRevoked, and no errors of its own (F7): what an
         // untrusted client is refused is a core BadAccess, which is what a reference answers.
         this.securityExtension = extensions.register(
-                new cn.oyzh.fx.xserver.extension.SecurityExtension(), 1, 0);
+                new SecurityExtension(), 1, 0);
         // XVideo defines two events (VideoNotify, PortNotify) and three errors (BadPort,
         // BadEncoding, BadControl) and advertises no adaptors, which is F6.
-        extensions.register(new cn.oyzh.fx.xserver.extension.XVideoExtension(), 2, 3);
+        extensions.register(new XVideoExtension(), 2, 3);
         for (Extension extension : extensions.all()) {
             extension.init(this);
         }
@@ -453,8 +481,8 @@ public final class XServer {
      * <p>The calls are on the path of every request and every event, so the field is read once per
      * message and the default implementation does nothing at all.
      */
-    private volatile cn.oyzh.fx.xserver.extension.ProtocolRecorder recorder =
-            cn.oyzh.fx.xserver.extension.ProtocolRecorder.NONE;
+    private volatile ProtocolRecorder recorder =
+            ProtocolRecorder.NONE;
 
     /** The client whose request is being executed right now, and its sequence number. */
     private volatile ClientConnection currentRequestClient;
@@ -465,9 +493,9 @@ public final class XServer {
      *
      * @param recorder 参数
      */
-    public void recorder(cn.oyzh.fx.xserver.extension.ProtocolRecorder recorder) {
+    public void recorder(ProtocolRecorder recorder) {
         this.recorder = recorder == null
-                ? cn.oyzh.fx.xserver.extension.ProtocolRecorder.NONE : recorder;
+                ? ProtocolRecorder.NONE : recorder;
     }
 
     /**
@@ -831,7 +859,7 @@ public final class XServer {
      * The bridge that turns a drop from the host's desktop into an XDND drag for the application
      * under the pointer, or null when this server has no window to be dropped on.
      */
-    public cn.oyzh.fx.xserver.drop.DropBridge dropBridge() {
+    public DropBridge dropBridge() {
         return drops;
     }
 
@@ -850,7 +878,7 @@ public final class XServer {
         // has no window but does have viewers, and they want the same thing in the other direction -
         // so it gets the bridge too, wired up in both directions below.
         DisplayBackend window = masterSession.backend();
-        boolean vnc = window instanceof cn.oyzh.fx.xserver.display.VncBackend;
+        boolean vnc = window instanceof VncBackend;
         if (presentsNoWindowHere() && !vnc) {
             return;
         }
@@ -877,11 +905,11 @@ public final class XServer {
      * Starts the drag bridge, and returns it. Public for the same reason the clipboard bridge's is:
      * a test drives a drop itself, because the platform's half of one cannot be produced in-process.
      */
-    public cn.oyzh.fx.xserver.drop.DropBridge startDropBridge() {
+    public DropBridge startDropBridge() {
         if (drops != null) {
             return drops;
         }
-        drops = new cn.oyzh.fx.xserver.drop.DropBridge(this);
+        drops = new DropBridge(this);
         drops.start();
         return drops;
     }
@@ -918,7 +946,7 @@ public final class XServer {
         // here rather than in the caller so that a test (or an embedder) that supplies its own host
         // clipboard gets the same behaviour.
         DisplayBackend window = masterSession.backend();
-        if (window instanceof cn.oyzh.fx.xserver.display.VncBackend vncBackend) {
+        if (window instanceof VncBackend vncBackend) {
             clipboard.setListener(vncBackend::clipboardTextChanged);
             vncBackend.setClipboardSink(clipboard::remoteCopy);
         }
@@ -1041,7 +1069,7 @@ public final class XServer {
     /**
      * SECURITY's authorizations, for the connection setup, or null on a server built without it.
      */
-    public cn.oyzh.fx.xserver.extension.SecurityExtension security() {
+    public SecurityExtension security() {
         return securityExtension;
     }
 
@@ -1407,7 +1435,7 @@ public final class XServer {
             // Useful with or without --detach-on-close: detaching on demand is how a user gets a
             // window out of the way without ending the session, and attaching is the only way back
             // to one that was closed while the flag was on.
-            control = new cn.oyzh.fx.xserver.net.ControlListener(this, options.controlPort());
+            control = new ControlListener(this, options.controlPort());
             control.start();
         }
         JulLog.info("fx-xserver listening on display :{} ({}x{}), {}", options.displayNumber(),
@@ -3011,7 +3039,7 @@ public final class XServer {
             // than clipped to what shows - a compositor watching a redirected window wants to hear
             // about the pixels it cannot see, because those are the ones it is about to draw.
             for (Rectangle part : local) {
-                cn.oyzh.fx.xserver.extension.DamageExtension.drew(this, window, part);
+                DamageExtension.drew(this, window, part);
             }
             return;
         }
@@ -3021,8 +3049,8 @@ public final class XServer {
             return;
         }
         Screen screen = window.screen();
-        cn.oyzh.fx.xserver.draw.Framebuffer target = screen.framebuffer();
-        cn.oyzh.fx.xserver.draw.Framebuffer source = window.ownPixels();
+        Framebuffer target = screen.framebuffer();
+        Framebuffer source = window.ownPixels();
         int originX = window.absoluteX();
         int originY = window.absoluteY();
         List<Rectangle> onScreen = new ArrayList<>(local.size());
@@ -3030,7 +3058,7 @@ public final class XServer {
             onScreen.add(new Rectangle(part.x + originX, part.y + originY, part.width,
                     part.height));
         }
-        List<Rectangle> visible = cn.oyzh.fx.xserver.resource.ShapeState.intersect(
+        List<Rectangle> visible = ShapeState.intersect(
                 onScreen, window.visibleRegion());
         boolean blend = source.keepsAlpha();
         for (Rectangle part : visible) {
@@ -3038,7 +3066,7 @@ public final class XServer {
                 for (int y = part.y; y < part.y + part.height; y++) {
                     for (int x = part.x; x < part.x + part.width; x++) {
                         int src = source.pixel(x - originX, y - originY);
-                        target.setPixel(x, y, cn.oyzh.fx.xserver.draw.Compositor
+                        target.setPixel(x, y, Compositor
                                 .compositeOver(src, target.pixel(x, y)));
                     }
                 }
@@ -3053,7 +3081,7 @@ public final class XServer {
             markScreenDirty(screen, part);
             // The pixels changed, so a client that asked to be told about changes hears it - the same
             // hook every other change to a window's pixels goes through.
-            cn.oyzh.fx.xserver.extension.DamageExtension.drew(this, window, part);
+            DamageExtension.drew(this, window, part);
         }
     }
 

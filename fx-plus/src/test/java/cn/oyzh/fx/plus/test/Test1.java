@@ -89,8 +89,8 @@ public class Test1 {
         System.out.println(d2 < d3);
         System.out.println(Double.compare(d1, d3));
         System.out.println(Double.compare(d2, d3));
-        System.out.println(cn.oyzh.common.util.NumberUtil.isLT(d1, d3));
-        System.out.println(cn.oyzh.common.util.NumberUtil.isLT(d2, d3));
+        System.out.println(NumberUtil.isLT(d1, d3));
+        System.out.println(NumberUtil.isLT(d2, d3));
 
     }
 

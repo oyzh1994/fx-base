@@ -40,6 +40,8 @@ import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.fx.xserver.extension.DamageExtension;
+import cn.oyzh.fx.xserver.extension.SecurityExtension;
 
 /**
  * Drawing requests.
@@ -260,7 +262,7 @@ public final class DrawHandlers {
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         // Pixels are the thing an untrusted connection may not read out of somebody else's drawable
         // (F7): a reference refuses this BadAccess and answers everything else about the drawable.
-        cn.oyzh.fx.xserver.extension.SecurityExtension.requireOwned(client, drawable,
+        SecurityExtension.requireOwned(client, drawable,
                 "GetImage");
         int format = Byte.toUnsignedInt(r.getFormat());
         if (format > ImageCodec.ZPIXMAP) {
@@ -899,7 +901,7 @@ public final class DrawHandlers {
             }
             // And a client that asked to be told what changed is told here, with the same region and
             // in the same breath - which is the whole of this extension's hook into drawing.
-            cn.oyzh.fx.xserver.extension.DamageExtension.drew(server, drawable, drawn);
+            DamageExtension.drew(server, drawable, drawn);
         }
         // Only the copy requests have anything to say: `GraphicsExpose`/`NoExpose` answer "what
         // happened to the part I could not copy", and a fill copies nothing. Sending one for every

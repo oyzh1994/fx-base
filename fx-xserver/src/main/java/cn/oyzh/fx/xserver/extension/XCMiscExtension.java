@@ -16,6 +16,7 @@ import cn.oyzh.fx.xserver.client.ClientConnection;
 import cn.oyzh.fx.xserver.resource.ResourceTable;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.xserver.client.ProtocolException;
 
 /**
  * XC-MISC.
@@ -130,8 +131,8 @@ public final class XCMiscExtension implements Extension {
             candidate++;
         }
         if (ids.size() < count) {
-            throw new cn.oyzh.fx.xserver.client.ProtocolException(
-                    cn.oyzh.fx.xserver.client.ProtocolException.ALLOC, count,
+            throw new ProtocolException(
+                    ProtocolException.ALLOC, count,
                     "no free resource ids");
         }
         client.sendReply(GetXIDListReply.builder()

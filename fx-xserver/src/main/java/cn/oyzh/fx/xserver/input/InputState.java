@@ -23,6 +23,8 @@ import cn.oyzh.fx.xserver.resource.XWindow;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.xserver.drop.DropBridge;
+import cn.oyzh.fx.xserver.extension.XInputExtension;
 
 /**
  * Pointer, keyboard and focus state, and the input half of {@link DisplayBackend.InputSink}.
@@ -1465,7 +1467,7 @@ public final class InputState implements DisplayBackend.InputSink {
 
     @Override
     public void hostDrop(List<String> paths, int x, int y) {
-        cn.oyzh.fx.xserver.drop.DropBridge bridge = server.dropBridge();
+        DropBridge bridge = server.dropBridge();
         if (bridge == null) {
             return;
         }
@@ -1516,7 +1518,7 @@ public final class InputState implements DisplayBackend.InputSink {
      * @param y 参数
      */
     private void rawMotion(int x, int y) {
-        cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         if (xinput != null) {
             // **This screen's root**, not the server's: a client is told about the screen it was
             // given (see `ConnectionSetup.sendSetup`), and in per-client mode that is a screen of its
@@ -1534,7 +1536,7 @@ public final class InputState implements DisplayBackend.InputSink {
      * @param pressed 参数
      */
     private void rawButton(int button, boolean pressed) {
-        cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         if (xinput != null) {
             xinput.rawButton(screen.root(), sourceOf(XInputMasks.POINTER_DEVICE), button, pressed);
         }
@@ -1547,7 +1549,7 @@ public final class InputState implements DisplayBackend.InputSink {
      * @param pressed 参数
      */
     private void rawKey(int keycode, boolean pressed) {
-        cn.oyzh.fx.xserver.extension.XInputExtension xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         if (xinput != null) {
             xinput.rawKey(screen.root(), sourceOf(XInputMasks.KEYBOARD_DEVICE), keycode, pressed);
         }

@@ -16,6 +16,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.nio.charset.StandardCharsets;
+import cn.oyzh.fx.xserver.input.Keymap;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -803,7 +804,7 @@ class VncBackendTest {
                 viewer.key(true, 'a');
                 byte[] key = client.readEvent(2);               // KeyPress
                 assertNotNull(key, "the viewer's key should arrive as a key press");
-                assertEquals(cn.oyzh.fx.xserver.input.Keymap.keycodeForLetter('a'),
+                assertEquals(Keymap.keycodeForLetter('a'),
                         key[1] & 0xFF, "the keycode 'a' has in this server's keymap");
                 viewer.key(false, 'a');
             }

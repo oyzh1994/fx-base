@@ -13,6 +13,7 @@ import java.net.Socket;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
+import cn.oyzh.fx.xserver.net.WebSocketListener;
 
 /**
  * Shows the screen to another machine, as a VNC server (backlog D2).
@@ -51,7 +52,7 @@ public final class VncBackend implements DisplayBackend {
 
     private ServerSocket socket;
     /** The browser path, or null when the server was not asked for one. */
-    private cn.oyzh.fx.xserver.net.WebSocketListener websocket;
+    private WebSocketListener websocket;
     private Screen screen;
     private InputSink input;
     private volatile int boundPort;
@@ -113,7 +114,7 @@ public final class VncBackend implements DisplayBackend {
             if (webSocketPort >= 0) {
                 // The browser path (D2): the same sessions, carried inside WebSocket frames, so a
                 // page can be pointed straight at this server - no bridge process in between.
-                websocket = new cn.oyzh.fx.xserver.net.WebSocketListener(webSocketPort,
+                websocket = new WebSocketListener(webSocketPort,
                         loopbackOnly, this::acceptWebSocket);
                 websocket.start();
                 JulLog.info("VNC over WebSocket on port {}: point noVNC at ws://<this machine>:{}/ and"
@@ -144,7 +145,7 @@ public final class VncBackend implements DisplayBackend {
      * The browser path's port, or 0 when there is none.
      */
     public int boundWebSocketPort() {
-        cn.oyzh.fx.xserver.net.WebSocketListener browser = websocket;
+        WebSocketListener browser = websocket;
         return browser == null ? 0 : browser.boundPort();
     }
 
@@ -213,7 +214,7 @@ public final class VncBackend implements DisplayBackend {
     @Override
     public void stop() {
         running.set(false);
-        cn.oyzh.fx.xserver.net.WebSocketListener browser = websocket;
+        WebSocketListener browser = websocket;
         if (browser != null) {
             browser.stop();
         }
@@ -265,7 +266,7 @@ public final class VncBackend implements DisplayBackend {
      *
      * @param connection 连接
      */
-    private void acceptWebSocket(cn.oyzh.fx.xserver.net.WebSocketListener.Connection
+    private void acceptWebSocket(WebSocketListener.Connection
                                          connection) {
         serve(new WebSocketTransport(connection));
     }
@@ -344,14 +345,14 @@ public final class VncBackend implements DisplayBackend {
     /** The same session, inside WebSocket frames, for a page. */
     private static final class WebSocketTransport implements RfbSession.RfbTransport {
 
-        private final cn.oyzh.fx.xserver.net.WebSocketListener.Connection connection;
+        private final WebSocketListener.Connection connection;
 
         /**
          * 构造WebSocketTransport实例
          *
          * @param connection 连接
          */
-        WebSocketTransport(cn.oyzh.fx.xserver.net.WebSocketListener.Connection connection) {
+        WebSocketTransport(WebSocketListener.Connection connection) {
             this.connection = connection;
         }
 

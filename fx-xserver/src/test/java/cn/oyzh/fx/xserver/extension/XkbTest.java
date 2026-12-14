@@ -292,7 +292,7 @@ class XkbTest {
                         "and keycode 29 is z, which is what makes this layout German rather than the "
                                 + "one this server starts with");
             } finally {
-                cn.oyzh.fx.xserver.input.Keymap.useBuiltinLayout();
+                Keymap.useBuiltinLayout();
             }
         }
     }
@@ -329,7 +329,7 @@ class XkbTest {
                 assertEquals(8, map[10] & 0xFF, "and its own key range");
                 assertArrayEquals(new int[] {'z', 'Z'}, keysymsOf(map, 29));
             } finally {
-                cn.oyzh.fx.xserver.input.Keymap.useBuiltinLayout();
+                Keymap.useBuiltinLayout();
             }
         }
     }
@@ -359,7 +359,7 @@ class XkbTest {
                         "the atoms live in the tail, one per bit set in `which`");
                 assertEquals("pc+de+inet(pc105)", client.atomName(RawXClient.readInt(names, 32)));
             } finally {
-                cn.oyzh.fx.xserver.input.Keymap.useBuiltinLayout();
+                Keymap.useBuiltinLayout();
             }
         }
     }

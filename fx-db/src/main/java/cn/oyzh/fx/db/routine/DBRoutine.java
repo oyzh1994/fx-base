@@ -9,6 +9,8 @@ import cn.oyzh.fx.db.object.DBObjectUtil;
 import cn.oyzh.fx.db.object.DBSchemaObject;
 import javafx.beans.property.SimpleStringProperty;
 
+import java.util.List;
+
 /**
  * 存储过程/函数结构接口，统一维护名称、模式/库名、定义语句、创建语句、
  * 注释、定义者、安全性及特征的当前值、原始快照与变更状态。
@@ -18,11 +20,29 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBRoutineSchema extends DBNameObject, DBDialectObject, DBDatabaseObject, DBSchemaObject {
+public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObject, DBSchemaObject {
 
     /*
      * 程序定义
      */
+
+    /**
+     * 获取参数
+     *
+     * @return 参数
+     */
+    default <T extends DBRoutineParam> List<T> getParams() {
+        return (List<T>) this.getData("params");
+    }
+
+    /**
+     * 设置参数
+     *
+     * @param params 参数
+     */
+    default <T extends DBRoutineParam> void setParams(List<T> params) {
+        DBObjectUtil.setObject(this, "params", params);
+    }
 
     /**
      * 获取程序定义。
@@ -318,12 +338,12 @@ public interface DBRoutineSchema extends DBNameObject, DBDialectObject, DBDataba
         this.setName(this.getName());
         this.setSchema(this.getSchema());
         this.setDbName(this.getDbName());
-        this.setDefinition(this.getDefinition());
-        this.setCreateDefinition(this.getCreateDefinition());
         this.setComment(this.getComment());
         this.setDefiner(this.getDefiner());
+        this.setDefinition(this.getDefinition());
         this.setSecurityType(this.getSecurityType());
         this.setCharacteristic(this.getCharacteristic());
+        this.setCreateDefinition(this.getCreateDefinition());
     }
 
     /**
@@ -331,17 +351,21 @@ public interface DBRoutineSchema extends DBNameObject, DBDialectObject, DBDataba
      *
      * <p>名称、模式和库名标识对象身份，参数列表由对应实现自行复制。</p>
      *
-     * @param schema 源程序结构，允许为 {@code null}
+     * @param routine 源程序结构，允许为 {@code null}
      */
-    default void copyRoutineSchema(DBRoutineSchema schema) {
-        if (schema == null) {
+    default void copyRoutine(DBRoutine routine) {
+        if (routine == null) {
             return;
         }
-        this.setDefinition(schema.getDefinition());
-        this.setCreateDefinition(schema.getCreateDefinition());
-        this.setComment(schema.getComment());
-        this.setDefiner(schema.getDefiner());
-        this.setSecurityType(schema.getSecurityType());
-        this.setCharacteristic(schema.getCharacteristic());
+        this.setName(routine.getName());
+        this.setDbName(routine.getDbName());
+        this.setSchema(routine.getSchema());
+        this.setParams(routine.getParams());
+        this.setComment(routine.getComment());
+        this.setDefiner(routine.getDefiner());
+        this.setDefinition(routine.getDefinition());
+        this.setSecurityType(routine.getSecurityType());
+        this.setCharacteristic(routine.getCharacteristic());
+        this.setCreateDefinition(routine.getCreateDefinition());
     }
 }

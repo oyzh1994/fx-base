@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
@@ -495,6 +496,42 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
         return this.isDefinitionChanged() || this.isNameChanged();
     }
 
+    /**
+     * 获取索引条件（部分索引 WHERE 表达式）。
+     *
+     * @return 索引条件
+     */
+    default String getWhere() {
+        return this.getDataString("where");
+    }
+
+    /**
+     * 设置索引条件（部分索引 WHERE 表达式）。
+     *
+     * @param where 索引条件
+     */
+    default void setWhere(String where) {
+        this.putData("where", where);
+    }
+
+    /**
+     * 获取索引条件原始值。
+     *
+     * @return 原始索引条件
+     */
+    default String originalWhere() {
+        return this.getOriginalDataString("where");
+    }
+
+    /**
+     * 索引条件是否变更。
+     *
+     * @return 变更结果
+     */
+    default boolean isWhereChanged() {
+        return this.checkOriginalData("where", this.getWhere());
+    }
+
     /*
      * 聚合状态和复制
      */
@@ -514,6 +551,15 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
     }
 
     /**
+     * 方言是否支持索引条件（部分索引）。
+     *
+     * @return 支持时返回 true
+     */
+    default boolean supportIndexWhere() {
+        return this.getDialect() == DBDialect.POSTGRESQL || this.getDialect() == DBDialect.SQLITE;
+    }
+
+    /**
      * 将另一索引的公共当前值复制到当前索引。
      *
      * @param index 源索引，允许为 {@code null}
@@ -523,6 +569,7 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
             return;
         }
         this.setName(index.getName());
+        this.setWhere(index.getWhere());
         this.setSchema(index.getSchema());
         this.setDbName(index.getDbName());
         this.setTableName(index.getTableName());
@@ -540,6 +587,7 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
     @Override
     default void initStatus() {
         this.setName(this.getName());
+        this.setWhere(this.getWhere());
         this.setSchema(this.getSchema());
         this.setDbName(this.getDbName());
         this.setType(this.getType());

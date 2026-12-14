@@ -10,6 +10,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
+import cn.oyzh.fx.xserver.drop.DropBridge;
+import cn.oyzh.fx.xserver.tray.TrayBridge;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -97,10 +99,10 @@ class WindowTreeTest {
      */
     @Test
     void aBridgeThatNeverStartsStillRegistersItsWindow() throws Exception {
-        cn.oyzh.fx.xserver.tray.TrayBridge tray =
-                new cn.oyzh.fx.xserver.tray.TrayBridge(server);
-        cn.oyzh.fx.xserver.drop.DropBridge drop =
-                new cn.oyzh.fx.xserver.drop.DropBridge(server);
+        TrayBridge tray =
+                new TrayBridge(server);
+        DropBridge drop =
+                new DropBridge(server);
         int trayWindow = 0;
         int dropWindow = 0;
         for (int child : childrenOfTheRoot()) {
@@ -129,7 +131,7 @@ class WindowTreeTest {
      */
     @Test
     void everyChildOfTheRootCanBeQueried() throws Exception {
-        new cn.oyzh.fx.xserver.tray.TrayBridge(server);
+        new TrayBridge(server);
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
             int[] children = client.queryTree(client.root());
             assertTrue(children.length > 0,
@@ -152,7 +154,7 @@ class WindowTreeTest {
      */
     @Test
     void theWholeTreeIsWalkable() throws Exception {
-        new cn.oyzh.fx.xserver.drop.DropBridge(server);
+        new DropBridge(server);
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
             walk(client, client.root(), 0);
         }
@@ -194,7 +196,7 @@ class WindowTreeTest {
      */
     @Test
     void theBridgesWindowsAreTheOnesInTheTree() throws Exception {
-        new cn.oyzh.fx.xserver.tray.TrayBridge(server);
+        new TrayBridge(server);
         try (RawXClient client = RawXClient.connect(DISPLAY)) {
             int[] children = client.queryTree(client.root());
             int owned = 0;

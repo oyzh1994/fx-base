@@ -15,5 +15,5 @@ import cn.oyzh.fx.db.object.DBSchemaObject;
  * @author oyzh
  * @since 2026-12-04
  */
-public interface DBProcedure extends DBDialectObject, DBNameObject, DBDatabaseObject, DBSchemaObject {
+public interface DBProcedure extends DBRoutine {
 }

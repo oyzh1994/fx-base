@@ -15,6 +15,7 @@ import cn.oyzh.fx.xserver.resource.XResource;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.xserver.resource.XWindow;
 
 /**
  * GLX: enough of it for a software OpenGL client to run, which is all of it a server without a GPU
@@ -589,7 +590,7 @@ public final class GlxExtension implements Extension {
      */
     private void drawableAttributes(ClientConnection client, int drawable) {
         XResource resource = server.resources().get(drawable);
-        int visual = resource instanceof cn.oyzh.fx.xserver.resource.XWindow window
+        int visual = resource instanceof XWindow window
                 && window.visual() != null ? window.visual().id() : 0;
         int[] attributes = {
                 GLX_DRAWABLE_TYPE, GLX_WINDOW_BIT,

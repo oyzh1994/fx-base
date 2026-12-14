@@ -17,6 +17,7 @@ import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import cn.oyzh.fx.xserver.handler.AtomHandlers;
 
 /**
  * The host's clipboard and this server's {@code CLIPBOARD} selection, kept in step.
@@ -403,7 +404,7 @@ public final class ClipboardBridge {
             fetched.reset();
             fetchRequestor.properties().remove(propertyAtom);
             server.atomHandlers().notifyProperty(fetchRequestor, propertyAtom,
-                    cn.oyzh.fx.xserver.handler.AtomHandlers.DELETED);
+                    AtomHandlers.DELETED);
             fetchProgressAt = System.currentTimeMillis();
             JulLog.debug("the owner of {} is sending the data in chunks", CLIPBOARD);
             return;
@@ -536,7 +537,7 @@ public final class ClipboardBridge {
         byte[] chunk = value.data();
         fetchRequestor.properties().remove(propertyAtom);
         server.atomHandlers().notifyProperty(fetchRequestor, propertyAtom,
-                cn.oyzh.fx.xserver.handler.AtomHandlers.DELETED);
+                AtomHandlers.DELETED);
         if (ArrayUtil.isEmpty(chunk)) {
             finishIncr();
             return;
@@ -701,7 +702,7 @@ public final class ClipboardBridge {
     private void setProperty(XWindow target, int property, int type, int format, byte[] data) {
         target.properties().put(property, new XProperty(property, type, format, data));
         server.atomHandlers().notifyProperty(target, property,
-                cn.oyzh.fx.xserver.handler.AtomHandlers.NEW_VALUE);
+                AtomHandlers.NEW_VALUE);
     }
 
     /**

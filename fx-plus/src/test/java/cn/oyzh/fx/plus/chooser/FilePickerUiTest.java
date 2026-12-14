@@ -20,6 +20,8 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import cn.oyzh.fx.gui.svg.glyph.PickedSVGGlyph;
+import cn.oyzh.fx.plus.controls.FXHeaderBar;
 
 /**
  * 文件选择器界面逻辑测试
@@ -322,7 +324,7 @@ public class FilePickerUiTest {
             Assert.assertEquals(javafx.stage.StageStyle.EXTENDED, picker.getStyle());
             javafx.scene.Node header = picker.getScene().lookup("#headerBar");
             Assert.assertNotNull("标题栏未创建", header);
-            Assert.assertTrue("标题栏应为扩展标题栏", header instanceof cn.oyzh.fx.plus.controls.FXHeaderBar);
+            Assert.assertTrue("标题栏应为扩展标题栏", header instanceof FXHeaderBar);
             return null;
         });
     }
@@ -611,7 +613,7 @@ public class FilePickerUiTest {
             Assert.assertFalse(first instanceof javafx.scene.control.SeparatorMenuItem);
             Assert.assertEquals(FilePickerI18n.select(), first.getText());
             Assert.assertTrue("选定项应使用 PickedSVGGlyph",
-                    first.getGraphic() instanceof cn.oyzh.fx.gui.svg.glyph.PickedSVGGlyph);
+                    first.getGraphic() instanceof PickedSVGGlyph);
             // 11 个功能项 + 4 条分隔线
             long actions = menu.getItems().stream()
                     .filter(item -> !(item instanceof javafx.scene.control.SeparatorMenuItem)).count();

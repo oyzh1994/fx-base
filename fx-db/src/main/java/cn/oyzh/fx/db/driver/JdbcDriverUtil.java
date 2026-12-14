@@ -16,6 +16,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
+import cn.oyzh.common.driver.DriverJars;
+import cn.oyzh.common.driver.DriverVersions;
 
 /**
  * 驱动探测与版本比较工具。
@@ -97,7 +99,7 @@ public final class JdbcDriverUtil {
      * @return 版本号，无法识别返回空串
      */
     public static String readVersion(Path jar) {
-        return cn.oyzh.common.driver.DriverJars.readVersion(jar);
+        return DriverJars.readVersion(jar);
     }
 
     /**
@@ -106,7 +108,7 @@ public final class JdbcDriverUtil {
      * @return 比较器
      */
     public static Comparator<String> versionComparator() {
-        return cn.oyzh.common.driver.DriverVersions.comparator();
+        return DriverVersions.comparator();
     }
 
     /**

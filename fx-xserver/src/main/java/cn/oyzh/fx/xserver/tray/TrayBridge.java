@@ -14,6 +14,10 @@ import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import cn.oyzh.fx.xserver.display.DisplayBackend;
+import cn.oyzh.fx.xserver.display.VisualInfo;
+import cn.oyzh.fx.xserver.event.RawEvent;
+import cn.oyzh.fx.xserver.extension.XFixesExtension;
 
 /**
  * The notification area (the freedesktop system tray), with the icons shown in the host's menu bar.
@@ -145,7 +149,7 @@ public final class TrayBridge {
         // visual instead - which is what this did - is why the icon in the menu bar was a square with
         // a light background rather than a cut-out disc.
         int visual = server.screen().root().visual().id();
-        for (cn.oyzh.fx.xserver.display.VisualInfo candidate : server.screen().visuals()) {
+        for (VisualInfo candidate : server.screen().visuals()) {
             if (candidate.hasAlpha()) {
                 visual = candidate.id();
                 break;
@@ -154,7 +158,7 @@ public final class TrayBridge {
         ownerWindow.properties().put(visualAtom, new XProperty(visualAtom, visualIdAtom(), 32,
                 card32(visual)));
         server.setSelectionOwner(SELECTION, ownerWindow.id(), server.events().time(),
-                cn.oyzh.fx.xserver.extension.XFixesExtension.SELECTION_SET_OWNER);
+                XFixesExtension.SELECTION_SET_OWNER);
         running = true;
         worker = new Thread(this::poll, "xserver-tray");
         worker.setDaemon(true);
@@ -171,7 +175,7 @@ public final class TrayBridge {
         if (worker != null) {
             worker.interrupt();
         }
-        cn.oyzh.fx.xserver.display.DisplayBackend backend = server.backend();
+        DisplayBackend backend = server.backend();
         if (shown != null && backend != null) {
             backend.setTrayIcon(null, null);
             shown = null;
@@ -323,7 +327,7 @@ public final class TrayBridge {
         put4(message, 24, trayWindow.id(), bigEndian);      // the embedder's window
         put4(message, 28, 0, bigEndian);            // XEmbed version
         server.events().send(recipient,
-                cn.oyzh.fx.xserver.event.RawEvent.of(message, (short) recipient.sequenceNumber()));
+                RawEvent.of(message, (short) recipient.sequenceNumber()));
     }
 
     /** {@code XEMBED_EMBEDDED_NOTIFY}, the first of the protocol's messages. */
@@ -505,7 +509,7 @@ public final class TrayBridge {
         } finally {
             server.unlockServer();
         }
-        cn.oyzh.fx.xserver.display.DisplayBackend backend = server.backend();
+        DisplayBackend backend = server.backend();
         if (backend == null || !backend.hasTray()) {
             // No menu bar yet, or none on this machine: the selection is owned - a client that looks
             // for it finds it - and there is nowhere to put what it docks. A backend appears when a

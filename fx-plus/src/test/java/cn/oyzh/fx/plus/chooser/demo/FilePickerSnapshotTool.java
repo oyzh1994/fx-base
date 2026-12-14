@@ -25,6 +25,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.fx.plus.theme.ThemeStyle;
 
 /**
  * 文件选择器截图工具（用于界面自检）
@@ -396,7 +397,7 @@ public class FilePickerSnapshotTool {
      * @param option  配置
      * @param prepare 截图前执行的交互准备
      */
-    record Scenario(String name, cn.oyzh.fx.plus.theme.ThemeStyle theme, FileChooserOption option,
+    record Scenario(String name, ThemeStyle theme, FileChooserOption option,
                     List<File> selections, java.util.function.Consumer<FXFilePicker> prepare) {
     }
 }

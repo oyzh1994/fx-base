@@ -13,6 +13,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import cn.oyzh.fx.xserver.extension.XFixesExtension;
+import cn.oyzh.fx.xserver.handler.AtomHandlers;
 
 /**
  * A drag from the host's desktop into a forwarded application, which is XDND.
@@ -192,7 +194,7 @@ public final class DropBridge {
         // the data through it, and a target that asks in the middle of the conversation has to find
         // an owner.
         server.setSelectionOwner(XDND_SELECTION, window.id(), server.events().time(),
-                cn.oyzh.fx.xserver.extension.XFixesExtension.SELECTION_SET_OWNER);
+                XFixesExtension.SELECTION_SET_OWNER);
         send(enterAtom, VERSION << 24, uriListAtom, textAtom, 0);
         // The pointer's position and not the drop's: the target tracks a drag by the positions it is
         // sent, and this is the one the drag ended at.
@@ -233,7 +235,7 @@ public final class DropBridge {
             target = 0;
             uris = List.of();
             server.setSelectionOwner(XDND_SELECTION, 0, server.events().time(),
-                    cn.oyzh.fx.xserver.extension.XFixesExtension.SELECTION_SET_OWNER);
+                    XFixesExtension.SELECTION_SET_OWNER);
             return;
         }
         // XdndStatus: bit 0 of the flags says the target will take this drop.
@@ -278,7 +280,7 @@ public final class DropBridge {
         int type = server.atoms().intern(URI_LIST, true);
         requestor.properties().put(property, new XProperty(property, type, 8, value));
         server.atomHandlers().notifyProperty(requestor, property,
-                cn.oyzh.fx.xserver.handler.AtomHandlers.NEW_VALUE);
+                AtomHandlers.NEW_VALUE);
         sendNotify(requestor, selection, target, property, time);
     }
 
