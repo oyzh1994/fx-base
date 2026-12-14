@@ -33,12 +33,13 @@ public class ContextMenuManager {
      * @return 菜单
      */
     public static FXContextMenu createContextMenu(Object object, List<? extends MenuItem> items) {
-        if (contextMenu == null) {
-            contextMenu = new FXContextMenu(object);
-        } else {
-            contextMenu.destroy();
-            contextMenu.setTarget(object);
+        // 每次显示都用新菜单实例，避免复用同一个 popup 时出现「看不见但仍能点到」的残留菜单。
+        FXContextMenu previous = contextMenu;
+        if (previous != null) {
+            previous.hide();
+            previous.destroy();
         }
+        contextMenu = new FXContextMenu(object);
         contextMenu.setItem(items);
         return contextMenu;
     }
@@ -92,7 +93,7 @@ public class ContextMenuManager {
      * @param object 对象
      */
     public static void clearContextMenu(Object object) {
-        clearContextMenu(object, false);
+        clearContextMenu(object, null, false);
     }
 
     /**
@@ -102,37 +103,72 @@ public class ContextMenuManager {
      * @param hideMenu 隐藏菜单
      */
     public static void clearContextMenu(Object object, boolean hideMenu) {
+        clearContextMenu(object, null, hideMenu);
+    }
+
+    /**
+     * 仅当目标当前持有指定菜单时清除，避免旧菜单的隐藏回调误清新菜单。
+     *
+     * @param object   对象
+     * @param expected 期望的菜单实例
+     */
+    public static void clearContextMenu(Object object, ContextMenu expected) {
+        clearContextMenu(object, expected, false);
+    }
+
+    /**
+     * 清除操作面板
+     *
+     * @param object   对象
+     * @param expected 期望的菜单实例，null 表示不校验
+     * @param hideMenu 隐藏菜单
+     */
+    private static void clearContextMenu(Object object, ContextMenu expected, boolean hideMenu) {
         ContextMenu menu = null;
         if (object instanceof Control control) {
             menu = control.getContextMenu();
+            if (menu != expected && expected != null) {
+                return;
+            }
             control.setContextMenu(null);
             control.contextMenuProperty().unbind();
         } else if (object instanceof Tab tab) {
             menu = tab.getContextMenu();
+            if (menu != expected && expected != null) {
+                return;
+            }
             tab.setContextMenu(null);
             tab.contextMenuProperty().unbind();
         } else if (object instanceof ContextMenu menu1) {
             menu = menu1;
+            if (menu != expected && expected != null) {
+                return;
+            }
         }
         if (menu != null) {
             // 先关闭菜单，断开与 Scene 的关联
             if (hideMenu) {
                 menu.hide();
             }
-            // 清理菜单项
-            for (MenuItem item : menu.getItems()) {
-                if (item instanceof FXMenuItem menuItem) {
-                    menuItem.destroy();
-                } else {
-                    item.setText(null);
-                    item.setGraphic(null);
-                    item.setOnAction(null);
-                    item.setAccelerator(null);
-                    item.setId(null);
-                    item.setStyle(null);
+            boolean destroyItems = !(menu instanceof FXContextMenu fxMenu)
+                    || fxMenu.isDestroyItemsOnHide();
+            if (destroyItems) {
+                // 清理菜单项
+                for (MenuItem item : menu.getItems()) {
+                    if (item instanceof FXMenuItem menuItem) {
+                        menuItem.destroy();
+                    } else {
+                        item.setText(null);
+                        item.setGraphic(null);
+                        item.setOnAction(null);
+                        item.setAccelerator(null);
+                        item.setId(null);
+                        item.setStyle(null);
+                    }
                 }
+                // 复用菜单项不从列表摘除，避免旧菜单的延迟清理影响仍在显示的菜单
+                menu.getItems().clear();
             }
-            menu.getItems().clear();
         }
     }
 

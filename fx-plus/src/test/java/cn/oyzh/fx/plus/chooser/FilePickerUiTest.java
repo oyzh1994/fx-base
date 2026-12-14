@@ -3,8 +3,13 @@ package cn.oyzh.fx.plus.chooser;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.Themes;
+import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nManager;
 import javafx.application.Platform;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
 import javafx.stage.Stage;
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -14,6 +19,8 @@ import org.junit.Test;
 
 import java.awt.GraphicsEnvironment;
 import java.io.File;
+import java.lang.reflect.Field;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
@@ -630,6 +637,75 @@ public class FilePickerUiTest {
             Assert.assertTrue(texts.contains(FilePickerI18n.openWith()));
             // 全选不再放在右键菜单，改由 Ctrl+A 触发
             Assert.assertFalse("右键菜单不应再有全选", texts.contains(FilePickerI18n.selectAll()));
+            return null;
+        });
+    }
+
+    @Test
+    public void testColumnSortingSupport() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.MIXED)
+                    .setInitialDirectory(root).setRememberDirectory(false));
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            @SuppressWarnings("unchecked")
+            TableView<FileChooserEntry> table = (TableView<FileChooserEntry>) picker.getScene().lookup("#fc-table");
+            Assert.assertNotNull(table);
+            List<String> ids = List.of("fc-col-name", "fc-col-size", "fc-col-type", "fc-col-modified");
+            for (String id : ids) {
+                TableColumn<FileChooserEntry, ?> column = table.getColumns().stream()
+                        .filter(item -> id.equals(item.getId())).findFirst().orElse(null);
+                Assert.assertNotNull("缺少列: " + id, column);
+                Assert.assertTrue("列应可排序: " + id, column.isSortable());
+                Assert.assertNotNull("列应绑定比较器: " + id, column.getComparator());
+            }
+            TableColumn<FileChooserEntry, ?> sizeColumn = table.getColumns().stream()
+                    .filter(item -> "fc-col-size".equals(item.getId())).findFirst().orElseThrow();
+            FileChooserEntry directory = FileChooserEntry.of(new File(root, "folder-a"));
+            FileChooserEntry file = FileChooserEntry.of(new File(root, "file-a.txt"));
+            Assert.assertNotNull(directory);
+            Assert.assertNotNull(file);
+            @SuppressWarnings("unchecked")
+            Comparator<FileChooserEntry> comparator = (Comparator<FileChooserEntry>) sizeColumn.getComparator();
+            Assert.assertTrue("大小列应按数值升序比较", comparator.compare(directory, file) < 0);
+            sizeColumn.setSortType(TableColumn.SortType.DESCENDING);
+            table.getSortOrder().setAll(sizeColumn);
+            List<?> sorted = table.getItems();
+            int fileIndex = -1;
+            int dirIndex = -1;
+            for (int i = 0; i < sorted.size(); i++) {
+                if (sorted.get(i) instanceof FileChooserEntry entry && !entry.isGroupHeader()) {
+                    if ("file-a.txt".equals(entry.getName())) {
+                        fileIndex = i;
+                    } else if ("folder-a".equals(entry.getName())) {
+                        dirIndex = i;
+                    }
+                }
+            }
+            Assert.assertTrue("实际列表应按大小降序重排", fileIndex >= 0 && dirIndex >= 0 && fileIndex < dirIndex);
+            return null;
+        });
+    }
+
+    @Test
+    public void testBlankContextMenu() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.MIXED)
+                    .setInitialDirectory(root).setRememberDirectory(false));
+            Field field = FXFilePicker.class.getDeclaredField("blankContextMenu");
+            field.setAccessible(true);
+            ContextMenu menu = (ContextMenu) field.get(picker);
+            Assert.assertNotNull("列表空白处应绑定右键菜单", menu);
+            Assert.assertEquals("fc-blank-context-menu", menu.getId());
+            List<String> texts = menu.getItems().stream()
+                    .filter(item -> !(item instanceof javafx.scene.control.SeparatorMenuItem))
+                    .map(MenuItem::getText).toList();
+            Assert.assertTrue(texts.contains(FilePickerI18n.newFolder()));
+            Assert.assertTrue(texts.contains(FilePickerI18n.newFile()));
+            Assert.assertTrue(texts.contains(I18nHelper.refresh()));
+            Assert.assertFalse("空白处菜单不应包含选定动作", texts.contains(FilePickerI18n.select()));
             return null;
         });
     }

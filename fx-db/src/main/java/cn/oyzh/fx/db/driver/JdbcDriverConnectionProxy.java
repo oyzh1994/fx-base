@@ -17,33 +17,31 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
 
     private final JdbcConnectionInfo connectionInfo;
 
-    private final Runnable release;
-
-    private final AtomicBoolean released = new AtomicBoolean();
+    private final LeaseReleaser lease;
 
     private JdbcDriverConnection proxy;
 
     /**
      * 构造JdbcDriverConnectionProxy实例
      *
-     * @param connection 连接
+     * @param connection     连接
      * @param connectionInfo 连接信息
-     * @param release 参数
+     * @param release        租约释放回调
      */
     private JdbcDriverConnectionProxy(Connection connection,
                                       JdbcConnectionInfo connectionInfo,
                                       Runnable release) {
         this.connection = connection;
         this.connectionInfo = connectionInfo;
-        this.release = release;
+        this.lease = new LeaseReleaser(release);
     }
 
     /**
      * 包装
      *
-     * @param connection 连接
+     * @param connection     连接
      * @param connectionInfo 连接信息
-     * @param release 参数
+     * @param release        租约释放回调
      * @return 处理结果
      */
     static JdbcDriverConnection wrap(Connection connection,
@@ -86,7 +84,11 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
             // 这里按真实连接的接口层次重新解析同名接口后再返回。
             Class<?> resolved = resolveInterface(this.connection.getClass(), type.getName());
             if (resolved != null && resolved.isInstance(this.connection)) {
-                return this.connection;
+                // unwrap 出来的对象也必须带租约释放：调用方通常只 close 这个对象。
+                ClassLoader loader = resolved.getClassLoader() == null
+                        ? this.connection.getClass().getClassLoader() : resolved.getClassLoader();
+                return Proxy.newProxyInstance(loader, new Class<?>[]{resolved},
+                        new UnwrappedConnectionProxy(this.connection, this.lease));
             }
         }
         if ("isWrapperFor".equals(name) && args != null && args.length == 1
@@ -99,29 +101,7 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
                 return true;
             }
         }
-        boolean closeOperation = "close".equals(name)
-                || ("abort".equals(name) && args != null && args.length == 1);
-        try {
-            Object result = ReflectUtil.invokeChecked(this.connection, method, args);
-            if (closeOperation) {
-                this.release();
-            }
-            return result;
-        } catch (Throwable ex) {
-            if (closeOperation) {
-                this.release();
-            }
-            throw ex;
-        }
-    }
-
-    /**
-     * 释放
-     */
-    private void release() {
-        if (this.released.compareAndSet(false, true)) {
-            this.release.run();
-        }
+        return invokeChecked(this.connection, method, args, this.lease);
     }
 
     /**
@@ -145,5 +125,82 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
             }
         }
         return resolveInterface(type.getSuperclass(), name);
+    }
+
+    /**
+     * 委托调用，并在 close/abort 时释放租约。
+     *
+     * @param delegate 目标对象
+     * @param method   方法
+     * @param args     参数
+     * @param lease    租约释放器
+     * @return 调用结果
+     * @throws Throwable 目标异常
+     */
+    private static Object invokeChecked(Object delegate, Method method, Object[] args,
+                                        LeaseReleaser lease) throws Throwable {
+        String name = method.getName();
+        boolean closeOperation = "close".equals(name)
+                || ("abort".equals(name) && args != null && args.length == 1);
+        try {
+            Object result = ReflectUtil.invokeChecked(delegate, method, args);
+            if (closeOperation) {
+                lease.release();
+            }
+            return result;
+        } catch (Throwable ex) {
+            if (closeOperation) {
+                lease.release();
+            }
+            throw ex;
+        }
+    }
+
+    /**
+     * unwrap 出来的连接代理：调用方只 close 它时也要归还租约。
+     */
+    private static final class UnwrappedConnectionProxy implements InvocationHandler {
+
+        private final Connection delegate;
+
+        private final LeaseReleaser lease;
+
+        private UnwrappedConnectionProxy(Connection delegate, LeaseReleaser lease) {
+            this.delegate = delegate;
+            this.lease = lease;
+        }
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) throws Throwable {
+            if (method.getDeclaringClass() == Object.class) {
+                return switch (method.getName()) {
+                    case "equals" -> proxy == args[0];
+                    case "hashCode" -> System.identityHashCode(proxy);
+                    case "toString" -> "UnwrappedConnection(" + this.delegate + ")";
+                    default -> throw new UnsupportedOperationException(method.getName());
+                };
+            }
+            return invokeChecked(this.delegate, method, args, this.lease);
+        }
+    }
+
+    /**
+     * 外层代理与 unwrap 代理共享同一份一次性释放状态。
+     */
+    private static final class LeaseReleaser {
+
+        private final Runnable release;
+
+        private final AtomicBoolean released = new AtomicBoolean();
+
+        private LeaseReleaser(Runnable release) {
+            this.release = release;
+        }
+
+        private void release() {
+            if (this.released.compareAndSet(false, true)) {
+                this.release.run();
+            }
+        }
     }
 }

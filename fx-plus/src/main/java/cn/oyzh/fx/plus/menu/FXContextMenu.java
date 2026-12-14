@@ -36,18 +36,26 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
     private WeakReference<Object> targetRef;
 
     /**
-     * 销毁时是否销毁菜单项。
-     * <p>
-     * 菜单项可能由外部对象（如树节点）创建并持有、可被反复复用；此时菜单只是借用引用，
-     * 销毁菜单若连带销毁菜单项，会把复用实例清成空文本/空动作，导致该对象后续右键
-     * 弹不出可见菜单。这类场景必须置为 false，只解除菜单对菜单项的引用。
+     * 隐藏时是否销毁菜单项。
+     *
+     * <p>菜单项通常由业务节点创建并复用，菜单只是借用引用；默认只解除引用，
+     * 不把文本、图形和动作清掉，否则下一次右键会得到不可见但仍占位的项目。</p>
      */
-    private boolean destroyItemsOnHide = true;
+    private boolean destroyItemsOnHide = false;
 
     /**
-     * 设置销毁时是否销毁菜单项
+     * 是否销毁菜单项。
      *
-     * @param destroyItemsOnHide 是否销毁菜单项
+     * @return 是否销毁
+     */
+    public boolean isDestroyItemsOnHide() {
+        return this.destroyItemsOnHide;
+    }
+
+    /**
+     * 设置隐藏时是否销毁菜单项。
+     *
+     * @param destroyItemsOnHide 是否销毁
      */
     public void setDestroyItemsOnHide(boolean destroyItemsOnHide) {
         this.destroyItemsOnHide = destroyItemsOnHide;
@@ -169,10 +177,9 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
 
     /**
      * 处理显示状态变化。
-     * <p>
-     * 隐藏通知可能晚于下一次 show 到达：若菜单已被复用并重新显示，立即 destroy
-     * 会把新菜单项清空，表现为某次右键始终不出菜单。延迟到下一帧复核，
-     * 只有仍处于隐藏状态才真正清理。
+     *
+     * <p>隐藏通知可能晚于下一次 show 到达；延迟到下一帧复核，
+     * 只有菜单仍处于隐藏状态才清理。</p>
      *
      * @param showing 当前是否显示
      */
@@ -200,11 +207,14 @@ public class FXContextMenu extends ContextMenu implements Destroyable, NodeAdapt
                 }
             }
         }
-        // 无论菜单项是否归本菜单所有，都只解除引用，不销毁外部复用的实例
-        this.getItems().clear();
+        // 复用菜单项由业务节点持有：既不销毁，也不从旧菜单列表摘除，
+        // 避免旧 popup 的延迟隐藏把当前仍在显示的同名菜单清成空列表。
+        if (this.destroyItemsOnHide) {
+            this.getItems().clear();
+        }
         if (this.targetRef != null) {
             synchronized (this) {
-                ContextMenuManager.clearContextMenu(this.targetRef.get());
+                ContextMenuManager.clearContextMenu(this.targetRef.get(), this);
                 this.targetRef.clear();
                 this.targetRef = null;
             }
