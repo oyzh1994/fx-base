@@ -17,6 +17,11 @@ public class DBFunctionCreateParam<T extends DBFunction> extends DBScopeBase {
     private T function;
 
     /**
+     * 具体名称，方言创建后回写的重载定位标识
+     */
+    private String specificName;
+
+    /**
      * 构造DBFunctionCreateParam实例
      *
      * @param dbName 数据库名称
@@ -70,5 +75,23 @@ public class DBFunctionCreateParam<T extends DBFunction> extends DBScopeBase {
      */
     public void setFunctionName(String functionName) {
         this.function.setName(functionName);
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return this.specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }

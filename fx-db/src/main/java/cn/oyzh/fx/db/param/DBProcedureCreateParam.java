@@ -17,6 +17,11 @@ public class DBProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
     private T procedure;
 
     /**
+     * 具体名称，方言创建后回写的重载定位标识
+     */
+    private String specificName;
+
+    /**
      * 构造DBProcedureCreateParam实例
      *
      * @param dbName 数据库名称
@@ -60,5 +65,23 @@ public class DBProcedureCreateParam<T extends DBProcedure> extends DBScopeBase {
      */
     public void setProcedureName(String procedureName) {
         this.procedure.setName(procedureName);
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return this.specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }
