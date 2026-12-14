@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverFiles;
 import cn.oyzh.common.driver.DriverLeaseTracker;
 import cn.oyzh.common.driver.DriverClassLoader;
 import cn.oyzh.common.driver.DriverCoordinate;
@@ -252,7 +253,7 @@ public class JdbcDriverManager {
             for (int i = 0; i < artifacts.size(); i++) {
                 DriverArtifactResolver.ResolvedArtifact artifact = artifacts.get(i);
                 String artifactFile = DriverCoordinate.jarFileName(artifact.coordinate());
-                Path stagedJar = JdbcDriverFiles.ensureUnder(staging, staging.resolve(artifactFile));
+                Path stagedJar = DriverFiles.ensureUnder(staging, staging.resolve(artifactFile));
                 int fileIndex = i;
                 try {
                     DriverDownloader.download(this.registry.registryBase(), artifact.coordinate(),
@@ -288,7 +289,7 @@ public class JdbcDriverManager {
             }
         } finally {
             if (staging != null) {
-                JdbcDriverFiles.deleteRecursively(staging);
+                DriverFiles.deleteRecursively(staging);
             }
         }
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), driver.getId());
@@ -453,7 +454,7 @@ public class JdbcDriverManager {
         Path staging = Files.createTempDirectory(parent, targetDir.getFileName() + ".install-");
         try {
             for (Path jar : result.jars()) {
-                Path target = JdbcDriverFiles.ensureUnder(
+                Path target = DriverFiles.ensureUnder(
                         staging, staging.resolve(jar.getFileName().toString()));
                 Files.copy(jar, target, StandardCopyOption.REPLACE_EXISTING);
             }
@@ -494,7 +495,7 @@ public class JdbcDriverManager {
             }
         } finally {
             if (staging != null) {
-                JdbcDriverFiles.deleteRecursively(staging);
+                DriverFiles.deleteRecursively(staging);
             }
         }
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), id);
@@ -621,19 +622,19 @@ public class JdbcDriverManager {
             Path reserved = Files.createTempDirectory(parent, target.getFileName() + ".backup-");
             Files.delete(reserved);
             backup = reserved;
-            JdbcDriverFiles.moveAtomic(target, backup);
+            DriverFiles.moveAtomic(target, backup);
         }
         try {
-            JdbcDriverFiles.moveAtomic(source, target);
+            DriverFiles.moveAtomic(source, target);
         } catch (IOException ex) {
             if (backup != null) {
-                JdbcDriverFiles.moveAtomic(backup, target);
+                DriverFiles.moveAtomic(backup, target);
             }
             throw ex;
         }
         if (backup != null) {
             try {
-                JdbcDriverFiles.deleteRecursively(backup);
+                DriverFiles.deleteRecursively(backup);
             } catch (IOException ex) {
                 JulLog.warn("clean replaced driver directory failed: " + backup, ex);
             }
