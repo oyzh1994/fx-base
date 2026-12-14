@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.routine;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.db.object.DBObjectUtil;
 import javafx.beans.property.SimpleIntegerProperty;
@@ -17,7 +18,7 @@ import java.util.Locale;
  * @author oyzh
  * @since 2026-09-02
  */
-public interface DBRoutineParam extends DBNameObject {
+public interface DBRoutineParam extends DBNameObject, DBDialectObject {
 
     /*
      * 类型
