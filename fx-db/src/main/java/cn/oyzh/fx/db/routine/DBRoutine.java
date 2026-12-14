@@ -145,8 +145,8 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
     /**
      * 获取具体名称。
      * <p>
-     * DB2 允许同一模式下存在同名重载例程，ROUTINENAME 不能唯一定位；
-     * SPECIFICNAME 才是唯一标识。不支持该概念的方言返回空即可。
+     * DB2 使用 SPECIFICNAME 唯一标识同名重载例程；PostgreSQL 使用 pg_proc.oid
+     * 的字符串形式作为重载定位标识。不支持该概念的方言返回空即可。
      *
      * @return 具体名称
      */
@@ -170,6 +170,27 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
      */
     default SimpleStringProperty specificNameProperty() {
         return DBObjectUtil.stringProperty(this, "specificName");
+    }
+
+    /**
+     * 获取原始签名。
+     * <p>
+     * 重载例程修改时，由客户端按定位标识从系统目录回读输入参数签名，
+     * 供 SQL 生成器精确删除旧签名。非重载方言无需设置。
+     *
+     * @return 原始签名
+     */
+    default String getOriginalSignature() {
+        return this.getDataString("originalSignature");
+    }
+
+    /**
+     * 设置原始签名。
+     *
+     * @param originalSignature 原始签名
+     */
+    default void setOriginalSignature(String originalSignature) {
+        this.putData("originalSignature", originalSignature);
     }
 
     /*
@@ -338,6 +359,7 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
         this.setName(this.getName());
         this.setSchema(this.getSchema());
         this.setDbName(this.getDbName());
+        this.setSpecificName(this.getSpecificName());
         this.setComment(this.getComment());
         this.setDefiner(this.getDefiner());
         this.setDefinition(this.getDefinition());
@@ -360,6 +382,7 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
         this.setName(routine.getName());
         this.setDbName(routine.getDbName());
         this.setSchema(routine.getSchema());
+        this.setSpecificName(routine.getSpecificName());
         this.setParams(routine.getParams());
         this.setComment(routine.getComment());
         this.setDefiner(routine.getDefiner());
