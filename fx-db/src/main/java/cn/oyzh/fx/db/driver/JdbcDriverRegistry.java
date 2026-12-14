@@ -1,7 +1,6 @@
 package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.driver.DriverCoordinate;
-import cn.oyzh.common.driver.DriverFiles;
 import cn.oyzh.common.driver.DriverJars;
 import cn.oyzh.common.driver.DriverLayout;
 import cn.oyzh.common.driver.DriverMirror;
@@ -281,7 +280,7 @@ public class JdbcDriverRegistry {
         root.put("notes", version.getNotes());
         try {
             Files.createDirectories(versionDir);
-            DriverFiles.writeStringAtomic(this.metadataFile(versionDir),
+            JdbcDriverFiles.writeStringAtomic(this.metadataFile(versionDir),
                     JSON.toJSONString(root, JSONWriter.Feature.PrettyFormat));
         } catch (IOException ex) {
             throw new IllegalStateException("write driver metadata failed: " + ex.getMessage(), ex);
