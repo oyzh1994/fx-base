@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.window;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.util.PropertiesUtil;
@@ -463,11 +464,23 @@ public class StageManager {
                 if (showMask) {
                     StageMask.showMask(finalWindow, callback, cancelAction, closeCallback);
                 } else {
-                    FXUtil.runLater(callback);
+                    // 无独立遮罩时也要保持回调在后台线程，避免 SQL 等耗时操作卡住 FX 线程；
+                    // 同时清理状态位，防止后续 showMask 一直走直接执行分支。
+                    ThreadUtil.start(() -> {
+                        try {
+                            if (callback != null) {
+                                callback.run();
+                            }
+                        } finally {
+                            PropertiesUtil.remove(finalWindow, MASK_SHOWING_KEY);
+                        }
+                    });
                 }
             });
-        } else {// 直接执行
-            FXUtil.runLater(callback);
+        } else {// 已有遮罩时同样后台执行，禁止把耗时回调放到 FX 线程
+            if (callback != null) {
+                ThreadUtil.start(callback);
+            }
         }
     }
 

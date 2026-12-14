@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -58,6 +59,11 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
     private final List<ChangeListener<String>> listeners = new ArrayList<>();
 
     /**
+     * 完整候选项，不受输入过滤影响
+     */
+    private List<String> allItems = new ArrayList<>();
+
+    /**
      * 构造字段类型选择框：选项统一大写展示，但选中值保留调用方文本的大小写。
      */
     public DBFiledTypeComboBox() {
@@ -97,6 +103,59 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
     }
 
     /**
+     * 用户输入文本时按关键字过滤候选类型。
+     *
+     * @param newValue 输入文本
+     * @return 是否继续处理文本变化
+     */
+    @Override
+    protected boolean onTextChanged(String newValue) {
+        if (this.internal || this.skin().isTexting()) {
+            return super.onTextChanged(newValue);
+        }
+        this.applyFilter(newValue);
+        return super.onTextChanged(newValue);
+    }
+
+    /**
+     * 按输入文本过滤候选项，并同步弹出层展示。
+     *
+     * <p>命中完整类型名称时恢复全部候选项，避免输入恰好等于候选类型后
+     * 弹出层只剩单项，无法再改选其他类型。过滤仅影响展示，自定义类型仍可输入。</p>
+     *
+     * @param text 输入文本
+     */
+    private void applyFilter(String text) {
+        String keyword = StringUtil.blankToDefault(text, "").trim();
+        boolean showAll = keyword.isEmpty();
+        if (!showAll) {
+            for (String item : this.allItems) {
+                if (StringUtil.equalsIgnoreCase(item, keyword)) {
+                    showAll = true;
+                    break;
+                }
+            }
+        }
+        List<String> filtered = new ArrayList<>();
+        for (String item : this.allItems) {
+            if (showAll || StringUtil.containsIgnoreCase(item, keyword)) {
+                filtered.add(item);
+            }
+        }
+        this.setItemList(filtered);
+        if (!this.isFocused()) {
+            return;
+        }
+        FXUtil.runLater(() -> {
+            if (filtered.isEmpty()) {
+                this.skin().hidePopup();
+            } else {
+                this.skin().showPopup();
+            }
+        });
+    }
+
+    /**
      * 更新当前值并通知监听器
      *
      * @param value  新值
@@ -125,7 +184,8 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
      */
     public void setDialect(DBDialect dialect) {
         this.dialect = dialect;
-        this.setItemList(new ArrayList<>(DBColumnFieldManager.fieldNames(dialect)));
+        this.allItems = new ArrayList<>(DBColumnFieldManager.fieldNames(dialect));
+        this.setItemList(new ArrayList<>(this.allItems));
     }
 
     /**
@@ -143,7 +203,8 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
      * @param items 候选项
      */
     public void setItem(Collection<String> items) {
-        this.setItemList(items == null ? new ArrayList<>() : new ArrayList<>(items));
+        this.allItems = items == null ? new ArrayList<>() : new ArrayList<>(items);
+        this.setItemList(new ArrayList<>(this.allItems));
     }
 
     /**
@@ -197,17 +258,28 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
             this.updateValue(null, true);
             return;
         }
+        boolean matched = false;
+        for (int i = 0; i < this.allItems.size(); i++) {
+            if (StringUtil.equalsIgnoreCase(this.allItems.get(i), type)) {
+                this.allItems.set(i, type);
+                matched = true;
+                break;
+            }
+        }
+        if (!matched) {
+            this.allItems.add(0, type);
+        }
         List<String> items = this.getItemList();
         if (items != null) {
-            boolean matched = false;
+            boolean matchedVisible = false;
             for (int i = 0; i < items.size(); i++) {
                 if (StringUtil.equalsIgnoreCase(items.get(i), type)) {
                     items.set(i, type);
-                    matched = true;
+                    matchedVisible = true;
                     break;
                 }
             }
-            if (!matched) {
+            if (!matchedVisible) {
                 items.add(0, type);
             }
         }
@@ -234,6 +306,15 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
         } else {
             this.select(type);
         }
+    }
+
+    /**
+     * 获取完整候选类型列表，不受当前输入过滤影响。
+     *
+     * @return 候选类型
+     */
+    public List<String> getAllItems() {
+        return new ArrayList<>(this.allItems);
     }
 
     /**

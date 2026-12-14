@@ -93,6 +93,40 @@ public class DBFiledTypeComboBoxTest {
     }
 
     /**
+     * 输入关键字时候选项按大小写不敏感过滤
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void typingFiltersCandidateTypes() throws Exception {
+        runOnFx(() -> {
+            DBFiledTypeComboBox combo = new DBFiledTypeComboBox();
+            combo.setItem(java.util.List.of(
+                    "INTEGER", "BIGINT", "SMALLINT", "VARCHAR", "DECIMAL", "CHAR", "DATE"));
+            combo.setText("int");
+            waitForFilter();
+            assertEquals(java.util.List.of("INTEGER", "BIGINT", "SMALLINT"), combo.getItems());
+            combo.setText("varchar");
+            waitForFilter();
+            assertEquals(combo.getAllItems(), combo.getItems());
+            combo.setText("nope");
+            waitForFilter();
+            assertTrue(combo.getItems().isEmpty());
+        });
+    }
+
+    /**
+     * 等待输入过滤的延迟任务执行
+     */
+    private static void waitForFilter() {
+        try {
+            Thread.sleep(120);
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    /**
      * 用户直接输入自定义类型时作为当前值并通知变更
      */
     @Test
