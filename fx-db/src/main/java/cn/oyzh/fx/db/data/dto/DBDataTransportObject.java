@@ -19,6 +19,11 @@ public class DBDataTransportObject {
     private boolean selected = true;
 
     /**
+     * 具体名称（DB2 SPECIFICNAME，用于同名重载精确定位）
+     */
+    private String specificName;
+
+    /**
      * 获取名称。
      *
      * @return 名称
@@ -52,5 +57,23 @@ public class DBDataTransportObject {
      */
     public void setSelected(boolean selected) {
         this.selected = selected;
+    }
+
+    /**
+     * 获取具体名称。
+     *
+     * @return 具体名称
+     */
+    public String getSpecificName() {
+        return specificName;
+    }
+
+    /**
+     * 设置具体名称。
+     *
+     * @param specificName 具体名称
+     */
+    public void setSpecificName(String specificName) {
+        this.specificName = specificName;
     }
 }

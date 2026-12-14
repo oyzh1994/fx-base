@@ -3,6 +3,7 @@ package cn.oyzh.fx.db.data.ui;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
+import cn.oyzh.fx.db.routine.DBRoutine;
 
 import java.util.List;
 
@@ -24,6 +25,10 @@ public class DBDataTransportNameListView extends DBDataTransportObjectListView {
         for (DBName name : names) {
             DBDataTransportObject obj = new DBDataTransportObject();
             obj.setName(name.getName());
+            // DB2 同名重载在列表中显示为多行名称，携带 SPECIFICNAME 才能在传输时精确定位
+            if (name instanceof DBRoutine routine) {
+                obj.setSpecificName(routine.getSpecificName());
+            }
             list.add(obj);
         }
         this.init(list);
