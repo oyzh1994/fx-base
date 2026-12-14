@@ -449,6 +449,7 @@ public class JdbcDriverManager {
         }
         this.ensureNoActiveConnections(id, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
         Files.createDirectories(parent);
+        JdbcDriver driver = new JdbcDriver();
         Path staging = Files.createTempDirectory(parent, targetDir.getFileName() + ".install-");
         try {
             for (Path jar : result.jars()) {
@@ -457,7 +458,6 @@ public class JdbcDriverManager {
                 Files.copy(jar, target, StandardCopyOption.REPLACE_EXISTING);
             }
             String remark = notes == null ? "" : notes.trim();
-            JdbcDriver driver = new JdbcDriver();
             driver.setId(id);
             driver.setName(StringUtil.isBlank(name) ? typeValue : name.trim());
             driver.setType(typeValue);
