@@ -45,6 +45,24 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
     }
 
     /**
+     * 获取修改前的参数列表
+     *
+     * @return 修改前的参数列表
+     */
+    default <T extends DBRoutineParam> List<T> getOriginalParams() {
+        return (List<T>) this.getData("originalParams");
+    }
+
+    /**
+     * 设置修改前的参数列表
+     *
+     * @param originalParams 修改前的参数列表
+     */
+    default <T extends DBRoutineParam> void setOriginalParams(List<T> originalParams) {
+        DBObjectUtil.setObject(this, "originalParams", originalParams);
+    }
+
+    /**
      * 获取程序定义。
      *
      * @return 程序定义
@@ -382,13 +400,15 @@ public interface DBRoutine extends DBNameObject, DBDialectObject, DBDatabaseObje
         this.setName(routine.getName());
         this.setDbName(routine.getDbName());
         this.setSchema(routine.getSchema());
-        this.setSpecificName(routine.getSpecificName());
         this.setParams(routine.getParams());
         this.setComment(routine.getComment());
         this.setDefiner(routine.getDefiner());
         this.setDefinition(routine.getDefinition());
+        this.setSpecificName(routine.getSpecificName());
         this.setSecurityType(routine.getSecurityType());
+        this.setOriginalParams(routine.getOriginalParams());
         this.setCharacteristic(routine.getCharacteristic());
         this.setCreateDefinition(routine.getCreateDefinition());
+
     }
 }

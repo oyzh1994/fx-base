@@ -36,6 +36,25 @@ public interface DBFunction extends DBRoutine {
         DBObjectUtil.setObject(this, "returnParam", returnParam);
     }
 
+
+    /**
+     * 获取修改前的返回参数
+     *
+     * @return 返回参数
+     */
+    default <T extends DBRoutineParam> T getOriginalReturnParam() {
+        return (T) this.getData("originalReturnParam");
+    }
+
+    /**
+     * 设置修改前的返回参数
+     *
+     * @param originalReturnParam 返回参数
+     */
+    default <T extends DBRoutineParam> void setOriginalReturnParam(T originalReturnParam) {
+        DBObjectUtil.setObject(this, "originalReturnParam", originalReturnParam);
+    }
+
     /**
      * 获取返回类型
      *
@@ -73,5 +92,6 @@ public interface DBFunction extends DBRoutine {
         }
         DBRoutine.super.copyRoutine(function);
         this.setReturnParam(function.getReturnParam());
+        this.setOriginalReturnParam(function.getOriginalReturnParam());
     }
 }
