@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.driver.DriverArtifactResolver;
+import cn.oyzh.common.driver.DriverFiles;
 import cn.oyzh.common.driver.DriverLeaseTracker;
 import cn.oyzh.common.driver.DriverClassLoader;
 import cn.oyzh.common.driver.DriverCoordinate;
@@ -12,6 +13,7 @@ import cn.oyzh.common.util.StringUtil;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
@@ -230,49 +232,66 @@ public class JdbcDriverManager {
         }
         Path versionDir = this.registry.versionDir(
                 driver, JdbcDriverVersion.SOURCE_REMOTE, version);
-        Path target = versionDir.resolve(fileName).normalize();
-        if (!target.startsWith(versionDir)) {
-            throw new IllegalArgumentException("invalid target path");
+        Path parent = versionDir.getParent();
+        if (parent == null) {
+            throw new IOException("invalid driver version directory: " + versionDir);
         }
-        List<DriverArtifactResolver.ResolvedArtifact> dependencies =
-                DriverArtifactResolver.resolve(this.registry.registryBase(),
-                        driver, version, coordinate, fileName, this.registry.mirrors());
-        this.closeLoader(driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version);
-        if (progress != null) {
-            progress.accept("0%");
-        }
-        List<DriverArtifactResolver.ResolvedArtifact> artifacts = new ArrayList<>();
-        artifacts.add(new DriverArtifactResolver.ResolvedArtifact(coordinate, true));
-        artifacts.addAll(dependencies);
-        List<String> installedDependencies = new ArrayList<>();
-        for (int i = 0; i < artifacts.size(); i++) {
-            DriverArtifactResolver.ResolvedArtifact artifact = artifacts.get(i);
-            String artifactFile = DriverCoordinate.jarFileName(artifact.coordinate());
-            int fileIndex = i;
-            try {
-                DriverDownloader.download(this.registry.registryBase(), artifact.coordinate(),
-                        versionDir.resolve(artifactFile), this.registry.mirrors(), text ->
-                                reportOverallProgress(progress, fileIndex, artifacts.size(), text));
-                if (i > 0) {
-                    installedDependencies.add(artifactFile);
+        this.ensureNoActiveConnections(driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version);
+        Files.createDirectories(parent);
+        Path staging = Files.createTempDirectory(parent, versionDir.getFileName() + ".install-");
+        try {
+            List<DriverArtifactResolver.ResolvedArtifact> dependencies =
+                    DriverArtifactResolver.resolve(this.registry.registryBase(),
+                            driver, version, coordinate, fileName, this.registry.mirrors());
+            if (progress != null) {
+                progress.accept("0%");
+            }
+            List<DriverArtifactResolver.ResolvedArtifact> artifacts = new ArrayList<>();
+            artifacts.add(new DriverArtifactResolver.ResolvedArtifact(coordinate, true));
+            artifacts.addAll(dependencies);
+            List<String> installedDependencies = new ArrayList<>();
+            for (int i = 0; i < artifacts.size(); i++) {
+                DriverArtifactResolver.ResolvedArtifact artifact = artifacts.get(i);
+                String artifactFile = DriverCoordinate.jarFileName(artifact.coordinate());
+                Path stagedJar = DriverFiles.ensureUnder(staging, staging.resolve(artifactFile));
+                int fileIndex = i;
+                try {
+                    DriverDownloader.download(this.registry.registryBase(), artifact.coordinate(),
+                            stagedJar, this.registry.mirrors(), text ->
+                                    reportOverallProgress(progress, fileIndex, artifacts.size(), text));
+                    if (i > 0) {
+                        installedDependencies.add(artifactFile);
+                    }
+                } catch (Exception ex) {
+                    if (artifact.required()) {
+                        throw ex;
+                    }
+                    JulLog.debug("optional driver artifact unavailable: "
+                            + artifact.coordinate() + ", " + ex.getMessage());
                 }
-            } catch (Exception ex) {
-                if (artifact.required()) {
-                    throw ex;
-                }
-                JulLog.debug("optional driver artifact unavailable: "
-                        + artifact.coordinate() + ", " + ex.getMessage());
+            }
+            JdbcDriverVersion metadataVersion = new JdbcDriverVersion();
+            metadataVersion.setVersion(version);
+            metadataVersion.setCoordinate(coordinate);
+            metadataVersion.setDriverClass(driver.getDriverClass());
+            metadataVersion.setSource(JdbcDriverVersion.SOURCE_REMOTE);
+            metadataVersion.setJarFile(fileName);
+            metadataVersion.setDepFiles(installedDependencies);
+            metadataVersion.setInstalledAt(System.currentTimeMillis());
+            this.registry.writeMetadata(staging, driver, metadataVersion);
+            synchronized (this.lifecycleLock) {
+                // 下载过程中可能有新连接占住旧 loader，提交前再校验一次。
+                this.ensureNoActiveConnections(driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version);
+                this.closeLoaderByKey(this.loaderKey(
+                        driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version));
+                replaceDirectory(staging, versionDir);
+                staging = null;
+            }
+        } finally {
+            if (staging != null) {
+                DriverFiles.deleteRecursively(staging);
             }
         }
-        JdbcDriverVersion metadataVersion = new JdbcDriverVersion();
-        metadataVersion.setVersion(version);
-        metadataVersion.setCoordinate(coordinate);
-        metadataVersion.setDriverClass(driver.getDriverClass());
-        metadataVersion.setSource(JdbcDriverVersion.SOURCE_REMOTE);
-        metadataVersion.setJarFile(fileName);
-        metadataVersion.setDepFiles(installedDependencies);
-        metadataVersion.setInstalledAt(System.currentTimeMillis());
-        this.registry.writeMetadata(versionDir, driver, metadataVersion);
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), driver.getId());
         if (stored == null) {
             throw new IllegalStateException("driver disappeared from registry: " + driver.getId());
@@ -425,49 +444,60 @@ public class JdbcDriverManager {
                 typeValue, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
         Path targetDir = this.registry.versionDir(
                 typeValue, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
-        if (!targetDir.startsWith(this.registry.driversDir())) {
-            throw new IllegalArgumentException("invalid jar directory");
+        Path parent = targetDir.getParent();
+        if (parent == null) {
+            throw new IOException("invalid driver version directory: " + targetDir);
         }
-        Files.createDirectories(targetDir);
-        for (Path jar : result.jars()) {
-            Path target = targetDir.resolve(jar.getFileName().toString()).normalize();
-            if (!target.startsWith(targetDir)) {
-                throw new IllegalArgumentException("invalid jar path");
-            }
-            if (!jar.toAbsolutePath().normalize().equals(target.toAbsolutePath().normalize())) {
+        this.ensureNoActiveConnections(id, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
+        Files.createDirectories(parent);
+        Path staging = Files.createTempDirectory(parent, targetDir.getFileName() + ".install-");
+        try {
+            for (Path jar : result.jars()) {
+                Path target = DriverFiles.ensureUnder(
+                        staging, staging.resolve(jar.getFileName().toString()));
                 Files.copy(jar, target, StandardCopyOption.REPLACE_EXISTING);
             }
+            String remark = notes == null ? "" : notes.trim();
+            JdbcDriver driver = new JdbcDriver();
+            driver.setId(id);
+            driver.setName(StringUtil.isBlank(name) ? typeValue : name.trim());
+            driver.setType(typeValue);
+            driver.setProtocols(List.of(JdbcDriver.PROTOCOL_JDBC));
+            driver.setJarDir(jarDir);
+            driver.setDriverClass(driverClass.trim());
+            driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(typeValue));
+            driver.setAutoDownload(false);
+            driver.setVersionVerified(true);
+            driver.setCustom(true);
+            driver.setNotes(remark);
+            JdbcDriverVersion version = new JdbcDriverVersion();
+            version.setVersion(versionValue);
+            version.setJarDir(jarDir);
+            version.setDriverClass(driverClass.trim());
+            version.setSource(JdbcDriverVersion.SOURCE_LOCAL);
+            version.setNotes(remark);
+            version.setJarFile(result.mainJar().getFileName().toString());
+            version.setDepFiles(result.jars().stream()
+                    .filter(jar -> !jar.equals(result.mainJar()))
+                    .map(jar -> jar.getFileName().toString()).toList());
+            version.setInstalledAt(System.currentTimeMillis());
+            version.setInstalled(true);
+            driver.getVersions().add(version);
+            driver.setInstalled(true);
+            driver.setCurrentVersion(versionValue);
+            this.registry.writeMetadata(staging, driver, version);
+            synchronized (this.lifecycleLock) {
+                this.ensureNoActiveConnections(id, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
+                this.closeLoaderByKey(this.loaderKey(
+                        id, JdbcDriverVersion.SOURCE_LOCAL, versionValue));
+                replaceDirectory(staging, targetDir);
+                staging = null;
+            }
+        } finally {
+            if (staging != null) {
+                DriverFiles.deleteRecursively(staging);
+            }
         }
-        String remark = notes == null ? "" : notes.trim();
-        JdbcDriver driver = new JdbcDriver();
-        driver.setId(id);
-        driver.setName(StringUtil.isBlank(name) ? typeValue : name.trim());
-        driver.setType(typeValue);
-        driver.setProtocols(List.of(JdbcDriver.PROTOCOL_JDBC));
-        driver.setJarDir(jarDir);
-        driver.setDriverClass(driverClass.trim());
-        driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(typeValue));
-        driver.setAutoDownload(false);
-        driver.setVersionVerified(true);
-        driver.setCustom(true);
-        driver.setNotes(remark);
-        JdbcDriverVersion version = new JdbcDriverVersion();
-        version.setVersion(versionValue);
-        version.setJarDir(jarDir);
-        version.setDriverClass(driverClass.trim());
-        version.setSource(JdbcDriverVersion.SOURCE_LOCAL);
-        version.setNotes(remark);
-        version.setJarFile(result.mainJar().getFileName().toString());
-        version.setDepFiles(result.jars().stream()
-                .filter(jar -> !jar.equals(result.mainJar()))
-                .map(jar -> jar.getFileName().toString()).toList());
-        version.setInstalledAt(System.currentTimeMillis());
-        version.setInstalled(true);
-        driver.getVersions().add(version);
-        driver.setInstalled(true);
-        driver.setCurrentVersion(versionValue);
-        this.registry.writeMetadata(targetDir, driver, version);
-        this.closeLoader(id, JdbcDriverVersion.SOURCE_LOCAL, versionValue);
         JdbcDriver stored = JdbcDriverRegistry.findById(this.registry.load(), id);
         return stored == null ? driver : stored;
     }
@@ -555,6 +585,60 @@ public class JdbcDriverManager {
      */
     public int activeConnectionCount(String driverId, String source, String version) {
         return this.leases.count(this.loaderKey(driverId, source, version));
+    }
+
+    /**
+     * 确认目标版本没有活动连接，避免覆盖时关闭仍被使用的 ClassLoader。
+     *
+     * @param driverId 驱动 ID
+     * @param source   来源
+     * @param version  版本号
+     * @throws IOException 仍有活动连接
+     */
+    private void ensureNoActiveConnections(String driverId, String source, String version)
+            throws IOException {
+        int active = this.activeConnectionCount(driverId, source, version);
+        if (active > 0) {
+            throw new IOException("driver version has " + active + " active connection(s), "
+                    + "close them before reinstall: " + driverId + "@" + version);
+        }
+    }
+
+    /**
+     * 用暂存目录整体替换版本目录，失败时恢复旧目录。
+     *
+     * @param source 暂存目录
+     * @param target 目标版本目录
+     * @throws IOException 替换失败
+     */
+    private static void replaceDirectory(Path source, Path target) throws IOException {
+        Path parent = target.toAbsolutePath().normalize().getParent();
+        if (parent == null) {
+            throw new IOException("invalid driver version directory: " + target);
+        }
+        Files.createDirectories(parent);
+        Path backup = null;
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            Path reserved = Files.createTempDirectory(parent, target.getFileName() + ".backup-");
+            Files.delete(reserved);
+            backup = reserved;
+            DriverFiles.moveAtomic(target, backup);
+        }
+        try {
+            DriverFiles.moveAtomic(source, target);
+        } catch (IOException ex) {
+            if (backup != null) {
+                DriverFiles.moveAtomic(backup, target);
+            }
+            throw ex;
+        }
+        if (backup != null) {
+            try {
+                DriverFiles.deleteRecursively(backup);
+            } catch (IOException ex) {
+                JulLog.warn("clean replaced driver directory failed: " + backup, ex);
+            }
+        }
     }
 
     /**
@@ -1057,7 +1141,14 @@ public class JdbcDriverManager {
      * @param key 键
      */
     private void closeLoaderByKey(String key) {
-        DriverClassLoader loader = key == null ? null : this.loaders.remove(key);
+        if (key == null) {
+            return;
+        }
+        if (this.leases.count(key) > 0) {
+            JulLog.debug("skip closing driver classloader with active connections: " + key);
+            return;
+        }
+        DriverClassLoader loader = this.loaders.remove(key);
         if (loader == null) {
             return;
         }
