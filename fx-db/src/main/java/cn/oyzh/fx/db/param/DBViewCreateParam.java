@@ -64,6 +64,29 @@ public class DBViewCreateParam<T extends DBView> extends DBScopeBase {
     }
 
     /**
+     * 是否包含安全类型子句（如 Oracle BEQUEATH），默认包含
+     */
+    private boolean includeSecurityType = true;
+
+    /**
+     * 判断是否包含安全类型子句
+     *
+     * @return 是否包含
+     */
+    public boolean isIncludeSecurityType() {
+        return this.includeSecurityType;
+    }
+
+    /**
+     * 设置是否包含安全类型子句
+     *
+     * @param includeSecurityType 是否包含
+     */
+    public void setIncludeSecurityType(boolean includeSecurityType) {
+        this.includeSecurityType = includeSecurityType;
+    }
+
+    /**
      * 设置视图名称
      *
      * @param viewName 视图名称

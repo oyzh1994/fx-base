@@ -262,7 +262,10 @@ public class DBTableCreateParam<T extends DBTable> extends DBScopeBase {
         this.foreignKeys = foreignKeys;
     }
 
-    private boolean identitySupported;
+    /**
+     * 是否支持IDENTITY，默认支持
+     */
+    private boolean identitySupported = true;
 
     /**
      * 设置IdentitySupported
