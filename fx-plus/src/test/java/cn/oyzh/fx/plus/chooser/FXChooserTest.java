@@ -161,14 +161,14 @@ public class FXChooserTest {
     }
 
     /**
-     * 默认保留扩展名不匹配的条目（置灰而非隐藏），并随配置复制
+     * 默认按扩展名过滤文件（目录保留），可通过 listUnmatched 关闭过滤（置灰保留），并随配置复制
      */
     @Test
     public void testListUnmatchedDefault() {
-        Assert.assertTrue("默认应保留不匹配条目并置灰", new FileChooserOption().isListUnmatched());
-        FileChooserOption option = new FileChooserOption(FileChooserMode.FILE).setListUnmatched(false);
-        Assert.assertFalse(new FXChooser(option).isListUnmatched());
-        Assert.assertTrue(new FXChooser(FileChooserMode.FILE).isListUnmatched());
+        Assert.assertFalse("默认应过滤不匹配扩展名的文件", new FileChooserOption().isListUnmatched());
+        FileChooserOption option = new FileChooserOption(FileChooserMode.FILE).setListUnmatched(true);
+        Assert.assertTrue(new FXChooser(option).isListUnmatched());
+        Assert.assertFalse(new FXChooser(FileChooserMode.FILE).isListUnmatched());
     }
 
     /**
@@ -179,7 +179,10 @@ public class FXChooserTest {
         File dir = Files.createTempDirectory("fx-chooser-unmatched").toFile();
         Assert.assertTrue(new File(dir, "keep.txt").createNewFile());
         Assert.assertTrue(new File(dir, "drop.json").createNewFile());
-        Assert.assertTrue(new File(dir, "folder").mkdir());
+        File folder = new File(dir, "folder");
+        Assert.assertTrue(folder.mkdir());
+        Assert.assertTrue(new File(folder, "inner.txt").createNewFile());
+        Assert.assertTrue(new File(folder, "inner.json").createNewFile());
         List<FileExtensionFilter> filters = List.of(FXChooserHelper.txtExtensionFilter());
 
         // 保留不匹配项：目录 + 两个文件都在，只有 txt 可选中
@@ -193,6 +196,11 @@ public class FXChooserTest {
         List<FileChooserEntry> filtered = FileChooserUtil.list(dir, false, filters, false);
         Assert.assertEquals(2, filtered.size());
         Assert.assertFalse(filtered.stream().anyMatch(entry -> "drop.json".equals(entry.getName())));
+
+        // 打开子目录时同样按过滤器剔除文件，目录保留
+        List<FileChooserEntry> inner = FileChooserUtil.list(folder, false, filters, false);
+        Assert.assertEquals(1, inner.size());
+        Assert.assertEquals("inner.txt", inner.get(0).getName());
     }
 
     /**
