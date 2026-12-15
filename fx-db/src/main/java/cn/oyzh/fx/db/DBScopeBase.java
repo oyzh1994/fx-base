@@ -30,38 +30,22 @@ public class DBScopeBase implements DBScope{
         this.schema = schema;
     }
 
-    /**
-     * 获取库名称
-     *
-     * @return 库名称
-     */
+    @Override
     public String getDbName() {
         return this.dbName;
     }
 
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
+    @Override
     public void setDbName(String dbName) {
         this.dbName = dbName;
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
+    @Override
     public String getSchema() {
         return this.schema;
     }
 
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
+    @Override
     public void setSchema(String schema) {
         this.schema = schema;
     }

@@ -1,6 +1,7 @@
-package cn.oyzh.fx.db;
+package cn.oyzh.fx.db.generator;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBDialectObject;
 
 import java.util.ArrayList;
