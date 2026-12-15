@@ -36,7 +36,7 @@ public abstract class RichTabController implements EventListener, I18nAdapter, I
      *
      * @param tab tab
      */
-    protected void setTab(FXTab tab) {
+    public void setTab(FXTab tab) {
         this.tabRef = new WeakReference<>(tab);
 //        // 初始化一次样式
 //        tab.changeTheme(ThemeManager.currentTheme());

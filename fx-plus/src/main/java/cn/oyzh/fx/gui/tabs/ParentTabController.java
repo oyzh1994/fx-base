@@ -17,7 +17,7 @@ import java.util.ResourceBundle;
 public class ParentTabController extends RichTabController {
 
     @Override
-    protected void setTab(FXTab tab) {
+    public void setTab(FXTab tab) {
         super.setTab(tab);
         for (RichTabController controller : this.getSubControllers()) {
             if (controller == null) {
