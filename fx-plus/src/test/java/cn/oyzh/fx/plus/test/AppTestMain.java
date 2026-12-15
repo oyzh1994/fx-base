@@ -50,7 +50,8 @@ public class AppTestMain extends Application {
         //        test5(stage);
         //test6(stage);
         FXChooser.enableNewStyle = false;
-        FXChooserHelper.choose("aa");
+        //FXChooserHelper.choose("aa");
+        FXChooserHelper.choose("aa", FXChooserHelper.jsonExtensionFilter());
 //        FXChooserHelper.save("aa", "aa.aa");
         SystemUtil.gcInterval(3000);
     }
