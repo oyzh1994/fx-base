@@ -8,13 +8,13 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * @author oyzh
  * @since 2025-11-04
  */
-public class CkeckSVGGlyph extends SVGGlyph {
+public class JdbcSVGGlyph extends SVGGlyph {
 
     /**
      * 构造检查约束 SVG 图标控件
      */
-    public CkeckSVGGlyph() {
-        super("/fx-svg/database/check.svg");
+    public JdbcSVGGlyph() {
+        super("/fx-svg/database/JDBC.svg");
     }
 
     /**
@@ -22,7 +22,7 @@ public class CkeckSVGGlyph extends SVGGlyph {
      *
      * @param size 尺寸
      */
-    public CkeckSVGGlyph(String size) {
+    public JdbcSVGGlyph(String size) {
         this();
         this.setSizeStr(size);
     }

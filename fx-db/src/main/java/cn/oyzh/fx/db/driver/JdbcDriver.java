@@ -49,6 +49,12 @@ public class JdbcDriver implements DriverDefinition {
     private List<String> protocols = new ArrayList<>(List.of(PROTOCOL_JDBC));
 
     /**
+     * 驱动标签列表，用于标识驱动声明上的附加属性（例如 compat 表示兼容驱动）；
+     * 为空表示标准（专属）驱动。
+     */
+    private List<String> tags = new ArrayList<>();
+
+    /**
      * 驱动要求的 JDK 主版本；为空表示跟随驱动制品默认目标版本。
      */
     private String jdkTarget;
@@ -258,6 +264,45 @@ public class JdbcDriver implements DriverDefinition {
      */
     public void setProtocols(List<String> protocols) {
         this.protocols = protocols == null ? new ArrayList<>() : new ArrayList<>(protocols);
+    }
+
+    /**
+     * 获取标签列表。
+     *
+     * @return 标签列表
+     */
+    public List<String> getTags() {
+        if (this.tags == null) {
+            this.tags = new ArrayList<>();
+        }
+        return this.tags;
+    }
+
+    /**
+     * 设置标签列表。
+     *
+     * @param tags 标签列表
+     */
+    public void setTags(List<String> tags) {
+        this.tags = tags == null ? new ArrayList<>() : new ArrayList<>(tags);
+    }
+
+    /**
+     * 是否包含指定标签。
+     *
+     * @param tag 标签
+     * @return 包含返回 true
+     */
+    public boolean hasTag(String tag) {
+        if (tag == null) {
+            return false;
+        }
+        for (String value : this.getTags()) {
+            if (tag.equalsIgnoreCase(value)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

@@ -269,6 +269,9 @@ public class JdbcDriverRegistry {
         root.put("name", driver.getName());
         root.put("type", driver.getType());
         root.put("protocols", driver.getProtocols());
+        if (driver.getTags() != null && !driver.getTags().isEmpty()) {
+            root.put("tags", driver.getTags());
+        }
         if (StringUtil.isNotBlank(driver.getJdkTarget())) {
             root.put("jdkTarget", driver.getJdkTarget());
         }
@@ -503,6 +506,7 @@ public class JdbcDriverRegistry {
                 List<String> protocols = readProtocols(metadata);
                 driver.setProtocols(protocols.isEmpty()
                         ? List.of(JdbcDriver.PROTOCOL_JDBC) : protocols);
+                driver.setTags(readTags(metadata));
                 driver.setJdkTarget(metadata.getString("jdkTarget"));
                 driver.setDriverClass(metadata.getString("driverClass"));
                 driver.setUrlPatterns(JdbcDriverUtil.guessUrlPatterns(type));
@@ -640,6 +644,27 @@ public class JdbcDriverRegistry {
             }
         }
         return protocols;
+    }
+
+    /**
+     * 读取驱动标签列表。
+     *
+     * @param metadata 元数据
+     * @return 标签列表，未声明返回空列表
+     */
+    private static List<String> readTags(JSONObject metadata) {
+        JSONArray array = metadata.getJSONArray("tags");
+        if (array == null || array.isEmpty()) {
+            return List.of();
+        }
+        List<String> tags = new ArrayList<>();
+        for (int i = 0; i < array.size(); i++) {
+            String tag = array.getString(i);
+            if (StringUtil.isNotBlank(tag) && !tags.contains(tag.trim())) {
+                tags.add(tag.trim());
+            }
+        }
+        return tags;
     }
 
     /**

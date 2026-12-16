@@ -92,6 +92,18 @@ public enum DBDialect {
      * DB2，库 + 模式分层，连接按模式划分
      */
     DB2(true, true, DBConnectionScope.SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
+     * 通用 JDBC 兼容模式
+     * <p>
+     * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、
+     * {@code Statement}）驱动任意 JDBC 驱动。只提供元数据浏览、SQL 查询与只读数据浏览等
+     * 通用能力，不做任何方言级 SQL 加工，因此不存在表设计、视图设计、例程设计等高级能力。
+     * <p>
+     * 作用域模型遵循标准 JDBC：库（catalog）与模式（schema）均按驱动实际元数据能力探测，
+     * 界面树据此自动降级展示，不依赖某种数据库方言。
+     */
+    JDBC(true, true, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
     ;
 
     /**

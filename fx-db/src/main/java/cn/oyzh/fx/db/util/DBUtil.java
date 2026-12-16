@@ -308,7 +308,9 @@ public class DBUtil {
                 value = value.substring(1, value.length() - 1);
             }
             return "[" + value.replace("]", "]]") + "]";
-        } else if (dialect == DBDialect.SQLITE) {
+        } else if (dialect == DBDialect.SQLITE
+                || dialect == DBDialect.JDBC) {
+            // 通用 JDBC 兼容模式采用 ANSI 标识符引号，不对底层方言做特殊判断
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -445,7 +447,8 @@ public class DBUtil {
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
-                || dialect == DBDialect.H2;
+                || dialect == DBDialect.H2
+                || dialect == DBDialect.JDBC;
     }
 
     /**
