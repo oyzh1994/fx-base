@@ -65,7 +65,7 @@ public class RichTreeItemBox extends FXPane {
         List<Color> tagColors = value.tagColors();
         if (this.isChildEmpty()) {
             // 图标
-            glyph.setColor(color);
+            this.applyGraphicColor(glyph, color);
             glyph.setId("graphic");
             this.addChild(glyph);
 
@@ -81,10 +81,10 @@ public class RichTreeItemBox extends FXPane {
             // 更新图标
             SVGGlyph graphicNode = this.getGraphic();
             if (graphicNode != glyph) {
-                glyph.setColor(color);
+                this.applyGraphicColor(glyph, color);
                 this.setGraphic(glyph);
             } else if (graphicNode.getColor() != color) {
-                graphicNode.setColor(color);
+                this.applyGraphicColor(graphicNode, color);
             }
 
             // 更新名称
@@ -111,6 +111,21 @@ public class RichTreeItemBox extends FXPane {
 
             // 更新标签与额外信息
             this.updateTrailing(tagColors, extra, extraColor);
+        }
+    }
+
+    /**
+     * 应用图标颜色
+     * color为null时清除显式颜色并恢复主题多彩渲染，否则使用指定单色
+     *
+     * @param glyph 图标
+     * @param color 颜色
+     */
+    private void applyGraphicColor(SVGGlyph glyph, Color color) {
+        if (color == null) {
+            glyph.clearColor();
+        } else {
+            glyph.setColor(color);
         }
     }
 

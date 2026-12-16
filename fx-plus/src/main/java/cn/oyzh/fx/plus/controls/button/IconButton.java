@@ -1,6 +1,9 @@
 package cn.oyzh.fx.plus.controls.button;
 
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.theme.ThemeManager;
+import javafx.scene.paint.Color;
+import javafx.scene.paint.Paint;
 
 /**
  * 图标按钮
@@ -101,14 +104,34 @@ public class IconButton extends FXButton {
      */
     private void initGlyph() {
         if (this.getGraphic() instanceof SVGGlyph glyph) {
-            glyph.disableTheme();
-            //            if (this.iconSizePercent != null && this.getFont() != null) {
-            //                glyph.setSize(this.getFontSize() * this.iconSizePercent);
-            //            }
-            if (this.getTextFill() != null) {
-                glyph.setColor(this.getTextFill());
+            Paint textFill = this.getTextFill();
+            // 文字颜色为主题默认前景色时，图标跟随主题多彩渲染；否则（如彩色按钮上的白色文字）保持单色以匹配文字
+            if (textFill == null || this.isThemeForeground(textFill)) {
+                glyph.clearColor();
+            } else {
+                glyph.disableTheme();
+                glyph.setColor(textFill);
             }
         }
+    }
+
+    /**
+     * 是否为主题默认前景色
+     *
+     * @param paint 颜色
+     * @return 结果
+     */
+    private boolean isThemeForeground(Paint paint) {
+        if (!(paint instanceof Color color)) {
+            return false;
+        }
+        Color foreground = ThemeManager.currentForegroundColor();
+        if (foreground == null) {
+            return false;
+        }
+        return Math.abs(color.getRed() - foreground.getRed()) < 0.02
+                && Math.abs(color.getGreen() - foreground.getGreen()) < 0.02
+                && Math.abs(color.getBlue() - foreground.getBlue()) < 0.02;
     }
 
     //    @Override

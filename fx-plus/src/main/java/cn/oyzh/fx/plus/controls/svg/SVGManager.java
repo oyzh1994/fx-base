@@ -1,5 +1,7 @@
 package cn.oyzh.fx.plus.controls.svg;
 
+import java.util.List;
+
 /**
  * svg管理器
  *
@@ -22,6 +24,17 @@ public class SVGManager {
      */
     public static FXSVGPath load(String url) {
         return SVGLoader.INSTANCE.load(url);
+    }
+
+    /**
+     * 加载svg路径列表
+     * 保留svg中每条path为独立路径，便于分别着色
+     *
+     * @param url 地址
+     * @return svg路径列表
+     */
+    public static List<FXSVGPath> loadPaths(String url) {
+        return SVGLoader.INSTANCE.loadPaths(url);
     }
 
     // /**

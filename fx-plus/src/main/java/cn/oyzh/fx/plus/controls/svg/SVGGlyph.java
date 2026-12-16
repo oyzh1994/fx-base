@@ -15,18 +15,29 @@ import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.theme.ThemeManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXColorUtil;
+import cn.oyzh.fx.plus.window.StageManager;
 import javafx.beans.InvalidationListener;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.event.EventHandler;
+import javafx.event.EventTarget;
 import javafx.geometry.Insets;
 import javafx.scene.Cursor;
+import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.ProgressIndicator;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
+import javafx.stage.Popup;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 
 /**
@@ -78,9 +89,28 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
 //     private boolean enableWaiting = true;
 
     /**
-     * 原始svg组件
+     * 原始svg组件（单路径为FXSVGPath，多路径为承载多个FXSVGPath的Group）
      */
-    protected FXSVGPath original;
+    protected Node original;
+
+    // 旧字段：仅支持单一路径，已由 Node 承载的 original 取代，以支持多路径分别着色
+    // protected FXSVGPath original;
+
+    /**
+     * 全局多彩渲染开关，默认单色
+     */
+    private static boolean globalColorful = false;
+
+    /**
+     * 实例级多彩渲染配置，null表示跟随全局配置；非null时覆盖全局配置
+     */
+    private Boolean colorful;
+
+    /**
+     * 原始svg中的路径数量，-1表示尚未解析
+     * 用于判断单色/多彩切换时是否需要重建节点结构
+     */
+    protected int svgPathCount = -1;
 
     /**
      * 是否激活状态
@@ -103,7 +133,9 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
     @Override
     public void enableTheme() {
         ThemeAdapter.super.enableTheme();
-        this.getStyleClass().add("svg-glyph");
+        if (!this.getStyleClass().contains("svg-glyph")) {
+            this.getStyleClass().add("svg-glyph");
+        }
     }
 
     @Override
@@ -126,25 +158,111 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
         if (child instanceof ProgressIndicator) {
             return;
         }
-        FXSVGPath svgPath = (FXSVGPath) child;
+        // 单色/多彩模式切换时按需重建节点结构
+        this.ensureStructure();
+        child = this.getChild(0);
+        if (child == null) {
+            return;
+        }
+        // 旧逻辑：仅支持单一路径
+        // FXSVGPath svgPath = (FXSVGPath) child;
         // 更新鼠标
-        if (this.getCursor() != svgPath.getCursor()) {
-            svgPath.setCursor(this.getCursor());
+        if (this.getCursor() != child.getCursor()) {
+            child.setCursor(this.getCursor());
         }
         // 更新透明度
-        if (this.isDisabled() || this.isDisabled()) {
+        if (this.isDisabled()) {
             this.setOpacity(0.4);
         } else {
             this.setOpacity(1.0);
         }
         // 更新颜色
         if (this.isActive()) {// 激活
-            this.updateColor(svgPath, this.activeColor);
+            this.updateColors(child, this.activeColor);
         } else if (this.color != null) {// 指定颜色
-            this.updateColor(svgPath, this.color);
+            this.updateColors(child, this.color);
         } else if (this.isEnableTheme()) {// 前景色
-            this.updateColor(svgPath, ThemeManager.currentForegroundColor());
+            boolean colorful = this.isColorful();
+            if (colorful && child instanceof Group group && this.pathCount(group) > 1) {
+                // 多路径svg按主题配色为每条路径分配不同颜色，避免整体跟随主题色显得单调
+                this.updateThemeColors(group);
+            } else if (colorful && child instanceof FXSVGPath svgPath && this.subPathCount(svgPath) > 1) {
+                // 单路径但包含多条子路径的svg无法拆分着色，使用主题配色渐变避免整体单色
+                this.updateColor(svgPath, SVGColorPalette.gradient(4));
+            } else {
+                this.updateColors(child, ThemeManager.currentForegroundColor());
+            }
         }
+    }
+
+    /**
+     * 统计路径内的子路径数量
+     *
+     * @param svgPath 路径
+     * @return 子路径数量
+     */
+    protected int subPathCount(FXSVGPath svgPath) {
+        String content = svgPath.getContent();
+        if (content == null || content.isEmpty()) {
+            return 0;
+        }
+        int count = 0;
+        for (int i = 0; i < content.length(); i++) {
+            char c = content.charAt(i);
+            if (c == 'M' || c == 'm') {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /**
+     * 更新节点颜色
+     *
+     * @param node  节点（FXSVGPath或承载多个FXSVGPath的Group）
+     * @param color 颜色
+     */
+    protected void updateColors(Node node, Paint color) {
+        if (node instanceof FXSVGPath svgPath) {
+            this.updateColor(svgPath, color);
+        } else if (node instanceof Group group) {
+            for (Node child : group.getChildren()) {
+                if (child instanceof FXSVGPath svgPath) {
+                    this.updateColor(svgPath, color);
+                }
+            }
+        }
+    }
+
+    /**
+     * 按主题配色更新多路径svg的颜色
+     *
+     * @param group 路径分组
+     */
+    protected void updateThemeColors(Group group) {
+        int total = this.pathCount(group);
+        int index = 0;
+        for (Node child : group.getChildren()) {
+            if (child instanceof FXSVGPath svgPath) {
+                this.updateColor(svgPath, SVGColorPalette.color(index++, total));
+            }
+        }
+    }
+
+    /**
+     * 统计分组内的路径数量
+     *
+     * @param group 路径分组
+     * @return 路径数量
+     */
+    protected int pathCount(Group group) {
+        int total = 0;
+        for (Node child : group.getChildren()) {
+            if (child instanceof FXSVGPath) {
+                total++;
+            }
+        }
+        return total;
     }
 
     /**
@@ -268,20 +386,99 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      */
     public void setUrl(String url) {
         this.url = url;
+        if (this.original != null) {
+            this.original.scaleXProperty().unbind();
+            this.original.scaleYProperty().unbind();
+            this.destroyOriginal(this.original);
+            this.original = null;
+        }
+        this.svgPathCount = -1;
         // 创建图标
-        this.original = SVGManager.load(this.url);
+        // this.original = SVGManager.load(this.url); // 旧逻辑：合并为单一路径，无法分别着色
+        this.original = this.loadOriginal(this.url);
         if (this.original == null) {
             throw new RuntimeException("SVG path " + this.url + " is not found");
         }
-        // 设置光标
-        this.original.setCursor(this.getCursor());
-        // 动态绑定缩放比例
-        this.original.scaleXProperty().bind(this.widthProperty().multiply(this.contentScaleX()).divide(this.original.getBoundsInLocal().getWidth()));
-        this.original.scaleYProperty().bind(this.heightProperty().multiply(this.contentScaleY()).divide(this.original.getBoundsInLocal().getHeight()));
+        // 绑定缩放与光标
+        this.bindOriginal(this.original);
         // 设置节点
         this.setChild(this.original);
         // 更新内容
         this.updateContent();
+    }
+
+    /**
+     * 是否需要多彩渲染的多节点结构
+     * 显式指定颜色或激活态仍按单色渲染，无需拆分节点
+     *
+     * @return 结果
+     */
+    protected boolean needMultiNode() {
+        return this.isColorful() && this.color == null && this.isEnableTheme();
+    }
+
+    /**
+     * 确保节点结构与当前渲染模式一致
+     * 单色模式合并为单个FXSVGPath以降低场景图节点开销，多彩模式按路径拆分以便分别着色
+     */
+    protected void ensureStructure() {
+        if (this.url == null || this.original == null) {
+            return;
+        }
+        boolean wantGroup = this.needMultiNode() && this.svgPathCount != 1;
+        boolean isGroup = this.original instanceof Group;
+        if (wantGroup == isGroup) {
+            return;
+        }
+        Node old = this.original;
+        old.scaleXProperty().unbind();
+        old.scaleYProperty().unbind();
+        this.destroyOriginal(old);
+        Node node = this.loadOriginal(this.url);
+        if (node == null) {
+            this.original = null;
+            return;
+        }
+        this.original = node;
+        this.bindOriginal(node);
+        this.setChild(node);
+    }
+
+    /**
+     * 绑定原始节点的缩放与光标
+     *
+     * @param node 原始节点
+     */
+    protected void bindOriginal(Node node) {
+        node.setCursor(this.getCursor());
+        // 动态绑定缩放比例
+        node.scaleXProperty().bind(this.widthProperty().multiply(this.contentScaleX()).divide(node.getBoundsInLocal().getWidth()));
+        node.scaleYProperty().bind(this.heightProperty().multiply(this.contentScaleY()).divide(node.getBoundsInLocal().getHeight()));
+    }
+
+    /**
+     * 加载图标原始节点
+     * 单色模式合并为单个FXSVGPath；多彩模式保留每条路径为独立节点以便分别着色
+     *
+     * @param url svg地址
+     * @return 原始节点
+     */
+    protected Node loadOriginal(String url) {
+        if (this.needMultiNode()) {
+            List<FXSVGPath> paths = SVGManager.loadPaths(url);
+            if (paths == null || paths.isEmpty()) {
+                return null;
+            }
+            this.svgPathCount = paths.size();
+            if (paths.size() == 1) {
+                return paths.get(0);
+            }
+            Group group = new Group();
+            group.getChildren().addAll(paths);
+            return group;
+        }
+        // 单色模式：所有路径合并为单个FXSVGPath
+        return SVGManager.load(url);
     }
 
     /**
@@ -315,6 +512,16 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      */
     public void setColor(Paint color) {
         this.color = color;
+        this.updateContent();
+    }
+
+    /**
+     * 清除指定颜色，恢复主题渲染（多彩图标）
+     * 注意：这里不能调用 enableTheme()，否则会添加 svg-glyph 样式类，被主题样式刷上背景色块
+     */
+    public void clearColor() {
+        this.color = null;
+        ThemeAdapter.super.enableTheme();
         this.updateContent();
     }
 
@@ -530,6 +737,8 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
     public SVGGlyph clone() {
         SVGGlyph glyph = new SVGGlyph(this.url, this.color);
         glyph.setSizeStr(this.getSizeStr());
+        glyph.colorful = this.colorful;
+        glyph.updateContent();
         return glyph;
     }
 
@@ -609,7 +818,9 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      *
      * @return 原始
      */
-    public FXSVGPath getOriginal() {
+    // 旧签名：仅支持单一路径，已由 Node 取代以兼容多路径Group
+    // public FXSVGPath getOriginal() {
+    public Node getOriginal() {
         return original;
     }
 
@@ -618,7 +829,9 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      *
      * @param original 原始
      */
-    public void setOriginal(FXSVGPath original) {
+    // 旧签名：仅支持单一路径，已由 Node 取代以兼容多路径Group
+    // public void setOriginal(FXSVGPath original) {
+    public void setOriginal(Node original) {
         this.original = original;
         this.setChild(original);
         this.updateContent();
@@ -648,8 +861,17 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      * @param strokeWidth 画笔宽
      */
     public void setStrokeWidth(double strokeWidth) {
-        if (this.original != null) {
-            this.original.setStrokeWidth(strokeWidth);
+        // if (this.original != null) {
+        //     this.original.setStrokeWidth(strokeWidth);
+        // }
+        if (this.original instanceof FXSVGPath svgPath) {
+            svgPath.setStrokeWidth(strokeWidth);
+        } else if (this.original instanceof Group group) {
+            for (Node child : group.getChildren()) {
+                if (child instanceof FXSVGPath svgPath) {
+                    svgPath.setStrokeWidth(strokeWidth);
+                }
+            }
         }
     }
 
@@ -664,10 +886,115 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
             this.activeProperty = null;
         }
         if (this.original != null) {
-            this.original.destroy();
+            // this.original.destroy();
+            // this.original = null;
+            this.original.scaleXProperty().unbind();
+            this.original.scaleYProperty().unbind();
+            this.destroyOriginal(this.original);
             this.original = null;
         }
+        this.svgPathCount = -1;
         this.contentFunc = null;
+    }
+
+    /**
+     * 销毁原始节点
+     *
+     * @param node 原始节点
+     */
+    private void destroyOriginal(Node node) {
+        if (node instanceof FXSVGPath svgPath) {
+            svgPath.destroy();
+        } else if (node instanceof Group group) {
+            for (Node child : group.getChildren()) {
+                if (child instanceof FXSVGPath svgPath) {
+                    svgPath.destroy();
+                }
+            }
+            group.getChildren().clear();
+        }
+    }
+
+    /**
+     * 是否多彩渲染。
+     * 实例未显式配置时跟随全局配置
+     *
+     * @return 是否多彩渲染
+     */
+    public boolean isColorful() {
+        return this.colorful != null ? this.colorful : globalColorful;
+    }
+
+    /**
+     * 设置是否多彩渲染。
+     * 开启后多路径svg在主题色模式下按主题配色为每条路径分配不同颜色；该配置优先级高于全局配置
+     *
+     * @param colorful 是否多彩渲染
+     */
+    public void setColorful(boolean colorful) {
+        this.colorful = colorful;
+        this.updateContent();
+    }
+
+    /**
+     * 清除实例级多彩渲染配置，恢复跟随全局配置
+     */
+    public void clearColorful() {
+        this.colorful = null;
+        this.updateContent();
+    }
+
+    /**
+     * 是否开启全局多彩渲染
+     *
+     * @return 结果
+     */
+    public static boolean isGlobalColorful() {
+        return globalColorful;
+    }
+
+    /**
+     * 设置全局多彩渲染开关，并刷新已创建的图标
+     * 默认单色；单个图标仍可通过 setColorful 覆盖全局配置
+     *
+     * @param colorful 是否多彩渲染
+     */
+    public static void setGlobalColorful(boolean colorful) {
+        globalColorful = colorful;
+        try {
+            List<Window> windows = StageManager.allWindows();
+            for (Window window : windows) {
+                refreshColorful(window);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 刷新节点树中的图标配色
+     *
+     * @param root 根节点
+     */
+    private static void refreshColorful(EventTarget root) {
+        if (root instanceof SVGGlyph glyph) {
+            glyph.updateContent();
+        }
+        if (root instanceof Parent parent) {
+            for (Node node : new CopyOnWriteArrayList<>(parent.getChildrenUnmodifiable())) {
+                refreshColorful(node);
+            }
+        } else if (root instanceof Popup popup) {
+            for (Node node : new CopyOnWriteArrayList<>(popup.getContent())) {
+                refreshColorful(node);
+            }
+        } else if (root instanceof Scene scene) {
+            refreshColorful(scene.getRoot());
+        } else if (root instanceof Stage stage) {
+            refreshColorful(stage.getScene());
+        } else if (root instanceof Window window) {
+            refreshColorful(window.getScene());
+        }
     }
 
     /**
@@ -677,7 +1004,8 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
      * @return 单轴缩放系数
      */
     protected double ratio(boolean x) {
-        FXSVGPath path = this.getOriginal();
+        // FXSVGPath path = this.getOriginal(); // 旧逻辑：仅支持单一路径
+        Node path = this.getOriginal();
         if (path == null) {
             return 1;
         }

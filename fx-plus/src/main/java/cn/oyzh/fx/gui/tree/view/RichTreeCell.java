@@ -9,6 +9,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.TreeItem;
+import javafx.scene.paint.Color;
 
 /**
  * 富功能树单元格
@@ -65,8 +66,13 @@ public class RichTreeCell<T extends RichTreeItemValue> extends FXTreeCell<T> {
 //            }
             // 处理图标
             if (glyph != null) {
-                // 更新颜色
-                glyph.setColor(value.graphicColor());
+                // 更新颜色：未指定颜色时清除显式颜色并恢复主题多彩渲染
+                Color color = value.graphicColor();
+                if (color == null) {
+                    glyph.clearColor();
+                } else {
+                    glyph.setColor(color);
+                }
                 // 更新图标
                 this.setGraphic(glyph);
             } else {

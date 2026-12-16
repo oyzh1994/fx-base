@@ -10,7 +10,9 @@ import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 
 import java.net.URL;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 
 /**
  * svg加载器
@@ -53,49 +55,48 @@ public class SVGLoader {
         String svgStrokeWidth = null;
         //        String svgWidth = null;
         //        String svgHeight = null;
-        try (XmlReader reader = new XmlReader()) {
+        try {
             // 解析内容
-            XmlDocument document = reader.read(u.openStream());
-            XmlElement root = document.getRootElement();
+            // XmlDocument document = reader.read(u.openStream());
+            // XmlElement root = document.getRootElement();
             //            svgWidth = root.attributeValue("width");
             //            svgHeight = root.attributeValue("height");
-            Iterator<XmlElement> iterator = root.elementIterator("path");
-            if (iterator == null || !iterator.hasNext()) {
-                XmlElement element = root.element("g");
-                if (element != null) {
-                    iterator = element.elementIterator("path");
-                }
-            }
+            // Iterator<XmlElement> iterator = root.elementIterator("path");
+            // if (iterator == null || !iterator.hasNext()) {
+            //     XmlElement element = root.element("g");
+            //     if (element != null) {
+            //         iterator = element.elementIterator("path");
+            //     }
+            // }
+            // 统一由 parsePathElements 解析路径，兼容直接路径与 g 分组路径
+            List<XmlElement> elements = this.parsePathElements(u);
             StringBuilder content = new StringBuilder();
-            if (iterator != null) {
-                boolean first = true;
-                while (iterator.hasNext()) {
-                    XmlElement element = iterator.next();
-                    String d = element.attributeValue("d");
-                    if (StringUtil.isNotBlank(d)) {
-                        if (first) {
-                            first = false;
-                            content.append(d);
-                        } else {
-                            content.append(" ").append(d);
-                        }
+            boolean first = true;
+            for (XmlElement element : elements) {
+                String d = element.attributeValue("d");
+                if (StringUtil.isNotBlank(d)) {
+                    if (first) {
+                        first = false;
+                        content.append(d);
+                    } else {
+                        content.append(" ").append(d);
                     }
-                    String fill = element.attributeValue("fill");
-                    if (StringUtil.isNotBlank(fill)) {
-                        svgFill = fill;
-                    }
-                    String stroke = element.attributeValue("stroke");
-                    if (StringUtil.isNotBlank(stroke)) {
-                        svgStroke = stroke;
-                    }
-                    String opacity = element.attributeValue("opacity");
-                    if (StringUtil.isNotBlank(opacity)) {
-                        svgOpacity = opacity;
-                    }
-                    String strokeWidth = element.attributeValue("stroke-width");
-                    if (StringUtil.isNotBlank(strokeWidth)) {
-                        svgStrokeWidth = strokeWidth;
-                    }
+                }
+                String fill = element.attributeValue("fill");
+                if (StringUtil.isNotBlank(fill)) {
+                    svgFill = fill;
+                }
+                String stroke = element.attributeValue("stroke");
+                if (StringUtil.isNotBlank(stroke)) {
+                    svgStroke = stroke;
+                }
+                String opacity = element.attributeValue("opacity");
+                if (StringUtil.isNotBlank(opacity)) {
+                    svgOpacity = opacity;
+                }
+                String strokeWidth = element.attributeValue("stroke-width");
+                if (StringUtil.isNotBlank(strokeWidth)) {
+                    svgStrokeWidth = strokeWidth;
                 }
             }
             if (StringUtil.isEmpty(content)) {
@@ -145,6 +146,144 @@ public class SVGLoader {
         //            path.setProp("height", Double.parseDouble(svgHeight));
         //        }
         return path;
+    }
+
+    /**
+     * 加载svg路径列表
+     * 与 load 不同，此方法保留svg中每条path为独立的FXSVGPath，以便分别着色渲染
+     *
+     * @param url 路径
+     * @return 结果
+     */
+    public List<FXSVGPath> loadPaths(String url) {
+        if (url == null) {
+            return null;
+        }
+        // 获取路径
+        URL u = ResourceUtil.getResource(url);
+        if (u == null) {
+            JulLog.warn("svg file: {} is not found.", url);
+            return null;
+        }
+        List<FXSVGPath> paths = new ArrayList<>();
+        try {
+            List<XmlElement> elements = this.parsePathElements(u);
+            for (XmlElement element : elements) {
+                String d = element.attributeValue("d");
+                if (StringUtil.isBlank(d)) {
+                    continue;
+                }
+                FXSVGPath path = new FXSVGPath(d);
+                // 逐条应用原始样式，保留svg自带的填充、描边、透明度与线宽
+                this.applyStyle(path, element);
+                paths.add(path);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return paths.isEmpty() ? null : paths;
+    }
+
+    /**
+     * 解析svg中的所有path元素
+     * 优先读取根节点下的path，没有时再读取g分组下的path
+     *
+     * @param u svg地址
+     * @return path元素列表
+     * @throws Exception 异常
+     */
+    private List<XmlElement> parsePathElements(URL u) throws Exception {
+        List<XmlElement> elements = new ArrayList<>();
+        try (XmlReader reader = new XmlReader()) {
+            XmlDocument document = reader.read(u.openStream());
+            XmlElement root = document.getRootElement();
+            if (root == null) {
+                return elements;
+            }
+            Iterator<XmlElement> iterator = root.elementIterator("path");
+            if (iterator != null) {
+                while (iterator.hasNext()) {
+                    elements.add(iterator.next());
+                }
+            }
+            if (elements.isEmpty()) {
+                Iterator<XmlElement> groups = root.elementIterator("g");
+                if (groups != null) {
+                    while (groups.hasNext()) {
+                        XmlElement group = groups.next();
+                        Iterator<XmlElement> it = group.elementIterator("path");
+                        if (it != null) {
+                            while (it.hasNext()) {
+                                elements.add(it.next());
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return elements;
+    }
+
+    /**
+     * 为路径应用svg元素上的样式
+     *
+     * @param path    路径
+     * @param element svg元素
+     */
+    private void applyStyle(FXSVGPath path, XmlElement element) {
+        double alpha = 1.0;
+        String opacity = element.attributeValue("opacity");
+        if (StringUtil.isNotBlank(opacity)) {
+            try {
+                alpha = Double.parseDouble(opacity.trim());
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+        Paint fill = this.parsePaint(element.attributeValue("fill"), alpha);
+        if (fill != null) {
+            path.setFill(fill);
+        }
+        Paint stroke = this.parsePaint(element.attributeValue("stroke"), alpha);
+        if (stroke != null) {
+            path.setStroke(stroke);
+        }
+        String strokeWidth = element.attributeValue("stroke-width");
+        if (StringUtil.isNotBlank(strokeWidth)) {
+            try {
+                path.setStrokeWidth(Double.parseDouble(strokeWidth.trim()));
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * 解析颜色值
+     * 支持 #hex 与 rgb(...) 两种写法
+     *
+     * @param value 颜色值
+     * @param alpha 透明度
+     * @return 颜色，解析失败时返回 null
+     */
+    private Paint parsePaint(String value, double alpha) {
+        if (StringUtil.isBlank(value)) {
+            return null;
+        }
+        value = value.trim();
+        if (value.startsWith("#")) {
+            try {
+                return Paint.valueOf(value);
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                return null;
+            }
+        }
+        int[] arr = parseRgb(value);
+        if (arr != null) {
+            return Color.rgb(arr[0], arr[1], arr[2], alpha);
+        }
+        return null;
     }
 
     /**

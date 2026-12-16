@@ -113,11 +113,12 @@ public class FXTreeItemValue implements Destroyable {
 
     /**
      * 获取图标颜色
+     * 返回null表示未显式指定颜色，图标按主题多彩渲染；需要固定单色时由子类覆写返回具体颜色
      *
      * @return 图标颜色
      */
     public Color graphicColor() {
-        return ThemeManager.currentForegroundColor();
+        return null;
     }
 
     @Override

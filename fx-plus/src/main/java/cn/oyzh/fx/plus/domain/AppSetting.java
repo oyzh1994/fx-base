@@ -131,6 +131,14 @@ public class AppSetting implements Serializable, ObjectCopier<Object> {
     //    protected Short queryFontWeight;
 
     /**
+     * 图标颜色模式
+     * 0|null 单色（默认）
+     * 1 多彩
+     */
+    @Column
+    protected Byte iconColorMode;
+
+    /**
      * 区域
      */
     @Column
@@ -633,6 +641,34 @@ public class AppSetting implements Serializable, ObjectCopier<Object> {
     //    }
 
     /**
+     * 是否多彩图标。
+     * 默认单色，仅显式配置为多彩时返回true
+     *
+     * @return 结果
+     */
+    public boolean isColorfulIcon() {
+        return this.iconColorMode != null && this.iconColorMode == 1;
+    }
+
+    /**
+     * 获取图标颜色模式。
+     *
+     * @return 图标颜色模式
+     */
+    public Byte getIconColorMode() {
+        return this.iconColorMode;
+    }
+
+    /**
+     * 设置图标颜色模式。
+     *
+     * @param iconColorMode 图标颜色模式
+     */
+    public void setIconColorMode(Byte iconColorMode) {
+        this.iconColorMode = iconColorMode;
+    }
+
+    /**
      * 获取区域。
      *
      * @return 区域
@@ -815,6 +851,7 @@ public class AppSetting implements Serializable, ObjectCopier<Object> {
             this.accentColor = t1.accentColor;
 
             // 基本
+            this.iconColorMode = t1.iconColorMode;
             this.locale = t1.locale;
             this.opacity = t1.opacity;
             this.exitMode = t1.exitMode;
