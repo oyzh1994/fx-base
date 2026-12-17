@@ -2,7 +2,6 @@ package cn.oyzh.fx.db.driver;
 
 import cn.oyzh.common.driver.DriverArtifactResolver;
 import cn.oyzh.common.driver.DriverFiles;
-import cn.oyzh.common.driver.DriverLeaseTracker;
 import cn.oyzh.common.driver.DriverClassLoader;
 import cn.oyzh.common.driver.DriverCoordinate;
 import cn.oyzh.common.driver.DriverDownloader;
@@ -51,14 +50,21 @@ public class JdbcDriverManager {
     private final JdbcDriverRegistry registry;
 
     /**
-     * 隔离加载器，按「驱动 ID@版本」缓存。
+     * 隔离加载器池：按「驱动 ID@来源@版本」复用，并按租约执行即时/延迟/定期回收。
      */
-    private final Map<String, DriverClassLoader> loaders = new ConcurrentHashMap<>();
+    private final JdbcDriverClassLoaderPool loaderPool;
 
-    /**
-     * 驱动版本的活动连接租约，与其他协议共用同一套计数规则。
-     */
-    private final DriverLeaseTracker leases = new DriverLeaseTracker();
+    // 2026-12-16 类加载器回收策略改造：由 JdbcDriverClassLoaderPool 统一管理加载器缓存与租约计数，
+    // 旧字段保留注释，不再参与运行时路径。
+    // /**
+    //  * 隔离加载器，按「驱动 ID@版本」缓存。
+    //  */
+    // private final Map<String, DriverClassLoader> loaders = new ConcurrentHashMap<>();
+
+    // /**
+    //  * 驱动版本的活动连接租约，与其他协议共用同一套计数规则。
+    //  */
+    // private final DriverLeaseTracker leases = new DriverLeaseTracker();
 
     /**
      * 驱动加载、租约和卸载互斥锁。
@@ -86,11 +92,31 @@ public class JdbcDriverManager {
      * @param registry 参数
      */
     public JdbcDriverManager(JdbcDriverRegistry registry) {
+        this(registry, new JdbcDriverClassLoaderPool());
+    }
+
+    /**
+     * 使用指定隔离加载器池构造JdbcDriverManager实例。
+     *
+     * @param registry   驱动注册表
+     * @param loaderPool 隔离加载器池，为 null 时使用默认配置
+     */
+    public JdbcDriverManager(JdbcDriverRegistry registry, JdbcDriverClassLoaderPool loaderPool) {
         if (registry == null) {
             throw new IllegalArgumentException("registry is required");
         }
         this.registry = registry;
+        this.loaderPool = loaderPool == null ? new JdbcDriverClassLoaderPool() : loaderPool;
         Runtime.getRuntime().addShutdownHook(new Thread(this::closeAll, "jdbc-driver-cleanup"));
+    }
+
+    /**
+     * 获取隔离加载器池。
+     *
+     * @return 隔离加载器池
+     */
+    public JdbcDriverClassLoaderPool loaderPool() {
+        return this.loaderPool;
     }
 
     /**
@@ -584,7 +610,9 @@ public class JdbcDriverManager {
      * @return 活动连接数量
      */
     public int activeConnectionCount(String driverId, String source, String version) {
-        return this.leases.count(this.loaderKey(driverId, source, version));
+        // 2026-12-16 改为查询加载器池租约计数，连接与验证租约统一由池管理。
+        // return this.leases.count(this.loaderKey(driverId, source, version));
+        return this.loaderPool.activeCount(this.loaderKey(driverId, source, version));
     }
 
     /**
@@ -687,11 +715,16 @@ public class JdbcDriverManager {
         if (!this.registry.isVersionInstalled(driver, target)) {
             return new VerifyResult(false, "jar missing: " + this.missingJars(driver, target));
         }
+        JdbcDriverClassLoaderPool.Lease lease = null;
         DriverClassLoader loader = null;
         Thread thread = Thread.currentThread();
         ClassLoader previousContext = null;
         try {
-            loader = this.newLoader(target);
+            String key = this.loaderKey(driver.getId(), target.getSource(), target.getVersion());
+            // 2026-12-16 验证也走加载器池租约：释放后按策略复用或延迟回收，避免每次验证新建加载器。
+            // loader = this.newLoader(target);
+            lease = this.loaderPool.acquire(key, () -> this.newLoader(target, key));
+            loader = lease.loader();
             String driverClass = StringUtil.isBlank(target.getDriverClass())
                     ? driver.getDriverClass() : target.getDriverClass();
             previousContext = thread.getContextClassLoader();
@@ -708,12 +741,16 @@ public class JdbcDriverManager {
             if (previousContext != null || loader != null) {
                 thread.setContextClassLoader(previousContext);
             }
-            if (loader != null) {
-                try {
-                    loader.close();
-                } catch (IOException ignored) {
-                    // 关闭失败不影响验证结论
-                }
+            // 2026-12-16 不再直接关闭加载器，归还池租约由回收策略决定关闭时机。
+            // if (loader != null) {
+            //     try {
+            //         loader.close();
+            //     } catch (IOException ignored) {
+            //         // 关闭失败不影响验证结论
+            //     }
+            // }
+            if (lease != null) {
+                lease.close();
             }
         }
     }
@@ -761,7 +798,7 @@ public class JdbcDriverManager {
                               String url, Properties props) throws Exception {
         JdbcDriverVersion target = this.requireVersion(driver, version, source);
         String key = this.loaderKey(driver.getId(), target.getSource(), target.getVersion());
-        DriverClassLoader loader;
+        JdbcDriverClassLoaderPool.Lease lease;
         synchronized (this.lifecycleLock) {
             String jdkError = JdbcDriverUtil.jdkCompatibilityError(driver);
             if (jdkError != null) {
@@ -771,15 +808,17 @@ public class JdbcDriverManager {
                 throw new IOException("driver version is not installed: "
                         + driver.getId() + "@" + target.getVersion());
             }
-            loader = this.loaders.get(key);
-            if (loader == null) {
-                loader = this.loaders.get(key);
-                if (loader == null) {
-                    loader = this.newLoader(target);
-                    this.loaders.put(key, loader);
-                }
-            }
-            this.acquireLease(key);
+            // 2026-12-16 改由加载器池统一复用/创建并持有租约，替换旧的显式缓存与租约计数。
+            // loader = this.loaders.get(key);
+            // if (loader == null) {
+            //     loader = this.loaders.get(key);
+            //     if (loader == null) {
+            //         loader = this.newLoader(target);
+            //         this.loaders.put(key, loader);
+            //     }
+            // }
+            // this.acquireLease(key);
+            lease = this.loaderPool.acquire(key, () -> this.newLoader(target, key));
         }
         String driverClass = StringUtil.isBlank(target.getDriverClass())
                 ? driver.getDriverClass() : target.getDriverClass();
@@ -788,6 +827,7 @@ public class JdbcDriverManager {
         Connection connection = null;
         boolean handedOff = false;
         try {
+            DriverClassLoader loader = lease.loader();
             thread.setContextClassLoader(loader);
             Class<?> clazz = ReflectUtil.loadClass(driverClass, loader, true);
             Object instance = ReflectUtil.newInstance(clazz, new Class<?>[0]);
@@ -804,7 +844,7 @@ public class JdbcDriverManager {
             JdbcConnectionInfo connectionInfo =
                     this.inspectConnection(connection, driver, target);
             JdbcDriverConnection managed = JdbcDriverConnectionProxy.wrap(
-                    connection, connectionInfo, () -> this.releaseLease(key));
+                    connection, connectionInfo, lease::close);
             handedOff = true;
             return managed;
         } catch (Exception | Error ex) {
@@ -813,7 +853,9 @@ public class JdbcDriverManager {
         } finally {
             thread.setContextClassLoader(previousContext);
             if (!handedOff) {
-                this.releaseLease(key);
+                // 2026-12-16 释放连接改为关闭租约，由加载器池计数并触发回收策略。
+                // this.releaseLease(key);
+                lease.close();
             }
         }
     }
@@ -917,7 +959,9 @@ public class JdbcDriverManager {
      */
     public void closeAll() {
         synchronized (this.lifecycleLock) {
-            for (String key : List.copyOf(this.loaders.keySet())) {
+            // 2026-12-16 改为遍历加载器池键，退役并关闭空闲加载器。
+            // for (String key : List.copyOf(this.loaders.keySet())) {
+            for (String key : this.loaderPool.keys()) {
                 this.closeLoaderByKey(key);
             }
         }
@@ -1024,23 +1068,25 @@ public class JdbcDriverManager {
         return matcher.find() ? matcher.group() : "";
     }
 
-    /**
-     * 执行acquireLease处理
-     *
-     * @param key 键
-     */
-    private void acquireLease(String key) {
-        this.leases.acquire(key);
-    }
+    // 2026-12-16 类加载器回收策略改造：租约获取/释放已内聚到 JdbcDriverClassLoaderPool，
+    // 旧独立计数方法保留注释，不再参与运行时路径。
+    // /**
+    //  * 执行acquireLease处理
+    //  *
+    //  * @param key 键
+    //  */
+    // private void acquireLease(String key) {
+    //     this.leases.acquire(key);
+    // }
 
-    /**
-     * 释放Lease
-     *
-     * @param key 键
-     */
-    private void releaseLease(String key) {
-        this.leases.release(key);
-    }
+    // /**
+    //  * 释放Lease
+    //  *
+    //  * @param key 键
+    //  */
+    // private void releaseLease(String key) {
+    //     this.leases.release(key);
+    // }
 
     /**
      * 关闭连接Quietly
@@ -1099,7 +1145,9 @@ public class JdbcDriverManager {
         }
         synchronized (this.lifecycleLock) {
             String prefix = driverId + "@";
-            for (String key : List.copyOf(this.loaders.keySet())) {
+            // 2026-12-16 改为遍历加载器池键，退役该驱动的全部版本加载器。
+            // for (String key : List.copyOf(this.loaders.keySet())) {
+            for (String key : this.loaderPool.keys()) {
                 if (key.equals(driverId) || key.startsWith(prefix)) {
                     this.closeLoaderByKey(key);
                 }
@@ -1144,29 +1192,32 @@ public class JdbcDriverManager {
         if (key == null) {
             return;
         }
-        if (this.leases.count(key) > 0) {
-            JulLog.debug("skip closing driver classloader with active connections: " + key);
-            return;
-        }
-        DriverClassLoader loader = this.loaders.remove(key);
-        if (loader == null) {
-            return;
-        }
-        try {
-            loader.close();
-        } catch (IOException ex) {
-            JulLog.debug("close driver classloader failed: " + key, ex);
-        }
+        // 2026-12-16 改由加载器池统一即时退役：有活动租约时跳过，空闲时关闭并移除强引用。
+        // if (this.leases.count(key) > 0) {
+        //     JulLog.debug("skip closing driver classloader with active connections: " + key);
+        //     return;
+        // }
+        // DriverClassLoader loader = this.loaders.remove(key);
+        // if (loader == null) {
+        //     return;
+        // }
+        // try {
+        //     loader.close();
+        // } catch (IOException ex) {
+        //     JulLog.debug("close driver classloader failed: " + key, ex);
+        // }
+        this.loaderPool.retire(key);
     }
 
     /**
      * 创建Loader
      *
      * @param version 版本
-     * @return 处理结果
+     * @param key     加载器键
+     * @return 受管加载器
      * @throws IOException 异常
      */
-    private DriverClassLoader newLoader(JdbcDriverVersion version) throws IOException {
+    private ManagedDriverClassLoader newLoader(JdbcDriverVersion version, String key) throws IOException {
         List<Path> paths = this.registry.jarPaths(version);
         if (paths.isEmpty()) {
             throw new IOException("no jar configured for driver version: " + version.displayVersion());
@@ -1182,7 +1233,10 @@ public class JdbcDriverManager {
         for (int i = 0; i < this.additionalClassPath.size(); i++) {
             urls[paths.size() + i] = this.additionalClassPath.get(i);
         }
-        return new DriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
+        // 2026-12-16 改为受管加载器：关闭前注销 DriverManager 驱动并执行清理钩子，由池统一回收。
+        // return new DriverClassLoader(urls, this.childFirstClasses, this.sharedWithParentClasses);
+        return new ManagedDriverClassLoader(key, urls,
+                this.childFirstClasses, this.sharedWithParentClasses);
     }
 
     /**
