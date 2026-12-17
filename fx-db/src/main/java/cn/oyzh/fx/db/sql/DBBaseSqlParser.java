@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.sql;
 
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.db.SqlUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 
 import java.util.ArrayList;
@@ -68,33 +69,45 @@ public class DBBaseSqlParser extends DBSqlParser {
 
     @Override
     public List<String> parseSql() {
-        String sqlContent = this.removeComment(this.sqlContent);
         List<String> sqlList = new ArrayList<>();
         boolean success = false;
         try {
-            this.sqlList = SqlUtil.split(sqlContent, this.database);
-            for (String sql : this.sqlList) {
-                sql = normalizeLineBreaks(sql);
-                sqlList.add(sql);
+            // 先拆分再逐条去注释：DB2 的 --#SET TERMINATOR 指令本身是行注释，
+            // 若先整体去注释会抹掉指令，导致复合语句被默认分号提前切断。
+            // 未去注释的纯注释片段会在逐条去注释后变空并被丢弃。
+            for (String rawSql : SqlUtil.split(this.sqlContent, this.database)) {
+                String sql = this.removeComment(rawSql);
+                if (StringUtil.isNotBlank(sql)) {
+                    sqlList.add(normalizeLineBreaks(sql));
+                }
             }
+            this.sqlList = new ArrayList<>(sqlList);
             success = true;
         } catch (Exception ex) {
             ex.printStackTrace();
         }
         if (!success) {
-            sqlList.add(sqlContent);
+            sqlList.clear();
+            sqlList.add(this.removeComment(this.sqlContent));
         }
         return sqlList;
     }
 
     @Override
     public String parseSingleSql() {
-        String sqlContent = this.removeComment(this.sqlContent);
-        String sql = SqlUtil.singleStatement(sqlContent, this.database);
-        if (sql != null) {
-            sql = normalizeLineBreaks(sql);
-            this.sqlList = new ArrayList<>();
-            this.sqlList.add(sql);
+        String sql = null;
+        try {
+            List<String> rawList = SqlUtil.split(this.sqlContent, this.database);
+            if (rawList.size() == 1) {
+                String cleaned = this.removeComment(rawList.getFirst());
+                if (StringUtil.isNotBlank(cleaned)) {
+                    sql = normalizeLineBreaks(cleaned);
+                    this.sqlList = new ArrayList<>();
+                    this.sqlList.add(sql);
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
         return sql;
     }

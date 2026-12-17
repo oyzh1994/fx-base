@@ -75,6 +75,10 @@ public class TimeTextField extends LimitTextField {
         if (super.value() instanceof java.util.Date date) {
             SimpleDateFormat format = this.getDateFormat() == null ? FORMAT : this.getDateFormat();
             this.setText(format.format(date));
+        } else {
+            // 非日期值（如 PostgreSQL timetz 回读的带时区时间字符串）按文本格式化，
+            // 否则 setValue(String) 不会写入文本，单元格与编辑框都显示为空。
+            this.setText(format(super.value()));
         }
     }
 
