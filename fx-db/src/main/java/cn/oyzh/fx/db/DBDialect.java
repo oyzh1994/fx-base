@@ -94,6 +94,11 @@ public enum DBDialect {
     DB2(true, true, DBConnectionScope.SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * Microsoft Access（UCanAccess），单文件、无模式层级，单连接
+     */
+    ACCESS(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、

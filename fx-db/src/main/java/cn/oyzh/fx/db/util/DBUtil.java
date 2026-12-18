@@ -289,7 +289,8 @@ public class DBUtil {
         }
         String value = name;
         if (dialect == DBDialect.MYSQL
-                || dialect == DBDialect.MARIADB) {
+                || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.ACCESS) {
             if (value.length() > 1 && value.startsWith("`") && value.endsWith("`")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -448,6 +449,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
+                || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.JDBC;
     }
 
@@ -470,6 +472,7 @@ public class DBUtil {
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();

@@ -37,6 +37,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {

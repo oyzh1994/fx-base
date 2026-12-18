@@ -115,6 +115,7 @@ public final class DBColumnUtil {
             case POSTGRESQL -> POSTGRESQL_DATE_TIME_TYPES.contains(normalized);
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
+            case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
             default -> "DATETIME".equals(normalized);
         };
     }
