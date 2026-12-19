@@ -84,7 +84,13 @@ public class JsonTextFiled extends LimitTextField {
     @Override
     public Object getValue() {
         String text = this.getText();
-        return this.isArray() ? JSONUtil.parseArray(text) : JSONUtil.parseObject(text);
+        try {
+            return this.isArray() ? JSONUtil.parseArray(text) : JSONUtil.parseObject(text);
+        } catch (Exception ignored) {
+            // 字段内容可能是历史遗留的非 JSON 文本（如 "{a,b,中文}"），
+            // 解析失败时按原文返回，不能影响单元格渲染与保存前取值
+            return text;
+        }
     }
 
     @Override
@@ -100,7 +106,9 @@ public class JsonTextFiled extends LimitTextField {
      */
     public static String format(Object val) {
         if (val instanceof CharSequence sequence) {
-            return JSONUtil.toPretty(sequence.toString());
+            String text = sequence.toString();
+            // 合法 JSON 才美化；非 JSON 文本原样展示，避免每条非法内容都走解析异常
+            return JSONUtil.isJson(text) ? JSONUtil.toPretty(text) : text;
         }
         return JSONUtil.toPretty(val);
     }
