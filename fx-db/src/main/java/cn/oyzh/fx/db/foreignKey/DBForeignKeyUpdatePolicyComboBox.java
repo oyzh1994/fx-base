@@ -44,6 +44,8 @@ public class DBForeignKeyUpdatePolicyComboBox extends FXComboBox<String> impleme
         List<String> items = switch (this.getDialect()) {
             // Oracle 不支持 ON UPDATE 级联，只留默认的 NO ACTION
             case ORACLE -> List.of("NO ACTION");
+            // Access/Jet: 关系仅持久化级联标记，只支持 CASCADE；其余动作重连后退化为 NO ACTION
+            case ACCESS -> List.of("CASCADE", "NO ACTION");
             // DB2 的 ON UPDATE 仅 RESTRICT / NO ACTION
             case DB2 -> List.of("NO ACTION", "RESTRICT");
             // SQL Server: 无 RESTRICT，支持 SET DEFAULT
