@@ -31,6 +31,11 @@ public class LLMStyleProviderTest {
     private static final String GRAMMAR = "/tm4javafx/grammars/llm-chat.tmLanguage.json";
 
     /**
+     * Markdown 语法
+     */
+    private static final String GRAMMAR_MARKDOWN = "/tm4javafx/grammars/markdown.tmLanguage.json";
+
+    /**
      * 浅色主题
      */
     private static final String LIGHT_THEME = "/tm4javafx/themes/github-light-default.json";
@@ -289,13 +294,44 @@ public class LLMStyleProviderTest {
     }
 
     /**
+     * 执行markdownGrammarUsesStablePalette处理
+     */
+    @Test
+    public void markdownGrammarUsesStablePalette() {
+        LLMStyleProvider provider = this.provider(GRAMMAR_MARKDOWN, LIGHT_THEME);
+
+        StyledToken heading = find(provider.tokenize("# 部署说明"), "部署说明");
+        assertNotNull(heading);
+        assertEquals(Color.web("#0550AE"), textColor(heading));
+        assertTrue(Boolean.TRUE.equals(heading.style().get(StyleAttributeMap.BOLD)));
+
+        StyledToken bold = find(provider.tokenize("**重点内容**"), "重点内容");
+        assertNotNull(bold);
+        assertTrue(Boolean.TRUE.equals(bold.style().get(StyleAttributeMap.BOLD)));
+
+        StyledToken code = find(provider.tokenize("执行 `systemctl restart nginx`"), "systemctl restart nginx");
+        assertNotNull(code);
+        assertEquals(Color.web("#116329"), textColor(code));
+    }
+
+    /**
      * 构造指定主题的样式提供者
      *
      * @param theme 参数
      */
     private LLMStyleProvider provider(String theme) {
+        return this.provider(GRAMMAR, theme);
+    }
+
+    /**
+     * 构造指定语法与主题的样式提供者
+     *
+     * @param grammar 语法资源
+     * @param theme   主题资源
+     */
+    private LLMStyleProvider provider(String grammar, String theme) {
         LLMStyleProvider provider = new LLMStyleProvider();
-        provider.setGrammar(IGrammarSource.fromResource(LLMStyleProviderTest.class, GRAMMAR));
+        provider.setGrammar(IGrammarSource.fromResource(LLMStyleProviderTest.class, grammar));
         provider.setTheme(IThemeSource.fromResource(LLMStyleProviderTest.class, theme));
         return provider;
     }

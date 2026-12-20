@@ -16,7 +16,7 @@ import java.util.List;
  * 个别主题则完全没有链接、文件路径、代码的样式规则。这会导致聊天语法中的网址、文件路径
  * 不易辨认（默认的 Primer Light 映射到 github-light-default 就是这种情况）。
  * <p>
- * 这里在主题解析结果之上，为以 {@code .llm} 结尾的聊天语法作用域补充一套稳定的配色：
+ * 这里在主题解析结果之上，为以 {@code .llm} 或 {@code .markdown} 结尾的作用域补充一套稳定的配色：
  * 链接（蓝色+下划线）、文件路径（紫色）、命令（橙色）、代码（绿色）、危险命令（红色）等。
  * 该逻辑只属于 LLM 编辑器，不会影响公共 {@link EditorStyleProvider} 和其它格式。
  *
@@ -29,6 +29,11 @@ public class LLMStyleProvider extends EditorStyleProvider {
      * 聊天语法作用域后缀
      */
     private static final String LLM_SCOPE_SUFFIX = ".llm";
+
+    /**
+     * Markdown 语法作用域后缀
+     */
+    private static final String MARKDOWN_SCOPE_SUFFIX = ".markdown";
 
     /**
      * 浅色主题配色
@@ -79,7 +84,8 @@ public class LLMStyleProvider extends EditorStyleProvider {
     protected @Nullable StyleAttributeMap resolveStyle(@NonNull List<String> scopeStack) {
         StyleAttributeMap style = super.resolveStyle(scopeStack);
         String scope = lastScope(scopeStack);
-        if (scope == null || !scope.endsWith(LLM_SCOPE_SUFFIX)) {
+        if (scope == null || (!scope.endsWith(LLM_SCOPE_SUFFIX)
+                && !scope.endsWith(MARKDOWN_SCOPE_SUFFIX))) {
             return style;
         }
         Palette palette = this.palette();
@@ -94,7 +100,8 @@ public class LLMStyleProvider extends EditorStyleProvider {
                 || scope.contains("link.title");
         boolean bold = scope.contains("markup.heading")
                 || scope.contains("markup.bold")
-                || scope.contains("bold-italic");
+                || scope.contains("bold-italic")
+                || scope.contains("entity.name.section");
         boolean italic = scope.contains("markup.italic")
                 || scope.contains("bold-italic");
         boolean strikethrough = scope.contains("markup.strikethrough");
@@ -222,7 +229,9 @@ public class LLMStyleProvider extends EditorStyleProvider {
         if (scope.contains("markup.quote")) {
             return palette.muted();
         }
-        if (scope.contains("markup.heading") || scope.contains("definition.heading")) {
+        if (scope.contains("markup.heading")
+                || scope.contains("definition.heading")
+                || scope.contains("entity.name.section")) {
             return palette.heading();
         }
         if (scope.contains("keyword.other.task")) {
