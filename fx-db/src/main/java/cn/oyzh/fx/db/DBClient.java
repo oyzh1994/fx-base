@@ -186,6 +186,63 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
+     * 获取当前（最近一次使用）的数据库名称
+     * <p>
+     * 仅当方言存在库（database/catalog）层级时返回，否则返回 {@code null}。
+     * 取值由连接管理器维护：最近一次记录优先，其次已建立连接的实际 catalog 或配置默认库。
+     *
+     * @return 数据库名称，无法确定时返回 {@code null}
+     */
+    default String currentDatabase() {
+        if (this.getDialect() == null || !this.getDialect().supportDatabase()) {
+            return null;
+        }
+        return this.getConnManager().currentDatabase();
+    }
+
+    /**
+     * 获取当前（最近一次使用）的模式名称
+     * <p>
+     * 仅当方言存在模式（schema）层级时返回，否则返回 {@code null}。
+     * 取值由连接管理器维护：最近一次记录优先，其次已建立连接的实际会话模式。
+     *
+     * @return 模式名称，无法确定时返回 {@code null}
+     */
+    default String currentSchema() {
+        if (this.getDialect() == null || !this.getDialect().supportSchema()) {
+            return null;
+        }
+        return this.getConnManager().currentSchema();
+    }
+
+    /**
+     * 获取当前作用域
+     * <p>
+     * 按方言层级组合：同时存在库与模式时为「库.模式」，只有库时为库名，
+     * 只有模式时为模式名，均不存在时为 {@code null}。
+     *
+     * @return 当前作用域，无法确定时返回 {@code null}
+     */
+    default String currentScope() {
+        DBDialect dialect = this.getDialect();
+        if (dialect == null) {
+            return null;
+        }
+        String database = this.currentDatabase();
+        String schema = this.currentSchema();
+        if (dialect.supportDatabase() && dialect.supportSchema()) {
+            if (StringUtil.isNotBlank(database) && StringUtil.isNotBlank(schema)) {
+                return database + "." + schema;
+            }
+            return StringUtil.isNotBlank(database) ? database : schema;
+        }
+        if (dialect.supportDatabase()) {
+            return StringUtil.isNotBlank(database) ? database : null;
+        }
+        return StringUtil.isNotBlank(schema) ? schema : null;
+    }
+
+    /**
      * 获取默认连接
      *
      * @return 连接
@@ -222,12 +279,14 @@ public interface DBClient extends DBDialectObject {
      */
     default Connection connection(String database, String schema) throws Exception {
         DBConnectionScope scope = this.getDialect().connectionScope();
-        return switch (scope) {
+        Connection connection = switch (scope) {
             case SINGLE -> this.getConnManager().connection();
             case SCHEMA -> this.getConnManager().connection(schema);
             case DATABASE -> this.getConnManager().connection(database);
             case DATABASE_SCHEMA -> this.getConnManager().connection(database, schema);
         };
+        this.getConnManager().recordScope(database, schema);
+        return connection;
     }
 
     /**

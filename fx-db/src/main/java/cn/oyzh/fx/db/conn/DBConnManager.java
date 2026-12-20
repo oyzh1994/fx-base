@@ -81,6 +81,180 @@ public abstract class DBConnManager implements AutoCloseable {
     private static final String SCOPE_KEY_EMPTY = "";
 
     /**
+     * 最近一次使用的库名称
+     */
+    private volatile String currentDatabase;
+
+    /**
+     * 最近一次使用的模式名称
+     */
+    private volatile String currentSchema;
+
+    /**
+     * 记录最近一次使用的作用域
+     * <p>
+     * 由连接获取或工具执行等实际使用作用域的入口调用；只更新非空部分，
+     * 未指定的一侧沿用上一次的值（例如 PostgreSQL 只传模式时库保持默认库）。
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称，可为空
+     */
+    public void recordScope(String database, String schema) {
+        if (StringUtil.isNotBlank(database)) {
+            this.currentDatabase = database.trim();
+        }
+        if (StringUtil.isNotBlank(schema)) {
+            this.currentSchema = schema.trim();
+        }
+    }
+
+    /**
+     * 获取最近一次记录的库名称
+     *
+     * @return 库名称，未记录返回 null
+     */
+    public String recordedDatabase() {
+        return this.currentDatabase;
+    }
+
+    /**
+     * 获取最近一次记录的模式名称
+     *
+     * @return 模式名称，未记录返回 null
+     */
+    public String recordedSchema() {
+        return this.currentSchema;
+    }
+
+    /**
+     * 获取当前（最近一次使用）的库名称
+     * <p>
+     * 优先级：最近一次记录 → 已建立连接的实际 catalog → 连接配置中的默认库。
+     * 全过程不主动建立新连接，未连接时也能返回配置默认库。
+     *
+     * @return 库名称，无法确定返回 null
+     */
+    public String currentDatabase() {
+        if (StringUtil.isNotBlank(this.currentDatabase)) {
+            return this.currentDatabase;
+        }
+        String database = this.catalogOf(this.getServerConnection());
+        if (StringUtil.isNotBlank(database)) {
+            return database;
+        }
+        for (Connection connection : this.scopeConnections.values()) {
+            database = this.catalogOf(connection);
+            if (StringUtil.isNotBlank(database)) {
+                return database;
+            }
+        }
+        for (Connection connection : this.connections.values()) {
+            database = this.catalogOf(connection);
+            if (StringUtil.isNotBlank(database)) {
+                return database;
+            }
+        }
+        if (this.config != null && StringUtil.isNotBlank(this.config.getDatabase())) {
+            return this.config.getDatabase().trim();
+        }
+        return null;
+    }
+
+    /**
+     * 获取当前（最近一次使用）的模式名称
+     * <p>
+     * 优先级：最近一次记录 → 已建立连接的实际会话模式；不主动建立新连接。
+     *
+     * @return 模式名称，无法确定返回 null
+     */
+    public String currentSchema() {
+        if (StringUtil.isNotBlank(this.currentSchema)) {
+            return this.currentSchema;
+        }
+        String schema = this.schemaOf(this.getServerConnection());
+        if (StringUtil.isNotBlank(schema)) {
+            return schema;
+        }
+        for (Connection connection : this.scopeConnections.values()) {
+            schema = this.schemaOf(connection);
+            if (StringUtil.isNotBlank(schema)) {
+                return schema;
+            }
+        }
+        for (Connection connection : this.connections.values()) {
+            schema = this.schemaOf(connection);
+            if (StringUtil.isNotBlank(schema)) {
+                return schema;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取当前作用域：库与模式均存在时为「库.模式」，只有一侧时返回该侧名称
+     *
+     * @return 当前作用域，无法确定返回 null
+     */
+    public String currentScope() {
+        String database = this.currentDatabase();
+        String schema = this.currentSchema();
+        if (StringUtil.isNotBlank(database) && StringUtil.isNotBlank(schema)) {
+            return database + "." + schema;
+        }
+        return StringUtil.isNotBlank(database) ? database : StringUtil.isNotBlank(schema) ? schema : null;
+    }
+
+    /**
+     * 清空最近一次记录的作用域
+     */
+    public void clearCurrentScope() {
+        this.currentDatabase = null;
+        this.currentSchema = null;
+    }
+
+    /**
+     * 读取连接的实际 catalog，不主动建连，失败返回 null
+     *
+     * @param connection 连接
+     * @return catalog
+     */
+    private String catalogOf(Connection connection) {
+        if (connection == null) {
+            return null;
+        }
+        try {
+            if (!connection.isClosed()) {
+                String catalog = connection.getCatalog();
+                return StringUtil.isBlank(catalog) ? null : catalog;
+            }
+        } catch (Throwable ignored) {
+            // 部分驱动未实现 catalog，忽略
+        }
+        return null;
+    }
+
+    /**
+     * 读取连接的实际会话模式，不主动建连，失败返回 null
+     *
+     * @param connection 连接
+     * @return 模式名称
+     */
+    private String schemaOf(Connection connection) {
+        if (connection == null) {
+            return null;
+        }
+        try {
+            if (!connection.isClosed()) {
+                String schema = connection.getSchema();
+                return StringUtil.isBlank(schema) ? null : schema;
+            }
+        } catch (Throwable ignored) {
+            // 部分驱动未实现 schema，忽略
+        }
+        return null;
+    }
+
+    /**
      * 获取作用域连接键
      * <p>
      * 分隔符必须始终保留，即使库或模式只有一边为空：
@@ -236,6 +410,7 @@ public abstract class DBConnManager implements AutoCloseable {
             }
         }
         this.scopeConnections.clear();
+        this.clearCurrentScope();
     }
 
     /**
