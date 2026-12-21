@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyMimeReaderFn {
 
-    /**
-     * 构造GhosttyMimeReaderFn实例
-     */
     private GhosttyMimeReaderFn() {
         // Should not be called directly
     }
@@ -30,14 +27,6 @@ public final class GhosttyMimeReaderFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param userdata 参数
-         * @param mime 参数
-         * @param writer 写入器
-         * @return 是否满足条件
-         */
         boolean apply(MemorySegment userdata, MemorySegment mime, MemorySegment writer);
     }
 
@@ -60,9 +49,6 @@ public final class GhosttyMimeReaderFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyMimeReaderFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -72,11 +58,6 @@ public final class GhosttyMimeReaderFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param userdata 参数
-     * @param mime 参数
-     * @param writer 写入器
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment userdata, MemorySegment mime, MemorySegment writer) {
         try {

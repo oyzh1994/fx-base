@@ -15,102 +15,33 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 /**
  * {@snippet lang=c :
  * struct {
- *     size_t size;
  *     GhosttyStyleColor fg_color;
  *     GhosttyStyleColor bg_color;
  *     GhosttyStyleColor underline_color;
- *     _Bool bold;
- *     _Bool italic;
- *     _Bool faint;
- *     _Bool blink;
- *     _Bool inverse;
- *     _Bool invisible;
- *     _Bool strikethrough;
- *     _Bool overline;
- *     int underline;
+ *     GhosttyStyleFlags flags;
+ *     uint16_t reserved;
  * }
  * }
  */
 public class GhosttyStyle {
 
-    /**
-     * 构造GhosttyStyle实例
-     */
     GhosttyStyle() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
-        ghostty_vt_h.C_LONG.withName("size"),
         GhosttyStyleColor.layout().withName("fg_color"),
         GhosttyStyleColor.layout().withName("bg_color"),
         GhosttyStyleColor.layout().withName("underline_color"),
-        ghostty_vt_h.C_BOOL.withName("bold"),
-        ghostty_vt_h.C_BOOL.withName("italic"),
-        ghostty_vt_h.C_BOOL.withName("faint"),
-        ghostty_vt_h.C_BOOL.withName("blink"),
-        ghostty_vt_h.C_BOOL.withName("inverse"),
-        ghostty_vt_h.C_BOOL.withName("invisible"),
-        ghostty_vt_h.C_BOOL.withName("strikethrough"),
-        ghostty_vt_h.C_BOOL.withName("overline"),
-        ghostty_vt_h.C_INT.withName("underline"),
-        MemoryLayout.paddingLayout(4)
-    ).withName("$anon$94:9");
+        ghostty_vt_h.C_SHORT.withName("flags"),
+        ghostty_vt_h.C_SHORT.withName("reserved")
+    ).withName("$anon$227:9");
 
     /**
      * The layout of this struct
      */
     public static final GroupLayout layout() {
         return $LAYOUT;
-    }
-
-    private static final OfLong size$LAYOUT = (OfLong)$LAYOUT.select(groupElement("size"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     */
-    public static final OfLong size$layout() {
-        return size$LAYOUT;
-    }
-
-    private static final long size$OFFSET = $LAYOUT.byteOffset(groupElement("size"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     */
-    public static final long size$offset() {
-        return size$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     *
-     * @param struct 参数
-     */
-    public static long size(MemorySegment struct) {
-        return struct.get(size$LAYOUT, size$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void size(MemorySegment struct, long fieldValue) {
-        struct.set(size$LAYOUT, size$OFFSET, fieldValue);
     }
 
     private static final GroupLayout fg_color$LAYOUT = (GroupLayout)$LAYOUT.select(groupElement("fg_color"));
@@ -142,8 +73,6 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor fg_color
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment fg_color(MemorySegment struct) {
         return struct.asSlice(fg_color$OFFSET, fg_color$LAYOUT.byteSize());
@@ -154,9 +83,6 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor fg_color
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void fg_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, fg_color$OFFSET, fg_color$LAYOUT.byteSize());
@@ -191,8 +117,6 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor bg_color
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment bg_color(MemorySegment struct) {
         return struct.asSlice(bg_color$OFFSET, bg_color$LAYOUT.byteSize());
@@ -203,9 +127,6 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor bg_color
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void bg_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, bg_color$OFFSET, bg_color$LAYOUT.byteSize());
@@ -240,8 +161,6 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor underline_color
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment underline_color(MemorySegment struct) {
         return struct.asSlice(underline_color$OFFSET, underline_color$LAYOUT.byteSize());
@@ -252,461 +171,102 @@ public class GhosttyStyle {
      * {@snippet lang=c :
      * GhosttyStyleColor underline_color
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void underline_color(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, underline_color$OFFSET, underline_color$LAYOUT.byteSize());
     }
 
-    private static final OfBoolean bold$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("bold"));
+    private static final OfShort flags$LAYOUT = (OfShort)$LAYOUT.select(groupElement("flags"));
 
     /**
      * Layout for field:
      * {@snippet lang=c :
-     * _Bool bold
+     * GhosttyStyleFlags flags
      * }
      */
-    public static final OfBoolean bold$layout() {
-        return bold$LAYOUT;
+    public static final OfShort flags$layout() {
+        return flags$LAYOUT;
     }
 
-    private static final long bold$OFFSET = $LAYOUT.byteOffset(groupElement("bold"));
+    private static final long flags$OFFSET = $LAYOUT.byteOffset(groupElement("flags"));
 
     /**
      * Offset for field:
      * {@snippet lang=c :
-     * _Bool bold
+     * GhosttyStyleFlags flags
      * }
      */
-    public static final long bold$offset() {
-        return bold$OFFSET;
+    public static final long flags$offset() {
+        return flags$OFFSET;
     }
 
     /**
      * Getter for field:
      * {@snippet lang=c :
-     * _Bool bold
+     * GhosttyStyleFlags flags
      * }
-     *
-     * @param struct 参数
      */
-    public static boolean bold(MemorySegment struct) {
-        return struct.get(bold$LAYOUT, bold$OFFSET);
+    public static short flags(MemorySegment struct) {
+        return struct.get(flags$LAYOUT, flags$OFFSET);
     }
 
     /**
      * Setter for field:
      * {@snippet lang=c :
-     * _Bool bold
+     * GhosttyStyleFlags flags
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
-    public static void bold(MemorySegment struct, boolean fieldValue) {
-        struct.set(bold$LAYOUT, bold$OFFSET, fieldValue);
+    public static void flags(MemorySegment struct, short fieldValue) {
+        struct.set(flags$LAYOUT, flags$OFFSET, fieldValue);
     }
 
-    private static final OfBoolean italic$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("italic"));
+    private static final OfShort reserved$LAYOUT = (OfShort)$LAYOUT.select(groupElement("reserved"));
 
     /**
      * Layout for field:
      * {@snippet lang=c :
-     * _Bool italic
+     * uint16_t reserved
      * }
      */
-    public static final OfBoolean italic$layout() {
-        return italic$LAYOUT;
+    public static final OfShort reserved$layout() {
+        return reserved$LAYOUT;
     }
 
-    private static final long italic$OFFSET = $LAYOUT.byteOffset(groupElement("italic"));
+    private static final long reserved$OFFSET = $LAYOUT.byteOffset(groupElement("reserved"));
 
     /**
      * Offset for field:
      * {@snippet lang=c :
-     * _Bool italic
+     * uint16_t reserved
      * }
      */
-    public static final long italic$offset() {
-        return italic$OFFSET;
+    public static final long reserved$offset() {
+        return reserved$OFFSET;
     }
 
     /**
      * Getter for field:
      * {@snippet lang=c :
-     * _Bool italic
+     * uint16_t reserved
      * }
-     *
-     * @param struct 参数
      */
-    public static boolean italic(MemorySegment struct) {
-        return struct.get(italic$LAYOUT, italic$OFFSET);
+    public static short reserved(MemorySegment struct) {
+        return struct.get(reserved$LAYOUT, reserved$OFFSET);
     }
 
     /**
      * Setter for field:
      * {@snippet lang=c :
-     * _Bool italic
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void italic(MemorySegment struct, boolean fieldValue) {
-        struct.set(italic$LAYOUT, italic$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean faint$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("faint"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool faint
+     * uint16_t reserved
      * }
      */
-    public static final OfBoolean faint$layout() {
-        return faint$LAYOUT;
-    }
-
-    private static final long faint$OFFSET = $LAYOUT.byteOffset(groupElement("faint"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool faint
-     * }
-     */
-    public static final long faint$offset() {
-        return faint$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool faint
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean faint(MemorySegment struct) {
-        return struct.get(faint$LAYOUT, faint$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool faint
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void faint(MemorySegment struct, boolean fieldValue) {
-        struct.set(faint$LAYOUT, faint$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean blink$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("blink"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool blink
-     * }
-     */
-    public static final OfBoolean blink$layout() {
-        return blink$LAYOUT;
-    }
-
-    private static final long blink$OFFSET = $LAYOUT.byteOffset(groupElement("blink"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool blink
-     * }
-     */
-    public static final long blink$offset() {
-        return blink$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool blink
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean blink(MemorySegment struct) {
-        return struct.get(blink$LAYOUT, blink$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool blink
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void blink(MemorySegment struct, boolean fieldValue) {
-        struct.set(blink$LAYOUT, blink$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean inverse$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("inverse"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool inverse
-     * }
-     */
-    public static final OfBoolean inverse$layout() {
-        return inverse$LAYOUT;
-    }
-
-    private static final long inverse$OFFSET = $LAYOUT.byteOffset(groupElement("inverse"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool inverse
-     * }
-     */
-    public static final long inverse$offset() {
-        return inverse$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool inverse
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean inverse(MemorySegment struct) {
-        return struct.get(inverse$LAYOUT, inverse$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool inverse
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void inverse(MemorySegment struct, boolean fieldValue) {
-        struct.set(inverse$LAYOUT, inverse$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean invisible$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("invisible"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool invisible
-     * }
-     */
-    public static final OfBoolean invisible$layout() {
-        return invisible$LAYOUT;
-    }
-
-    private static final long invisible$OFFSET = $LAYOUT.byteOffset(groupElement("invisible"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool invisible
-     * }
-     */
-    public static final long invisible$offset() {
-        return invisible$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool invisible
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean invisible(MemorySegment struct) {
-        return struct.get(invisible$LAYOUT, invisible$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool invisible
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void invisible(MemorySegment struct, boolean fieldValue) {
-        struct.set(invisible$LAYOUT, invisible$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean strikethrough$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("strikethrough"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool strikethrough
-     * }
-     */
-    public static final OfBoolean strikethrough$layout() {
-        return strikethrough$LAYOUT;
-    }
-
-    private static final long strikethrough$OFFSET = $LAYOUT.byteOffset(groupElement("strikethrough"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool strikethrough
-     * }
-     */
-    public static final long strikethrough$offset() {
-        return strikethrough$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool strikethrough
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean strikethrough(MemorySegment struct) {
-        return struct.get(strikethrough$LAYOUT, strikethrough$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool strikethrough
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void strikethrough(MemorySegment struct, boolean fieldValue) {
-        struct.set(strikethrough$LAYOUT, strikethrough$OFFSET, fieldValue);
-    }
-
-    private static final OfBoolean overline$LAYOUT = (OfBoolean)$LAYOUT.select(groupElement("overline"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * _Bool overline
-     * }
-     */
-    public static final OfBoolean overline$layout() {
-        return overline$LAYOUT;
-    }
-
-    private static final long overline$OFFSET = $LAYOUT.byteOffset(groupElement("overline"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * _Bool overline
-     * }
-     */
-    public static final long overline$offset() {
-        return overline$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * _Bool overline
-     * }
-     *
-     * @param struct 参数
-     */
-    public static boolean overline(MemorySegment struct) {
-        return struct.get(overline$LAYOUT, overline$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * _Bool overline
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void overline(MemorySegment struct, boolean fieldValue) {
-        struct.set(overline$LAYOUT, overline$OFFSET, fieldValue);
-    }
-
-    private static final OfInt underline$LAYOUT = (OfInt)$LAYOUT.select(groupElement("underline"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * int underline
-     * }
-     */
-    public static final OfInt underline$layout() {
-        return underline$LAYOUT;
-    }
-
-    private static final long underline$OFFSET = $LAYOUT.byteOffset(groupElement("underline"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * int underline
-     * }
-     */
-    public static final long underline$offset() {
-        return underline$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * int underline
-     * }
-     *
-     * @param struct 参数
-     */
-    public static int underline(MemorySegment struct) {
-        return struct.get(underline$LAYOUT, underline$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * int underline
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void underline(MemorySegment struct, int fieldValue) {
-        struct.set(underline$LAYOUT, underline$OFFSET, fieldValue);
+    public static void reserved(MemorySegment struct, short fieldValue) {
+        struct.set(reserved$LAYOUT, reserved$OFFSET, fieldValue);
     }
 
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -719,8 +279,6 @@ public class GhosttyStyle {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -729,9 +287,6 @@ public class GhosttyStyle {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -740,10 +295,6 @@ public class GhosttyStyle {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -752,11 +303,6 @@ public class GhosttyStyle {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

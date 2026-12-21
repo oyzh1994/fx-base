@@ -26,17 +26,19 @@ Ghostty 终端实现：使用 [libghostty-vt](https://github.com/ghostty-org/gho
 
 ### 2.1 来源
 
-6 个平台的 `libghostty-vt` 均由 **Ghostty 源码交叉编译** 得到，而不是从 Maven / npm
-下载第三方预编译产物：
+6 个平台的 `libghostty-vt` 均来自 **Ghostty 官网 libghostty-vt 1.1.0 正式发布包**
+（`https://release.files.ghostty.org/libghostty-vt/1.1.0/`），下载后逐一校验官方
+`SHA256SUMS`；Linux / macOS 用官方源码包与离线依赖包交叉编译，Windows 直接使用
+官方预编译 DLL，均未修改上游源码：
 
 | 项目 | 值 |
 | --- | --- |
-| Ghostty 提交 | `c3203ea4b169a18eb2ccfe92847e426d8afea858`（1.3.2-dev） |
-| 编译工具链 | Zig 0.16.0 |
-| 编译参数 | `-Doptimize=ReleaseFast -Dapp-runtime=none -Demit-lib-vt=true -Dvt-features=-snapshot,-color,-glyph-protocol` |
+| 发布版本 | `libghostty-vt 1.1.0`（tag `vt-1.1.0`） |
+| Ghostty 提交 | `58deb5fb92503433c9da25047f9e7932b0ef1a2c`（2026-12-10） |
+| 编译工具链 | Zig 0.17.1（Linux / macOS），Windows 使用官网预编译 DLL |
+| 编译参数 | `-Doptimize=ReleaseFast -Dstrip=true --system <deps>` |
 | 目标 | `x86_64/aarch64` × `macos/linux/windows` |
 
-之所以自行编译，是因为 GhosttyFX 官方只发布了 5 个平台（缺少 **windows-aarch64**）。
 Windows 目标使用 `*-windows-gnu`（Zig 自带 MinGW-w64 运行时），只依赖系统 DLL
 （`KERNEL32.dll`、`ntdll.dll` 与 Universal CRT），不需要额外分发 MinGW 运行库。
 
@@ -64,26 +66,27 @@ Windows：`%LOCALAPPDATA%`），再调用 `System.load` 加载。缓存按文件
 
 | 文件 | SHA-256 |
 | --- | --- |
-| `linux-aarch64/libghostty-vt-linux-aarch64.so` | `3b6a899362a888d73a4514e8d1b768a2b64159f3e30a8cd09023b5610114ee93` |
-| `linux-x86_64/libghostty-vt-linux-x86_64.so` | `0236039786680cb97b26a982c94c5e019c00db6cd36efdee348fca915d4331e8` |
-| `macos-aarch64/libghostty-vt-macos-aarch64.dylib` | `7dbf9207c5ad711720751ffa9726613c82c34b7dedf4b4ff164672b86e7848f0` |
-| `macos-x86_64/libghostty-vt-macos-x86_64.dylib` | `1682ebd2bdce3f295b5428b7b6c9409f1e5991dd5d1b267740bb75aa57c19f40` |
-| `windows-aarch64/libghostty-vt-windows-aarch64.dll` | `a41e822617064119d4949ecd5dd4dd2e77fdf4e04467396f3c93698efe1994bf` |
-| `windows-x86_64/libghostty-vt-windows-x86_64.dll` | `79223b5d7af24e0b2962b254d8254c7676aba3f2f03168a0e9d68a50f7ee5195` |
+| `linux-aarch64/libghostty-vt-linux-aarch64.so` | `54219e6a0bf0493285a208e16643a6dfefd91c3e869dc659ff4903bf47e180e4` |
+| `linux-x86_64/libghostty-vt-linux-x86_64.so` | `a4a7ea4bc30d1e83ff172b79d49fb9e48e92b4b8aa0a20755048b342826886b1` |
+| `macos-aarch64/libghostty-vt-macos-aarch64.dylib` | `0bb5866129dce21395f5a77d177568eefa77f02051ed8ae5e2bf225861c240b1` |
+| `macos-x86_64/libghostty-vt-macos-x86_64.dylib` | `6fb05f6d3df43babf1246547a045e9ded6cbc01107f8addd8cc31b2a27f09ab8` |
+| `windows-aarch64/libghostty-vt-windows-aarch64.dll` | `dbea4661eefc3f95b2fc40103a5f85b1d547772c1e46b3ce762e6c01f0a699e9` |
+| `windows-x86_64/libghostty-vt-windows-x86_64.dll` | `ee214517b438c068ef941d7c60cba24b92df00bc61b5810118756c66bac040a1` |
 
 ### 2.4 平台验证情况
 
-- **macOS aarch64**：完整测试通过（146 个 Ghostty 相关测试）。
-- **Linux / Windows / x86_64**：已完成
-  - 目标架构正确（`file` / PE 头校验）；
-  - 动态库导出符号完整（与 jextract 绑定所需符号逐一比对，除被 `-Dvt-features`
-    禁用的 24 个 color/snapshot 符号外全部存在，且 Java 层未调用这些符号）；
+- **Windows x86_64**：完整测试通过（153 个 Ghostty 相关测试，151 通过；
+  `PtyTerminalTest#readsProcessOutputAndCloses` 与
+  `TerminalViewTest#builtInUrlLinkMatcherExcludesTrailingSentencePunctuation`
+  在升级前的 HEAD 基线上同样失败，属既有环境问题）。
+- **Linux / macOS / Windows aarch64**：已完成
+  - 目标架构正确（ELF `e_machine` / Mach-O `cputype` / PE `Machine` 头校验）；
+  - 动态库导出符号完整：Windows x86_64 DLL 的 211 个 `ghostty_*` 导出与 jextract 25
+    生成的 211 个绑定符号逐一匹配，无缺失；
   - C 结构体大小/字段偏移在 6 个目标上全部一致（编译期 `_Static_assert` 校验）；
-  - jextract 绑定已把 `C_LONG` 固定为 64 位布局。Ghostty API 中的 `C_LONG` 只用于
-    `size_t`/`intptr_t` 等 64 位值，因此同一套绑定可同时用于 LP64（macOS/Linux）
-    与 LLP64（Windows）；否则 Windows 上 `long` 为 32 位，会在类初始化时因
-    `ValueLayout.OfIntImpl` 无法转换为 `ValueLayout.OfLong` 而崩溃；
-  - Windows x86_64 已完成 `GhosttyTerminalsTest` 冒烟测试；
+  - 1.1.0 头文件已用 `size_t`/`intptr_t` 等固定 64 位类型替代裸 `long`，jextract 25
+    生成 `C_LONG_LONG`；绑定脚本仍将未使用的 `C_LONG` 归一化固定为 64 位，
+    保证同一套绑定可同时用于 LP64（macOS/Linux）与 LLP64（Windows）；
   - Windows DLL 仅依赖系统 DLL。
 - **Windows aarch64** 尚未在真实 ARM64 Windows 设备上运行验证，若有环境建议补充
   冒烟测试。
@@ -174,7 +177,7 @@ FFM 调用本机库需要开启原生访问（JDK 24+）：
 ## 4. 测试
 
 ```bash
-# 仅 Ghostty 相关测试（146 个）
+# 仅 Ghostty 相关测试（153 个）
 mvn -pl fx-tty -Dtest='cn.oyzh.fx.tty.ghostty.*Test' test
 
 # 整个 fx-tty 模块
@@ -183,7 +186,7 @@ mvn -pl fx-tty test
 
 Ghostty 测试覆盖：
 
-- `TerminalViewTest`：106 个用例，覆盖启动/关闭、渲染、输入、鼠标、选择、搜索、
+- `TerminalViewTest`：112 个用例，覆盖启动/关闭、渲染、输入、鼠标、选择、搜索、
   主题、字体缩放、光标、Kitty 图形、OSC、链接等。
 - `InputModelTest`：键盘/鼠标编码模型。
 - `ShellTest`：Shell 集成参数与资源打包。
@@ -204,25 +207,28 @@ MAVEN_OPTS="--enable-native-access=ALL-UNNAMED" \
 
 ## 5. 重新编译本机库
 
-需要一份 Ghostty 源码 checkout（提交 `c3203ea4...`）和 Zig 0.16.0。脚本会
-自动下载 Zig（也可通过 `ZIG` 环境变量指定），并交叉编译 6 个目标：
+脚本会自动下载并校验官网 `libghostty-vt 1.1.0` 的源码包、离线依赖包、
+Windows 预编译 DLL 与 `SHA256SUMS`，自动下载 Zig 0.17.1（也可通过 `ZIG`
+环境变量指定），交叉编译 Linux / macOS 目标并直接安装 Windows 预编译 DLL：
 
 ```bash
-GHOSTTY_SRC=/path/to/ghostty ./fx-tty/tools/build-ghostty-vt.sh
+./fx-tty/tools/build-ghostty-vt.sh
 ```
 
-脚本会把产物直接复制到 `fx-tty/src/main/resources/ghostty/<platform>/`。
+产物直接复制到 `fx-tty/src/main/resources/ghostty/<platform>/`。
+Windows 上未开启开发者模式时 install 阶段可能因符号链接权限失败，脚本会按
+ELF / Mach-O 架构头从 Zig 缓存中精确匹配对应平台的编译产物。
 
-重新生成 FFM 绑定（需要 jextract 25）：
+重新生成 FFM 绑定（需要 jextract 25，头文件来自官方源码包）：
 
 ```bash
-GHOSTTY_SRC=/path/to/ghostty \
+GHOSTTY_SRC=/path/to/libghostty-vt-1.1.0 \
 JEXTRACT=/path/to/jextract-25/bin/jextract \
 ./fx-tty/tools/generate-bindings.sh
 ```
 
-生成脚本会在复制绑定后把 `ghostty_vt_h$shared.java` 中的 `C_LONG` 归一化为 64 位
-布局，避免重新生成后再次引入 Windows 上的 `ClassCastException`。
+生成脚本会把 `ghostty_vt_h$shared.java` 中的 `C_LONG` 归一化为 64 位布局，
+避免重新生成后再次引入 Windows 上的 `ClassCastException`。
 
 ## 6. 与 GhosttyFX 的差异
 

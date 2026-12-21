@@ -15,7 +15,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 /**
  * {@snippet lang=c :
  * struct {
- *     size_t size;
  *     GhosttyTerminalProgressState state;
  *     int8_t progress;
  * }
@@ -23,74 +22,21 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyTerminalProgressReport {
 
-    /**
-     * 构造GhosttyTerminalProgressReport实例
-     */
     GhosttyTerminalProgressReport() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
-        ghostty_vt_h.C_LONG.withName("size"),
         ghostty_vt_h.C_INT.withName("state"),
         ghostty_vt_h.C_CHAR.withName("progress"),
         MemoryLayout.paddingLayout(3)
-    ).withName("$anon$1127:9");
+    ).withName("$anon$1220:9");
 
     /**
      * The layout of this struct
      */
     public static final GroupLayout layout() {
         return $LAYOUT;
-    }
-
-    private static final OfLong size$LAYOUT = (OfLong)$LAYOUT.select(groupElement("size"));
-
-    /**
-     * Layout for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     */
-    public static final OfLong size$layout() {
-        return size$LAYOUT;
-    }
-
-    private static final long size$OFFSET = $LAYOUT.byteOffset(groupElement("size"));
-
-    /**
-     * Offset for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     */
-    public static final long size$offset() {
-        return size$OFFSET;
-    }
-
-    /**
-     * Getter for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     *
-     * @param struct 参数
-     */
-    public static long size(MemorySegment struct) {
-        return struct.get(size$LAYOUT, size$OFFSET);
-    }
-
-    /**
-     * Setter for field:
-     * {@snippet lang=c :
-     * size_t size
-     * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
-     */
-    public static void size(MemorySegment struct, long fieldValue) {
-        struct.set(size$LAYOUT, size$OFFSET, fieldValue);
     }
 
     private static final OfInt state$LAYOUT = (OfInt)$LAYOUT.select(groupElement("state"));
@@ -122,8 +68,6 @@ public class GhosttyTerminalProgressReport {
      * {@snippet lang=c :
      * GhosttyTerminalProgressState state
      * }
-     *
-     * @param struct 参数
      */
     public static int state(MemorySegment struct) {
         return struct.get(state$LAYOUT, state$OFFSET);
@@ -134,9 +78,6 @@ public class GhosttyTerminalProgressReport {
      * {@snippet lang=c :
      * GhosttyTerminalProgressState state
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void state(MemorySegment struct, int fieldValue) {
         struct.set(state$LAYOUT, state$OFFSET, fieldValue);
@@ -171,8 +112,6 @@ public class GhosttyTerminalProgressReport {
      * {@snippet lang=c :
      * int8_t progress
      * }
-     *
-     * @param struct 参数
      */
     public static byte progress(MemorySegment struct) {
         return struct.get(progress$LAYOUT, progress$OFFSET);
@@ -183,9 +122,6 @@ public class GhosttyTerminalProgressReport {
      * {@snippet lang=c :
      * int8_t progress
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void progress(MemorySegment struct, byte fieldValue) {
         struct.set(progress$LAYOUT, progress$OFFSET, fieldValue);
@@ -194,9 +130,6 @@ public class GhosttyTerminalProgressReport {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -209,8 +142,6 @@ public class GhosttyTerminalProgressReport {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -219,9 +150,6 @@ public class GhosttyTerminalProgressReport {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -230,10 +158,6 @@ public class GhosttyTerminalProgressReport {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -242,11 +166,6 @@ public class GhosttyTerminalProgressReport {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyTerminalEnquiryFn {
 
-    /**
-     * 构造GhosttyTerminalEnquiryFn实例
-     */
     private GhosttyTerminalEnquiryFn() {
         // Should not be called directly
     }
@@ -30,13 +27,6 @@ public final class GhosttyTerminalEnquiryFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param terminal 终端
-         * @param userdata 参数
-         * @return 处理结果
-         */
         MemorySegment apply(MemorySegment terminal, MemorySegment userdata);
     }
 
@@ -58,9 +48,6 @@ public final class GhosttyTerminalEnquiryFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyTerminalEnquiryFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -70,11 +57,6 @@ public final class GhosttyTerminalEnquiryFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param alloc 参数
-     * @param terminal 终端
-     * @param userdata 参数
      */
     public static MemorySegment invoke(MemorySegment funcPtr, SegmentAllocator alloc, MemorySegment terminal, MemorySegment userdata) {
         try {

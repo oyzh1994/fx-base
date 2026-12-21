@@ -21,16 +21,13 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyColorPaletteMask {
 
-    /**
-     * 构造GhosttyColorPaletteMask实例
-     */
     GhosttyColorPaletteMask() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
         MemoryLayout.sequenceLayout(4, ghostty_vt_h.C_LONG_LONG).withName("bits")
-    ).withName("$anon$160:9");
+    ).withName("$anon$78:9");
 
     /**
      * The layout of this struct
@@ -68,8 +65,6 @@ public class GhosttyColorPaletteMask {
      * {@snippet lang=c :
      * uint64_t bits[4]
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment bits(MemorySegment struct) {
         return struct.asSlice(bits$OFFSET, bits$LAYOUT.byteSize());
@@ -80,9 +75,6 @@ public class GhosttyColorPaletteMask {
      * {@snippet lang=c :
      * uint64_t bits[4]
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void bits(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, bits$OFFSET, bits$LAYOUT.byteSize());
@@ -106,9 +98,6 @@ public class GhosttyColorPaletteMask {
      * {@snippet lang=c :
      * uint64_t bits[4]
      * }
-     *
-     * @param struct 参数
-     * @param index0 参数
      */
     public static long bits(MemorySegment struct, long index0) {
         return (long)bits$ELEM_HANDLE.get(struct, bits$OFFSET, index0);
@@ -119,10 +108,6 @@ public class GhosttyColorPaletteMask {
      * {@snippet lang=c :
      * uint64_t bits[4]
      * }
-     *
-     * @param struct 参数
-     * @param index0 参数
-     * @param fieldValue 字段值
      */
     public static void bits(MemorySegment struct, long index0, long fieldValue) {
         bits$ELEM_HANDLE.set(struct, bits$OFFSET, index0, fieldValue);
@@ -131,9 +116,6 @@ public class GhosttyColorPaletteMask {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -146,8 +128,6 @@ public class GhosttyColorPaletteMask {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -156,9 +136,6 @@ public class GhosttyColorPaletteMask {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -167,10 +144,6 @@ public class GhosttyColorPaletteMask {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -179,11 +152,6 @@ public class GhosttyColorPaletteMask {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

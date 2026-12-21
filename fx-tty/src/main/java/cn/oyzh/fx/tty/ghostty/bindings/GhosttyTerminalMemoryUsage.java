@@ -34,15 +34,12 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyTerminalMemoryUsage {
 
-    /**
-     * 构造GhosttyTerminalMemoryUsage实例
-     */
     GhosttyTerminalMemoryUsage() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
-        ghostty_vt_h.C_LONG.withName("size"),
+        ghostty_vt_h.C_LONG_LONG.withName("size"),
         ghostty_vt_h.C_BOOL.withName("compression_supported"),
         MemoryLayout.paddingLayout(7),
         ghostty_vt_h.C_LONG_LONG.withName("primary_pages"),
@@ -57,7 +54,7 @@ public class GhosttyTerminalMemoryUsage {
         ghostty_vt_h.C_LONG_LONG.withName("alternate_compressed_pages"),
         ghostty_vt_h.C_LONG_LONG.withName("alternate_compressed_bytes"),
         ghostty_vt_h.C_LONG_LONG.withName("alternate_image_bytes")
-    ).withName("$anon$445:9");
+    ).withName("$anon$468:9");
 
     /**
      * The layout of this struct
@@ -95,8 +92,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * size_t size
      * }
-     *
-     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -107,9 +102,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * size_t size
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -144,8 +136,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * _Bool compression_supported
      * }
-     *
-     * @param struct 参数
      */
     public static boolean compression_supported(MemorySegment struct) {
         return struct.get(compression_supported$LAYOUT, compression_supported$OFFSET);
@@ -156,9 +146,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * _Bool compression_supported
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void compression_supported(MemorySegment struct, boolean fieldValue) {
         struct.set(compression_supported$LAYOUT, compression_supported$OFFSET, fieldValue);
@@ -193,8 +180,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_pages
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_pages(MemorySegment struct) {
         return struct.get(primary_pages$LAYOUT, primary_pages$OFFSET);
@@ -205,9 +190,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_pages
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_pages(MemorySegment struct, long fieldValue) {
         struct.set(primary_pages$LAYOUT, primary_pages$OFFSET, fieldValue);
@@ -242,8 +224,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_virtual_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_virtual_bytes(MemorySegment struct) {
         return struct.get(primary_virtual_bytes$LAYOUT, primary_virtual_bytes$OFFSET);
@@ -254,9 +234,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_virtual_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_virtual_bytes(MemorySegment struct, long fieldValue) {
         struct.set(primary_virtual_bytes$LAYOUT, primary_virtual_bytes$OFFSET, fieldValue);
@@ -291,8 +268,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_resident_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_resident_bytes(MemorySegment struct) {
         return struct.get(primary_resident_bytes$LAYOUT, primary_resident_bytes$OFFSET);
@@ -303,9 +278,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_resident_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_resident_bytes(MemorySegment struct, long fieldValue) {
         struct.set(primary_resident_bytes$LAYOUT, primary_resident_bytes$OFFSET, fieldValue);
@@ -340,8 +312,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_compressed_pages
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_compressed_pages(MemorySegment struct) {
         return struct.get(primary_compressed_pages$LAYOUT, primary_compressed_pages$OFFSET);
@@ -352,9 +322,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_compressed_pages
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_compressed_pages(MemorySegment struct, long fieldValue) {
         struct.set(primary_compressed_pages$LAYOUT, primary_compressed_pages$OFFSET, fieldValue);
@@ -389,8 +356,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_compressed_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_compressed_bytes(MemorySegment struct) {
         return struct.get(primary_compressed_bytes$LAYOUT, primary_compressed_bytes$OFFSET);
@@ -401,9 +366,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_compressed_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_compressed_bytes(MemorySegment struct, long fieldValue) {
         struct.set(primary_compressed_bytes$LAYOUT, primary_compressed_bytes$OFFSET, fieldValue);
@@ -438,8 +400,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_image_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long primary_image_bytes(MemorySegment struct) {
         return struct.get(primary_image_bytes$LAYOUT, primary_image_bytes$OFFSET);
@@ -450,9 +410,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t primary_image_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void primary_image_bytes(MemorySegment struct, long fieldValue) {
         struct.set(primary_image_bytes$LAYOUT, primary_image_bytes$OFFSET, fieldValue);
@@ -487,8 +444,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_pages
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_pages(MemorySegment struct) {
         return struct.get(alternate_pages$LAYOUT, alternate_pages$OFFSET);
@@ -499,9 +454,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_pages
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_pages(MemorySegment struct, long fieldValue) {
         struct.set(alternate_pages$LAYOUT, alternate_pages$OFFSET, fieldValue);
@@ -536,8 +488,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_virtual_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_virtual_bytes(MemorySegment struct) {
         return struct.get(alternate_virtual_bytes$LAYOUT, alternate_virtual_bytes$OFFSET);
@@ -548,9 +498,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_virtual_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_virtual_bytes(MemorySegment struct, long fieldValue) {
         struct.set(alternate_virtual_bytes$LAYOUT, alternate_virtual_bytes$OFFSET, fieldValue);
@@ -585,8 +532,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_resident_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_resident_bytes(MemorySegment struct) {
         return struct.get(alternate_resident_bytes$LAYOUT, alternate_resident_bytes$OFFSET);
@@ -597,9 +542,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_resident_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_resident_bytes(MemorySegment struct, long fieldValue) {
         struct.set(alternate_resident_bytes$LAYOUT, alternate_resident_bytes$OFFSET, fieldValue);
@@ -634,8 +576,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_compressed_pages
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_compressed_pages(MemorySegment struct) {
         return struct.get(alternate_compressed_pages$LAYOUT, alternate_compressed_pages$OFFSET);
@@ -646,9 +586,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_compressed_pages
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_compressed_pages(MemorySegment struct, long fieldValue) {
         struct.set(alternate_compressed_pages$LAYOUT, alternate_compressed_pages$OFFSET, fieldValue);
@@ -683,8 +620,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_compressed_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_compressed_bytes(MemorySegment struct) {
         return struct.get(alternate_compressed_bytes$LAYOUT, alternate_compressed_bytes$OFFSET);
@@ -695,9 +630,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_compressed_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_compressed_bytes(MemorySegment struct, long fieldValue) {
         struct.set(alternate_compressed_bytes$LAYOUT, alternate_compressed_bytes$OFFSET, fieldValue);
@@ -732,8 +664,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_image_bytes
      * }
-     *
-     * @param struct 参数
      */
     public static long alternate_image_bytes(MemorySegment struct) {
         return struct.get(alternate_image_bytes$LAYOUT, alternate_image_bytes$OFFSET);
@@ -744,9 +674,6 @@ public class GhosttyTerminalMemoryUsage {
      * {@snippet lang=c :
      * uint64_t alternate_image_bytes
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void alternate_image_bytes(MemorySegment struct, long fieldValue) {
         struct.set(alternate_image_bytes$LAYOUT, alternate_image_bytes$OFFSET, fieldValue);
@@ -755,9 +682,6 @@ public class GhosttyTerminalMemoryUsage {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -770,8 +694,6 @@ public class GhosttyTerminalMemoryUsage {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -780,9 +702,6 @@ public class GhosttyTerminalMemoryUsage {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -791,10 +710,6 @@ public class GhosttyTerminalMemoryUsage {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -803,11 +718,6 @@ public class GhosttyTerminalMemoryUsage {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

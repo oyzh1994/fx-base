@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttySysLogFn {
 
-    /**
-     * 构造GhosttySysLogFn实例
-     */
     private GhosttySysLogFn() {
         // Should not be called directly
     }
@@ -30,16 +27,6 @@ public final class GhosttySysLogFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param userdata 参数
-         * @param level 级别
-         * @param scope 作用域
-         * @param scope_len 作用域len
-         * @param message 消息
-         * @param message_len 消息len
-         */
         void apply(MemorySegment userdata, int level, MemorySegment scope, long scope_len, MemorySegment message, long message_len);
     }
 
@@ -47,9 +34,9 @@ public final class GhosttySysLogFn {
         ghostty_vt_h.C_POINTER,
         ghostty_vt_h.C_INT,
         ghostty_vt_h.C_POINTER,
-        ghostty_vt_h.C_LONG,
+        ghostty_vt_h.C_LONG_LONG,
         ghostty_vt_h.C_POINTER,
-        ghostty_vt_h.C_LONG
+        ghostty_vt_h.C_LONG_LONG
     );
 
     /**
@@ -64,9 +51,6 @@ public final class GhosttySysLogFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttySysLogFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -76,14 +60,6 @@ public final class GhosttySysLogFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param userdata 参数
-     * @param level 级别
-     * @param scope 作用域
-     * @param scope_len 作用域len
-     * @param message 消息
-     * @param message_len 消息len
      */
     public static void invoke(MemorySegment funcPtr, MemorySegment userdata, int level, MemorySegment scope, long scope_len, MemorySegment message, long message_len) {
         try {

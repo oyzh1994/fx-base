@@ -15,25 +15,21 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 /**
  * {@snippet lang=c :
  * struct {
- *     GhosttyStyleColorTag tag;
+ *     uint8_t tag;
  *     GhosttyStyleColorValue value;
  * }
  * }
  */
 public class GhosttyStyleColor {
 
-    /**
-     * 构造GhosttyStyleColor实例
-     */
     GhosttyStyleColor() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
-        ghostty_vt_h.C_INT.withName("tag"),
-        MemoryLayout.paddingLayout(4),
+        ghostty_vt_h.C_CHAR.withName("tag"),
         GhosttyStyleColorValue.layout().withName("value")
-    ).withName("$anon$77:9");
+    ).withName("$anon$113:9");
 
     /**
      * The layout of this struct
@@ -42,15 +38,15 @@ public class GhosttyStyleColor {
         return $LAYOUT;
     }
 
-    private static final OfInt tag$LAYOUT = (OfInt)$LAYOUT.select(groupElement("tag"));
+    private static final OfByte tag$LAYOUT = (OfByte)$LAYOUT.select(groupElement("tag"));
 
     /**
      * Layout for field:
      * {@snippet lang=c :
-     * GhosttyStyleColorTag tag
+     * uint8_t tag
      * }
      */
-    public static final OfInt tag$layout() {
+    public static final OfByte tag$layout() {
         return tag$LAYOUT;
     }
 
@@ -59,7 +55,7 @@ public class GhosttyStyleColor {
     /**
      * Offset for field:
      * {@snippet lang=c :
-     * GhosttyStyleColorTag tag
+     * uint8_t tag
      * }
      */
     public static final long tag$offset() {
@@ -69,25 +65,20 @@ public class GhosttyStyleColor {
     /**
      * Getter for field:
      * {@snippet lang=c :
-     * GhosttyStyleColorTag tag
+     * uint8_t tag
      * }
-     *
-     * @param struct 参数
      */
-    public static int tag(MemorySegment struct) {
+    public static byte tag(MemorySegment struct) {
         return struct.get(tag$LAYOUT, tag$OFFSET);
     }
 
     /**
      * Setter for field:
      * {@snippet lang=c :
-     * GhosttyStyleColorTag tag
+     * uint8_t tag
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
-    public static void tag(MemorySegment struct, int fieldValue) {
+    public static void tag(MemorySegment struct, byte fieldValue) {
         struct.set(tag$LAYOUT, tag$OFFSET, fieldValue);
     }
 
@@ -120,8 +111,6 @@ public class GhosttyStyleColor {
      * {@snippet lang=c :
      * GhosttyStyleColorValue value
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment value(MemorySegment struct) {
         return struct.asSlice(value$OFFSET, value$LAYOUT.byteSize());
@@ -132,9 +121,6 @@ public class GhosttyStyleColor {
      * {@snippet lang=c :
      * GhosttyStyleColorValue value
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void value(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, value$OFFSET, value$LAYOUT.byteSize());
@@ -143,9 +129,6 @@ public class GhosttyStyleColor {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -158,8 +141,6 @@ public class GhosttyStyleColor {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -168,9 +149,6 @@ public class GhosttyStyleColor {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -179,10 +157,6 @@ public class GhosttyStyleColor {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -191,11 +165,6 @@ public class GhosttyStyleColor {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

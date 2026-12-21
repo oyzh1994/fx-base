@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttySysRandomSecureFn {
 
-    /**
-     * 构造GhosttySysRandomSecureFn实例
-     */
     private GhosttySysRandomSecureFn() {
         // Should not be called directly
     }
@@ -30,14 +27,6 @@ public final class GhosttySysRandomSecureFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param userdata 参数
-         * @param buf 参数
-         * @param len 参数
-         * @return 是否满足条件
-         */
         boolean apply(MemorySegment userdata, MemorySegment buf, long len);
     }
 
@@ -45,7 +34,7 @@ public final class GhosttySysRandomSecureFn {
         ghostty_vt_h.C_BOOL,
         ghostty_vt_h.C_POINTER,
         ghostty_vt_h.C_POINTER,
-        ghostty_vt_h.C_LONG
+        ghostty_vt_h.C_LONG_LONG
     );
 
     /**
@@ -60,9 +49,6 @@ public final class GhosttySysRandomSecureFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttySysRandomSecureFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -72,11 +58,6 @@ public final class GhosttySysRandomSecureFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param userdata 参数
-     * @param buf 参数
-     * @param len 参数
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment userdata, MemorySegment buf, long len) {
         try {

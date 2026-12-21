@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyTerminalProgressReportFn {
 
-    /**
-     * 构造GhosttyTerminalProgressReportFn实例
-     */
     private GhosttyTerminalProgressReportFn() {
         // Should not be called directly
     }
@@ -30,13 +27,6 @@ public final class GhosttyTerminalProgressReportFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param terminal 终端
-         * @param userdata 参数
-         * @param report 参数
-         */
         void apply(MemorySegment terminal, MemorySegment userdata, MemorySegment report);
     }
 
@@ -58,9 +48,6 @@ public final class GhosttyTerminalProgressReportFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyTerminalProgressReportFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -70,11 +57,6 @@ public final class GhosttyTerminalProgressReportFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param terminal 终端
-     * @param userdata 参数
-     * @param report 参数
      */
     public static void invoke(MemorySegment funcPtr, MemorySegment terminal, MemorySegment userdata, MemorySegment report) {
         try {

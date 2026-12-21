@@ -19,9 +19,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public final class GhosttyTerminalColorSchemeFn {
 
-    /**
-     * 构造GhosttyTerminalColorSchemeFn实例
-     */
     private GhosttyTerminalColorSchemeFn() {
         // Should not be called directly
     }
@@ -30,14 +27,6 @@ public final class GhosttyTerminalColorSchemeFn {
      * The function pointer signature, expressed as a functional interface
      */
     public interface Function {
-        /**
-         * 应用
-         *
-         * @param terminal 终端
-         * @param userdata 参数
-         * @param out_scheme outscheme
-         * @return 是否满足条件
-         */
         boolean apply(MemorySegment terminal, MemorySegment userdata, MemorySegment out_scheme);
     }
 
@@ -60,9 +49,6 @@ public final class GhosttyTerminalColorSchemeFn {
     /**
      * Allocates a new upcall stub, whose implementation is defined by {@code fi}.
      * The lifetime of the returned segment is managed by {@code arena}
-     *
-     * @param fi 参数
-     * @param arena 参数
      */
     public static MemorySegment allocate(GhosttyTerminalColorSchemeFn.Function fi, Arena arena) {
         return Linker.nativeLinker().upcallStub(UP$MH.bindTo(fi), $DESC, arena);
@@ -72,11 +58,6 @@ public final class GhosttyTerminalColorSchemeFn {
 
     /**
      * Invoke the upcall stub {@code funcPtr}, with given parameters
-     *
-     * @param funcPtr funcPtr
-     * @param terminal 终端
-     * @param userdata 参数
-     * @param out_scheme outscheme
      */
     public static boolean invoke(MemorySegment funcPtr, MemorySegment terminal, MemorySegment userdata, MemorySegment out_scheme) {
         try {

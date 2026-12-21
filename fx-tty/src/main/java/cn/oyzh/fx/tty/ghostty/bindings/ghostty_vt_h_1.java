@@ -14,9 +14,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
 
 class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
-    /**
-     * 构造ghostty_vt_h_1实例
-     */
     ghostty_vt_h_1() {
         // Should not be called directly
     }
@@ -26,176 +23,131 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     static final SymbolLookup SYMBOL_LOOKUP = SymbolLookup.loaderLookup()
             .or(Linker.nativeLinker().defaultLookup());
 
-    private static final int __has_safe_buffers = (int)0L;
+    private static final int GHOSTTY_VT_VERSION_MAJOR = (int)1L;
     /**
      * {@snippet lang=c :
-     * #define __has_safe_buffers 0
+     * #define GHOSTTY_VT_VERSION_MAJOR 1
      * }
      */
-    public static int __has_safe_buffers() {
-        return __has_safe_buffers;
+    public static int GHOSTTY_VT_VERSION_MAJOR() {
+        return GHOSTTY_VT_VERSION_MAJOR;
     }
-    private static final int __DARWIN_ONLY_64_BIT_INO_T = (int)1L;
+    private static final int GHOSTTY_VT_VERSION_MINOR = (int)1L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_ONLY_64_BIT_INO_T 1
+     * #define GHOSTTY_VT_VERSION_MINOR 1
      * }
      */
-    public static int __DARWIN_ONLY_64_BIT_INO_T() {
-        return __DARWIN_ONLY_64_BIT_INO_T;
+    public static int GHOSTTY_VT_VERSION_MINOR() {
+        return GHOSTTY_VT_VERSION_MINOR;
     }
-    private static final int __DARWIN_ONLY_UNIX_CONFORMANCE = (int)1L;
+    private static final int GHOSTTY_VT_VERSION_PATCH = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_ONLY_UNIX_CONFORMANCE 1
+     * #define GHOSTTY_VT_VERSION_PATCH 0
      * }
      */
-    public static int __DARWIN_ONLY_UNIX_CONFORMANCE() {
-        return __DARWIN_ONLY_UNIX_CONFORMANCE;
+    public static int GHOSTTY_VT_VERSION_PATCH() {
+        return GHOSTTY_VT_VERSION_PATCH;
     }
-    private static final int __DARWIN_ONLY_VERS_1050 = (int)1L;
+    private static final int _VCRT_COMPILER_PREPROCESSOR = (int)1L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_ONLY_VERS_1050 1
+     * #define _VCRT_COMPILER_PREPROCESSOR 1
      * }
      */
-    public static int __DARWIN_ONLY_VERS_1050() {
-        return __DARWIN_ONLY_VERS_1050;
+    public static int _VCRT_COMPILER_PREPROCESSOR() {
+        return _VCRT_COMPILER_PREPROCESSOR;
     }
-    private static final int __DARWIN_UNIX03 = (int)1L;
+    private static final int _SAL_VERSION = (int)20L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_UNIX03 1
+     * #define _SAL_VERSION 20
      * }
      */
-    public static int __DARWIN_UNIX03() {
-        return __DARWIN_UNIX03;
+    public static int _SAL_VERSION() {
+        return _SAL_VERSION;
     }
-    private static final int __DARWIN_64_BIT_INO_T = (int)1L;
+    private static final int __SAL_H_VERSION = (int)180000000L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_64_BIT_INO_T 1
+     * #define __SAL_H_VERSION 180000000
      * }
      */
-    public static int __DARWIN_64_BIT_INO_T() {
-        return __DARWIN_64_BIT_INO_T;
+    public static int __SAL_H_VERSION() {
+        return __SAL_H_VERSION;
     }
-    private static final int __DARWIN_VERS_1050 = (int)1L;
+    private static final int _USE_DECLSPECS_FOR_SAL = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_VERS_1050 1
+     * #define _USE_DECLSPECS_FOR_SAL 0
      * }
      */
-    public static int __DARWIN_VERS_1050() {
-        return __DARWIN_VERS_1050;
+    public static int _USE_DECLSPECS_FOR_SAL() {
+        return _USE_DECLSPECS_FOR_SAL;
     }
-    private static final int __DARWIN_NON_CANCELABLE = (int)0L;
+    private static final int _USE_ATTRIBUTES_FOR_SAL = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_NON_CANCELABLE 0
+     * #define _USE_ATTRIBUTES_FOR_SAL 0
      * }
      */
-    public static int __DARWIN_NON_CANCELABLE() {
-        return __DARWIN_NON_CANCELABLE;
+    public static int _USE_ATTRIBUTES_FOR_SAL() {
+        return _USE_ATTRIBUTES_FOR_SAL;
     }
-    private static final int __STDC_WANT_LIB_EXT1__ = (int)1L;
+    private static final int _CRT_PACKING = (int)8L;
     /**
      * {@snippet lang=c :
-     * #define __STDC_WANT_LIB_EXT1__ 1
+     * #define _CRT_PACKING 8
      * }
      */
-    public static int __STDC_WANT_LIB_EXT1__() {
-        return __STDC_WANT_LIB_EXT1__;
+    public static int _CRT_PACKING() {
+        return _CRT_PACKING;
     }
-    private static final int __DARWIN_NO_LONG_LONG = (int)0L;
+    private static final int _HAS_EXCEPTIONS = (int)1L;
     /**
      * {@snippet lang=c :
-     * #define __DARWIN_NO_LONG_LONG 0
+     * #define _HAS_EXCEPTIONS 1
      * }
      */
-    public static int __DARWIN_NO_LONG_LONG() {
-        return __DARWIN_NO_LONG_LONG;
+    public static int _HAS_EXCEPTIONS() {
+        return _HAS_EXCEPTIONS;
     }
-    private static final int _DARWIN_FEATURE_64_BIT_INODE = (int)1L;
+    private static final int _HAS_CXX17 = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define _DARWIN_FEATURE_64_BIT_INODE 1
+     * #define _HAS_CXX17 0
      * }
      */
-    public static int _DARWIN_FEATURE_64_BIT_INODE() {
-        return _DARWIN_FEATURE_64_BIT_INODE;
+    public static int _HAS_CXX17() {
+        return _HAS_CXX17;
     }
-    private static final int _DARWIN_FEATURE_ONLY_64_BIT_INODE = (int)1L;
+    private static final int _HAS_CXX20 = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define _DARWIN_FEATURE_ONLY_64_BIT_INODE 1
+     * #define _HAS_CXX20 0
      * }
      */
-    public static int _DARWIN_FEATURE_ONLY_64_BIT_INODE() {
-        return _DARWIN_FEATURE_ONLY_64_BIT_INODE;
+    public static int _HAS_CXX20() {
+        return _HAS_CXX20;
     }
-    private static final int _DARWIN_FEATURE_ONLY_VERS_1050 = (int)1L;
+    private static final int _HAS_CXX23 = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define _DARWIN_FEATURE_ONLY_VERS_1050 1
+     * #define _HAS_CXX23 0
      * }
      */
-    public static int _DARWIN_FEATURE_ONLY_VERS_1050() {
-        return _DARWIN_FEATURE_ONLY_VERS_1050;
+    public static int _HAS_CXX23() {
+        return _HAS_CXX23;
     }
-    private static final int _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE = (int)1L;
+    private static final int _HAS_NODISCARD = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE 1
+     * #define _HAS_NODISCARD 0
      * }
      */
-    public static int _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE() {
-        return _DARWIN_FEATURE_ONLY_UNIX_CONFORMANCE;
-    }
-    private static final int _DARWIN_FEATURE_UNIX_CONFORMANCE = (int)3L;
-    /**
-     * {@snippet lang=c :
-     * #define _DARWIN_FEATURE_UNIX_CONFORMANCE 3
-     * }
-     */
-    public static int _DARWIN_FEATURE_UNIX_CONFORMANCE() {
-        return _DARWIN_FEATURE_UNIX_CONFORMANCE;
-    }
-    private static final int __has_ptrcheck = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * #define __has_ptrcheck 0
-     * }
-     */
-    public static int __has_ptrcheck() {
-        return __has_ptrcheck;
-    }
-    private static final int __DARWIN_CLK_TCK = (int)100L;
-    /**
-     * {@snippet lang=c :
-     * #define __DARWIN_CLK_TCK 100
-     * }
-     */
-    public static int __DARWIN_CLK_TCK() {
-        return __DARWIN_CLK_TCK;
-    }
-    private static final int USE_CLANG_LIMITS = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * #define USE_CLANG_LIMITS 0
-     * }
-     */
-    public static int USE_CLANG_LIMITS() {
-        return USE_CLANG_LIMITS;
-    }
-    private static final int MB_LEN_MAX = (int)6L;
-    /**
-     * {@snippet lang=c :
-     * #define MB_LEN_MAX 6
-     * }
-     */
-    public static int MB_LEN_MAX() {
-        return MB_LEN_MAX;
+    public static int _HAS_NODISCARD() {
+        return _HAS_NODISCARD;
     }
     private static final int CHAR_BIT = (int)8L;
     /**
@@ -224,23 +176,14 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int UCHAR_MAX() {
         return UCHAR_MAX;
     }
-    private static final int CHAR_MAX = (int)127L;
+    private static final int MB_LEN_MAX = (int)5L;
     /**
      * {@snippet lang=c :
-     * #define CHAR_MAX 127
+     * #define MB_LEN_MAX 5
      * }
      */
-    public static int CHAR_MAX() {
-        return CHAR_MAX;
-    }
-    private static final int USHRT_MAX = (int)65535L;
-    /**
-     * {@snippet lang=c :
-     * #define USHRT_MAX 65535
-     * }
-     */
-    public static int USHRT_MAX() {
-        return USHRT_MAX;
+    public static int MB_LEN_MAX() {
+        return MB_LEN_MAX;
     }
     private static final int SHRT_MAX = (int)32767L;
     /**
@@ -251,6 +194,15 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int SHRT_MAX() {
         return SHRT_MAX;
     }
+    private static final int USHRT_MAX = (int)65535L;
+    /**
+     * {@snippet lang=c :
+     * #define USHRT_MAX 65535
+     * }
+     */
+    public static int USHRT_MAX() {
+        return USHRT_MAX;
+    }
     private static final int INT_MAX = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -260,896 +212,41 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int INT_MAX() {
         return INT_MAX;
     }
-    private static final int LONG_BIT = (int)64L;
+    private static final int WCHAR_MIN = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define LONG_BIT 64
+     * #define WCHAR_MIN 0
      * }
      */
-    public static int LONG_BIT() {
-        return LONG_BIT;
+    public static int WCHAR_MIN() {
+        return WCHAR_MIN;
     }
-    private static final int WORD_BIT = (int)32L;
+    private static final int WCHAR_MAX = (int)65535L;
     /**
      * {@snippet lang=c :
-     * #define WORD_BIT 32
+     * #define WCHAR_MAX 65535
      * }
      */
-    public static int WORD_BIT() {
-        return WORD_BIT;
+    public static int WCHAR_MAX() {
+        return WCHAR_MAX;
     }
-    private static final int CHILD_MAX = (int)266L;
+    private static final int WINT_MIN = (int)0L;
     /**
      * {@snippet lang=c :
-     * #define CHILD_MAX 266
+     * #define WINT_MIN 0
      * }
      */
-    public static int CHILD_MAX() {
-        return CHILD_MAX;
+    public static int WINT_MIN() {
+        return WINT_MIN;
     }
-    private static final int LINK_MAX = (int)32767L;
+    private static final int WINT_MAX = (int)65535L;
     /**
      * {@snippet lang=c :
-     * #define LINK_MAX 32767
+     * #define WINT_MAX 65535
      * }
      */
-    public static int LINK_MAX() {
-        return LINK_MAX;
-    }
-    private static final int MAX_CANON = (int)1024L;
-    /**
-     * {@snippet lang=c :
-     * #define MAX_CANON 1024
-     * }
-     */
-    public static int MAX_CANON() {
-        return MAX_CANON;
-    }
-    private static final int MAX_INPUT = (int)1024L;
-    /**
-     * {@snippet lang=c :
-     * #define MAX_INPUT 1024
-     * }
-     */
-    public static int MAX_INPUT() {
-        return MAX_INPUT;
-    }
-    private static final int NAME_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define NAME_MAX 255
-     * }
-     */
-    public static int NAME_MAX() {
-        return NAME_MAX;
-    }
-    private static final int NGROUPS_MAX = (int)16L;
-    /**
-     * {@snippet lang=c :
-     * #define NGROUPS_MAX 16
-     * }
-     */
-    public static int NGROUPS_MAX() {
-        return NGROUPS_MAX;
-    }
-    private static final int OPEN_MAX = (int)10240L;
-    /**
-     * {@snippet lang=c :
-     * #define OPEN_MAX 10240
-     * }
-     */
-    public static int OPEN_MAX() {
-        return OPEN_MAX;
-    }
-    private static final int PATH_MAX = (int)1024L;
-    /**
-     * {@snippet lang=c :
-     * #define PATH_MAX 1024
-     * }
-     */
-    public static int PATH_MAX() {
-        return PATH_MAX;
-    }
-    private static final int PIPE_BUF = (int)512L;
-    /**
-     * {@snippet lang=c :
-     * #define PIPE_BUF 512
-     * }
-     */
-    public static int PIPE_BUF() {
-        return PIPE_BUF;
-    }
-    private static final int BC_BASE_MAX = (int)99L;
-    /**
-     * {@snippet lang=c :
-     * #define BC_BASE_MAX 99
-     * }
-     */
-    public static int BC_BASE_MAX() {
-        return BC_BASE_MAX;
-    }
-    private static final int BC_DIM_MAX = (int)2048L;
-    /**
-     * {@snippet lang=c :
-     * #define BC_DIM_MAX 2048
-     * }
-     */
-    public static int BC_DIM_MAX() {
-        return BC_DIM_MAX;
-    }
-    private static final int BC_SCALE_MAX = (int)99L;
-    /**
-     * {@snippet lang=c :
-     * #define BC_SCALE_MAX 99
-     * }
-     */
-    public static int BC_SCALE_MAX() {
-        return BC_SCALE_MAX;
-    }
-    private static final int BC_STRING_MAX = (int)1000L;
-    /**
-     * {@snippet lang=c :
-     * #define BC_STRING_MAX 1000
-     * }
-     */
-    public static int BC_STRING_MAX() {
-        return BC_STRING_MAX;
-    }
-    private static final int CHARCLASS_NAME_MAX = (int)14L;
-    /**
-     * {@snippet lang=c :
-     * #define CHARCLASS_NAME_MAX 14
-     * }
-     */
-    public static int CHARCLASS_NAME_MAX() {
-        return CHARCLASS_NAME_MAX;
-    }
-    private static final int COLL_WEIGHTS_MAX = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define COLL_WEIGHTS_MAX 2
-     * }
-     */
-    public static int COLL_WEIGHTS_MAX() {
-        return COLL_WEIGHTS_MAX;
-    }
-    private static final int EQUIV_CLASS_MAX = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define EQUIV_CLASS_MAX 2
-     * }
-     */
-    public static int EQUIV_CLASS_MAX() {
-        return EQUIV_CLASS_MAX;
-    }
-    private static final int EXPR_NEST_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define EXPR_NEST_MAX 32
-     * }
-     */
-    public static int EXPR_NEST_MAX() {
-        return EXPR_NEST_MAX;
-    }
-    private static final int LINE_MAX = (int)2048L;
-    /**
-     * {@snippet lang=c :
-     * #define LINE_MAX 2048
-     * }
-     */
-    public static int LINE_MAX() {
-        return LINE_MAX;
-    }
-    private static final int RE_DUP_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define RE_DUP_MAX 255
-     * }
-     */
-    public static int RE_DUP_MAX() {
-        return RE_DUP_MAX;
-    }
-    private static final int NZERO = (int)20L;
-    /**
-     * {@snippet lang=c :
-     * #define NZERO 20
-     * }
-     */
-    public static int NZERO() {
-        return NZERO;
-    }
-    private static final int _POSIX_ARG_MAX = (int)4096L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_ARG_MAX 4096
-     * }
-     */
-    public static int _POSIX_ARG_MAX() {
-        return _POSIX_ARG_MAX;
-    }
-    private static final int _POSIX_CHILD_MAX = (int)25L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_CHILD_MAX 25
-     * }
-     */
-    public static int _POSIX_CHILD_MAX() {
-        return _POSIX_CHILD_MAX;
-    }
-    private static final int _POSIX_LINK_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_LINK_MAX 8
-     * }
-     */
-    public static int _POSIX_LINK_MAX() {
-        return _POSIX_LINK_MAX;
-    }
-    private static final int _POSIX_MAX_CANON = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_MAX_CANON 255
-     * }
-     */
-    public static int _POSIX_MAX_CANON() {
-        return _POSIX_MAX_CANON;
-    }
-    private static final int _POSIX_MAX_INPUT = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_MAX_INPUT 255
-     * }
-     */
-    public static int _POSIX_MAX_INPUT() {
-        return _POSIX_MAX_INPUT;
-    }
-    private static final int _POSIX_NAME_MAX = (int)14L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_NAME_MAX 14
-     * }
-     */
-    public static int _POSIX_NAME_MAX() {
-        return _POSIX_NAME_MAX;
-    }
-    private static final int _POSIX_NGROUPS_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_NGROUPS_MAX 8
-     * }
-     */
-    public static int _POSIX_NGROUPS_MAX() {
-        return _POSIX_NGROUPS_MAX;
-    }
-    private static final int _POSIX_OPEN_MAX = (int)20L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_OPEN_MAX 20
-     * }
-     */
-    public static int _POSIX_OPEN_MAX() {
-        return _POSIX_OPEN_MAX;
-    }
-    private static final int _POSIX_PATH_MAX = (int)256L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_PATH_MAX 256
-     * }
-     */
-    public static int _POSIX_PATH_MAX() {
-        return _POSIX_PATH_MAX;
-    }
-    private static final int _POSIX_PIPE_BUF = (int)512L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_PIPE_BUF 512
-     * }
-     */
-    public static int _POSIX_PIPE_BUF() {
-        return _POSIX_PIPE_BUF;
-    }
-    private static final int _POSIX_SSIZE_MAX = (int)32767L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SSIZE_MAX 32767
-     * }
-     */
-    public static int _POSIX_SSIZE_MAX() {
-        return _POSIX_SSIZE_MAX;
-    }
-    private static final int _POSIX_STREAM_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_STREAM_MAX 8
-     * }
-     */
-    public static int _POSIX_STREAM_MAX() {
-        return _POSIX_STREAM_MAX;
-    }
-    private static final int _POSIX_TZNAME_MAX = (int)6L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TZNAME_MAX 6
-     * }
-     */
-    public static int _POSIX_TZNAME_MAX() {
-        return _POSIX_TZNAME_MAX;
-    }
-    private static final int _POSIX2_BC_BASE_MAX = (int)99L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_BC_BASE_MAX 99
-     * }
-     */
-    public static int _POSIX2_BC_BASE_MAX() {
-        return _POSIX2_BC_BASE_MAX;
-    }
-    private static final int _POSIX2_BC_DIM_MAX = (int)2048L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_BC_DIM_MAX 2048
-     * }
-     */
-    public static int _POSIX2_BC_DIM_MAX() {
-        return _POSIX2_BC_DIM_MAX;
-    }
-    private static final int _POSIX2_BC_SCALE_MAX = (int)99L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_BC_SCALE_MAX 99
-     * }
-     */
-    public static int _POSIX2_BC_SCALE_MAX() {
-        return _POSIX2_BC_SCALE_MAX;
-    }
-    private static final int _POSIX2_BC_STRING_MAX = (int)1000L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_BC_STRING_MAX 1000
-     * }
-     */
-    public static int _POSIX2_BC_STRING_MAX() {
-        return _POSIX2_BC_STRING_MAX;
-    }
-    private static final int _POSIX2_EQUIV_CLASS_MAX = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_EQUIV_CLASS_MAX 2
-     * }
-     */
-    public static int _POSIX2_EQUIV_CLASS_MAX() {
-        return _POSIX2_EQUIV_CLASS_MAX;
-    }
-    private static final int _POSIX2_EXPR_NEST_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_EXPR_NEST_MAX 32
-     * }
-     */
-    public static int _POSIX2_EXPR_NEST_MAX() {
-        return _POSIX2_EXPR_NEST_MAX;
-    }
-    private static final int _POSIX2_LINE_MAX = (int)2048L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_LINE_MAX 2048
-     * }
-     */
-    public static int _POSIX2_LINE_MAX() {
-        return _POSIX2_LINE_MAX;
-    }
-    private static final int _POSIX2_RE_DUP_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_RE_DUP_MAX 255
-     * }
-     */
-    public static int _POSIX2_RE_DUP_MAX() {
-        return _POSIX2_RE_DUP_MAX;
-    }
-    private static final int _POSIX_AIO_LISTIO_MAX = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_AIO_LISTIO_MAX 2
-     * }
-     */
-    public static int _POSIX_AIO_LISTIO_MAX() {
-        return _POSIX_AIO_LISTIO_MAX;
-    }
-    private static final int _POSIX_AIO_MAX = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_AIO_MAX 1
-     * }
-     */
-    public static int _POSIX_AIO_MAX() {
-        return _POSIX_AIO_MAX;
-    }
-    private static final int _POSIX_DELAYTIMER_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_DELAYTIMER_MAX 32
-     * }
-     */
-    public static int _POSIX_DELAYTIMER_MAX() {
-        return _POSIX_DELAYTIMER_MAX;
-    }
-    private static final int _POSIX_MQ_OPEN_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_MQ_OPEN_MAX 8
-     * }
-     */
-    public static int _POSIX_MQ_OPEN_MAX() {
-        return _POSIX_MQ_OPEN_MAX;
-    }
-    private static final int _POSIX_MQ_PRIO_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_MQ_PRIO_MAX 32
-     * }
-     */
-    public static int _POSIX_MQ_PRIO_MAX() {
-        return _POSIX_MQ_PRIO_MAX;
-    }
-    private static final int _POSIX_RTSIG_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_RTSIG_MAX 8
-     * }
-     */
-    public static int _POSIX_RTSIG_MAX() {
-        return _POSIX_RTSIG_MAX;
-    }
-    private static final int _POSIX_SEM_NSEMS_MAX = (int)256L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SEM_NSEMS_MAX 256
-     * }
-     */
-    public static int _POSIX_SEM_NSEMS_MAX() {
-        return _POSIX_SEM_NSEMS_MAX;
-    }
-    private static final int _POSIX_SEM_VALUE_MAX = (int)32767L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SEM_VALUE_MAX 32767
-     * }
-     */
-    public static int _POSIX_SEM_VALUE_MAX() {
-        return _POSIX_SEM_VALUE_MAX;
-    }
-    private static final int _POSIX_SIGQUEUE_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SIGQUEUE_MAX 32
-     * }
-     */
-    public static int _POSIX_SIGQUEUE_MAX() {
-        return _POSIX_SIGQUEUE_MAX;
-    }
-    private static final int _POSIX_TIMER_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TIMER_MAX 32
-     * }
-     */
-    public static int _POSIX_TIMER_MAX() {
-        return _POSIX_TIMER_MAX;
-    }
-    private static final int _POSIX_CLOCKRES_MIN = (int)20000000L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_CLOCKRES_MIN 20000000
-     * }
-     */
-    public static int _POSIX_CLOCKRES_MIN() {
-        return _POSIX_CLOCKRES_MIN;
-    }
-    private static final int _POSIX_THREAD_DESTRUCTOR_ITERATIONS = (int)4L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_THREAD_DESTRUCTOR_ITERATIONS 4
-     * }
-     */
-    public static int _POSIX_THREAD_DESTRUCTOR_ITERATIONS() {
-        return _POSIX_THREAD_DESTRUCTOR_ITERATIONS;
-    }
-    private static final int _POSIX_THREAD_KEYS_MAX = (int)128L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_THREAD_KEYS_MAX 128
-     * }
-     */
-    public static int _POSIX_THREAD_KEYS_MAX() {
-        return _POSIX_THREAD_KEYS_MAX;
-    }
-    private static final int _POSIX_THREAD_THREADS_MAX = (int)64L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_THREAD_THREADS_MAX 64
-     * }
-     */
-    public static int _POSIX_THREAD_THREADS_MAX() {
-        return _POSIX_THREAD_THREADS_MAX;
-    }
-    private static final int PTHREAD_DESTRUCTOR_ITERATIONS = (int)4L;
-    /**
-     * {@snippet lang=c :
-     * #define PTHREAD_DESTRUCTOR_ITERATIONS 4
-     * }
-     */
-    public static int PTHREAD_DESTRUCTOR_ITERATIONS() {
-        return PTHREAD_DESTRUCTOR_ITERATIONS;
-    }
-    private static final int PTHREAD_KEYS_MAX = (int)512L;
-    /**
-     * {@snippet lang=c :
-     * #define PTHREAD_KEYS_MAX 512
-     * }
-     */
-    public static int PTHREAD_KEYS_MAX() {
-        return PTHREAD_KEYS_MAX;
-    }
-    private static final int PTHREAD_STACK_MIN = (int)16384L;
-    /**
-     * {@snippet lang=c :
-     * #define PTHREAD_STACK_MIN 16384
-     * }
-     */
-    public static int PTHREAD_STACK_MIN() {
-        return PTHREAD_STACK_MIN;
-    }
-    private static final int _POSIX_HOST_NAME_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_HOST_NAME_MAX 255
-     * }
-     */
-    public static int _POSIX_HOST_NAME_MAX() {
-        return _POSIX_HOST_NAME_MAX;
-    }
-    private static final int _POSIX_LOGIN_NAME_MAX = (int)9L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_LOGIN_NAME_MAX 9
-     * }
-     */
-    public static int _POSIX_LOGIN_NAME_MAX() {
-        return _POSIX_LOGIN_NAME_MAX;
-    }
-    private static final int _POSIX_SS_REPL_MAX = (int)4L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SS_REPL_MAX 4
-     * }
-     */
-    public static int _POSIX_SS_REPL_MAX() {
-        return _POSIX_SS_REPL_MAX;
-    }
-    private static final int _POSIX_SYMLINK_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SYMLINK_MAX 255
-     * }
-     */
-    public static int _POSIX_SYMLINK_MAX() {
-        return _POSIX_SYMLINK_MAX;
-    }
-    private static final int _POSIX_SYMLOOP_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_SYMLOOP_MAX 8
-     * }
-     */
-    public static int _POSIX_SYMLOOP_MAX() {
-        return _POSIX_SYMLOOP_MAX;
-    }
-    private static final int _POSIX_TRACE_EVENT_NAME_MAX = (int)30L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TRACE_EVENT_NAME_MAX 30
-     * }
-     */
-    public static int _POSIX_TRACE_EVENT_NAME_MAX() {
-        return _POSIX_TRACE_EVENT_NAME_MAX;
-    }
-    private static final int _POSIX_TRACE_NAME_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TRACE_NAME_MAX 8
-     * }
-     */
-    public static int _POSIX_TRACE_NAME_MAX() {
-        return _POSIX_TRACE_NAME_MAX;
-    }
-    private static final int _POSIX_TRACE_SYS_MAX = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TRACE_SYS_MAX 8
-     * }
-     */
-    public static int _POSIX_TRACE_SYS_MAX() {
-        return _POSIX_TRACE_SYS_MAX;
-    }
-    private static final int _POSIX_TRACE_USER_EVENT_MAX = (int)32L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TRACE_USER_EVENT_MAX 32
-     * }
-     */
-    public static int _POSIX_TRACE_USER_EVENT_MAX() {
-        return _POSIX_TRACE_USER_EVENT_MAX;
-    }
-    private static final int _POSIX_TTY_NAME_MAX = (int)9L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX_TTY_NAME_MAX 9
-     * }
-     */
-    public static int _POSIX_TTY_NAME_MAX() {
-        return _POSIX_TTY_NAME_MAX;
-    }
-    private static final int _POSIX2_CHARCLASS_NAME_MAX = (int)14L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_CHARCLASS_NAME_MAX 14
-     * }
-     */
-    public static int _POSIX2_CHARCLASS_NAME_MAX() {
-        return _POSIX2_CHARCLASS_NAME_MAX;
-    }
-    private static final int _POSIX2_COLL_WEIGHTS_MAX = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * #define _POSIX2_COLL_WEIGHTS_MAX 2
-     * }
-     */
-    public static int _POSIX2_COLL_WEIGHTS_MAX() {
-        return _POSIX2_COLL_WEIGHTS_MAX;
-    }
-    private static final int PASS_MAX = (int)128L;
-    /**
-     * {@snippet lang=c :
-     * #define PASS_MAX 128
-     * }
-     */
-    public static int PASS_MAX() {
-        return PASS_MAX;
-    }
-    private static final int NL_ARGMAX = (int)9L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_ARGMAX 9
-     * }
-     */
-    public static int NL_ARGMAX() {
-        return NL_ARGMAX;
-    }
-    private static final int NL_LANGMAX = (int)14L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_LANGMAX 14
-     * }
-     */
-    public static int NL_LANGMAX() {
-        return NL_LANGMAX;
-    }
-    private static final int NL_MSGMAX = (int)32767L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_MSGMAX 32767
-     * }
-     */
-    public static int NL_MSGMAX() {
-        return NL_MSGMAX;
-    }
-    private static final int NL_NMAX = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_NMAX 1
-     * }
-     */
-    public static int NL_NMAX() {
-        return NL_NMAX;
-    }
-    private static final int NL_SETMAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_SETMAX 255
-     * }
-     */
-    public static int NL_SETMAX() {
-        return NL_SETMAX;
-    }
-    private static final int NL_TEXTMAX = (int)2048L;
-    /**
-     * {@snippet lang=c :
-     * #define NL_TEXTMAX 2048
-     * }
-     */
-    public static int NL_TEXTMAX() {
-        return NL_TEXTMAX;
-    }
-    private static final int _XOPEN_IOV_MAX = (int)16L;
-    /**
-     * {@snippet lang=c :
-     * #define _XOPEN_IOV_MAX 16
-     * }
-     */
-    public static int _XOPEN_IOV_MAX() {
-        return _XOPEN_IOV_MAX;
-    }
-    private static final int IOV_MAX = (int)1024L;
-    /**
-     * {@snippet lang=c :
-     * #define IOV_MAX 1024
-     * }
-     */
-    public static int IOV_MAX() {
-        return IOV_MAX;
-    }
-    private static final int _XOPEN_NAME_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define _XOPEN_NAME_MAX 255
-     * }
-     */
-    public static int _XOPEN_NAME_MAX() {
-        return _XOPEN_NAME_MAX;
-    }
-    private static final int _XOPEN_PATH_MAX = (int)1024L;
-    /**
-     * {@snippet lang=c :
-     * #define _XOPEN_PATH_MAX 1024
-     * }
-     */
-    public static int _XOPEN_PATH_MAX() {
-        return _XOPEN_PATH_MAX;
-    }
-    private static final int __WORDSIZE = (int)64L;
-    /**
-     * {@snippet lang=c :
-     * #define __WORDSIZE 64
-     * }
-     */
-    public static int __WORDSIZE() {
-        return __WORDSIZE;
-    }
-    private static final int USE_CLANG_TYPES = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * #define USE_CLANG_TYPES 0
-     * }
-     */
-    public static int USE_CLANG_TYPES() {
-        return USE_CLANG_TYPES;
-    }
-    private static final int __PTHREAD_SIZE__ = (int)8176L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_SIZE__ 8176
-     * }
-     */
-    public static int __PTHREAD_SIZE__() {
-        return __PTHREAD_SIZE__;
-    }
-    private static final int __PTHREAD_ATTR_SIZE__ = (int)56L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_ATTR_SIZE__ 56
-     * }
-     */
-    public static int __PTHREAD_ATTR_SIZE__() {
-        return __PTHREAD_ATTR_SIZE__;
-    }
-    private static final int __PTHREAD_MUTEXATTR_SIZE__ = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_MUTEXATTR_SIZE__ 8
-     * }
-     */
-    public static int __PTHREAD_MUTEXATTR_SIZE__() {
-        return __PTHREAD_MUTEXATTR_SIZE__;
-    }
-    private static final int __PTHREAD_MUTEX_SIZE__ = (int)56L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_MUTEX_SIZE__ 56
-     * }
-     */
-    public static int __PTHREAD_MUTEX_SIZE__() {
-        return __PTHREAD_MUTEX_SIZE__;
-    }
-    private static final int __PTHREAD_CONDATTR_SIZE__ = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_CONDATTR_SIZE__ 8
-     * }
-     */
-    public static int __PTHREAD_CONDATTR_SIZE__() {
-        return __PTHREAD_CONDATTR_SIZE__;
-    }
-    private static final int __PTHREAD_COND_SIZE__ = (int)40L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_COND_SIZE__ 40
-     * }
-     */
-    public static int __PTHREAD_COND_SIZE__() {
-        return __PTHREAD_COND_SIZE__;
-    }
-    private static final int __PTHREAD_ONCE_SIZE__ = (int)8L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_ONCE_SIZE__ 8
-     * }
-     */
-    public static int __PTHREAD_ONCE_SIZE__() {
-        return __PTHREAD_ONCE_SIZE__;
-    }
-    private static final int __PTHREAD_RWLOCK_SIZE__ = (int)192L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_RWLOCK_SIZE__ 192
-     * }
-     */
-    public static int __PTHREAD_RWLOCK_SIZE__() {
-        return __PTHREAD_RWLOCK_SIZE__;
-    }
-    private static final int __PTHREAD_RWLOCKATTR_SIZE__ = (int)16L;
-    /**
-     * {@snippet lang=c :
-     * #define __PTHREAD_RWLOCKATTR_SIZE__ 16
-     * }
-     */
-    public static int __PTHREAD_RWLOCKATTR_SIZE__() {
-        return __PTHREAD_RWLOCKATTR_SIZE__;
-    }
-    private static final int INT8_MAX = (int)127L;
-    /**
-     * {@snippet lang=c :
-     * #define INT8_MAX 127
-     * }
-     */
-    public static int INT8_MAX() {
-        return INT8_MAX;
-    }
-    private static final int INT16_MAX = (int)32767L;
-    /**
-     * {@snippet lang=c :
-     * #define INT16_MAX 32767
-     * }
-     */
-    public static int INT16_MAX() {
-        return INT16_MAX;
-    }
-    private static final int INT32_MAX = (int)2147483647L;
-    /**
-     * {@snippet lang=c :
-     * #define INT32_MAX 2147483647
-     * }
-     */
-    public static int INT32_MAX() {
-        return INT32_MAX;
-    }
-    private static final int UINT8_MAX = (int)255L;
-    /**
-     * {@snippet lang=c :
-     * #define UINT8_MAX 255
-     * }
-     */
-    public static int UINT8_MAX() {
-        return UINT8_MAX;
-    }
-    private static final int UINT16_MAX = (int)65535L;
-    /**
-     * {@snippet lang=c :
-     * #define UINT16_MAX 65535
-     * }
-     */
-    public static int UINT16_MAX() {
-        return UINT16_MAX;
+    public static int WINT_MAX() {
+        return WINT_MAX;
     }
     private static final int true_ = (int)1L;
     /**
@@ -1727,6 +824,15 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_DA_DEVICE_TYPE_VT525() {
         return GHOSTTY_DA_DEVICE_TYPE_VT525;
     }
+    private static final int GHOSTTY_STYLE_UNDERLINE_SHIFT = (int)8L;
+    /**
+     * {@snippet lang=c :
+     * #define GHOSTTY_STYLE_UNDERLINE_SHIFT 8
+     * }
+     */
+    public static int GHOSTTY_STYLE_UNDERLINE_SHIFT() {
+        return GHOSTTY_STYLE_UNDERLINE_SHIFT;
+    }
     private static final int GHOSTTY_KITTY_KEY_DISABLED = (int)0L;
     /**
      * {@snippet lang=c :
@@ -1738,28 +844,343 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     }
     /**
      * {@snippet lang=c :
-     * typedef long ptrdiff_t
+     * typedef unsigned long long uintptr_t
      * }
      */
-    public static final OfLong ptrdiff_t = ghostty_vt_h.C_LONG;
+    public static final OfLong uintptr_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef unsigned long size_t
+     * typedef char *va_list
      * }
      */
-    public static final OfLong size_t = ghostty_vt_h.C_LONG;
+    public static final AddressLayout va_list = ghostty_vt_h.C_POINTER;
+
+    /**
+     * Variadic invoker class for:
+     * {@snippet lang=c :
+     * void __va_start(va_list *, ...)
+     * }
+     */
+    public static class __va_start {
+        private static final FunctionDescriptor BASE_DESC = FunctionDescriptor.ofVoid(
+                ghostty_vt_h.C_POINTER
+            );
+        private static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("__va_start");
+
+        private final MethodHandle handle;
+        private final FunctionDescriptor descriptor;
+        private final MethodHandle spreader;
+
+        private __va_start(MethodHandle handle, FunctionDescriptor descriptor, MethodHandle spreader) {
+            this.handle = handle;
+            this.descriptor = descriptor;
+            this.spreader = spreader;
+        }
+
+        /**
+         * Variadic invoker factory for:
+         * {@snippet lang=c :
+         * void __va_start(va_list *, ...)
+         * }
+         */
+        public static __va_start makeInvoker(MemoryLayout... layouts) {
+            FunctionDescriptor desc$ = BASE_DESC.appendArgumentLayouts(layouts);
+            Linker.Option fva$ = Linker.Option.firstVariadicArg(BASE_DESC.argumentLayouts().size());
+            var mh$ = Linker.nativeLinker().downcallHandle(ADDR, desc$, fva$);
+            var spreader$ = mh$.asSpreader(Object[].class, layouts.length);
+            return new __va_start(mh$, desc$, spreader$);
+        }
+
+        /**
+         * {@return the address}
+         */
+        public static MemorySegment address() {
+            return ADDR;
+        }
+
+        /**
+         * {@return the specialized method handle}
+         */
+        public MethodHandle handle() {
+            return handle;
+        }
+
+        /**
+         * {@return the specialized descriptor}
+         */
+        public FunctionDescriptor descriptor() {
+            return descriptor;
+        }
+
+        public void apply(MemorySegment x0, Object... x1) {
+            try {
+                if (TRACE_DOWNCALLS) {
+                    traceDowncall("__va_start", x0, x1);
+                }
+                 spreader.invokeExact(x0, x1);
+            } catch(IllegalArgumentException | ClassCastException ex$)  {
+                throw ex$; // rethrow IAE from passing wrong number/type of args
+            } catch (Throwable ex$) {
+               throw new AssertionError("should not reach here", ex$);
+            }
+        }
+    }
     /**
      * {@snippet lang=c :
-     * typedef unsigned long rsize_t
+     * typedef unsigned long long size_t
      * }
      */
-    public static final OfLong rsize_t = ghostty_vt_h.C_LONG;
+    public static final OfLong size_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef int wchar_t
+     * typedef long long ptrdiff_t
      * }
      */
-    public static final OfInt wchar_t = ghostty_vt_h.C_INT;
+    public static final OfLong ptrdiff_t = ghostty_vt_h.C_LONG_LONG;
+    /**
+     * {@snippet lang=c :
+     * typedef long long intptr_t
+     * }
+     */
+    public static final OfLong intptr_t = ghostty_vt_h.C_LONG_LONG;
+    /**
+     * {@snippet lang=c :
+     * typedef _Bool __vcrt_bool
+     * }
+     */
+    public static final OfBoolean __vcrt_bool = ghostty_vt_h.C_BOOL;
+    /**
+     * {@snippet lang=c :
+     * typedef unsigned short wchar_t
+     * }
+     */
+    public static final OfShort wchar_t = ghostty_vt_h.C_SHORT;
+
+    private static class __security_init_cookie {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(    );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("__security_init_cookie");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void __security_init_cookie()
+     * }
+     */
+    public static FunctionDescriptor __security_init_cookie$descriptor() {
+        return __security_init_cookie.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void __security_init_cookie()
+     * }
+     */
+    public static MethodHandle __security_init_cookie$handle() {
+        return __security_init_cookie.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void __security_init_cookie()
+     * }
+     */
+    public static MemorySegment __security_init_cookie$address() {
+        return __security_init_cookie.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void __security_init_cookie()
+     * }
+     */
+    public static void __security_init_cookie() {
+        var mh$ = __security_init_cookie.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("__security_init_cookie");
+            }
+            mh$.invokeExact();
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class __security_check_cookie {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+            ghostty_vt_h.C_LONG_LONG
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("__security_check_cookie");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void __security_check_cookie(uintptr_t _StackCookie)
+     * }
+     */
+    public static FunctionDescriptor __security_check_cookie$descriptor() {
+        return __security_check_cookie.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void __security_check_cookie(uintptr_t _StackCookie)
+     * }
+     */
+    public static MethodHandle __security_check_cookie$handle() {
+        return __security_check_cookie.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void __security_check_cookie(uintptr_t _StackCookie)
+     * }
+     */
+    public static MemorySegment __security_check_cookie$address() {
+        return __security_check_cookie.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void __security_check_cookie(uintptr_t _StackCookie)
+     * }
+     */
+    public static void __security_check_cookie(long _StackCookie) {
+        var mh$ = __security_check_cookie.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("__security_check_cookie", _StackCookie);
+            }
+            mh$.invokeExact(_StackCookie);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class __report_gsfailure {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+            ghostty_vt_h.C_LONG_LONG
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("__report_gsfailure");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void __report_gsfailure(uintptr_t _StackCookie)
+     * }
+     */
+    public static FunctionDescriptor __report_gsfailure$descriptor() {
+        return __report_gsfailure.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void __report_gsfailure(uintptr_t _StackCookie)
+     * }
+     */
+    public static MethodHandle __report_gsfailure$handle() {
+        return __report_gsfailure.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void __report_gsfailure(uintptr_t _StackCookie)
+     * }
+     */
+    public static MemorySegment __report_gsfailure$address() {
+        return __report_gsfailure.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void __report_gsfailure(uintptr_t _StackCookie)
+     * }
+     */
+    public static void __report_gsfailure(long _StackCookie) {
+        var mh$ = __report_gsfailure.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("__report_gsfailure", _StackCookie);
+            }
+            mh$.invokeExact(_StackCookie);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class __security_cookie$constants {
+        public static final OfLong LAYOUT = ghostty_vt_h.C_LONG_LONG;
+        public static final MemorySegment SEGMENT = SYMBOL_LOOKUP.findOrThrow("__security_cookie").reinterpret(LAYOUT.byteSize());
+    }
+
+    /**
+     * Layout for variable:
+     * {@snippet lang=c :
+     * extern uintptr_t __security_cookie
+     * }
+     */
+    public static OfLong __security_cookie$layout() {
+        return __security_cookie$constants.LAYOUT;
+    }
+
+    /**
+     * Segment for variable:
+     * {@snippet lang=c :
+     * extern uintptr_t __security_cookie
+     * }
+     */
+    public static MemorySegment __security_cookie$segment() {
+        return __security_cookie$constants.SEGMENT;
+    }
+
+    /**
+     * Getter for variable:
+     * {@snippet lang=c :
+     * extern uintptr_t __security_cookie
+     * }
+     */
+    public static long __security_cookie() {
+        return __security_cookie$constants.SEGMENT.get(__security_cookie$constants.LAYOUT, 0L);
+    }
+
+    /**
+     * Setter for variable:
+     * {@snippet lang=c :
+     * extern uintptr_t __security_cookie
+     * }
+     */
+    public static void __security_cookie(long varValue) {
+        __security_cookie$constants.SEGMENT.set(__security_cookie$constants.LAYOUT, 0L, varValue);
+    }
+    /**
+     * {@snippet lang=c :
+     * typedef double max_align_t
+     * }
+     */
+    public static final OfDouble max_align_t = ghostty_vt_h.C_DOUBLE;
     /**
      * {@snippet lang=c :
      * typedef signed char int8_t
@@ -1810,374 +1231,112 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static final OfLong uint64_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef int8_t int_least8_t
+     * typedef signed char int_least8_t
      * }
      */
     public static final OfByte int_least8_t = ghostty_vt_h.C_CHAR;
     /**
      * {@snippet lang=c :
-     * typedef int16_t int_least16_t
+     * typedef short int_least16_t
      * }
      */
     public static final OfShort int_least16_t = ghostty_vt_h.C_SHORT;
     /**
      * {@snippet lang=c :
-     * typedef int32_t int_least32_t
+     * typedef int int_least32_t
      * }
      */
     public static final OfInt int_least32_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef int64_t int_least64_t
+     * typedef long long int_least64_t
      * }
      */
     public static final OfLong int_least64_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef uint8_t uint_least8_t
+     * typedef unsigned char uint_least8_t
      * }
      */
     public static final OfByte uint_least8_t = ghostty_vt_h.C_CHAR;
     /**
      * {@snippet lang=c :
-     * typedef uint16_t uint_least16_t
+     * typedef unsigned short uint_least16_t
      * }
      */
     public static final OfShort uint_least16_t = ghostty_vt_h.C_SHORT;
     /**
      * {@snippet lang=c :
-     * typedef uint32_t uint_least32_t
+     * typedef unsigned int uint_least32_t
      * }
      */
     public static final OfInt uint_least32_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef uint64_t uint_least64_t
+     * typedef unsigned long long uint_least64_t
      * }
      */
     public static final OfLong uint_least64_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef int8_t int_fast8_t
+     * typedef signed char int_fast8_t
      * }
      */
     public static final OfByte int_fast8_t = ghostty_vt_h.C_CHAR;
     /**
      * {@snippet lang=c :
-     * typedef int16_t int_fast16_t
+     * typedef int int_fast16_t
      * }
      */
-    public static final OfShort int_fast16_t = ghostty_vt_h.C_SHORT;
+    public static final OfInt int_fast16_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef int32_t int_fast32_t
+     * typedef int int_fast32_t
      * }
      */
     public static final OfInt int_fast32_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef int64_t int_fast64_t
+     * typedef long long int_fast64_t
      * }
      */
     public static final OfLong int_fast64_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef uint8_t uint_fast8_t
+     * typedef unsigned char uint_fast8_t
      * }
      */
     public static final OfByte uint_fast8_t = ghostty_vt_h.C_CHAR;
     /**
      * {@snippet lang=c :
-     * typedef uint16_t uint_fast16_t
+     * typedef unsigned int uint_fast16_t
      * }
      */
-    public static final OfShort uint_fast16_t = ghostty_vt_h.C_SHORT;
+    public static final OfInt uint_fast16_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef uint32_t uint_fast32_t
+     * typedef unsigned int uint_fast32_t
      * }
      */
     public static final OfInt uint_fast32_t = ghostty_vt_h.C_INT;
     /**
      * {@snippet lang=c :
-     * typedef uint64_t uint_fast64_t
+     * typedef unsigned long long uint_fast64_t
      * }
      */
     public static final OfLong uint_fast64_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef signed char __int8_t
+     * typedef long long intmax_t
      * }
      */
-    public static final OfByte __int8_t = ghostty_vt_h.C_CHAR;
+    public static final OfLong intmax_t = ghostty_vt_h.C_LONG_LONG;
     /**
      * {@snippet lang=c :
-     * typedef unsigned char __uint8_t
+     * typedef unsigned long long uintmax_t
      * }
      */
-    public static final OfByte __uint8_t = ghostty_vt_h.C_CHAR;
-    /**
-     * {@snippet lang=c :
-     * typedef short __int16_t
-     * }
-     */
-    public static final OfShort __int16_t = ghostty_vt_h.C_SHORT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned short __uint16_t
-     * }
-     */
-    public static final OfShort __uint16_t = ghostty_vt_h.C_SHORT;
-    /**
-     * {@snippet lang=c :
-     * typedef int __int32_t
-     * }
-     */
-    public static final OfInt __int32_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned int __uint32_t
-     * }
-     */
-    public static final OfInt __uint32_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef long long __int64_t
-     * }
-     */
-    public static final OfLong __int64_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long long __uint64_t
-     * }
-     */
-    public static final OfLong __uint64_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef long __darwin_intptr_t
-     * }
-     */
-    public static final OfLong __darwin_intptr_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned int __darwin_natural_t
-     * }
-     */
-    public static final OfInt __darwin_natural_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef int __darwin_ct_rune_t
-     * }
-     */
-    public static final OfInt __darwin_ct_rune_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef long __darwin_ptrdiff_t
-     * }
-     */
-    public static final OfLong __darwin_ptrdiff_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long __darwin_size_t
-     * }
-     */
-    public static final OfLong __darwin_size_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __builtin_va_list __darwin_va_list
-     * }
-     */
-    public static final AddressLayout __darwin_va_list = ghostty_vt_h.C_POINTER;
-    /**
-     * {@snippet lang=c :
-     * typedef int __darwin_wchar_t
-     * }
-     */
-    public static final OfInt __darwin_wchar_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __darwin_wchar_t __darwin_rune_t
-     * }
-     */
-    public static final OfInt __darwin_rune_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef int __darwin_wint_t
-     * }
-     */
-    public static final OfInt __darwin_wint_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long __darwin_clock_t
-     * }
-     */
-    public static final OfLong __darwin_clock_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_socklen_t
-     * }
-     */
-    public static final OfInt __darwin_socklen_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef long __darwin_ssize_t
-     * }
-     */
-    public static final OfLong __darwin_ssize_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef long __darwin_time_t
-     * }
-     */
-    public static final OfLong __darwin_time_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __int64_t __darwin_blkcnt_t
-     * }
-     */
-    public static final OfLong __darwin_blkcnt_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __int32_t __darwin_blksize_t
-     * }
-     */
-    public static final OfInt __darwin_blksize_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __int32_t __darwin_dev_t
-     * }
-     */
-    public static final OfInt __darwin_dev_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned int __darwin_fsblkcnt_t
-     * }
-     */
-    public static final OfInt __darwin_fsblkcnt_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned int __darwin_fsfilcnt_t
-     * }
-     */
-    public static final OfInt __darwin_fsfilcnt_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_gid_t
-     * }
-     */
-    public static final OfInt __darwin_gid_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_id_t
-     * }
-     */
-    public static final OfInt __darwin_id_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint64_t __darwin_ino64_t
-     * }
-     */
-    public static final OfLong __darwin_ino64_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __darwin_ino64_t __darwin_ino_t
-     * }
-     */
-    public static final OfLong __darwin_ino_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __darwin_natural_t __darwin_mach_port_name_t
-     * }
-     */
-    public static final OfInt __darwin_mach_port_name_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __darwin_mach_port_name_t __darwin_mach_port_t
-     * }
-     */
-    public static final OfInt __darwin_mach_port_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint16_t __darwin_mode_t
-     * }
-     */
-    public static final OfShort __darwin_mode_t = ghostty_vt_h.C_SHORT;
-    /**
-     * {@snippet lang=c :
-     * typedef __int64_t __darwin_off_t
-     * }
-     */
-    public static final OfLong __darwin_off_t = ghostty_vt_h.C_LONG_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef __int32_t __darwin_pid_t
-     * }
-     */
-    public static final OfInt __darwin_pid_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_sigset_t
-     * }
-     */
-    public static final OfInt __darwin_sigset_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __int32_t __darwin_suseconds_t
-     * }
-     */
-    public static final OfInt __darwin_suseconds_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_uid_t
-     * }
-     */
-    public static final OfInt __darwin_uid_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef __uint32_t __darwin_useconds_t
-     * }
-     */
-    public static final OfInt __darwin_useconds_t = ghostty_vt_h.C_INT;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long __darwin_pthread_key_t
-     * }
-     */
-    public static final OfLong __darwin_pthread_key_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef struct _opaque_pthread_t {
-     *     long __sig;
-     *     struct __darwin_pthread_handler_rec *__cleanup_stack;
-     *     char __opaque[8176];
-     * } *__darwin_pthread_t
-     * }
-     */
-    public static final AddressLayout __darwin_pthread_t = ghostty_vt_h.C_POINTER;
-    /**
-     * {@snippet lang=c :
-     * typedef __darwin_intptr_t intptr_t
-     * }
-     */
-    public static final OfLong intptr_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long uintptr_t
-     * }
-     */
-    public static final OfLong uintptr_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef long intmax_t
-     * }
-     */
-    public static final OfLong intmax_t = ghostty_vt_h.C_LONG;
-    /**
-     * {@snippet lang=c :
-     * typedef unsigned long uintmax_t
-     * }
-     */
-    public static final OfLong uintmax_t = ghostty_vt_h.C_LONG;
+    public static final OfLong uintmax_t = ghostty_vt_h.C_LONG_LONG;
     private static final int GHOSTTY_SUCCESS = (int)0L;
     /**
      * {@snippet lang=c :
@@ -2250,6 +1409,15 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_REJECTED() {
         return GHOSTTY_REJECTED;
     }
+    private static final int GHOSTTY_UNSUPPORTED = (int)-8L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_UNSUPPORTED = -8
+     * }
+     */
+    public static int GHOSTTY_UNSUPPORTED() {
+        return GHOSTTY_UNSUPPORTED;
+    }
     private static final int GHOSTTY_RESULT_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -2313,6 +1481,12 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * }
      */
     public static final AddressLayout GhosttyRenderStateRowCells = ghostty_vt_h.C_POINTER;
+    /**
+     * {@snippet lang=c :
+     * typedef struct GhosttyRenderStateImageIteratorImpl *GhosttyRenderStateImageIterator
+     * }
+     */
+    public static final AddressLayout GhosttyRenderStateImageIterator = ghostty_vt_h.C_POINTER;
     /**
      * {@snippet lang=c :
      * typedef struct GhosttySearchImpl *GhosttySearch
@@ -2379,6 +1553,147 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_FORMATTER_FORMAT_MAX_VALUE() {
         return GHOSTTY_FORMATTER_FORMAT_MAX_VALUE;
     }
+    private static final int GHOSTTY_CURSOR_STYLE_BAR = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_CURSOR_STYLE_BAR = 0
+     * }
+     */
+    public static int GHOSTTY_CURSOR_STYLE_BAR() {
+        return GHOSTTY_CURSOR_STYLE_BAR;
+    }
+    private static final int GHOSTTY_CURSOR_STYLE_BLOCK = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_CURSOR_STYLE_BLOCK = 1
+     * }
+     */
+    public static int GHOSTTY_CURSOR_STYLE_BLOCK() {
+        return GHOSTTY_CURSOR_STYLE_BLOCK;
+    }
+    private static final int GHOSTTY_CURSOR_STYLE_UNDERLINE = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_CURSOR_STYLE_UNDERLINE = 2
+     * }
+     */
+    public static int GHOSTTY_CURSOR_STYLE_UNDERLINE() {
+        return GHOSTTY_CURSOR_STYLE_UNDERLINE;
+    }
+    private static final int GHOSTTY_CURSOR_STYLE_BLOCK_HOLLOW = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_CURSOR_STYLE_BLOCK_HOLLOW = 3
+     * }
+     */
+    public static int GHOSTTY_CURSOR_STYLE_BLOCK_HOLLOW() {
+        return GHOSTTY_CURSOR_STYLE_BLOCK_HOLLOW;
+    }
+    private static final int GHOSTTY_CURSOR_STYLE_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_CURSOR_STYLE_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_CURSOR_STYLE_MAX_VALUE() {
+        return GHOSTTY_CURSOR_STYLE_MAX_VALUE;
+    }
+    private static final int GHOSTTY_IMAGE_LAYER_BELOW_BACKGROUND = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_LAYER_BELOW_BACKGROUND = 0
+     * }
+     */
+    public static int GHOSTTY_IMAGE_LAYER_BELOW_BACKGROUND() {
+        return GHOSTTY_IMAGE_LAYER_BELOW_BACKGROUND;
+    }
+    private static final int GHOSTTY_IMAGE_LAYER_BELOW_TEXT = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_LAYER_BELOW_TEXT = 1
+     * }
+     */
+    public static int GHOSTTY_IMAGE_LAYER_BELOW_TEXT() {
+        return GHOSTTY_IMAGE_LAYER_BELOW_TEXT;
+    }
+    private static final int GHOSTTY_IMAGE_LAYER_ABOVE_TEXT = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_LAYER_ABOVE_TEXT = 2
+     * }
+     */
+    public static int GHOSTTY_IMAGE_LAYER_ABOVE_TEXT() {
+        return GHOSTTY_IMAGE_LAYER_ABOVE_TEXT;
+    }
+    private static final int GHOSTTY_IMAGE_LAYER_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_LAYER_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_IMAGE_LAYER_MAX_VALUE() {
+        return GHOSTTY_IMAGE_LAYER_MAX_VALUE;
+    }
+
+    private static class ghostty_sized_init {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_LONG_LONG
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_sized_init");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void ghostty_sized_init(void *ptr, size_t size)
+     * }
+     */
+    public static FunctionDescriptor ghostty_sized_init$descriptor() {
+        return ghostty_sized_init.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void ghostty_sized_init(void *ptr, size_t size)
+     * }
+     */
+    public static MethodHandle ghostty_sized_init$handle() {
+        return ghostty_sized_init.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void ghostty_sized_init(void *ptr, size_t size)
+     * }
+     */
+    public static MemorySegment ghostty_sized_init$address() {
+        return ghostty_sized_init.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void ghostty_sized_init(void *ptr, size_t size)
+     * }
+     */
+    public static void ghostty_sized_init(MemorySegment ptr, long size) {
+        var mh$ = ghostty_sized_init.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_sized_init", ptr, size);
+            }
+            mh$.invokeExact(ptr, size);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
 
     private static class ghostty_type_json {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
@@ -2442,7 +1757,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG
+            ghostty_vt_h.C_LONG_LONG
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_alloc");
@@ -2484,9 +1799,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * uint8_t *ghostty_alloc(const GhosttyAllocator *allocator, size_t len)
      * }
-     *
-     * @param allocator 参数
-     * @param len 参数
      */
     public static MemorySegment ghostty_alloc(MemorySegment allocator, long len) {
         var mh$ = ghostty_alloc.HANDLE;
@@ -2506,7 +1818,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG
+            ghostty_vt_h.C_LONG_LONG
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_free");
@@ -2548,10 +1860,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_free(const GhosttyAllocator *allocator, uint8_t *ptr, size_t len)
      * }
-     *
-     * @param allocator 参数
-     * @param ptr 参数
-     * @param len 参数
      */
     public static void ghostty_free(MemorySegment allocator, MemorySegment ptr, long len) {
         var mh$ = ghostty_free.HANDLE;
@@ -2710,6 +2018,87 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_BUILD_INFO_VERSION_BUILD() {
         return GHOSTTY_BUILD_INFO_VERSION_BUILD;
     }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_SNAPSHOT = (int)11L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_SNAPSHOT = 11
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_SNAPSHOT() {
+        return GHOSTTY_BUILD_INFO_FEATURE_SNAPSHOT;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_FORMATTER = (int)12L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_FORMATTER = 12
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_FORMATTER() {
+        return GHOSTTY_BUILD_INFO_FEATURE_FORMATTER;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_SELECTION = (int)13L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_SELECTION = 13
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_SELECTION() {
+        return GHOSTTY_BUILD_INFO_FEATURE_SELECTION;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_SEARCH = (int)14L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_SEARCH = 14
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_SEARCH() {
+        return GHOSTTY_BUILD_INFO_FEATURE_SEARCH;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_RENDER_STATE = (int)15L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_RENDER_STATE = 15
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_RENDER_STATE() {
+        return GHOSTTY_BUILD_INFO_FEATURE_RENDER_STATE;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_INPUT_ENCODE = (int)16L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_INPUT_ENCODE = 16
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_INPUT_ENCODE() {
+        return GHOSTTY_BUILD_INFO_FEATURE_INPUT_ENCODE;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_COLOR = (int)17L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_COLOR = 17
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_COLOR() {
+        return GHOSTTY_BUILD_INFO_FEATURE_COLOR;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_GRID_INTROSPECTION = (int)18L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_GRID_INTROSPECTION = 18
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_GRID_INTROSPECTION() {
+        return GHOSTTY_BUILD_INFO_FEATURE_GRID_INTROSPECTION;
+    }
+    private static final int GHOSTTY_BUILD_INFO_FEATURE_GLYPH_PROTOCOL = (int)19L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_BUILD_INFO_FEATURE_GLYPH_PROTOCOL = 19
+     * }
+     */
+    public static int GHOSTTY_BUILD_INFO_FEATURE_GLYPH_PROTOCOL() {
+        return GHOSTTY_BUILD_INFO_FEATURE_GLYPH_PROTOCOL;
+    }
     private static final int GHOSTTY_BUILD_INFO_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -2766,9 +2155,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_build_info(GhosttyBuildInfo data, void *out)
      * }
-     *
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_build_info(int data, MemorySegment out) {
         var mh$ = ghostty_build_info.HANDLE;
@@ -2777,6 +2163,64 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
                 traceDowncall("ghostty_build_info", data, out);
             }
             return (int)mh$.invokeExact(data, out);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_version {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_POINTER    );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_version");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * const char *ghostty_version()
+     * }
+     */
+    public static FunctionDescriptor ghostty_version$descriptor() {
+        return ghostty_version.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * const char *ghostty_version()
+     * }
+     */
+    public static MethodHandle ghostty_version$handle() {
+        return ghostty_version.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * const char *ghostty_version()
+     * }
+     */
+    public static MemorySegment ghostty_version$address() {
+        return ghostty_version.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * const char *ghostty_version()
+     * }
+     */
+    public static MemorySegment ghostty_version() {
+        var mh$ = ghostty_version.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_version");
+            }
+            return (MemorySegment)mh$.invokeExact();
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -2837,11 +2281,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_color_rgb_get(const GhosttyColorRgb *color, uint8_t *r, uint8_t *g, uint8_t *b)
      * }
-     *
-     * @param color 颜色
-     * @param r 参数
-     * @param g 参数
-     * @param b 参数
      */
     public static void ghostty_color_rgb_get(MemorySegment color, MemorySegment r, MemorySegment g, MemorySegment b) {
         var mh$ = ghostty_color_rgb_get.HANDLE;
@@ -2861,7 +2300,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -2904,10 +2343,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_color_parse_x11(const char *name, size_t len, GhosttyColorRgb *out)
      * }
-     *
-     * @param name 名称
-     * @param len 参数
-     * @param out 参数
      */
     public static int ghostty_color_parse_x11(MemorySegment name, long len, MemorySegment out) {
         var mh$ = ghostty_color_parse_x11.HANDLE;
@@ -2927,7 +2362,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -2970,10 +2405,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_color_parse(const char *value, size_t len, GhosttyColorRgb *out)
      * }
-     *
-     * @param value 值
-     * @param len 参数
-     * @param out 参数
      */
     public static int ghostty_color_parse(MemorySegment value, long len, MemorySegment out) {
         var mh$ = ghostty_color_parse.HANDLE;
@@ -2993,7 +2424,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
         );
@@ -3037,11 +2468,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_color_parse_palette_entry(const char *value, size_t len, uint8_t *out_index, GhosttyColorRgb *out_rgb)
      * }
-     *
-     * @param value 值
-     * @param len 参数
-     * @param out_index out索引
-     * @param out_rgb outrgb
      */
     public static int ghostty_color_parse_palette_entry(MemorySegment value, long len, MemorySegment out_index, MemorySegment out_rgb) {
         var mh$ = ghostty_color_parse_palette_entry.HANDLE;
@@ -3101,8 +2527,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_color_palette_default(GhosttyColorRgb *out)
      * }
-     *
-     * @param out 参数
      */
     public static void ghostty_color_palette_default(MemorySegment out) {
         var mh$ = ghostty_color_palette_default.HANDLE;
@@ -3167,13 +2591,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_color_palette_generate(const GhosttyColorRgb *base, const GhosttyColorPaletteMask *skip, const GhosttyColorRgb *bg, const GhosttyColorRgb *fg, _Bool harmonious, GhosttyColorRgb *out)
      * }
-     *
-     * @param base 参数
-     * @param skip 参数
-     * @param bg 参数
-     * @param fg 参数
-     * @param harmonious 参数
-     * @param out 参数
      */
     public static void ghostty_color_palette_generate(MemorySegment base, MemorySegment skip, MemorySegment bg, MemorySegment fg, boolean harmonious, MemorySegment out) {
         var mh$ = ghostty_color_palette_generate.HANDLE;
@@ -3234,8 +2651,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * double ghostty_color_luminance(const GhosttyColorRgb *color)
      * }
-     *
-     * @param color 颜色
      */
     public static double ghostty_color_luminance(MemorySegment color) {
         var mh$ = ghostty_color_luminance.HANDLE;
@@ -3296,8 +2711,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * double ghostty_color_perceived_luminance(const GhosttyColorRgb *color)
      * }
-     *
-     * @param color 颜色
      */
     public static double ghostty_color_perceived_luminance(MemorySegment color) {
         var mh$ = ghostty_color_perceived_luminance.HANDLE;
@@ -3359,9 +2772,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * double ghostty_color_contrast(const GhosttyColorRgb *a, const GhosttyColorRgb *b)
      * }
-     *
-     * @param a 
-     * @param b 参数
      */
     public static double ghostty_color_contrast(MemorySegment a, MemorySegment b) {
         var mh$ = ghostty_color_contrast.HANDLE;
@@ -3437,7 +2847,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     private static class ghostty_color_x11_name_count {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_LONG    );
+            ghostty_vt_h.C_LONG_LONG    );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_color_x11_name_count");
 
@@ -3525,7 +2935,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -3537,7 +2947,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_color_scheme_report_encode$descriptor() {
@@ -3547,7 +2957,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_color_scheme_report_encode$handle() {
@@ -3557,7 +2967,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_color_scheme_report_encode$address() {
@@ -3566,13 +2976,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_color_scheme_report_encode(GhosttyColorScheme scheme, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param scheme 参数
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_color_scheme_report_encode(int scheme, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_color_scheme_report_encode.HANDLE;
@@ -3620,7 +3025,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -3632,7 +3037,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_focus_encode$descriptor() {
@@ -3642,7 +3047,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_focus_encode$handle() {
@@ -3652,7 +3057,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_focus_encode$address() {
@@ -3661,13 +3066,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_focus_encode(GhosttyFocusEvent event, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param event 事件
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_focus_encode(int event, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_focus_encode.HANDLE;
@@ -4111,10 +3511,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_cell_get(GhosttyCell cell, GhosttyCellData data, void *out)
      * }
-     *
-     * @param cell 单元格
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_cell_get(long cell, int data, MemorySegment out) {
         var mh$ = ghostty_cell_get.HANDLE;
@@ -4134,7 +3530,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_LONG_LONG,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -4179,12 +3575,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_cell_get_multi(GhosttyCell cell, size_t count, const GhosttyCellData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param cell 单元格
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_cell_get_multi(long cell, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_cell_get_multi.HANDLE;
@@ -4247,10 +3637,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_row_get(GhosttyRow row, GhosttyRowData data, void *out)
      * }
-     *
-     * @param row 行
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_row_get(long row, int data, MemorySegment out) {
         var mh$ = ghostty_row_get.HANDLE;
@@ -4270,7 +3656,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_LONG_LONG,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -4315,12 +3701,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_row_get_multi(GhosttyRow row, size_t count, const GhosttyRowData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param row 行
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_row_get_multi(long row, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_row_get_multi.HANDLE;
@@ -4377,6 +3757,12 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_STYLE_COLOR_TAG_MAX_VALUE() {
         return GHOSTTY_STYLE_COLOR_TAG_MAX_VALUE;
     }
+    /**
+     * {@snippet lang=c :
+     * typedef uint16_t GhosttyStyleFlags
+     * }
+     */
+    public static final OfShort GhosttyStyleFlags = ghostty_vt_h.C_SHORT;
 
     private static class ghostty_style_default {
         public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
@@ -4422,8 +3808,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_style_default(GhosttyStyle *style)
      * }
-     *
-     * @param style 参数
      */
     public static void ghostty_style_default(MemorySegment style) {
         var mh$ = ghostty_style_default.HANDLE;
@@ -4484,8 +3868,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_style_is_default(const GhosttyStyle *style)
      * }
-     *
-     * @param style 参数
      */
     public static boolean ghostty_style_is_default(MemorySegment style) {
         var mh$ = ghostty_style_is_default.HANDLE;
@@ -4547,9 +3929,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_grid_ref_cell(const GhosttyGridRef *ref, GhosttyCell *out_cell)
      * }
-     *
-     * @param ref 参数
-     * @param out_cell out单元格
      */
     public static int ghostty_grid_ref_cell(MemorySegment ref, MemorySegment out_cell) {
         var mh$ = ghostty_grid_ref_cell.HANDLE;
@@ -4611,9 +3990,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_grid_ref_row(const GhosttyGridRef *ref, GhosttyRow *out_row)
      * }
-     *
-     * @param ref 参数
-     * @param out_row out行
      */
     public static int ghostty_grid_ref_row(MemorySegment ref, MemorySegment out_row) {
         var mh$ = ghostty_grid_ref_row.HANDLE;
@@ -4634,7 +4010,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -4646,7 +4022,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_grid_ref_graphemes$descriptor() {
@@ -4656,7 +4032,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_grid_ref_graphemes$handle() {
@@ -4666,7 +4042,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_grid_ref_graphemes$address() {
@@ -4675,21 +4051,16 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_graphemes(const GhosttyGridRef *ref, uint32_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param ref 参数
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_len outlen
      */
-    public static int ghostty_grid_ref_graphemes(MemorySegment ref, MemorySegment buf, long buf_len, MemorySegment out_len) {
+    public static int ghostty_grid_ref_graphemes(MemorySegment ref, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_grid_ref_graphemes.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_grid_ref_graphemes", ref, buf, buf_len, out_len);
+                traceDowncall("ghostty_grid_ref_graphemes", ref, buf, buf_len, out_written);
             }
-            return (int)mh$.invokeExact(ref, buf, buf_len, out_len);
+            return (int)mh$.invokeExact(ref, buf, buf_len, out_written);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -4702,7 +4073,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -4714,7 +4085,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_grid_ref_hyperlink_uri$descriptor() {
@@ -4724,7 +4095,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_grid_ref_hyperlink_uri$handle() {
@@ -4734,7 +4105,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_grid_ref_hyperlink_uri$address() {
@@ -4743,21 +4114,16 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_len)
+     * GhosttyResult ghostty_grid_ref_hyperlink_uri(const GhosttyGridRef *ref, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param ref 参数
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_len outlen
      */
-    public static int ghostty_grid_ref_hyperlink_uri(MemorySegment ref, MemorySegment buf, long buf_len, MemorySegment out_len) {
+    public static int ghostty_grid_ref_hyperlink_uri(MemorySegment ref, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_grid_ref_hyperlink_uri.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_grid_ref_hyperlink_uri", ref, buf, buf_len, out_len);
+                traceDowncall("ghostty_grid_ref_hyperlink_uri", ref, buf, buf_len, out_written);
             }
-            return (int)mh$.invokeExact(ref, buf, buf_len, out_len);
+            return (int)mh$.invokeExact(ref, buf, buf_len, out_written);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -4811,9 +4177,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_grid_ref_style(const GhosttyGridRef *ref, GhosttyStyle *out_style)
      * }
-     *
-     * @param ref 参数
-     * @param out_style outstyle
      */
     public static int ghostty_grid_ref_style(MemorySegment ref, MemorySegment out_style) {
         var mh$ = ghostty_grid_ref_style.HANDLE;
@@ -5110,46 +4473,55 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_SELECTION_GESTURE_AUTOSCROLL_MAX_VALUE() {
         return GHOSTTY_SELECTION_GESTURE_AUTOSCROLL_MAX_VALUE;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT = (int)0L;
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT = 0
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_SELECTION_GESTURE_DATA_INVALID() {
+        return GHOSTTY_SELECTION_GESTURE_DATA_INVALID;
+    }
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT = 1
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT() {
         return GHOSTTY_SELECTION_GESTURE_DATA_CLICK_COUNT;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED = (int)1L;
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED = 1
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED = 2
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED() {
         return GHOSTTY_SELECTION_GESTURE_DATA_DRAGGED;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL = (int)2L;
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL = 2
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL = 3
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL() {
         return GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR = (int)3L;
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR = 3
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR = 4
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR() {
         return GHOSTTY_SELECTION_GESTURE_DATA_BEHAVIOR;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_DATA_ANCHOR = (int)4L;
+    private static final int GHOSTTY_SELECTION_GESTURE_DATA_ANCHOR = (int)5L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_ANCHOR = 4
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_DATA_ANCHOR = 5
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_DATA_ANCHOR() {
@@ -5218,91 +4590,100 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_MAX_VALUE() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_MAX_VALUE;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF = (int)0L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF = 0
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_INVALID() {
+        return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_INVALID;
+    }
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF = 1
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REF;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION = (int)1L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION = 1
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION = 2
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_POSITION;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE = (int)2L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE = 2
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE = 3
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_DISTANCE;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS = (int)3L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS = 3
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS = 4
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_TIME_NS;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS = (int)4L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS = (int)5L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS = 4
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS = 5
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_REPEAT_INTERVAL_NS;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS = (int)5L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS = (int)6L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS = 5
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS = 6
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_WORD_BOUNDARY_CODEPOINTS;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS = (int)6L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS = (int)7L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS = 6
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS = 7
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_BEHAVIORS;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE = (int)7L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE = (int)8L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE = 7
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE = 8
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_RECTANGLE;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY = (int)8L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY = (int)9L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY = 8
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY = 9
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY() {
         return GHOSTTY_SELECTION_GESTURE_EVENT_OPT_GEOMETRY;
     }
-    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_VIEWPORT = (int)9L;
+    private static final int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_VIEWPORT = (int)10L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_VIEWPORT = 9
+     * enum <anonymous>.GHOSTTY_SELECTION_GESTURE_EVENT_OPT_VIEWPORT = 10
      * }
      */
     public static int GHOSTTY_SELECTION_GESTURE_EVENT_OPT_VIEWPORT() {
@@ -5365,10 +4746,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_event_new(const GhosttyAllocator *allocator, GhosttySelectionGestureEvent *out_event, GhosttySelectionGestureEventType type)
      * }
-     *
-     * @param allocator 参数
-     * @param out_event out事件
-     * @param type 类型
      */
     public static int ghostty_selection_gesture_event_new(MemorySegment allocator, MemorySegment out_event, int type) {
         var mh$ = ghostty_selection_gesture_event_new.HANDLE;
@@ -5428,8 +4805,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_selection_gesture_event_free(GhosttySelectionGestureEvent event)
      * }
-     *
-     * @param event 事件
      */
     public static void ghostty_selection_gesture_event_free(MemorySegment event) {
         var mh$ = ghostty_selection_gesture_event_free.HANDLE;
@@ -5492,10 +4867,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_event_set(GhosttySelectionGestureEvent event, GhosttySelectionGestureEventOption option, const void *value)
      * }
-     *
-     * @param event 事件
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_selection_gesture_event_set(MemorySegment event, int option, MemorySegment value) {
         var mh$ = ghostty_selection_gesture_event_set.HANDLE;
@@ -5559,11 +4930,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_event(GhosttySelectionGesture gesture, GhosttyTerminal terminal, GhosttySelectionGestureEvent event, GhosttySelection *out_selection)
      * }
-     *
-     * @param gesture 参数
-     * @param terminal 终端
-     * @param event 事件
-     * @param out_selection outselection
      */
     public static int ghostty_selection_gesture_event(MemorySegment gesture, MemorySegment terminal, MemorySegment event, MemorySegment out_selection) {
         var mh$ = ghostty_selection_gesture_event.HANDLE;
@@ -5625,9 +4991,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_new(const GhosttyAllocator *allocator, GhosttySelectionGesture *out_gesture)
      * }
-     *
-     * @param allocator 参数
-     * @param out_gesture outgesture
      */
     public static int ghostty_selection_gesture_new(MemorySegment allocator, MemorySegment out_gesture) {
         var mh$ = ghostty_selection_gesture_new.HANDLE;
@@ -5688,9 +5051,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_selection_gesture_free(GhosttySelectionGesture gesture, GhosttyTerminal terminal)
      * }
-     *
-     * @param gesture 参数
-     * @param terminal 终端
      */
     public static void ghostty_selection_gesture_free(MemorySegment gesture, MemorySegment terminal) {
         var mh$ = ghostty_selection_gesture_free.HANDLE;
@@ -5751,9 +5111,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_selection_gesture_reset(GhosttySelectionGesture gesture, GhosttyTerminal terminal)
      * }
-     *
-     * @param gesture 参数
-     * @param terminal 终端
      */
     public static void ghostty_selection_gesture_reset(MemorySegment gesture, MemorySegment terminal) {
         var mh$ = ghostty_selection_gesture_reset.HANDLE;
@@ -5817,11 +5174,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_get(GhosttySelectionGesture gesture, GhosttyTerminal terminal, GhosttySelectionGestureData data, void *value)
      * }
-     *
-     * @param gesture 参数
-     * @param terminal 终端
-     * @param data 数据
-     * @param value 值
      */
     public static int ghostty_selection_gesture_get(MemorySegment gesture, MemorySegment terminal, int data, MemorySegment value) {
         var mh$ = ghostty_selection_gesture_get.HANDLE;
@@ -5842,7 +5194,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -5887,13 +5239,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_selection_gesture_get_multi(GhosttySelectionGesture gesture, GhosttyTerminal terminal, size_t count, const GhosttySelectionGestureData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param gesture 参数
-     * @param terminal 终端
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_selection_gesture_get_multi(MemorySegment gesture, MemorySegment terminal, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_selection_gesture_get_multi.HANDLE;
@@ -5956,10 +5301,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_select_word(GhosttyTerminal terminal, const GhosttyTerminalSelectWordOptions *options, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param options 参数
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_select_word(MemorySegment terminal, MemorySegment options, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_select_word.HANDLE;
@@ -6022,10 +5363,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_select_word_between(GhosttyTerminal terminal, const GhosttyTerminalSelectWordBetweenOptions *options, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param options 参数
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_select_word_between(MemorySegment terminal, MemorySegment options, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_select_word_between.HANDLE;
@@ -6088,10 +5425,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_select_line(GhosttyTerminal terminal, const GhosttyTerminalSelectLineOptions *options, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param options 参数
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_select_line(MemorySegment terminal, MemorySegment options, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_select_line.HANDLE;
@@ -6153,9 +5486,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_select_all(GhosttyTerminal terminal, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_select_all(MemorySegment terminal, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_select_all.HANDLE;
@@ -6175,7 +5505,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            GhosttyGridRef.layout(),
+            ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
         );
 
@@ -6187,7 +5517,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, GhosttyGridRef ref, GhosttySelection *out_selection)
+     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, const GhosttyGridRef *ref, GhosttySelection *out_selection)
      * }
      */
     public static FunctionDescriptor ghostty_terminal_select_output$descriptor() {
@@ -6197,7 +5527,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, GhosttyGridRef ref, GhosttySelection *out_selection)
+     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, const GhosttyGridRef *ref, GhosttySelection *out_selection)
      * }
      */
     public static MethodHandle ghostty_terminal_select_output$handle() {
@@ -6207,7 +5537,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, GhosttyGridRef ref, GhosttySelection *out_selection)
+     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, const GhosttyGridRef *ref, GhosttySelection *out_selection)
      * }
      */
     public static MemorySegment ghostty_terminal_select_output$address() {
@@ -6216,12 +5546,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, GhosttyGridRef ref, GhosttySelection *out_selection)
+     * GhosttyResult ghostty_terminal_select_output(GhosttyTerminal terminal, const GhosttyGridRef *ref, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param ref 参数
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_select_output(MemorySegment terminal, MemorySegment ref, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_select_output.HANDLE;
@@ -6230,146 +5556,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
                 traceDowncall("ghostty_terminal_select_output", terminal, ref, out_selection);
             }
             return (int)mh$.invokeExact(terminal, ref, out_selection);
-        } catch (Error | RuntimeException ex) {
-           throw ex;
-        } catch (Throwable ex$) {
-           throw new AssertionError("should not reach here", ex$);
-        }
-    }
-
-    private static class ghostty_terminal_selection_format_buf {
-        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_INT,
-            ghostty_vt_h.C_POINTER,
-            GhosttyTerminalSelectionFormatOptions.layout(),
-            ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
-            ghostty_vt_h.C_POINTER
-        );
-
-        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_terminal_selection_format_buf");
-
-        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
-    }
-
-    /**
-     * Function descriptor for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_buf(GhosttyTerminal terminal, GhosttyTerminalSelectionFormatOptions options, uint8_t *buf, size_t buf_len, size_t *out_written)
-     * }
-     */
-    public static FunctionDescriptor ghostty_terminal_selection_format_buf$descriptor() {
-        return ghostty_terminal_selection_format_buf.DESC;
-    }
-
-    /**
-     * Downcall method handle for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_buf(GhosttyTerminal terminal, GhosttyTerminalSelectionFormatOptions options, uint8_t *buf, size_t buf_len, size_t *out_written)
-     * }
-     */
-    public static MethodHandle ghostty_terminal_selection_format_buf$handle() {
-        return ghostty_terminal_selection_format_buf.HANDLE;
-    }
-
-    /**
-     * Address for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_buf(GhosttyTerminal terminal, GhosttyTerminalSelectionFormatOptions options, uint8_t *buf, size_t buf_len, size_t *out_written)
-     * }
-     */
-    public static MemorySegment ghostty_terminal_selection_format_buf$address() {
-        return ghostty_terminal_selection_format_buf.ADDR;
-    }
-
-    /**
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_buf(GhosttyTerminal terminal, GhosttyTerminalSelectionFormatOptions options, uint8_t *buf, size_t buf_len, size_t *out_written)
-     * }
-     *
-     * @param terminal 终端
-     * @param options 参数
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
-     */
-    public static int ghostty_terminal_selection_format_buf(MemorySegment terminal, MemorySegment options, MemorySegment buf, long buf_len, MemorySegment out_written) {
-        var mh$ = ghostty_terminal_selection_format_buf.HANDLE;
-        try {
-            if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_terminal_selection_format_buf", terminal, options, buf, buf_len, out_written);
-            }
-            return (int)mh$.invokeExact(terminal, options, buf, buf_len, out_written);
-        } catch (Error | RuntimeException ex) {
-           throw ex;
-        } catch (Throwable ex$) {
-           throw new AssertionError("should not reach here", ex$);
-        }
-    }
-
-    private static class ghostty_terminal_selection_format_alloc {
-        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_INT,
-            ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_POINTER,
-            GhosttyTerminalSelectionFormatOptions.layout(),
-            ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_POINTER
-        );
-
-        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_terminal_selection_format_alloc");
-
-        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
-    }
-
-    /**
-     * Function descriptor for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, GhosttyTerminalSelectionFormatOptions options, uint8_t **out_ptr, size_t *out_len)
-     * }
-     */
-    public static FunctionDescriptor ghostty_terminal_selection_format_alloc$descriptor() {
-        return ghostty_terminal_selection_format_alloc.DESC;
-    }
-
-    /**
-     * Downcall method handle for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, GhosttyTerminalSelectionFormatOptions options, uint8_t **out_ptr, size_t *out_len)
-     * }
-     */
-    public static MethodHandle ghostty_terminal_selection_format_alloc$handle() {
-        return ghostty_terminal_selection_format_alloc.HANDLE;
-    }
-
-    /**
-     * Address for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, GhosttyTerminalSelectionFormatOptions options, uint8_t **out_ptr, size_t *out_len)
-     * }
-     */
-    public static MemorySegment ghostty_terminal_selection_format_alloc$address() {
-        return ghostty_terminal_selection_format_alloc.ADDR;
-    }
-
-    /**
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_selection_format_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, GhosttyTerminalSelectionFormatOptions options, uint8_t **out_ptr, size_t *out_len)
-     * }
-     *
-     * @param terminal 终端
-     * @param allocator 参数
-     * @param options 参数
-     * @param out_ptr outptr
-     * @param out_len outlen
-     */
-    public static int ghostty_terminal_selection_format_alloc(MemorySegment terminal, MemorySegment allocator, MemorySegment options, MemorySegment out_ptr, MemorySegment out_len) {
-        var mh$ = ghostty_terminal_selection_format_alloc.HANDLE;
-        try {
-            if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_terminal_selection_format_alloc", terminal, allocator, options, out_ptr, out_len);
-            }
-            return (int)mh$.invokeExact(terminal, allocator, options, out_ptr, out_len);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -6424,10 +5610,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_selection_adjust(GhosttyTerminal terminal, GhosttySelection *selection, GhosttySelectionAdjust adjustment)
      * }
-     *
-     * @param terminal 终端
-     * @param selection 参数
-     * @param adjustment 参数
      */
     public static int ghostty_terminal_selection_adjust(MemorySegment terminal, MemorySegment selection, int adjustment) {
         var mh$ = ghostty_terminal_selection_adjust.HANDLE;
@@ -6490,10 +5672,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_selection_order(GhosttyTerminal terminal, const GhosttySelection *selection, GhosttySelectionOrder *out_order)
      * }
-     *
-     * @param terminal 终端
-     * @param selection 参数
-     * @param out_order outorder
      */
     public static int ghostty_terminal_selection_order(MemorySegment terminal, MemorySegment selection, MemorySegment out_order) {
         var mh$ = ghostty_terminal_selection_order.HANDLE;
@@ -6557,11 +5735,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_selection_ordered(GhosttyTerminal terminal, const GhosttySelection *selection, GhosttySelectionOrder desired, GhosttySelection *out_selection)
      * }
-     *
-     * @param terminal 终端
-     * @param selection 参数
-     * @param desired 参数
-     * @param out_selection outselection
      */
     public static int ghostty_terminal_selection_ordered(MemorySegment terminal, MemorySegment selection, int desired, MemorySegment out_selection) {
         var mh$ = ghostty_terminal_selection_ordered.HANDLE;
@@ -6625,11 +5798,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_selection_contains(GhosttyTerminal terminal, const GhosttySelection *selection, GhosttyPoint point, _Bool *out_contains)
      * }
-     *
-     * @param terminal 终端
-     * @param selection 参数
-     * @param point 点
-     * @param out_contains outcontains
      */
     public static int ghostty_terminal_selection_contains(MemorySegment terminal, MemorySegment selection, MemorySegment point, MemorySegment out_contains) {
         var mh$ = ghostty_terminal_selection_contains.HANDLE;
@@ -6693,11 +5861,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_selection_equal(GhosttyTerminal terminal, const GhosttySelection *a, const GhosttySelection *b, _Bool *out_equal)
      * }
-     *
-     * @param terminal 终端
-     * @param a 
-     * @param b 参数
-     * @param out_equal outequal
      */
     public static int ghostty_terminal_selection_equal(MemorySegment terminal, MemorySegment a, MemorySegment b, MemorySegment out_equal) {
         var mh$ = ghostty_terminal_selection_equal.HANDLE;
@@ -6779,7 +5942,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_SHORT,
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -6791,7 +5954,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_mode_report_encode$descriptor() {
@@ -6801,7 +5964,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_mode_report_encode$handle() {
@@ -6811,7 +5974,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_mode_report_encode$address() {
@@ -6820,14 +5983,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_mode_report_encode(GhosttyMode mode, GhosttyModeReportState state, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param mode 模式
-     * @param state 状态
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_mode_report_encode(short mode, int state, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_mode_report_encode.HANDLE;
@@ -7067,14 +6224,14 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_OSC_COMMAND_KITTY_DND_PROTOCOL() {
         return GHOSTTY_OSC_COMMAND_KITTY_DND_PROTOCOL;
     }
-    private static final int GHOSTTY_OSC_COMMAND_CONTEXT_SIGNAL = (int)25L;
+    private static final int GHOSTTY_OSC_COMMAND_HIERARCHICAL_CONTEXT = (int)25L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_OSC_COMMAND_CONTEXT_SIGNAL = 25
+     * enum <anonymous>.GHOSTTY_OSC_COMMAND_HIERARCHICAL_CONTEXT = 25
      * }
      */
-    public static int GHOSTTY_OSC_COMMAND_CONTEXT_SIGNAL() {
-        return GHOSTTY_OSC_COMMAND_CONTEXT_SIGNAL;
+    public static int GHOSTTY_OSC_COMMAND_HIERARCHICAL_CONTEXT() {
+        return GHOSTTY_OSC_COMMAND_HIERARCHICAL_CONTEXT;
     }
     private static final int GHOSTTY_OSC_COMMAND_KITTY_DESKTOP_NOTIFICATION = (int)26L;
     /**
@@ -7093,6 +6250,15 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      */
     public static int GHOSTTY_OSC_COMMAND_UNKNOWN() {
         return GHOSTTY_OSC_COMMAND_UNKNOWN;
+    }
+    private static final int GHOSTTY_OSC_COMMAND_PROGRAM_STATUS = (int)28L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_OSC_COMMAND_PROGRAM_STATUS = 28
+     * }
+     */
+    public static int GHOSTTY_OSC_COMMAND_PROGRAM_STATUS() {
+        return GHOSTTY_OSC_COMMAND_PROGRAM_STATUS;
     }
     private static final int GHOSTTY_OSC_COMMAND_TYPE_MAX_VALUE = (int)2147483647L;
     /**
@@ -7130,10 +6296,19 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_OSC_TERMINATOR_MAX_VALUE() {
         return GHOSTTY_OSC_TERMINATOR_MAX_VALUE;
     }
-    private static final int GHOSTTY_OSC_OPT_UNKNOWN_MAX_BYTES = (int)0L;
+    private static final int GHOSTTY_OSC_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_OSC_OPT_UNKNOWN_MAX_BYTES = 0
+     * enum <anonymous>.GHOSTTY_OSC_OPT_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_OSC_OPT_INVALID() {
+        return GHOSTTY_OSC_OPT_INVALID;
+    }
+    private static final int GHOSTTY_OSC_OPT_UNKNOWN_MAX_BYTES = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_OSC_OPT_UNKNOWN_MAX_BYTES = 1
      * }
      */
     public static int GHOSTTY_OSC_OPT_UNKNOWN_MAX_BYTES() {
@@ -7249,9 +6424,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_osc_new(const GhosttyAllocator *allocator, GhosttyOscParser *parser)
      * }
-     *
-     * @param allocator 参数
-     * @param parser 参数
      */
     public static int ghostty_osc_new(MemorySegment allocator, MemorySegment parser) {
         var mh$ = ghostty_osc_new.HANDLE;
@@ -7311,8 +6483,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_osc_free(GhosttyOscParser parser)
      * }
-     *
-     * @param parser 参数
      */
     public static void ghostty_osc_free(MemorySegment parser) {
         var mh$ = ghostty_osc_free.HANDLE;
@@ -7372,8 +6542,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_osc_reset(GhosttyOscParser parser)
      * }
-     *
-     * @param parser 参数
      */
     public static void ghostty_osc_reset(MemorySegment parser) {
         var mh$ = ghostty_osc_reset.HANDLE;
@@ -7436,10 +6604,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_osc_set(GhosttyOscParser parser, GhosttyOscOption option, const void *value)
      * }
-     *
-     * @param parser 参数
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_osc_set(MemorySegment parser, int option, MemorySegment value) {
         var mh$ = ghostty_osc_set.HANDLE;
@@ -7500,9 +6664,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_osc_next(GhosttyOscParser parser, uint8_t byte)
      * }
-     *
-     * @param parser 参数
-     * @param byte_ 字节
      */
     public static void ghostty_osc_next(MemorySegment parser, byte byte_) {
         var mh$ = ghostty_osc_next.HANDLE;
@@ -7564,9 +6725,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyOscCommand ghostty_osc_end(GhosttyOscParser parser, uint8_t terminator)
      * }
-     *
-     * @param parser 参数
-     * @param terminator 参数
      */
     public static MemorySegment ghostty_osc_end(MemorySegment parser, byte terminator) {
         var mh$ = ghostty_osc_end.HANDLE;
@@ -7627,8 +6785,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyOscCommandType ghostty_osc_command_type(GhosttyOscCommand command)
      * }
-     *
-     * @param command 命令
      */
     public static int ghostty_osc_command_type(MemorySegment command) {
         var mh$ = ghostty_osc_command_type.HANDLE;
@@ -7646,7 +6802,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     private static class ghostty_osc_command_data {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_BOOL,
+            ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER
@@ -7660,7 +6816,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * _Bool ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
+     * GhosttyResult ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
      * }
      */
     public static FunctionDescriptor ghostty_osc_command_data$descriptor() {
@@ -7670,7 +6826,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * _Bool ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
+     * GhosttyResult ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
      * }
      */
     public static MethodHandle ghostty_osc_command_data$handle() {
@@ -7680,7 +6836,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * _Bool ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
+     * GhosttyResult ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
      * }
      */
     public static MemorySegment ghostty_osc_command_data$address() {
@@ -7689,20 +6845,16 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * _Bool ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
+     * GhosttyResult ghostty_osc_command_data(GhosttyOscCommand command, GhosttyOscCommandData data, void *out)
      * }
-     *
-     * @param command 命令
-     * @param data 数据
-     * @param out 参数
      */
-    public static boolean ghostty_osc_command_data(MemorySegment command, int data, MemorySegment out) {
+    public static int ghostty_osc_command_data(MemorySegment command, int data, MemorySegment out) {
         var mh$ = ghostty_osc_command_data.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
                 traceDowncall("ghostty_osc_command_data", command, data, out);
             }
-            return (boolean)mh$.invokeExact(command, data, out);
+            return (int)mh$.invokeExact(command, data, out);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -7745,6 +6897,15 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_SIZE_REPORT_CSI_18_T() {
         return GHOSTTY_SIZE_REPORT_CSI_18_T;
     }
+    private static final int GHOSTTY_SIZE_REPORT_CSI_19_T = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_SIZE_REPORT_CSI_19_T = 4
+     * }
+     */
+    public static int GHOSTTY_SIZE_REPORT_CSI_19_T() {
+        return GHOSTTY_SIZE_REPORT_CSI_19_T;
+    }
     private static final int GHOSTTY_SIZE_REPORT_STYLE_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -7759,9 +6920,9 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_INT,
-            GhosttySizeReportSize.layout(),
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -7773,7 +6934,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, GhosttySizeReportSize size, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, const GhosttySizeReportSize *size, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static FunctionDescriptor ghostty_size_report_encode$descriptor() {
@@ -7783,7 +6944,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, GhosttySizeReportSize size, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, const GhosttySizeReportSize *size, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MethodHandle ghostty_size_report_encode$handle() {
@@ -7793,7 +6954,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, GhosttySizeReportSize size, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, const GhosttySizeReportSize *size, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
      */
     public static MemorySegment ghostty_size_report_encode$address() {
@@ -7802,14 +6963,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, GhosttySizeReportSize size, char *buf, size_t buf_len, size_t *out_written)
+     * GhosttyResult ghostty_size_report_encode(GhosttySizeReportStyle style, const GhosttySizeReportSize *size, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param style 参数
-     * @param size 大小
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_size_report_encode(int style, MemorySegment size, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_size_report_encode.HANDLE;
@@ -7986,68 +7141,32 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_MAX_VALUE() {
         return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_MAX_VALUE;
     }
-    private static final int GHOSTTY_KITTY_PLACEMENT_LAYER_ALL = (int)0L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_PLACEMENT_LAYER_ALL = 0
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_INVALID = 0
      * }
      */
-    public static int GHOSTTY_KITTY_PLACEMENT_LAYER_ALL() {
-        return GHOSTTY_KITTY_PLACEMENT_LAYER_ALL;
+    public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_INVALID() {
+        return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_INVALID;
     }
-    private static final int GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_BG = (int)1L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_LAYER = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_BG = 1
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_LAYER = 1
      * }
      */
-    public static int GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_BG() {
-        return GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_BG;
+    public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_LAYER() {
+        return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_LAYER;
     }
-    private static final int GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_TEXT = (int)2L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_TEXT = 2
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_MAX_VALUE = 2147483647
      * }
      */
-    public static int GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_TEXT() {
-        return GHOSTTY_KITTY_PLACEMENT_LAYER_BELOW_TEXT;
-    }
-    private static final int GHOSTTY_KITTY_PLACEMENT_LAYER_ABOVE_TEXT = (int)3L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_PLACEMENT_LAYER_ABOVE_TEXT = 3
-     * }
-     */
-    public static int GHOSTTY_KITTY_PLACEMENT_LAYER_ABOVE_TEXT() {
-        return GHOSTTY_KITTY_PLACEMENT_LAYER_ABOVE_TEXT;
-    }
-    private static final int GHOSTTY_KITTY_PLACEMENT_LAYER_MAX_VALUE = (int)2147483647L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_PLACEMENT_LAYER_MAX_VALUE = 2147483647
-     * }
-     */
-    public static int GHOSTTY_KITTY_PLACEMENT_LAYER_MAX_VALUE() {
-        return GHOSTTY_KITTY_PLACEMENT_LAYER_MAX_VALUE;
-    }
-    private static final int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_LAYER = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_LAYER = 0
-     * }
-     */
-    public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_LAYER() {
-        return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_LAYER;
-    }
-    private static final int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_MAX_VALUE = (int)2147483647L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_MAX_VALUE = 2147483647
-     * }
-     */
-    public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_MAX_VALUE() {
-        return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPTION_MAX_VALUE;
+    public static int GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_MAX_VALUE() {
+        return GHOSTTY_KITTY_GRAPHICS_PLACEMENT_ITERATOR_OPT_MAX_VALUE;
     }
     private static final int GHOSTTY_KITTY_IMAGE_FORMAT_RGB = (int)0L;
     /**
@@ -8130,104 +7249,104 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_KITTY_IMAGE_COMPRESSION_MAX_VALUE() {
         return GHOSTTY_KITTY_IMAGE_COMPRESSION_MAX_VALUE;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_INVALID = (int)0L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_INVALID = 0
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_INVALID = 0
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_INVALID() {
-        return GHOSTTY_KITTY_IMAGE_DATA_INVALID;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_INVALID() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_INVALID;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_ID = (int)1L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_ID = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_ID = 1
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_ID = 1
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_ID() {
-        return GHOSTTY_KITTY_IMAGE_DATA_ID;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_ID() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_ID;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_NUMBER = (int)2L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_NUMBER = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_NUMBER = 2
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_NUMBER = 2
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_NUMBER() {
-        return GHOSTTY_KITTY_IMAGE_DATA_NUMBER;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_NUMBER() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_NUMBER;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_WIDTH = (int)3L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_WIDTH = 3
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH = 3
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_WIDTH() {
-        return GHOSTTY_KITTY_IMAGE_DATA_WIDTH;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_HEIGHT = (int)4L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_HEIGHT = 4
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT = 4
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_HEIGHT() {
-        return GHOSTTY_KITTY_IMAGE_DATA_HEIGHT;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_FORMAT = (int)5L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT = (int)5L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_FORMAT = 5
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT = 5
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_FORMAT() {
-        return GHOSTTY_KITTY_IMAGE_DATA_FORMAT;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_COMPRESSION = (int)6L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_COMPRESSION = (int)6L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_COMPRESSION = 6
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_COMPRESSION = 6
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_COMPRESSION() {
-        return GHOSTTY_KITTY_IMAGE_DATA_COMPRESSION;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_COMPRESSION() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_COMPRESSION;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR = (int)7L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS = (int)7L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR = 7
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS = 7
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR() {
-        return GHOSTTY_KITTY_IMAGE_DATA_DATA_PTR;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN = (int)8L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_EXPECTED_LEN = (int)8L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN = 8
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_EXPECTED_LEN = 8
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN() {
-        return GHOSTTY_KITTY_IMAGE_DATA_DATA_LEN;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_EXPECTED_LEN() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_EXPECTED_LEN;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_GENERATION = (int)9L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_GENERATION = (int)9L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_GENERATION = 9
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_GENERATION = 9
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_GENERATION() {
-        return GHOSTTY_KITTY_IMAGE_DATA_GENERATION;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_GENERATION() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_GENERATION;
     }
-    private static final int GHOSTTY_KITTY_IMAGE_DATA_MAX_VALUE = (int)2147483647L;
+    private static final int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_KITTY_IMAGE_DATA_MAX_VALUE = 2147483647
+     * enum <anonymous>.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_MAX_VALUE = 2147483647
      * }
      */
-    public static int GHOSTTY_KITTY_IMAGE_DATA_MAX_VALUE() {
-        return GHOSTTY_KITTY_IMAGE_DATA_MAX_VALUE;
+    public static int GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_MAX_VALUE() {
+        return GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_MAX_VALUE;
     }
 
     private static class ghostty_kitty_graphics_get {
@@ -8277,10 +7396,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_get(GhosttyKittyGraphics graphics, GhosttyKittyGraphicsData data, void *out)
      * }
-     *
-     * @param graphics 参数
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_kitty_graphics_get(MemorySegment graphics, int data, MemorySegment out) {
         var mh$ = ghostty_kitty_graphics_get.HANDLE;
@@ -8289,6 +7404,68 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
                 traceDowncall("ghostty_kitty_graphics_get", graphics, data, out);
             }
             return (int)mh$.invokeExact(graphics, data, out);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_kitty_graphics_animation_tick {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_LONG_LONG,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_kitty_graphics_animation_tick");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_kitty_graphics_animation_tick(GhosttyKittyGraphics graphics, uint64_t now_ms, uint64_t *next_ms)
+     * }
+     */
+    public static FunctionDescriptor ghostty_kitty_graphics_animation_tick$descriptor() {
+        return ghostty_kitty_graphics_animation_tick.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_kitty_graphics_animation_tick(GhosttyKittyGraphics graphics, uint64_t now_ms, uint64_t *next_ms)
+     * }
+     */
+    public static MethodHandle ghostty_kitty_graphics_animation_tick$handle() {
+        return ghostty_kitty_graphics_animation_tick.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_kitty_graphics_animation_tick(GhosttyKittyGraphics graphics, uint64_t now_ms, uint64_t *next_ms)
+     * }
+     */
+    public static MemorySegment ghostty_kitty_graphics_animation_tick$address() {
+        return ghostty_kitty_graphics_animation_tick.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_kitty_graphics_animation_tick(GhosttyKittyGraphics graphics, uint64_t now_ms, uint64_t *next_ms)
+     * }
+     */
+    public static int ghostty_kitty_graphics_animation_tick(MemorySegment graphics, long now_ms, MemorySegment next_ms) {
+        var mh$ = ghostty_kitty_graphics_animation_tick.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_kitty_graphics_animation_tick", graphics, now_ms, next_ms);
+            }
+            return (int)mh$.invokeExact(graphics, now_ms, next_ms);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -8342,9 +7519,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyKittyGraphicsImage ghostty_kitty_graphics_image(GhosttyKittyGraphics graphics, uint32_t image_id)
      * }
-     *
-     * @param graphics 参数
-     * @param image_id 图片标识
      */
     public static MemorySegment ghostty_kitty_graphics_image(MemorySegment graphics, int image_id) {
         var mh$ = ghostty_kitty_graphics_image.HANDLE;
@@ -8407,10 +7581,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_image_get(GhosttyKittyGraphicsImage image, GhosttyKittyGraphicsImageData data, void *out)
      * }
-     *
-     * @param image 图片
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_kitty_graphics_image_get(MemorySegment image, int data, MemorySegment out) {
         var mh$ = ghostty_kitty_graphics_image_get.HANDLE;
@@ -8430,7 +7600,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -8475,12 +7645,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_image_get_multi(GhosttyKittyGraphicsImage image, size_t count, const GhosttyKittyGraphicsImageData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param image 图片
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_kitty_graphics_image_get_multi(MemorySegment image, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_kitty_graphics_image_get_multi.HANDLE;
@@ -8542,9 +7706,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_iterator_new(const GhosttyAllocator *allocator, GhosttyKittyGraphicsPlacementIterator *out_iterator)
      * }
-     *
-     * @param allocator 参数
-     * @param out_iterator outiterator
      */
     public static int ghostty_kitty_graphics_placement_iterator_new(MemorySegment allocator, MemorySegment out_iterator) {
         var mh$ = ghostty_kitty_graphics_placement_iterator_new.HANDLE;
@@ -8604,8 +7765,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_kitty_graphics_placement_iterator_free(GhosttyKittyGraphicsPlacementIterator iterator)
      * }
-     *
-     * @param iterator 参数
      */
     public static void ghostty_kitty_graphics_placement_iterator_free(MemorySegment iterator) {
         var mh$ = ghostty_kitty_graphics_placement_iterator_free.HANDLE;
@@ -8668,10 +7827,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_iterator_set(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsPlacementIteratorOption option, const void *value)
      * }
-     *
-     * @param iterator 参数
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_kitty_graphics_placement_iterator_set(MemorySegment iterator, int option, MemorySegment value) {
         var mh$ = ghostty_kitty_graphics_placement_iterator_set.HANDLE;
@@ -8732,8 +7887,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_kitty_graphics_placement_next(GhosttyKittyGraphicsPlacementIterator iterator)
      * }
-     *
-     * @param iterator 参数
      */
     public static boolean ghostty_kitty_graphics_placement_next(MemorySegment iterator) {
         var mh$ = ghostty_kitty_graphics_placement_next.HANDLE;
@@ -8796,10 +7949,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_get(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsPlacementData data, void *out)
      * }
-     *
-     * @param iterator 参数
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_kitty_graphics_placement_get(MemorySegment iterator, int data, MemorySegment out) {
         var mh$ = ghostty_kitty_graphics_placement_get.HANDLE;
@@ -8819,7 +7968,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -8864,12 +8013,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_get_multi(GhosttyKittyGraphicsPlacementIterator iterator, size_t count, const GhosttyKittyGraphicsPlacementData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param iterator 参数
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_kitty_graphics_placement_get_multi(MemorySegment iterator, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_kitty_graphics_placement_get_multi.HANDLE;
@@ -8933,11 +8076,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_rect(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, GhosttyTerminal terminal, GhosttySelection *out_selection)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param terminal 终端
-     * @param out_selection outselection
      */
     public static int ghostty_kitty_graphics_placement_rect(MemorySegment iterator, MemorySegment image, MemorySegment terminal, MemorySegment out_selection) {
         var mh$ = ghostty_kitty_graphics_placement_rect.HANDLE;
@@ -9002,12 +8140,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_pixel_size(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, GhosttyTerminal terminal, uint32_t *out_width, uint32_t *out_height)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param terminal 终端
-     * @param out_width out宽度
-     * @param out_height out高度
      */
     public static int ghostty_kitty_graphics_placement_pixel_size(MemorySegment iterator, MemorySegment image, MemorySegment terminal, MemorySegment out_width, MemorySegment out_height) {
         var mh$ = ghostty_kitty_graphics_placement_pixel_size.HANDLE;
@@ -9072,12 +8204,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_grid_size(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, GhosttyTerminal terminal, uint32_t *out_cols, uint32_t *out_rows)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param terminal 终端
-     * @param out_cols outcols
-     * @param out_rows outrows
      */
     public static int ghostty_kitty_graphics_placement_grid_size(MemorySegment iterator, MemorySegment image, MemorySegment terminal, MemorySegment out_cols, MemorySegment out_rows) {
         var mh$ = ghostty_kitty_graphics_placement_grid_size.HANDLE;
@@ -9142,12 +8268,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_viewport_pos(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, GhosttyTerminal terminal, int32_t *out_col, int32_t *out_row)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param terminal 终端
-     * @param out_col outcol
-     * @param out_row out行
      */
     public static int ghostty_kitty_graphics_placement_viewport_pos(MemorySegment iterator, MemorySegment image, MemorySegment terminal, MemorySegment out_col, MemorySegment out_row) {
         var mh$ = ghostty_kitty_graphics_placement_viewport_pos.HANDLE;
@@ -9213,13 +8333,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_source_rect(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, uint32_t *out_x, uint32_t *out_y, uint32_t *out_width, uint32_t *out_height)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param out_x outx
-     * @param out_y outy
-     * @param out_width out宽度
-     * @param out_height out高度
      */
     public static int ghostty_kitty_graphics_placement_source_rect(MemorySegment iterator, MemorySegment image, MemorySegment out_x, MemorySegment out_y, MemorySegment out_width, MemorySegment out_height) {
         var mh$ = ghostty_kitty_graphics_placement_source_rect.HANDLE;
@@ -9283,11 +8396,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_kitty_graphics_placement_render_info(GhosttyKittyGraphicsPlacementIterator iterator, GhosttyKittyGraphicsImage image, GhosttyTerminal terminal, GhosttyKittyGraphicsPlacementRenderInfo *out_info)
      * }
-     *
-     * @param iterator 参数
-     * @param image 图片
-     * @param terminal 终端
-     * @param out_info out信息
      */
     public static int ghostty_kitty_graphics_placement_render_info(MemorySegment iterator, MemorySegment image, MemorySegment terminal, MemorySegment out_info) {
         var mh$ = ghostty_kitty_graphics_placement_render_info.HANDLE;
@@ -9365,50 +8473,59 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_TERMINAL_COMPRESSION_RESULT_MAX_VALUE() {
         return GHOSTTY_TERMINAL_COMPRESSION_RESULT_MAX_VALUE;
     }
-    private static final int GHOSTTY_SCROLL_VIEWPORT_TOP = (int)0L;
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_TOP = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SCROLL_VIEWPORT_TOP = 0
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_TOP = 0
      * }
      */
-    public static int GHOSTTY_SCROLL_VIEWPORT_TOP() {
-        return GHOSTTY_SCROLL_VIEWPORT_TOP;
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_TOP() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_TOP;
     }
-    private static final int GHOSTTY_SCROLL_VIEWPORT_BOTTOM = (int)1L;
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SCROLL_VIEWPORT_BOTTOM = 1
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM = 1
      * }
      */
-    public static int GHOSTTY_SCROLL_VIEWPORT_BOTTOM() {
-        return GHOSTTY_SCROLL_VIEWPORT_BOTTOM;
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM;
     }
-    private static final int GHOSTTY_SCROLL_VIEWPORT_DELTA = (int)2L;
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SCROLL_VIEWPORT_DELTA = 2
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA = 2
      * }
      */
-    public static int GHOSTTY_SCROLL_VIEWPORT_DELTA() {
-        return GHOSTTY_SCROLL_VIEWPORT_DELTA;
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA;
     }
-    private static final int GHOSTTY_SCROLL_VIEWPORT_ROW = (int)3L;
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SCROLL_VIEWPORT_ROW = 3
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW = 3
      * }
      */
-    public static int GHOSTTY_SCROLL_VIEWPORT_ROW() {
-        return GHOSTTY_SCROLL_VIEWPORT_ROW;
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW;
     }
-    private static final int GHOSTTY_SCROLL_VIEWPORT_MAX_VALUE = (int)2147483647L;
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA_PROMPT = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SCROLL_VIEWPORT_MAX_VALUE = 2147483647
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA_PROMPT = 4
      * }
      */
-    public static int GHOSTTY_SCROLL_VIEWPORT_MAX_VALUE() {
-        return GHOSTTY_SCROLL_VIEWPORT_MAX_VALUE;
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA_PROMPT() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA_PROMPT;
+    }
+    private static final int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_SCROLL_VIEWPORT_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_SCROLL_VIEWPORT_MAX_VALUE;
     }
     private static final int GHOSTTY_TERMINAL_SCREEN_PRIMARY = (int)0L;
     /**
@@ -9437,50 +8554,194 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_TERMINAL_SCREEN_MAX_VALUE() {
         return GHOSTTY_TERMINAL_SCREEN_MAX_VALUE;
     }
-    private static final int GHOSTTY_TERMINAL_CURSOR_STYLE_BAR = (int)0L;
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_GROUND = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_CURSOR_STYLE_BAR = 0
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_GROUND = 1
      * }
      */
-    public static int GHOSTTY_TERMINAL_CURSOR_STYLE_BAR() {
-        return GHOSTTY_TERMINAL_CURSOR_STYLE_BAR;
+    public static int GHOSTTY_TERMINAL_BOUNDARY_GROUND() {
+        return GHOSTTY_TERMINAL_BOUNDARY_GROUND;
     }
-    private static final int GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK = (int)1L;
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_APC_START = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK = 1
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_APC_START = 2
      * }
      */
-    public static int GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK() {
-        return GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK;
+    public static int GHOSTTY_TERMINAL_BOUNDARY_APC_START() {
+        return GHOSTTY_TERMINAL_BOUNDARY_APC_START;
     }
-    private static final int GHOSTTY_TERMINAL_CURSOR_STYLE_UNDERLINE = (int)2L;
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_APC_END = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_CURSOR_STYLE_UNDERLINE = 2
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_APC_END = 4
      * }
      */
-    public static int GHOSTTY_TERMINAL_CURSOR_STYLE_UNDERLINE() {
-        return GHOSTTY_TERMINAL_CURSOR_STYLE_UNDERLINE;
+    public static int GHOSTTY_TERMINAL_BOUNDARY_APC_END() {
+        return GHOSTTY_TERMINAL_BOUNDARY_APC_END;
     }
-    private static final int GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK_HOLLOW = (int)3L;
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_DCS_START = (int)8L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK_HOLLOW = 3
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_DCS_START = 8
      * }
      */
-    public static int GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK_HOLLOW() {
-        return GHOSTTY_TERMINAL_CURSOR_STYLE_BLOCK_HOLLOW;
+    public static int GHOSTTY_TERMINAL_BOUNDARY_DCS_START() {
+        return GHOSTTY_TERMINAL_BOUNDARY_DCS_START;
     }
-    private static final int GHOSTTY_TERMINAL_CURSOR_STYLE_MAX_VALUE = (int)2147483647L;
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_DCS_END = (int)16L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_CURSOR_STYLE_MAX_VALUE = 2147483647
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_DCS_END = 16
      * }
      */
-    public static int GHOSTTY_TERMINAL_CURSOR_STYLE_MAX_VALUE() {
-        return GHOSTTY_TERMINAL_CURSOR_STYLE_MAX_VALUE;
+    public static int GHOSTTY_TERMINAL_BOUNDARY_DCS_END() {
+        return GHOSTTY_TERMINAL_BOUNDARY_DCS_END;
+    }
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_OSC_START = (int)32L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_OSC_START = 32
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_BOUNDARY_OSC_START() {
+        return GHOSTTY_TERMINAL_BOUNDARY_OSC_START;
+    }
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_OSC_END = (int)64L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_OSC_END = 64
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_BOUNDARY_OSC_END() {
+        return GHOSTTY_TERMINAL_BOUNDARY_OSC_END;
+    }
+    private static final int GHOSTTY_TERMINAL_BOUNDARY_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_BOUNDARY_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_BOUNDARY_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_BOUNDARY_MAX_VALUE;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_KIND_APC = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_KIND_APC = 0
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_KIND_APC() {
+        return GHOSTTY_TERMINAL_STRING_KIND_APC;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_KIND_DCS = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_KIND_DCS = 1
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_KIND_DCS() {
+        return GHOSTTY_TERMINAL_STRING_KIND_DCS;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_KIND_OSC = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_KIND_OSC = 2
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_KIND_OSC() {
+        return GHOSTTY_TERMINAL_STRING_KIND_OSC;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_KIND_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_KIND_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_KIND_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_STRING_KIND_MAX_VALUE;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_INTRODUCER_ESC = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_INTRODUCER_ESC = 0
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_INTRODUCER_ESC() {
+        return GHOSTTY_TERMINAL_STRING_INTRODUCER_ESC;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_INTRODUCER_C1 = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_INTRODUCER_C1 = 1
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_INTRODUCER_C1() {
+        return GHOSTTY_TERMINAL_STRING_INTRODUCER_C1;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_INTRODUCER_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_INTRODUCER_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_INTRODUCER_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_STRING_INTRODUCER_MAX_VALUE;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_ST_ESC = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_ST_ESC = 0
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_ST_ESC() {
+        return GHOSTTY_TERMINAL_STRING_END_ST_ESC;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_ST_C1 = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_ST_C1 = 1
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_ST_C1() {
+        return GHOSTTY_TERMINAL_STRING_END_ST_C1;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_CANCELLED = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_CANCELLED = 2
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_CANCELLED() {
+        return GHOSTTY_TERMINAL_STRING_END_CANCELLED;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_ABORTED = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_ABORTED = 3
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_ABORTED() {
+        return GHOSTTY_TERMINAL_STRING_END_ABORTED;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_BEL = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_BEL = 4
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_BEL() {
+        return GHOSTTY_TERMINAL_STRING_END_BEL;
+    }
+    private static final int GHOSTTY_TERMINAL_STRING_END_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_STRING_END_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_STRING_END_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_STRING_END_MAX_VALUE;
     }
     private static final int GHOSTTY_TERMINAL_UNKNOWN_SEQUENCE_APC = (int)0L;
     /**
@@ -9716,6 +8977,114 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_TERMINAL_PROGRESS_STATE_MAX_VALUE() {
         return GHOSTTY_TERMINAL_PROGRESS_STATE_MAX_VALUE;
     }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_IDLE = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_IDLE = 0
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_IDLE() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_IDLE;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_WORKING = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_WORKING = 1
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_WORKING() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_WORKING;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_DONE = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_DONE = 2
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_DONE() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_DONE;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_BLOCKED = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_BLOCKED = 3
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_BLOCKED() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_BLOCKED;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_ERROR = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_ERROR = 4
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_ERROR() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_ERROR;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_CLEAR = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_CLEAR = 5
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_CLEAR() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_CLEAR;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_STATE_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_STATE_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_STATE_MAX_VALUE() {
+        return GHOSTTY_PROGRAM_STATUS_STATE_MAX_VALUE;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_KIND_NONE = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_KIND_NONE = 0
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_KIND_NONE() {
+        return GHOSTTY_PROGRAM_STATUS_KIND_NONE;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_KIND_PERMISSION = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_KIND_PERMISSION = 1
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_KIND_PERMISSION() {
+        return GHOSTTY_PROGRAM_STATUS_KIND_PERMISSION;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_KIND_QUESTION = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_KIND_QUESTION = 2
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_KIND_QUESTION() {
+        return GHOSTTY_PROGRAM_STATUS_KIND_QUESTION;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_KIND_AUTH = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_KIND_AUTH = 3
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_KIND_AUTH() {
+        return GHOSTTY_PROGRAM_STATUS_KIND_AUTH;
+    }
+    private static final int GHOSTTY_PROGRAM_STATUS_KIND_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_PROGRAM_STATUS_KIND_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_PROGRAM_STATUS_KIND_MAX_VALUE() {
+        return GHOSTTY_PROGRAM_STATUS_KIND_MAX_VALUE;
+    }
     private static final int GHOSTTY_SEMANTIC_PROMPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
@@ -9815,419 +9184,464 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_SEMANTIC_PROMPT_PROMPT_MAX_VALUE() {
         return GHOSTTY_SEMANTIC_PROMPT_PROMPT_MAX_VALUE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_USERDATA = (int)0L;
+    private static final int GHOSTTY_TERMINAL_RESIZE_WINDOW_GRID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_USERDATA = 0
+     * enum <anonymous>.GHOSTTY_TERMINAL_RESIZE_WINDOW_GRID = 0
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_RESIZE_WINDOW_GRID() {
+        return GHOSTTY_TERMINAL_RESIZE_WINDOW_GRID;
+    }
+    private static final int GHOSTTY_TERMINAL_RESIZE_WINDOW_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_RESIZE_WINDOW_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_RESIZE_WINDOW_MAX_VALUE() {
+        return GHOSTTY_TERMINAL_RESIZE_WINDOW_MAX_VALUE;
+    }
+    private static final int GHOSTTY_TERMINAL_OPT_INVALID = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_OPT_INVALID() {
+        return GHOSTTY_TERMINAL_OPT_INVALID;
+    }
+    private static final int GHOSTTY_TERMINAL_OPT_USERDATA = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_USERDATA = 1
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_USERDATA() {
         return GHOSTTY_TERMINAL_OPT_USERDATA;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_WRITE_PTY = (int)1L;
+    private static final int GHOSTTY_TERMINAL_OPT_WRITE_PTY = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_WRITE_PTY = 1
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_WRITE_PTY = 2
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_WRITE_PTY() {
         return GHOSTTY_TERMINAL_OPT_WRITE_PTY;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_BELL = (int)2L;
+    private static final int GHOSTTY_TERMINAL_OPT_BELL = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_BELL = 2
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_BELL = 3
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_BELL() {
         return GHOSTTY_TERMINAL_OPT_BELL;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_ENQUIRY = (int)3L;
+    private static final int GHOSTTY_TERMINAL_OPT_ENQUIRY = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_ENQUIRY = 3
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_ENQUIRY = 4
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_ENQUIRY() {
         return GHOSTTY_TERMINAL_OPT_ENQUIRY;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_XTVERSION = (int)4L;
+    private static final int GHOSTTY_TERMINAL_OPT_XTVERSION = (int)5L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XTVERSION = 4
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XTVERSION = 5
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_XTVERSION() {
         return GHOSTTY_TERMINAL_OPT_XTVERSION;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_TITLE_CHANGED = (int)5L;
+    private static final int GHOSTTY_TERMINAL_OPT_TITLE_CHANGED = (int)6L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE_CHANGED = 5
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE_CHANGED = 6
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_TITLE_CHANGED() {
         return GHOSTTY_TERMINAL_OPT_TITLE_CHANGED;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_SIZE = (int)6L;
+    private static final int GHOSTTY_TERMINAL_OPT_SIZE = (int)7L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SIZE = 6
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SIZE = 7
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_SIZE() {
         return GHOSTTY_TERMINAL_OPT_SIZE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_COLOR_SCHEME = (int)7L;
+    private static final int GHOSTTY_TERMINAL_OPT_COLOR_SCHEME = (int)8L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_SCHEME = 7
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_SCHEME = 8
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_COLOR_SCHEME() {
         return GHOSTTY_TERMINAL_OPT_COLOR_SCHEME;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES = (int)8L;
+    private static final int GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES = (int)9L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES = 8
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES = 9
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES() {
         return GHOSTTY_TERMINAL_OPT_DEVICE_ATTRIBUTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_TITLE = (int)9L;
+    private static final int GHOSTTY_TERMINAL_OPT_TITLE = (int)10L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE = 9
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE = 10
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_TITLE() {
         return GHOSTTY_TERMINAL_OPT_TITLE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_PWD = (int)10L;
+    private static final int GHOSTTY_TERMINAL_OPT_PWD = (int)11L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PWD = 10
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PWD = 11
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_PWD() {
         return GHOSTTY_TERMINAL_OPT_PWD;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND = (int)11L;
+    private static final int GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND = (int)12L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND = 11
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND = 12
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND() {
         return GHOSTTY_TERMINAL_OPT_COLOR_FOREGROUND;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND = (int)12L;
+    private static final int GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND = (int)13L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND = 12
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND = 13
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND() {
         return GHOSTTY_TERMINAL_OPT_COLOR_BACKGROUND;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_COLOR_CURSOR = (int)13L;
+    private static final int GHOSTTY_TERMINAL_OPT_COLOR_CURSOR = (int)14L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_CURSOR = 13
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_CURSOR = 14
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_COLOR_CURSOR() {
         return GHOSTTY_TERMINAL_OPT_COLOR_CURSOR;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_COLOR_PALETTE = (int)14L;
+    private static final int GHOSTTY_TERMINAL_OPT_COLOR_PALETTE = (int)15L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_PALETTE = 14
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_COLOR_PALETTE = 15
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_COLOR_PALETTE() {
         return GHOSTTY_TERMINAL_OPT_COLOR_PALETTE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT = (int)15L;
+    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT = (int)16L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT = 15
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT = 16
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT() {
         return GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_STORAGE_LIMIT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE = (int)16L;
+    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE = (int)17L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE = 16
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE = 17
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE() {
         return GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_FILE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE = (int)17L;
+    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE = (int)18L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE = 17
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE = 18
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE() {
         return GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_TEMP_FILE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM = (int)18L;
+    private static final int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM = (int)19L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM = 18
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM = 19
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM() {
         return GHOSTTY_TERMINAL_OPT_KITTY_IMAGE_MEDIUM_SHARED_MEM;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES = (int)19L;
+    private static final int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES = (int)20L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES = 19
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES = 20
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES() {
         return GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY = (int)20L;
+    private static final int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY = (int)21L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY = 20
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY = 21
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY() {
         return GHOSTTY_TERMINAL_OPT_APC_MAX_BYTES_KITTY;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_SELECTION = (int)21L;
+    private static final int GHOSTTY_TERMINAL_OPT_SELECTION = (int)22L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SELECTION = 21
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SELECTION = 22
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_SELECTION() {
         return GHOSTTY_TERMINAL_OPT_SELECTION;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE = (int)22L;
+    private static final int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE = (int)23L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE = 22
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE = 23
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE() {
         return GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_STYLE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK = (int)23L;
+    private static final int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK = (int)24L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK = 23
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK = 24
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK() {
         return GHOSTTY_TERMINAL_OPT_DEFAULT_CURSOR_BLINK;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL = (int)24L;
+    private static final int GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL = (int)25L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL = 24
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL = 25
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL() {
         return GHOSTTY_TERMINAL_OPT_GLYPH_PROTOCOL;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_PWD_CHANGED = (int)25L;
+    private static final int GHOSTTY_TERMINAL_OPT_PWD_CHANGED = (int)26L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PWD_CHANGED = 25
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PWD_CHANGED = 26
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_PWD_CHANGED() {
         return GHOSTTY_TERMINAL_OPT_PWD_CHANGED;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE = (int)26L;
+    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE = (int)27L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE = 26
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE = 27
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE() {
         return GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES = (int)27L;
+    private static final int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES = (int)28L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES = 27
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES = 28
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES() {
         return GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES = (int)28L;
+    private static final int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES = (int)29L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES = 28
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES = 29
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES() {
         return GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_LINES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION = (int)29L;
+    private static final int GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION = (int)30L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION = 29
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION = 30
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION() {
         return GHOSTTY_TERMINAL_OPT_DESKTOP_NOTIFICATION;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT = (int)30L;
+    private static final int GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT = (int)31L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT = 30
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT = 31
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT() {
         return GHOSTTY_TERMINAL_OPT_PROGRESS_REPORT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES = (int)31L;
+    private static final int GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES = (int)32L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES = 31
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES = 32
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES() {
         return GHOSTTY_TERMINAL_OPT_CONTINUATION_MAX_BYTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_TITLE_REPORT = (int)32L;
+    private static final int GHOSTTY_TERMINAL_OPT_TITLE_REPORT = (int)33L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE_REPORT = 32
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TITLE_REPORT = 33
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_TITLE_REPORT() {
         return GHOSTTY_TERMINAL_OPT_TITLE_REPORT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_MODE_DEFAULT = (int)33L;
+    private static final int GHOSTTY_TERMINAL_OPT_MODE_DEFAULT = (int)34L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_MODE_DEFAULT = 33
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_MODE_DEFAULT = 34
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_MODE_DEFAULT() {
         return GHOSTTY_TERMINAL_OPT_MODE_DEFAULT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_MODE = (int)34L;
+    private static final int GHOSTTY_TERMINAL_OPT_MODE = (int)35L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_MODE = 34
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_MODE = 35
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_MODE() {
         return GHOSTTY_TERMINAL_OPT_MODE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE = (int)35L;
+    private static final int GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE = (int)36L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE = 35
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE = 36
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE() {
         return GHOSTTY_TERMINAL_OPT_UNKNOWN_SEQUENCE;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES = (int)36L;
+    private static final int GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES = (int)37L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES = 36
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES = 37
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES() {
         return GHOSTTY_TERMINAL_OPT_UNKNOWN_MAX_BYTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_TERMINFO_NAME = (int)37L;
+    private static final int GHOSTTY_TERMINAL_OPT_TERMINFO_NAME = (int)38L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TERMINFO_NAME = 37
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_TERMINFO_NAME = 38
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_TERMINFO_NAME() {
         return GHOSTTY_TERMINAL_OPT_TERMINFO_NAME;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ = (int)38L;
+    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ = (int)39L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ = 38
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ = 39
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ() {
         return GHOSTTY_TERMINAL_OPT_CLIPBOARD_READ;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES = (int)39L;
+    private static final int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES = (int)40L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES = 39
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES = 40
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES() {
         return GHOSTTY_TERMINAL_OPT_CLIPBOARD_WRITE_MAX_BYTES;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK = (int)40L;
+    private static final int GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK = (int)41L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK = 40
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK = 41
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK() {
         return GHOSTTY_TERMINAL_OPT_RESIZE_PULL_SCROLLBACK;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_RENDER_HOLD = (int)41L;
+    private static final int GHOSTTY_TERMINAL_OPT_RENDER_HOLD = (int)42L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RENDER_HOLD = 41
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RENDER_HOLD = 42
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_RENDER_HOLD() {
         return GHOSTTY_TERMINAL_OPT_RENDER_HOLD;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT = (int)42L;
+    private static final int GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT = (int)43L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT = 42
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT = 43
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT() {
         return GHOSTTY_TERMINAL_OPT_SEMANTIC_PROMPT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_RESET = (int)43L;
+    private static final int GHOSTTY_TERMINAL_OPT_RESET = (int)44L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RESET = 43
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RESET = 44
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_RESET() {
         return GHOSTTY_TERMINAL_OPT_RESET;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT = (int)44L;
+    private static final int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT = (int)45L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT = 44
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT = 45
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT() {
         return GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_REPORT;
     }
-    private static final int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION = (int)45L;
+    private static final int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION = (int)46L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION = 45
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION = 46
      * }
      */
     public static int GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION() {
         return GHOSTTY_TERMINAL_OPT_XT_CHECKSUM_EXTENSION;
+    }
+    private static final int GHOSTTY_TERMINAL_OPT_PROGRAM_STATUS = (int)47L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_PROGRAM_STATUS = 47
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_OPT_PROGRAM_STATUS() {
+        return GHOSTTY_TERMINAL_OPT_PROGRAM_STATUS;
+    }
+    private static final int GHOSTTY_TERMINAL_OPT_RESIZE_WINDOW = (int)48L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_OPT_RESIZE_WINDOW = 48
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_OPT_RESIZE_WINDOW() {
+        return GHOSTTY_TERMINAL_OPT_RESIZE_WINDOW;
     }
     private static final int GHOSTTY_TERMINAL_OPT_MAX_VALUE = (int)2147483647L;
     /**
@@ -10328,14 +9742,14 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_TERMINAL_DATA_SCROLLBAR() {
         return GHOSTTY_TERMINAL_DATA_SCROLLBAR;
     }
-    private static final int GHOSTTY_TERMINAL_DATA_CURSOR_STYLE = (int)10L;
+    private static final int GHOSTTY_TERMINAL_DATA_CURSOR_SGR_STYLE = (int)10L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_TERMINAL_DATA_CURSOR_STYLE = 10
+     * enum <anonymous>.GHOSTTY_TERMINAL_DATA_CURSOR_SGR_STYLE = 10
      * }
      */
-    public static int GHOSTTY_TERMINAL_DATA_CURSOR_STYLE() {
-        return GHOSTTY_TERMINAL_DATA_CURSOR_STYLE;
+    public static int GHOSTTY_TERMINAL_DATA_CURSOR_SGR_STYLE() {
+        return GHOSTTY_TERMINAL_DATA_CURSOR_SGR_STYLE;
     }
     private static final int GHOSTTY_TERMINAL_DATA_MOUSE_TRACKING = (int)11L;
     /**
@@ -10625,6 +10039,24 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_TERMINAL_DATA_MEMORY_USAGE() {
         return GHOSTTY_TERMINAL_DATA_MEMORY_USAGE;
     }
+    private static final int GHOSTTY_TERMINAL_DATA_MOUSE_SHIFT_CAPTURE = (int)43L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_DATA_MOUSE_SHIFT_CAPTURE = 43
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_DATA_MOUSE_SHIFT_CAPTURE() {
+        return GHOSTTY_TERMINAL_DATA_MOUSE_SHIFT_CAPTURE;
+    }
+    private static final int GHOSTTY_TERMINAL_DATA_MODIFY_OTHER_KEYS_STATE_2 = (int)44L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_TERMINAL_DATA_MODIFY_OTHER_KEYS_STATE_2 = 44
+     * }
+     */
+    public static int GHOSTTY_TERMINAL_DATA_MODIFY_OTHER_KEYS_STATE_2() {
+        return GHOSTTY_TERMINAL_DATA_MODIFY_OTHER_KEYS_STATE_2;
+    }
     private static final int GHOSTTY_TERMINAL_DATA_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -10683,11 +10115,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_new(const GhosttyAllocator *allocator, GhosttyTerminal *terminal, uint16_t cols, uint16_t rows)
      * }
-     *
-     * @param allocator 参数
-     * @param terminal 终端
-     * @param cols 参数
-     * @param rows 参数
      */
     public static int ghostty_terminal_new(MemorySegment allocator, MemorySegment terminal, short cols, short rows) {
         var mh$ = ghostty_terminal_new.HANDLE;
@@ -10747,8 +10174,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_terminal_free(GhosttyTerminal terminal)
      * }
-     *
-     * @param terminal 终端
      */
     public static void ghostty_terminal_free(MemorySegment terminal) {
         var mh$ = ghostty_terminal_free.HANDLE;
@@ -10808,8 +10233,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_terminal_reset(GhosttyTerminal terminal)
      * }
-     *
-     * @param terminal 终端
      */
     public static void ghostty_terminal_reset(MemorySegment terminal) {
         var mh$ = ghostty_terminal_reset.HANDLE;
@@ -10874,12 +10297,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_resize(GhosttyTerminal terminal, uint16_t cols, uint16_t rows, uint32_t cell_width_px, uint32_t cell_height_px)
      * }
-     *
-     * @param terminal 终端
-     * @param cols 参数
-     * @param rows 参数
-     * @param cell_width_px 单元格宽度px
-     * @param cell_height_px 单元格高度px
      */
     public static int ghostty_terminal_resize(MemorySegment terminal, short cols, short rows, int cell_width_px, int cell_height_px) {
         var mh$ = ghostty_terminal_resize.HANDLE;
@@ -10942,10 +10359,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_set(GhosttyTerminal terminal, GhosttyTerminalOption option, const void *value)
      * }
-     *
-     * @param terminal 终端
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_terminal_set(MemorySegment terminal, int option, MemorySegment value) {
         var mh$ = ghostty_terminal_set.HANDLE;
@@ -10965,7 +10378,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG
+            ghostty_vt_h.C_LONG_LONG
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_terminal_vt_write");
@@ -11007,10 +10420,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_terminal_vt_write(GhosttyTerminal terminal, const uint8_t *data, size_t len)
      * }
-     *
-     * @param terminal 终端
-     * @param data 数据
-     * @param len 参数
      */
     public static void ghostty_terminal_vt_write(MemorySegment terminal, MemorySegment data, long len) {
         var mh$ = ghostty_terminal_vt_write.HANDLE;
@@ -11026,16 +10435,17 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         }
     }
 
-    private static class ghostty_terminal_vt_write_until_ground {
+    private static class ghostty_terminal_vt_write_until {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
+            ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER
         );
 
-        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_terminal_vt_write_until_ground");
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_terminal_vt_write_until");
 
         public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
     }
@@ -11043,50 +10453,45 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_vt_write_until_ground(GhosttyTerminal terminal, const uint8_t *data, size_t len, size_t *out_consumed)
+     * GhosttyResult ghostty_terminal_vt_write_until(GhosttyTerminal terminal, const uint8_t *data, size_t len, uint32_t boundaries, GhosttyTerminalWriteStop *out)
      * }
      */
-    public static FunctionDescriptor ghostty_terminal_vt_write_until_ground$descriptor() {
-        return ghostty_terminal_vt_write_until_ground.DESC;
+    public static FunctionDescriptor ghostty_terminal_vt_write_until$descriptor() {
+        return ghostty_terminal_vt_write_until.DESC;
     }
 
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_vt_write_until_ground(GhosttyTerminal terminal, const uint8_t *data, size_t len, size_t *out_consumed)
+     * GhosttyResult ghostty_terminal_vt_write_until(GhosttyTerminal terminal, const uint8_t *data, size_t len, uint32_t boundaries, GhosttyTerminalWriteStop *out)
      * }
      */
-    public static MethodHandle ghostty_terminal_vt_write_until_ground$handle() {
-        return ghostty_terminal_vt_write_until_ground.HANDLE;
+    public static MethodHandle ghostty_terminal_vt_write_until$handle() {
+        return ghostty_terminal_vt_write_until.HANDLE;
     }
 
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_vt_write_until_ground(GhosttyTerminal terminal, const uint8_t *data, size_t len, size_t *out_consumed)
+     * GhosttyResult ghostty_terminal_vt_write_until(GhosttyTerminal terminal, const uint8_t *data, size_t len, uint32_t boundaries, GhosttyTerminalWriteStop *out)
      * }
      */
-    public static MemorySegment ghostty_terminal_vt_write_until_ground$address() {
-        return ghostty_terminal_vt_write_until_ground.ADDR;
+    public static MemorySegment ghostty_terminal_vt_write_until$address() {
+        return ghostty_terminal_vt_write_until.ADDR;
     }
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_terminal_vt_write_until_ground(GhosttyTerminal terminal, const uint8_t *data, size_t len, size_t *out_consumed)
+     * GhosttyResult ghostty_terminal_vt_write_until(GhosttyTerminal terminal, const uint8_t *data, size_t len, uint32_t boundaries, GhosttyTerminalWriteStop *out)
      * }
-     *
-     * @param terminal 终端
-     * @param data 数据
-     * @param len 参数
-     * @param out_consumed outconsumed
      */
-    public static int ghostty_terminal_vt_write_until_ground(MemorySegment terminal, MemorySegment data, long len, MemorySegment out_consumed) {
-        var mh$ = ghostty_terminal_vt_write_until_ground.HANDLE;
+    public static int ghostty_terminal_vt_write_until(MemorySegment terminal, MemorySegment data, long len, int boundaries, MemorySegment out) {
+        var mh$ = ghostty_terminal_vt_write_until.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_terminal_vt_write_until_ground", terminal, data, len, out_consumed);
+                traceDowncall("ghostty_terminal_vt_write_until", terminal, data, len, boundaries, out);
             }
-            return (int)mh$.invokeExact(terminal, data, len, out_consumed);
+            return (int)mh$.invokeExact(terminal, data, len, boundaries, out);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -11140,9 +10545,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_continuation_write(GhosttyTerminal terminal, GhosttyWriter writer)
      * }
-     *
-     * @param terminal 终端
-     * @param writer 写入器
      */
     public static int ghostty_terminal_continuation_write(MemorySegment terminal, MemorySegment writer) {
         var mh$ = ghostty_terminal_continuation_write.HANDLE;
@@ -11163,7 +10565,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -11206,11 +10608,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_continuation_buf(GhosttyTerminal terminal, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param terminal 终端
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_terminal_continuation_buf(MemorySegment terminal, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_terminal_continuation_buf.HANDLE;
@@ -11274,11 +10671,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_continuation_alloc(GhosttyTerminal terminal, const GhosttyAllocator *allocator, uint8_t **out_ptr, size_t *out_len)
      * }
-     *
-     * @param terminal 终端
-     * @param allocator 参数
-     * @param out_ptr outptr
-     * @param out_len outlen
      */
     public static int ghostty_terminal_continuation_alloc(MemorySegment terminal, MemorySegment allocator, MemorySegment out_ptr, MemorySegment out_len) {
         var mh$ = ghostty_terminal_continuation_alloc.HANDLE;
@@ -11295,7 +10687,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     }
 
     private static class ghostty_terminal_scroll_viewport {
-        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             GhosttyTerminalScrollViewport.layout()
         );
@@ -11308,7 +10701,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * void ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
+     * GhosttyResult ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
      * }
      */
     public static FunctionDescriptor ghostty_terminal_scroll_viewport$descriptor() {
@@ -11318,7 +10711,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * void ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
+     * GhosttyResult ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
      * }
      */
     public static MethodHandle ghostty_terminal_scroll_viewport$handle() {
@@ -11328,7 +10721,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * void ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
+     * GhosttyResult ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
      * }
      */
     public static MemorySegment ghostty_terminal_scroll_viewport$address() {
@@ -11337,19 +10730,16 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * void ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
+     * GhosttyResult ghostty_terminal_scroll_viewport(GhosttyTerminal terminal, GhosttyTerminalScrollViewport behavior)
      * }
-     *
-     * @param terminal 终端
-     * @param behavior 参数
      */
-    public static void ghostty_terminal_scroll_viewport(MemorySegment terminal, MemorySegment behavior) {
+    public static int ghostty_terminal_scroll_viewport(MemorySegment terminal, MemorySegment behavior) {
         var mh$ = ghostty_terminal_scroll_viewport.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
                 traceDowncall("ghostty_terminal_scroll_viewport", terminal, behavior);
             }
-            mh$.invokeExact(terminal, behavior);
+            return (int)mh$.invokeExact(terminal, behavior);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -11403,9 +10793,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_compression_activity(GhosttyTerminal terminal, uint64_t *out_activity)
      * }
-     *
-     * @param terminal 终端
-     * @param out_activity outactivity
      */
     public static int ghostty_terminal_compression_activity(MemorySegment terminal, MemorySegment out_activity) {
         var mh$ = ghostty_terminal_compression_activity.HANDLE;
@@ -11468,10 +10855,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_compress(GhosttyTerminal terminal, GhosttyTerminalCompressionMode mode, GhosttyTerminalCompressionResult *out_result)
      * }
-     *
-     * @param terminal 终端
-     * @param mode 模式
-     * @param out_result out结果
      */
     public static int ghostty_terminal_compress(MemorySegment terminal, int mode, MemorySegment out_result) {
         var mh$ = ghostty_terminal_compress.HANDLE;
@@ -11534,10 +10917,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_get(GhosttyTerminal terminal, GhosttyTerminalData data, void *out)
      * }
-     *
-     * @param terminal 终端
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_terminal_get(MemorySegment terminal, int data, MemorySegment out) {
         var mh$ = ghostty_terminal_get.HANDLE;
@@ -11557,7 +10936,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -11602,12 +10981,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_get_multi(GhosttyTerminal terminal, size_t count, const GhosttyTerminalData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param terminal 终端
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_terminal_get_multi(MemorySegment terminal, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_terminal_get_multi.HANDLE;
@@ -11670,10 +11043,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_grid_ref(GhosttyTerminal terminal, GhosttyPoint point, GhosttyGridRef *out_ref)
      * }
-     *
-     * @param terminal 终端
-     * @param point 点
-     * @param out_ref outref
      */
     public static int ghostty_terminal_grid_ref(MemorySegment terminal, MemorySegment point, MemorySegment out_ref) {
         var mh$ = ghostty_terminal_grid_ref.HANDLE;
@@ -11736,10 +11105,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_grid_ref_track(GhosttyTerminal terminal, GhosttyPoint point, GhosttyTrackedGridRef *out_ref)
      * }
-     *
-     * @param terminal 终端
-     * @param point 点
-     * @param out_ref outref
      */
     public static int ghostty_terminal_grid_ref_track(MemorySegment terminal, MemorySegment point, MemorySegment out_ref) {
         var mh$ = ghostty_terminal_grid_ref_track.HANDLE;
@@ -11803,11 +11168,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_terminal_point_from_grid_ref(GhosttyTerminal terminal, const GhosttyGridRef *ref, GhosttyPointTag tag, GhosttyPointCoordinate *out)
      * }
-     *
-     * @param terminal 终端
-     * @param ref 参数
-     * @param tag 参数
-     * @param out 参数
      */
     public static int ghostty_terminal_point_from_grid_ref(MemorySegment terminal, MemorySegment ref, int tag, MemorySegment out) {
         var mh$ = ghostty_terminal_point_from_grid_ref.HANDLE;
@@ -11822,14 +11182,82 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
            throw new AssertionError("should not reach here", ex$);
         }
     }
+    /**
+     * {@snippet lang=c :
+     * typedef uint32_t GhosttyFormatterExtras
+     * }
+     */
+    public static final OfInt GhosttyFormatterExtras = ghostty_vt_h.C_INT;
+    private static final int GHOSTTY_FORMATTER_OPT_INVALID = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_INVALID() {
+        return GHOSTTY_FORMATTER_OPT_INVALID;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_EMIT = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_EMIT = 1
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_EMIT() {
+        return GHOSTTY_FORMATTER_OPT_EMIT;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_UNWRAP = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_UNWRAP = 2
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_UNWRAP() {
+        return GHOSTTY_FORMATTER_OPT_UNWRAP;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_TRIM = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_TRIM = 3
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_TRIM() {
+        return GHOSTTY_FORMATTER_OPT_TRIM;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_SELECTION = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_SELECTION = 4
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_SELECTION() {
+        return GHOSTTY_FORMATTER_OPT_SELECTION;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_EXTRAS = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_EXTRAS = 5
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_EXTRAS() {
+        return GHOSTTY_FORMATTER_OPT_EXTRAS;
+    }
+    private static final int GHOSTTY_FORMATTER_OPT_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_FORMATTER_OPT_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_FORMATTER_OPT_MAX_VALUE() {
+        return GHOSTTY_FORMATTER_OPT_MAX_VALUE;
+    }
 
     private static class ghostty_formatter_terminal_new {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_POINTER,
-            GhosttyFormatterTerminalOptions.layout()
+            ghostty_vt_h.C_POINTER
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_formatter_terminal_new");
@@ -11840,7 +11268,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal, GhosttyFormatterTerminalOptions options)
+     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal)
      * }
      */
     public static FunctionDescriptor ghostty_formatter_terminal_new$descriptor() {
@@ -11850,7 +11278,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal, GhosttyFormatterTerminalOptions options)
+     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal)
      * }
      */
     public static MethodHandle ghostty_formatter_terminal_new$handle() {
@@ -11860,7 +11288,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal, GhosttyFormatterTerminalOptions options)
+     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal)
      * }
      */
     public static MemorySegment ghostty_formatter_terminal_new$address() {
@@ -11869,21 +11297,140 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal, GhosttyFormatterTerminalOptions options)
+     * GhosttyResult ghostty_formatter_terminal_new(const GhosttyAllocator *allocator, GhosttyFormatter *formatter, GhosttyTerminal terminal)
      * }
-     *
-     * @param allocator 参数
-     * @param formatter 参数
-     * @param terminal 终端
-     * @param options 参数
      */
-    public static int ghostty_formatter_terminal_new(MemorySegment allocator, MemorySegment formatter, MemorySegment terminal, MemorySegment options) {
+    public static int ghostty_formatter_terminal_new(MemorySegment allocator, MemorySegment formatter, MemorySegment terminal) {
         var mh$ = ghostty_formatter_terminal_new.HANDLE;
         try {
             if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_formatter_terminal_new", allocator, formatter, terminal, options);
+                traceDowncall("ghostty_formatter_terminal_new", allocator, formatter, terminal);
             }
-            return (int)mh$.invokeExact(allocator, formatter, terminal, options);
+            return (int)mh$.invokeExact(allocator, formatter, terminal);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_formatter_set {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_formatter_set");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_set(GhosttyFormatter formatter, GhosttyFormatterOption option, const void *value)
+     * }
+     */
+    public static FunctionDescriptor ghostty_formatter_set$descriptor() {
+        return ghostty_formatter_set.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_set(GhosttyFormatter formatter, GhosttyFormatterOption option, const void *value)
+     * }
+     */
+    public static MethodHandle ghostty_formatter_set$handle() {
+        return ghostty_formatter_set.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_set(GhosttyFormatter formatter, GhosttyFormatterOption option, const void *value)
+     * }
+     */
+    public static MemorySegment ghostty_formatter_set$address() {
+        return ghostty_formatter_set.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_set(GhosttyFormatter formatter, GhosttyFormatterOption option, const void *value)
+     * }
+     */
+    public static int ghostty_formatter_set(MemorySegment formatter, int option, MemorySegment value) {
+        var mh$ = ghostty_formatter_set.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_formatter_set", formatter, option, value);
+            }
+            return (int)mh$.invokeExact(formatter, option, value);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_formatter_get {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_formatter_get");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_get(GhosttyFormatter formatter, GhosttyFormatterOption option, void *out)
+     * }
+     */
+    public static FunctionDescriptor ghostty_formatter_get$descriptor() {
+        return ghostty_formatter_get.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_get(GhosttyFormatter formatter, GhosttyFormatterOption option, void *out)
+     * }
+     */
+    public static MethodHandle ghostty_formatter_get$handle() {
+        return ghostty_formatter_get.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_get(GhosttyFormatter formatter, GhosttyFormatterOption option, void *out)
+     * }
+     */
+    public static MemorySegment ghostty_formatter_get$address() {
+        return ghostty_formatter_get.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_formatter_get(GhosttyFormatter formatter, GhosttyFormatterOption option, void *out)
+     * }
+     */
+    public static int ghostty_formatter_get(MemorySegment formatter, int option, MemorySegment out) {
+        var mh$ = ghostty_formatter_get.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_formatter_get", formatter, option, out);
+            }
+            return (int)mh$.invokeExact(formatter, option, out);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -11937,9 +11484,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_formatter_format(GhosttyFormatter formatter, GhosttyWriter writer)
      * }
-     *
-     * @param formatter 参数
-     * @param writer 写入器
      */
     public static int ghostty_formatter_format(MemorySegment formatter, MemorySegment writer) {
         var mh$ = ghostty_formatter_format.HANDLE;
@@ -11960,7 +11504,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER
         );
 
@@ -12003,11 +11547,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_formatter_format_buf(GhosttyFormatter formatter, uint8_t *buf, size_t buf_len, size_t *out_written)
      * }
-     *
-     * @param formatter 参数
-     * @param buf 参数
-     * @param buf_len buflen
-     * @param out_written outwritten
      */
     public static int ghostty_formatter_format_buf(MemorySegment formatter, MemorySegment buf, long buf_len, MemorySegment out_written) {
         var mh$ = ghostty_formatter_format_buf.HANDLE;
@@ -12071,11 +11610,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_formatter_format_alloc(GhosttyFormatter formatter, const GhosttyAllocator *allocator, uint8_t **out_ptr, size_t *out_len)
      * }
-     *
-     * @param formatter 参数
-     * @param allocator 参数
-     * @param out_ptr outptr
-     * @param out_len outlen
      */
     public static int ghostty_formatter_format_alloc(MemorySegment formatter, MemorySegment allocator, MemorySegment out_ptr, MemorySegment out_len) {
         var mh$ = ghostty_formatter_format_alloc.HANDLE;
@@ -12135,8 +11669,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_formatter_free(GhosttyFormatter formatter)
      * }
-     *
-     * @param formatter 参数
      */
     public static void ghostty_formatter_free(MemorySegment formatter) {
         var mh$ = ghostty_formatter_free.HANDLE;
@@ -12186,51 +11718,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      */
     public static int GHOSTTY_RENDER_STATE_DIRTY_MAX_VALUE() {
         return GHOSTTY_RENDER_STATE_DIRTY_MAX_VALUE;
-    }
-    private static final int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BAR = (int)0L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BAR = 0
-     * }
-     */
-    public static int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BAR() {
-        return GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BAR;
-    }
-    private static final int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK = (int)1L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK = 1
-     * }
-     */
-    public static int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK() {
-        return GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK;
-    }
-    private static final int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_UNDERLINE = (int)2L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_UNDERLINE = 2
-     * }
-     */
-    public static int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_UNDERLINE() {
-        return GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_UNDERLINE;
-    }
-    private static final int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK_HOLLOW = (int)3L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK_HOLLOW = 3
-     * }
-     */
-    public static int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK_HOLLOW() {
-        return GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_BLOCK_HOLLOW;
-    }
-    private static final int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_MAX_VALUE = (int)2147483647L;
-    /**
-     * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_MAX_VALUE = 2147483647
-     * }
-     */
-    public static int GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_MAX_VALUE() {
-        return GHOSTTY_RENDER_STATE_CURSOR_VISUAL_STYLE_MAX_VALUE;
     }
     private static final int GHOSTTY_RENDER_STATE_DATA_INVALID = (int)0L;
     /**
@@ -12430,6 +11917,24 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_RENDER_STATE_DATA_OVERSCAN_REQUEST() {
         return GHOSTTY_RENDER_STATE_DATA_OVERSCAN_REQUEST;
     }
+    private static final int GHOSTTY_RENDER_STATE_DATA_IMAGE_ITERATOR = (int)22L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_DATA_IMAGE_ITERATOR = 22
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_DATA_IMAGE_ITERATOR() {
+        return GHOSTTY_RENDER_STATE_DATA_IMAGE_ITERATOR;
+    }
+    private static final int GHOSTTY_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION = (int)23L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION = 23
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION() {
+        return GHOSTTY_RENDER_STATE_DATA_IMAGE_PLACEMENTS_GENERATION;
+    }
     private static final int GHOSTTY_RENDER_STATE_DATA_MAX_VALUE = (int)2147483647L;
     /**
      * {@snippet lang=c :
@@ -12439,32 +11944,284 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_RENDER_STATE_DATA_MAX_VALUE() {
         return GHOSTTY_RENDER_STATE_DATA_MAX_VALUE;
     }
-    private static final int GHOSTTY_RENDER_STATE_OPTION_DIRTY = (int)0L;
+    private static final int GHOSTTY_RENDER_STATE_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPTION_DIRTY = 0
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPT_INVALID = 0
      * }
      */
-    public static int GHOSTTY_RENDER_STATE_OPTION_DIRTY() {
-        return GHOSTTY_RENDER_STATE_OPTION_DIRTY;
+    public static int GHOSTTY_RENDER_STATE_OPT_INVALID() {
+        return GHOSTTY_RENDER_STATE_OPT_INVALID;
     }
-    private static final int GHOSTTY_RENDER_STATE_OPTION_OVERSCAN = (int)1L;
+    private static final int GHOSTTY_RENDER_STATE_OPT_DIRTY = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPTION_OVERSCAN = 1
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPT_DIRTY = 1
      * }
      */
-    public static int GHOSTTY_RENDER_STATE_OPTION_OVERSCAN() {
-        return GHOSTTY_RENDER_STATE_OPTION_OVERSCAN;
+    public static int GHOSTTY_RENDER_STATE_OPT_DIRTY() {
+        return GHOSTTY_RENDER_STATE_OPT_DIRTY;
     }
-    private static final int GHOSTTY_RENDER_STATE_OPTION_MAX_VALUE = (int)2147483647L;
+    private static final int GHOSTTY_RENDER_STATE_OPT_OVERSCAN = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPTION_MAX_VALUE = 2147483647
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPT_OVERSCAN = 2
      * }
      */
-    public static int GHOSTTY_RENDER_STATE_OPTION_MAX_VALUE() {
-        return GHOSTTY_RENDER_STATE_OPTION_MAX_VALUE;
+    public static int GHOSTTY_RENDER_STATE_OPT_OVERSCAN() {
+        return GHOSTTY_RENDER_STATE_OPT_OVERSCAN;
+    }
+    private static final int GHOSTTY_RENDER_STATE_OPT_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_OPT_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_OPT_MAX_VALUE() {
+        return GHOSTTY_RENDER_STATE_OPT_MAX_VALUE;
+    }
+    private static final int GHOSTTY_IMAGE_PROTOCOL_KITTY = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_PROTOCOL_KITTY = 0
+     * }
+     */
+    public static int GHOSTTY_IMAGE_PROTOCOL_KITTY() {
+        return GHOSTTY_IMAGE_PROTOCOL_KITTY;
+    }
+    private static final int GHOSTTY_IMAGE_PROTOCOL_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_IMAGE_PROTOCOL_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_IMAGE_PROTOCOL_MAX_VALUE() {
+        return GHOSTTY_IMAGE_PROTOCOL_MAX_VALUE;
+    }
+    private static final int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL = 0
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL() {
+        return GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_VIRTUAL;
+    }
+    private static final int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE = 1
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE() {
+        return GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_RELATIVE;
+    }
+    private static final int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED = 2
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED() {
+        return GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_FIXED;
+    }
+    private static final int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_MAX_VALUE() {
+        return GHOSTTY_RENDER_STATE_KITTY_PLACEMENT_KIND_MAX_VALUE;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_INVALID = (int)0L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_INVALID() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_INVALID;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_PROTOCOL = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_PROTOCOL = 1
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_PROTOCOL() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_PROTOCOL;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_ID = (int)2L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_ID = 2
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_ID() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_ID;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION = (int)3L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION = 3
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_IMAGE_GENERATION;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_LAYER = (int)4L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_LAYER = 4
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_LAYER() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_LAYER;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_Z = (int)5L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_Z = 5
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_Z() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_Z;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL = (int)6L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL = 6
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_COL;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW = (int)7L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW = 7
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_VIEWPORT_ROW;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_COLS = (int)8L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_COLS = 8
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_COLS() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_COLS;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_ROWS = (int)9L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_ROWS = 9
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_ROWS() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_GRID_ROWS;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X = (int)10L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X = 10
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_X;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y = (int)11L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y = 11
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_CELL_OFFSET_Y;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH = (int)12L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH = 12
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_WIDTH;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT = (int)13L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT = 13
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_PIXEL_HEIGHT;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_X = (int)14L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_X = 14
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_X() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_X;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_Y = (int)15L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_Y = 15
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_Y() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_Y;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH = (int)16L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH = 16
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_WIDTH;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT = (int)17L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT = 17
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_SOURCE_HEIGHT;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID = (int)18L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID = 18
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_PLACEMENT_ID;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_KIND = (int)19L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_KIND = 19
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_KIND() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_KITTY_KIND;
+    }
+    private static final int GHOSTTY_RENDER_STATE_IMAGE_DATA_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_IMAGE_DATA_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_IMAGE_DATA_MAX_VALUE() {
+        return GHOSTTY_RENDER_STATE_IMAGE_DATA_MAX_VALUE;
     }
     private static final int GHOSTTY_RENDER_STATE_ROW_DATA_INVALID = (int)0L;
     /**
@@ -12547,23 +12304,32 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_RENDER_STATE_ROW_DATA_MAX_VALUE() {
         return GHOSTTY_RENDER_STATE_ROW_DATA_MAX_VALUE;
     }
-    private static final int GHOSTTY_RENDER_STATE_ROW_OPTION_DIRTY = (int)0L;
+    private static final int GHOSTTY_RENDER_STATE_ROW_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_ROW_OPTION_DIRTY = 0
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_ROW_OPT_INVALID = 0
      * }
      */
-    public static int GHOSTTY_RENDER_STATE_ROW_OPTION_DIRTY() {
-        return GHOSTTY_RENDER_STATE_ROW_OPTION_DIRTY;
+    public static int GHOSTTY_RENDER_STATE_ROW_OPT_INVALID() {
+        return GHOSTTY_RENDER_STATE_ROW_OPT_INVALID;
     }
-    private static final int GHOSTTY_RENDER_STATE_ROW_OPTION_MAX_VALUE = (int)2147483647L;
+    private static final int GHOSTTY_RENDER_STATE_ROW_OPT_DIRTY = (int)1L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_RENDER_STATE_ROW_OPTION_MAX_VALUE = 2147483647
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_ROW_OPT_DIRTY = 1
      * }
      */
-    public static int GHOSTTY_RENDER_STATE_ROW_OPTION_MAX_VALUE() {
-        return GHOSTTY_RENDER_STATE_ROW_OPTION_MAX_VALUE;
+    public static int GHOSTTY_RENDER_STATE_ROW_OPT_DIRTY() {
+        return GHOSTTY_RENDER_STATE_ROW_OPT_DIRTY;
+    }
+    private static final int GHOSTTY_RENDER_STATE_ROW_OPT_MAX_VALUE = (int)2147483647L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_RENDER_STATE_ROW_OPT_MAX_VALUE = 2147483647
+     * }
+     */
+    public static int GHOSTTY_RENDER_STATE_ROW_OPT_MAX_VALUE() {
+        return GHOSTTY_RENDER_STATE_ROW_OPT_MAX_VALUE;
     }
 
     private static class ghostty_render_state_new {
@@ -12612,9 +12378,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_new(const GhosttyAllocator *allocator, GhosttyRenderState *state)
      * }
-     *
-     * @param allocator 参数
-     * @param state 状态
      */
     public static int ghostty_render_state_new(MemorySegment allocator, MemorySegment state) {
         var mh$ = ghostty_render_state_new.HANDLE;
@@ -12674,8 +12437,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_render_state_free(GhosttyRenderState state)
      * }
-     *
-     * @param state 状态
      */
     public static void ghostty_render_state_free(MemorySegment state) {
         var mh$ = ghostty_render_state_free.HANDLE;
@@ -12737,9 +12498,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_update(GhosttyRenderState state, GhosttyTerminal terminal)
      * }
-     *
-     * @param state 状态
-     * @param terminal 终端
      */
     public static int ghostty_render_state_update(MemorySegment state, MemorySegment terminal) {
         var mh$ = ghostty_render_state_update.HANDLE;
@@ -12801,9 +12559,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_begin_update(GhosttyRenderState state, GhosttyTerminal terminal)
      * }
-     *
-     * @param state 状态
-     * @param terminal 终端
      */
     public static int ghostty_render_state_begin_update(MemorySegment state, MemorySegment terminal) {
         var mh$ = ghostty_render_state_begin_update.HANDLE;
@@ -12864,8 +12619,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_end_update(GhosttyRenderState state)
      * }
-     *
-     * @param state 状态
      */
     public static int ghostty_render_state_end_update(MemorySegment state) {
         var mh$ = ghostty_render_state_end_update.HANDLE;
@@ -12926,8 +12679,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_clean(GhosttyRenderState state)
      * }
-     *
-     * @param state 状态
      */
     public static int ghostty_render_state_clean(MemorySegment state) {
         var mh$ = ghostty_render_state_clean.HANDLE;
@@ -12990,10 +12741,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_get(GhosttyRenderState state, GhosttyRenderStateData data, void *out)
      * }
-     *
-     * @param state 状态
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_render_state_get(MemorySegment state, int data, MemorySegment out) {
         var mh$ = ghostty_render_state_get.HANDLE;
@@ -13013,7 +12760,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -13058,12 +12805,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_get_multi(GhosttyRenderState state, size_t count, const GhosttyRenderStateData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param state 状态
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_render_state_get_multi(MemorySegment state, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_render_state_get_multi.HANDLE;
@@ -13126,10 +12867,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_set(GhosttyRenderState state, GhosttyRenderStateOption option, const void *value)
      * }
-     *
-     * @param state 状态
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_render_state_set(MemorySegment state, int option, MemorySegment value) {
         var mh$ = ghostty_render_state_set.HANDLE;
@@ -13191,9 +12928,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_iterator_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowIterator *out_iterator)
      * }
-     *
-     * @param allocator 参数
-     * @param out_iterator outiterator
      */
     public static int ghostty_render_state_row_iterator_new(MemorySegment allocator, MemorySegment out_iterator) {
         var mh$ = ghostty_render_state_row_iterator_new.HANDLE;
@@ -13253,8 +12987,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_render_state_row_iterator_free(GhosttyRenderStateRowIterator iterator)
      * }
-     *
-     * @param iterator 参数
      */
     public static void ghostty_render_state_row_iterator_free(MemorySegment iterator) {
         var mh$ = ghostty_render_state_row_iterator_free.HANDLE;
@@ -13315,8 +13047,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_render_state_row_iterator_next(GhosttyRenderStateRowIterator iterator)
      * }
-     *
-     * @param iterator 参数
      */
     public static boolean ghostty_render_state_row_iterator_next(MemorySegment iterator) {
         var mh$ = ghostty_render_state_row_iterator_next.HANDLE;
@@ -13378,9 +13108,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_render_state_row_iterator_next_dirty(GhosttyRenderStateRowIterator iterator, uint16_t *out_y)
      * }
-     *
-     * @param iterator 参数
-     * @param out_y outy
      */
     public static boolean ghostty_render_state_row_iterator_next_dirty(MemorySegment iterator, MemorySegment out_y) {
         var mh$ = ghostty_render_state_row_iterator_next_dirty.HANDLE;
@@ -13443,10 +13170,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_get(GhosttyRenderStateRowIterator iterator, GhosttyRenderStateRowData data, void *out)
      * }
-     *
-     * @param iterator 参数
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_render_state_row_get(MemorySegment iterator, int data, MemorySegment out) {
         var mh$ = ghostty_render_state_row_get.HANDLE;
@@ -13466,7 +13189,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -13511,12 +13234,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_get_multi(GhosttyRenderStateRowIterator iterator, size_t count, const GhosttyRenderStateRowData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param iterator 参数
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_render_state_row_get_multi(MemorySegment iterator, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_render_state_row_get_multi.HANDLE;
@@ -13579,10 +13296,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_set(GhosttyRenderStateRowIterator iterator, GhosttyRenderStateRowOption option, const void *value)
      * }
-     *
-     * @param iterator 参数
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_render_state_row_set(MemorySegment iterator, int option, MemorySegment value) {
         var mh$ = ghostty_render_state_row_set.HANDLE;
@@ -13591,70 +13304,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
                 traceDowncall("ghostty_render_state_row_set", iterator, option, value);
             }
             return (int)mh$.invokeExact(iterator, option, value);
-        } catch (Error | RuntimeException ex) {
-           throw ex;
-        } catch (Throwable ex$) {
-           throw new AssertionError("should not reach here", ex$);
-        }
-    }
-
-    private static class ghostty_render_state_row_cells_new {
-        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_INT,
-            ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_POINTER
-        );
-
-        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_row_cells_new");
-
-        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
-    }
-
-    /**
-     * Function descriptor for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
-     * }
-     */
-    public static FunctionDescriptor ghostty_render_state_row_cells_new$descriptor() {
-        return ghostty_render_state_row_cells_new.DESC;
-    }
-
-    /**
-     * Downcall method handle for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
-     * }
-     */
-    public static MethodHandle ghostty_render_state_row_cells_new$handle() {
-        return ghostty_render_state_row_cells_new.HANDLE;
-    }
-
-    /**
-     * Address for:
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
-     * }
-     */
-    public static MemorySegment ghostty_render_state_row_cells_new$address() {
-        return ghostty_render_state_row_cells_new.ADDR;
-    }
-
-    /**
-     * {@snippet lang=c :
-     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
-     * }
-     *
-     * @param allocator 参数
-     * @param out_cells outcells
-     */
-    public static int ghostty_render_state_row_cells_new(MemorySegment allocator, MemorySegment out_cells) {
-        var mh$ = ghostty_render_state_row_cells_new.HANDLE;
-        try {
-            if (TRACE_DOWNCALLS) {
-                traceDowncall("ghostty_render_state_row_cells_new", allocator, out_cells);
-            }
-            return (int)mh$.invokeExact(allocator, out_cells);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -13761,6 +13410,67 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         return GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_MAX_VALUE;
     }
 
+    private static class ghostty_render_state_row_cells_new {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_row_cells_new");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_row_cells_new$descriptor() {
+        return ghostty_render_state_row_cells_new.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_row_cells_new$handle() {
+        return ghostty_render_state_row_cells_new.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_row_cells_new$address() {
+        return ghostty_render_state_row_cells_new.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_row_cells_new(const GhosttyAllocator *allocator, GhosttyRenderStateRowCells *out_cells)
+     * }
+     */
+    public static int ghostty_render_state_row_cells_new(MemorySegment allocator, MemorySegment out_cells) {
+        var mh$ = ghostty_render_state_row_cells_new.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_row_cells_new", allocator, out_cells);
+            }
+            return (int)mh$.invokeExact(allocator, out_cells);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
     private static class ghostty_render_state_row_cells_next {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_BOOL,
@@ -13806,8 +13516,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_render_state_row_cells_next(GhosttyRenderStateRowCells cells)
      * }
-     *
-     * @param cells 参数
      */
     public static boolean ghostty_render_state_row_cells_next(MemorySegment cells) {
         var mh$ = ghostty_render_state_row_cells_next.HANDLE;
@@ -13869,9 +13577,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_cells_select(GhosttyRenderStateRowCells cells, uint16_t x)
      * }
-     *
-     * @param cells 参数
-     * @param x 参数
      */
     public static int ghostty_render_state_row_cells_select(MemorySegment cells, short x) {
         var mh$ = ghostty_render_state_row_cells_select.HANDLE;
@@ -13934,10 +13639,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_cells_get(GhosttyRenderStateRowCells cells, GhosttyRenderStateRowCellsData data, void *out)
      * }
-     *
-     * @param cells 参数
-     * @param data 数据
-     * @param out 参数
      */
     public static int ghostty_render_state_row_cells_get(MemorySegment cells, int data, MemorySegment out) {
         var mh$ = ghostty_render_state_row_cells_get.HANDLE;
@@ -13957,7 +13658,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER
@@ -14002,12 +13703,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_render_state_row_cells_get_multi(GhosttyRenderStateRowCells cells, size_t count, const GhosttyRenderStateRowCellsData *keys, void **values, size_t *out_written)
      * }
-     *
-     * @param cells 参数
-     * @param count 数量
-     * @param keys 参数
-     * @param values 值列表
-     * @param out_written outwritten
      */
     public static int ghostty_render_state_row_cells_get_multi(MemorySegment cells, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
         var mh$ = ghostty_render_state_row_cells_get_multi.HANDLE;
@@ -14067,8 +13762,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_render_state_row_cells_free(GhosttyRenderStateRowCells cells)
      * }
-     *
-     * @param cells 参数
      */
     public static void ghostty_render_state_row_cells_free(MemorySegment cells) {
         var mh$ = ghostty_render_state_row_cells_free.HANDLE;
@@ -14077,6 +13770,312 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
                 traceDowncall("ghostty_render_state_row_cells_free", cells);
             }
             mh$.invokeExact(cells);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_render_state_image_iterator_new {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_image_iterator_new");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_iterator_new(const GhosttyAllocator *allocator, GhosttyRenderStateImageIterator *out_iterator)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_image_iterator_new$descriptor() {
+        return ghostty_render_state_image_iterator_new.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_iterator_new(const GhosttyAllocator *allocator, GhosttyRenderStateImageIterator *out_iterator)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_image_iterator_new$handle() {
+        return ghostty_render_state_image_iterator_new.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_iterator_new(const GhosttyAllocator *allocator, GhosttyRenderStateImageIterator *out_iterator)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_image_iterator_new$address() {
+        return ghostty_render_state_image_iterator_new.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_iterator_new(const GhosttyAllocator *allocator, GhosttyRenderStateImageIterator *out_iterator)
+     * }
+     */
+    public static int ghostty_render_state_image_iterator_new(MemorySegment allocator, MemorySegment out_iterator) {
+        var mh$ = ghostty_render_state_image_iterator_new.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_image_iterator_new", allocator, out_iterator);
+            }
+            return (int)mh$.invokeExact(allocator, out_iterator);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_render_state_image_iterator_free {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.ofVoid(
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_image_iterator_free");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * void ghostty_render_state_image_iterator_free(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_image_iterator_free$descriptor() {
+        return ghostty_render_state_image_iterator_free.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * void ghostty_render_state_image_iterator_free(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_image_iterator_free$handle() {
+        return ghostty_render_state_image_iterator_free.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * void ghostty_render_state_image_iterator_free(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_image_iterator_free$address() {
+        return ghostty_render_state_image_iterator_free.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * void ghostty_render_state_image_iterator_free(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static void ghostty_render_state_image_iterator_free(MemorySegment iterator) {
+        var mh$ = ghostty_render_state_image_iterator_free.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_image_iterator_free", iterator);
+            }
+            mh$.invokeExact(iterator);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_render_state_image_iterator_next {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_BOOL,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_image_iterator_next");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * _Bool ghostty_render_state_image_iterator_next(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_image_iterator_next$descriptor() {
+        return ghostty_render_state_image_iterator_next.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * _Bool ghostty_render_state_image_iterator_next(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_image_iterator_next$handle() {
+        return ghostty_render_state_image_iterator_next.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * _Bool ghostty_render_state_image_iterator_next(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_image_iterator_next$address() {
+        return ghostty_render_state_image_iterator_next.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * _Bool ghostty_render_state_image_iterator_next(GhosttyRenderStateImageIterator iterator)
+     * }
+     */
+    public static boolean ghostty_render_state_image_iterator_next(MemorySegment iterator) {
+        var mh$ = ghostty_render_state_image_iterator_next.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_image_iterator_next", iterator);
+            }
+            return (boolean)mh$.invokeExact(iterator);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_render_state_image_get {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_image_get");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get(GhosttyRenderStateImageIterator iterator, GhosttyRenderStateImageData data, void *out)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_image_get$descriptor() {
+        return ghostty_render_state_image_get.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get(GhosttyRenderStateImageIterator iterator, GhosttyRenderStateImageData data, void *out)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_image_get$handle() {
+        return ghostty_render_state_image_get.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get(GhosttyRenderStateImageIterator iterator, GhosttyRenderStateImageData data, void *out)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_image_get$address() {
+        return ghostty_render_state_image_get.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get(GhosttyRenderStateImageIterator iterator, GhosttyRenderStateImageData data, void *out)
+     * }
+     */
+    public static int ghostty_render_state_image_get(MemorySegment iterator, int data, MemorySegment out) {
+        var mh$ = ghostty_render_state_image_get.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_image_get", iterator, data, out);
+            }
+            return (int)mh$.invokeExact(iterator, data, out);
+        } catch (Error | RuntimeException ex) {
+           throw ex;
+        } catch (Throwable ex$) {
+           throw new AssertionError("should not reach here", ex$);
+        }
+    }
+
+    private static class ghostty_render_state_image_get_multi {
+        public static final FunctionDescriptor DESC = FunctionDescriptor.of(
+            ghostty_vt_h.C_INT,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_LONG_LONG,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_POINTER,
+            ghostty_vt_h.C_POINTER
+        );
+
+        public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_render_state_image_get_multi");
+
+        public static final MethodHandle HANDLE = Linker.nativeLinker().downcallHandle(ADDR, DESC);
+    }
+
+    /**
+     * Function descriptor for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get_multi(GhosttyRenderStateImageIterator iterator, size_t count, const GhosttyRenderStateImageData *keys, void **values, size_t *out_written)
+     * }
+     */
+    public static FunctionDescriptor ghostty_render_state_image_get_multi$descriptor() {
+        return ghostty_render_state_image_get_multi.DESC;
+    }
+
+    /**
+     * Downcall method handle for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get_multi(GhosttyRenderStateImageIterator iterator, size_t count, const GhosttyRenderStateImageData *keys, void **values, size_t *out_written)
+     * }
+     */
+    public static MethodHandle ghostty_render_state_image_get_multi$handle() {
+        return ghostty_render_state_image_get_multi.HANDLE;
+    }
+
+    /**
+     * Address for:
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get_multi(GhosttyRenderStateImageIterator iterator, size_t count, const GhosttyRenderStateImageData *keys, void **values, size_t *out_written)
+     * }
+     */
+    public static MemorySegment ghostty_render_state_image_get_multi$address() {
+        return ghostty_render_state_image_get_multi.ADDR;
+    }
+
+    /**
+     * {@snippet lang=c :
+     * GhosttyResult ghostty_render_state_image_get_multi(GhosttyRenderStateImageIterator iterator, size_t count, const GhosttyRenderStateImageData *keys, void **values, size_t *out_written)
+     * }
+     */
+    public static int ghostty_render_state_image_get_multi(MemorySegment iterator, long count, MemorySegment keys, MemorySegment values, MemorySegment out_written) {
+        var mh$ = ghostty_render_state_image_get_multi.HANDLE;
+        try {
+            if (TRACE_DOWNCALLS) {
+                traceDowncall("ghostty_render_state_image_get_multi", iterator, count, keys, values, out_written);
+            }
+            return (int)mh$.invokeExact(iterator, count, keys, values, out_written);
         } catch (Error | RuntimeException ex) {
            throw ex;
         } catch (Throwable ex$) {
@@ -14128,8 +14127,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_tracked_grid_ref_free(GhosttyTrackedGridRef ref)
      * }
-     *
-     * @param ref 参数
      */
     public static void ghostty_tracked_grid_ref_free(MemorySegment ref) {
         var mh$ = ghostty_tracked_grid_ref_free.HANDLE;
@@ -14190,8 +14187,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_tracked_grid_ref_has_value(GhosttyTrackedGridRef ref)
      * }
-     *
-     * @param ref 参数
      */
     public static boolean ghostty_tracked_grid_ref_has_value(MemorySegment ref) {
         var mh$ = ghostty_tracked_grid_ref_has_value.HANDLE;
@@ -14254,10 +14249,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_tracked_grid_ref_point(GhosttyTrackedGridRef ref, GhosttyPointTag tag, GhosttyPointCoordinate *out_point)
      * }
-     *
-     * @param ref 参数
-     * @param tag 参数
-     * @param out_point out点
      */
     public static int ghostty_tracked_grid_ref_point(MemorySegment ref, int tag, MemorySegment out_point) {
         var mh$ = ghostty_tracked_grid_ref_point.HANDLE;
@@ -14320,10 +14311,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_tracked_grid_ref_set(GhosttyTrackedGridRef ref, GhosttyTerminal terminal, GhosttyPoint point)
      * }
-     *
-     * @param ref 参数
-     * @param terminal 终端
-     * @param point 点
      */
     public static int ghostty_tracked_grid_ref_set(MemorySegment ref, MemorySegment terminal, MemorySegment point) {
         var mh$ = ghostty_tracked_grid_ref_set.HANDLE;
@@ -14385,9 +14372,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_tracked_grid_ref_snapshot(GhosttyTrackedGridRef ref, GhosttyGridRef *out_ref)
      * }
-     *
-     * @param ref 参数
-     * @param out_ref outref
      */
     public static int ghostty_tracked_grid_ref_snapshot(MemorySegment ref, MemorySegment out_ref) {
         var mh$ = ghostty_tracked_grid_ref_snapshot.HANDLE;
@@ -14800,9 +14784,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_sgr_new(const GhosttyAllocator *allocator, GhosttySgrParser *parser)
      * }
-     *
-     * @param allocator 参数
-     * @param parser 参数
      */
     public static int ghostty_sgr_new(MemorySegment allocator, MemorySegment parser) {
         var mh$ = ghostty_sgr_new.HANDLE;
@@ -14862,8 +14843,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_sgr_free(GhosttySgrParser parser)
      * }
-     *
-     * @param parser 参数
      */
     public static void ghostty_sgr_free(MemorySegment parser) {
         var mh$ = ghostty_sgr_free.HANDLE;
@@ -14923,8 +14902,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_sgr_reset(GhosttySgrParser parser)
      * }
-     *
-     * @param parser 参数
      */
     public static void ghostty_sgr_reset(MemorySegment parser) {
         var mh$ = ghostty_sgr_reset.HANDLE;
@@ -14946,7 +14923,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG
+            ghostty_vt_h.C_LONG_LONG
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_sgr_set_params");
@@ -14988,11 +14965,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_sgr_set_params(GhosttySgrParser parser, const uint16_t *params, const char *separators, size_t len)
      * }
-     *
-     * @param parser 参数
-     * @param params 参数
-     * @param separators 参数
-     * @param len 参数
      */
     public static int ghostty_sgr_set_params(MemorySegment parser, MemorySegment params, MemorySegment separators, long len) {
         var mh$ = ghostty_sgr_set_params.HANDLE;
@@ -15054,9 +15026,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * _Bool ghostty_sgr_next(GhosttySgrParser parser, GhosttySgrAttribute *attr)
      * }
-     *
-     * @param parser 参数
-     * @param attr 参数
      */
     public static boolean ghostty_sgr_next(MemorySegment parser, MemorySegment attr) {
         var mh$ = ghostty_sgr_next.HANDLE;
@@ -15074,7 +15043,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     private static class ghostty_sgr_unknown_full {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             GhosttySgrUnknown.layout(),
             ghostty_vt_h.C_POINTER
         );
@@ -15118,9 +15087,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * size_t ghostty_sgr_unknown_full(GhosttySgrUnknown unknown, const uint16_t **ptr)
      * }
-     *
-     * @param unknown 参数
-     * @param ptr 参数
      */
     public static long ghostty_sgr_unknown_full(MemorySegment unknown, MemorySegment ptr) {
         var mh$ = ghostty_sgr_unknown_full.HANDLE;
@@ -15138,7 +15104,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     private static class ghostty_sgr_unknown_partial {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             GhosttySgrUnknown.layout(),
             ghostty_vt_h.C_POINTER
         );
@@ -15182,9 +15148,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * size_t ghostty_sgr_unknown_partial(GhosttySgrUnknown unknown, const uint16_t **ptr)
      * }
-     *
-     * @param unknown 参数
-     * @param ptr 参数
      */
     public static long ghostty_sgr_unknown_partial(MemorySegment unknown, MemorySegment ptr) {
         var mh$ = ghostty_sgr_unknown_partial.HANDLE;
@@ -15203,7 +15166,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     private static class ghostty_sgr_attribute_tag {
         public static final FunctionDescriptor DESC = FunctionDescriptor.of(
             ghostty_vt_h.C_INT,
-            GhosttySgrAttribute.layout()
+            ghostty_vt_h.C_POINTER
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_sgr_attribute_tag");
@@ -15214,7 +15177,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Function descriptor for:
      * {@snippet lang=c :
-     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(GhosttySgrAttribute attr)
+     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(const GhosttySgrAttribute *attr)
      * }
      */
     public static FunctionDescriptor ghostty_sgr_attribute_tag$descriptor() {
@@ -15224,7 +15187,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Downcall method handle for:
      * {@snippet lang=c :
-     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(GhosttySgrAttribute attr)
+     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(const GhosttySgrAttribute *attr)
      * }
      */
     public static MethodHandle ghostty_sgr_attribute_tag$handle() {
@@ -15234,7 +15197,7 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     /**
      * Address for:
      * {@snippet lang=c :
-     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(GhosttySgrAttribute attr)
+     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(const GhosttySgrAttribute *attr)
      * }
      */
     public static MemorySegment ghostty_sgr_attribute_tag$address() {
@@ -15243,10 +15206,8 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
 
     /**
      * {@snippet lang=c :
-     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(GhosttySgrAttribute attr)
+     * GhosttySgrAttributeTag ghostty_sgr_attribute_tag(const GhosttySgrAttribute *attr)
      * }
-     *
-     * @param attr 参数
      */
     public static int ghostty_sgr_attribute_tag(MemorySegment attr) {
         var mh$ = ghostty_sgr_attribute_tag.HANDLE;
@@ -15307,8 +15268,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttySgrAttributeValue *ghostty_sgr_attribute_value(GhosttySgrAttribute *attr)
      * }
-     *
-     * @param attr 参数
      */
     public static MemorySegment ghostty_sgr_attribute_value(MemorySegment attr) {
         var mh$ = ghostty_sgr_attribute_value.HANDLE;
@@ -15368,37 +15327,46 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
     public static int GHOSTTY_SYS_LOG_LEVEL_MAX_VALUE() {
         return GHOSTTY_SYS_LOG_LEVEL_MAX_VALUE;
     }
-    private static final int GHOSTTY_SYS_OPT_USERDATA = (int)0L;
+    private static final int GHOSTTY_SYS_OPT_INVALID = (int)0L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SYS_OPT_USERDATA = 0
+     * enum <anonymous>.GHOSTTY_SYS_OPT_INVALID = 0
+     * }
+     */
+    public static int GHOSTTY_SYS_OPT_INVALID() {
+        return GHOSTTY_SYS_OPT_INVALID;
+    }
+    private static final int GHOSTTY_SYS_OPT_USERDATA = (int)1L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_SYS_OPT_USERDATA = 1
      * }
      */
     public static int GHOSTTY_SYS_OPT_USERDATA() {
         return GHOSTTY_SYS_OPT_USERDATA;
     }
-    private static final int GHOSTTY_SYS_OPT_DECODE_PNG = (int)1L;
+    private static final int GHOSTTY_SYS_OPT_DECODE_PNG = (int)2L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SYS_OPT_DECODE_PNG = 1
+     * enum <anonymous>.GHOSTTY_SYS_OPT_DECODE_PNG = 2
      * }
      */
     public static int GHOSTTY_SYS_OPT_DECODE_PNG() {
         return GHOSTTY_SYS_OPT_DECODE_PNG;
     }
-    private static final int GHOSTTY_SYS_OPT_LOG = (int)2L;
+    private static final int GHOSTTY_SYS_OPT_LOG = (int)3L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SYS_OPT_LOG = 2
+     * enum <anonymous>.GHOSTTY_SYS_OPT_LOG = 3
      * }
      */
     public static int GHOSTTY_SYS_OPT_LOG() {
         return GHOSTTY_SYS_OPT_LOG;
     }
-    private static final int GHOSTTY_SYS_OPT_RANDOM_SECURE = (int)3L;
+    private static final int GHOSTTY_SYS_OPT_RANDOM_SECURE = (int)4L;
     /**
      * {@snippet lang=c :
-     * enum <anonymous>.GHOSTTY_SYS_OPT_RANDOM_SECURE = 3
+     * enum <anonymous>.GHOSTTY_SYS_OPT_RANDOM_SECURE = 4
      * }
      */
     public static int GHOSTTY_SYS_OPT_RANDOM_SECURE() {
@@ -15460,9 +15428,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * GhosttyResult ghostty_sys_set(GhosttySysOption option, const void *value)
      * }
-     *
-     * @param option 选项
-     * @param value 值
      */
     public static int ghostty_sys_set(int option, MemorySegment value) {
         var mh$ = ghostty_sys_set.HANDLE;
@@ -15483,9 +15448,9 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
             ghostty_vt_h.C_POINTER,
             ghostty_vt_h.C_INT,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG,
+            ghostty_vt_h.C_LONG_LONG,
             ghostty_vt_h.C_POINTER,
-            ghostty_vt_h.C_LONG
+            ghostty_vt_h.C_LONG_LONG
         );
 
         public static final MemorySegment ADDR = SYMBOL_LOOKUP.findOrThrow("ghostty_sys_log_stderr");
@@ -15527,13 +15492,6 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      * {@snippet lang=c :
      * void ghostty_sys_log_stderr(void *userdata, GhosttySysLogLevel level, const uint8_t *scope, size_t scope_len, const uint8_t *message, size_t message_len)
      * }
-     *
-     * @param userdata 参数
-     * @param level 级别
-     * @param scope 作用域
-     * @param scope_len 作用域len
-     * @param message 消息
-     * @param message_len 消息len
      */
     public static void ghostty_sys_log_stderr(MemorySegment userdata, int level, MemorySegment scope, long scope_len, MemorySegment message, long message_len) {
         var mh$ = ghostty_sys_log_stderr.HANDLE;
@@ -16405,6 +16363,294 @@ class ghostty_vt_h_1 extends ghostty_vt_h$shared {
      */
     public static int GHOSTTY_KEY_NUMPAD_9() {
         return GHOSTTY_KEY_NUMPAD_9;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_ADD = (int)90L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_ADD = 90
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_ADD() {
+        return GHOSTTY_KEY_NUMPAD_ADD;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_BACKSPACE = (int)91L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_BACKSPACE = 91
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_BACKSPACE() {
+        return GHOSTTY_KEY_NUMPAD_BACKSPACE;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_CLEAR = (int)92L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_CLEAR = 92
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_CLEAR() {
+        return GHOSTTY_KEY_NUMPAD_CLEAR;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_CLEAR_ENTRY = (int)93L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_CLEAR_ENTRY = 93
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_CLEAR_ENTRY() {
+        return GHOSTTY_KEY_NUMPAD_CLEAR_ENTRY;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_COMMA = (int)94L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_COMMA = 94
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_COMMA() {
+        return GHOSTTY_KEY_NUMPAD_COMMA;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_DECIMAL = (int)95L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_DECIMAL = 95
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_DECIMAL() {
+        return GHOSTTY_KEY_NUMPAD_DECIMAL;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_DIVIDE = (int)96L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_DIVIDE = 96
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_DIVIDE() {
+        return GHOSTTY_KEY_NUMPAD_DIVIDE;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_ENTER = (int)97L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_ENTER = 97
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_ENTER() {
+        return GHOSTTY_KEY_NUMPAD_ENTER;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_EQUAL = (int)98L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_EQUAL = 98
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_EQUAL() {
+        return GHOSTTY_KEY_NUMPAD_EQUAL;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MEMORY_ADD = (int)99L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MEMORY_ADD = 99
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MEMORY_ADD() {
+        return GHOSTTY_KEY_NUMPAD_MEMORY_ADD;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MEMORY_CLEAR = (int)100L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MEMORY_CLEAR = 100
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MEMORY_CLEAR() {
+        return GHOSTTY_KEY_NUMPAD_MEMORY_CLEAR;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MEMORY_RECALL = (int)101L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MEMORY_RECALL = 101
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MEMORY_RECALL() {
+        return GHOSTTY_KEY_NUMPAD_MEMORY_RECALL;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MEMORY_STORE = (int)102L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MEMORY_STORE = 102
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MEMORY_STORE() {
+        return GHOSTTY_KEY_NUMPAD_MEMORY_STORE;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MEMORY_SUBTRACT = (int)103L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MEMORY_SUBTRACT = 103
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MEMORY_SUBTRACT() {
+        return GHOSTTY_KEY_NUMPAD_MEMORY_SUBTRACT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_MULTIPLY = (int)104L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_MULTIPLY = 104
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_MULTIPLY() {
+        return GHOSTTY_KEY_NUMPAD_MULTIPLY;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_PAREN_LEFT = (int)105L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_PAREN_LEFT = 105
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_PAREN_LEFT() {
+        return GHOSTTY_KEY_NUMPAD_PAREN_LEFT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_PAREN_RIGHT = (int)106L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_PAREN_RIGHT = 106
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_PAREN_RIGHT() {
+        return GHOSTTY_KEY_NUMPAD_PAREN_RIGHT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_SUBTRACT = (int)107L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_SUBTRACT = 107
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_SUBTRACT() {
+        return GHOSTTY_KEY_NUMPAD_SUBTRACT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_SEPARATOR = (int)108L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_SEPARATOR = 108
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_SEPARATOR() {
+        return GHOSTTY_KEY_NUMPAD_SEPARATOR;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_UP = (int)109L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_UP = 109
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_UP() {
+        return GHOSTTY_KEY_NUMPAD_UP;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_DOWN = (int)110L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_DOWN = 110
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_DOWN() {
+        return GHOSTTY_KEY_NUMPAD_DOWN;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_RIGHT = (int)111L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_RIGHT = 111
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_RIGHT() {
+        return GHOSTTY_KEY_NUMPAD_RIGHT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_LEFT = (int)112L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_LEFT = 112
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_LEFT() {
+        return GHOSTTY_KEY_NUMPAD_LEFT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_BEGIN = (int)113L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_BEGIN = 113
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_BEGIN() {
+        return GHOSTTY_KEY_NUMPAD_BEGIN;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_HOME = (int)114L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_HOME = 114
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_HOME() {
+        return GHOSTTY_KEY_NUMPAD_HOME;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_END = (int)115L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_END = 115
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_END() {
+        return GHOSTTY_KEY_NUMPAD_END;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_INSERT = (int)116L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_INSERT = 116
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_INSERT() {
+        return GHOSTTY_KEY_NUMPAD_INSERT;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_DELETE = (int)117L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_DELETE = 117
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_DELETE() {
+        return GHOSTTY_KEY_NUMPAD_DELETE;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_PAGE_UP = (int)118L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_PAGE_UP = 118
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_PAGE_UP() {
+        return GHOSTTY_KEY_NUMPAD_PAGE_UP;
+    }
+    private static final int GHOSTTY_KEY_NUMPAD_PAGE_DOWN = (int)119L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_NUMPAD_PAGE_DOWN = 119
+     * }
+     */
+    public static int GHOSTTY_KEY_NUMPAD_PAGE_DOWN() {
+        return GHOSTTY_KEY_NUMPAD_PAGE_DOWN;
+    }
+    private static final int GHOSTTY_KEY_ESCAPE = (int)120L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_ESCAPE = 120
+     * }
+     */
+    public static int GHOSTTY_KEY_ESCAPE() {
+        return GHOSTTY_KEY_ESCAPE;
+    }
+    private static final int GHOSTTY_KEY_F1 = (int)121L;
+    /**
+     * {@snippet lang=c :
+     * enum <anonymous>.GHOSTTY_KEY_F1 = 121
+     * }
+     */
+    public static int GHOSTTY_KEY_F1() {
+        return GHOSTTY_KEY_F1;
     }
 }
 

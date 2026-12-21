@@ -17,24 +17,23 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  * union {
  *     intptr_t delta;
  *     size_t row;
+ *     intptr_t delta_prompt;
  *     uint64_t _padding[2];
  * }
  * }
  */
 public class GhosttyTerminalScrollViewportValue {
 
-    /**
-     * 构造GhosttyTerminalScrollViewportValue实例
-     */
     GhosttyTerminalScrollViewportValue() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.unionLayout(
-        ghostty_vt_h.C_LONG.withName("delta"),
-        ghostty_vt_h.C_LONG.withName("row"),
+        ghostty_vt_h.C_LONG_LONG.withName("delta"),
+        ghostty_vt_h.C_LONG_LONG.withName("row"),
+        ghostty_vt_h.C_LONG_LONG.withName("delta_prompt"),
         MemoryLayout.sequenceLayout(2, ghostty_vt_h.C_LONG_LONG).withName("_padding")
-    ).withName("$anon$327:9");
+    ).withName("$anon$143:9");
 
     /**
      * The layout of this union
@@ -72,8 +71,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * intptr_t delta
      * }
-     *
-     * @param union 参数
      */
     public static long delta(MemorySegment union) {
         return union.get(delta$LAYOUT, delta$OFFSET);
@@ -84,9 +81,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * intptr_t delta
      * }
-     *
-     * @param union 参数
-     * @param fieldValue 字段值
      */
     public static void delta(MemorySegment union, long fieldValue) {
         union.set(delta$LAYOUT, delta$OFFSET, fieldValue);
@@ -121,8 +115,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * size_t row
      * }
-     *
-     * @param union 参数
      */
     public static long row(MemorySegment union) {
         return union.get(row$LAYOUT, row$OFFSET);
@@ -133,12 +125,53 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * size_t row
      * }
-     *
-     * @param union 参数
-     * @param fieldValue 字段值
      */
     public static void row(MemorySegment union, long fieldValue) {
         union.set(row$LAYOUT, row$OFFSET, fieldValue);
+    }
+
+    private static final OfLong delta_prompt$LAYOUT = (OfLong)$LAYOUT.select(groupElement("delta_prompt"));
+
+    /**
+     * Layout for field:
+     * {@snippet lang=c :
+     * intptr_t delta_prompt
+     * }
+     */
+    public static final OfLong delta_prompt$layout() {
+        return delta_prompt$LAYOUT;
+    }
+
+    private static final long delta_prompt$OFFSET = $LAYOUT.byteOffset(groupElement("delta_prompt"));
+
+    /**
+     * Offset for field:
+     * {@snippet lang=c :
+     * intptr_t delta_prompt
+     * }
+     */
+    public static final long delta_prompt$offset() {
+        return delta_prompt$OFFSET;
+    }
+
+    /**
+     * Getter for field:
+     * {@snippet lang=c :
+     * intptr_t delta_prompt
+     * }
+     */
+    public static long delta_prompt(MemorySegment union) {
+        return union.get(delta_prompt$LAYOUT, delta_prompt$OFFSET);
+    }
+
+    /**
+     * Setter for field:
+     * {@snippet lang=c :
+     * intptr_t delta_prompt
+     * }
+     */
+    public static void delta_prompt(MemorySegment union, long fieldValue) {
+        union.set(delta_prompt$LAYOUT, delta_prompt$OFFSET, fieldValue);
     }
 
     private static final SequenceLayout _padding$LAYOUT = (SequenceLayout)$LAYOUT.select(groupElement("_padding"));
@@ -170,8 +203,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * uint64_t _padding[2]
      * }
-     *
-     * @param union 参数
      */
     public static MemorySegment _padding(MemorySegment union) {
         return union.asSlice(_padding$OFFSET, _padding$LAYOUT.byteSize());
@@ -182,9 +213,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * uint64_t _padding[2]
      * }
-     *
-     * @param union 参数
-     * @param fieldValue 字段值
      */
     public static void _padding(MemorySegment union, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, union, _padding$OFFSET, _padding$LAYOUT.byteSize());
@@ -208,9 +236,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * uint64_t _padding[2]
      * }
-     *
-     * @param union 参数
-     * @param index0 参数
      */
     public static long _padding(MemorySegment union, long index0) {
         return (long)_padding$ELEM_HANDLE.get(union, _padding$OFFSET, index0);
@@ -221,10 +246,6 @@ public class GhosttyTerminalScrollViewportValue {
      * {@snippet lang=c :
      * uint64_t _padding[2]
      * }
-     *
-     * @param union 参数
-     * @param index0 参数
-     * @param fieldValue 字段值
      */
     public static void _padding(MemorySegment union, long index0, long fieldValue) {
         _padding$ELEM_HANDLE.set(union, _padding$OFFSET, index0, fieldValue);
@@ -233,9 +254,6 @@ public class GhosttyTerminalScrollViewportValue {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -248,8 +266,6 @@ public class GhosttyTerminalScrollViewportValue {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -258,9 +274,6 @@ public class GhosttyTerminalScrollViewportValue {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -269,10 +282,6 @@ public class GhosttyTerminalScrollViewportValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -281,11 +290,6 @@ public class GhosttyTerminalScrollViewportValue {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

@@ -23,18 +23,15 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyBuffer {
 
-    /**
-     * 构造GhosttyBuffer实例
-     */
     GhosttyBuffer() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
         ghostty_vt_h.C_POINTER.withName("ptr"),
-        ghostty_vt_h.C_LONG.withName("cap"),
-        ghostty_vt_h.C_LONG.withName("len")
-    ).withName("$anon$282:9");
+        ghostty_vt_h.C_LONG_LONG.withName("cap"),
+        ghostty_vt_h.C_LONG_LONG.withName("len")
+    ).withName("$anon$455:9");
 
     /**
      * The layout of this struct
@@ -72,8 +69,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * uint8_t *ptr
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment ptr(MemorySegment struct) {
         return struct.get(ptr$LAYOUT, ptr$OFFSET);
@@ -84,9 +79,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * uint8_t *ptr
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void ptr(MemorySegment struct, MemorySegment fieldValue) {
         struct.set(ptr$LAYOUT, ptr$OFFSET, fieldValue);
@@ -121,8 +113,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * size_t cap
      * }
-     *
-     * @param struct 参数
      */
     public static long cap(MemorySegment struct) {
         return struct.get(cap$LAYOUT, cap$OFFSET);
@@ -133,9 +123,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * size_t cap
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void cap(MemorySegment struct, long fieldValue) {
         struct.set(cap$LAYOUT, cap$OFFSET, fieldValue);
@@ -170,8 +157,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * size_t len
      * }
-     *
-     * @param struct 参数
      */
     public static long len(MemorySegment struct) {
         return struct.get(len$LAYOUT, len$OFFSET);
@@ -182,9 +167,6 @@ public class GhosttyBuffer {
      * {@snippet lang=c :
      * size_t len
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void len(MemorySegment struct, long fieldValue) {
         struct.set(len$LAYOUT, len$OFFSET, fieldValue);
@@ -193,9 +175,6 @@ public class GhosttyBuffer {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -208,8 +187,6 @@ public class GhosttyBuffer {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -218,9 +195,6 @@ public class GhosttyBuffer {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -229,10 +203,6 @@ public class GhosttyBuffer {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -241,11 +211,6 @@ public class GhosttyBuffer {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

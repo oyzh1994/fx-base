@@ -22,9 +22,6 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyTerminalModeConfig {
 
-    /**
-     * 构造GhosttyTerminalModeConfig实例
-     */
     GhosttyTerminalModeConfig() {
         // Should not be called directly
     }
@@ -33,7 +30,7 @@ public class GhosttyTerminalModeConfig {
         ghostty_vt_h.C_SHORT.withName("mode"),
         ghostty_vt_h.C_BOOL.withName("value"),
         MemoryLayout.paddingLayout(1)
-    ).withName("$anon$1611:9");
+    ).withName("$anon$2012:9");
 
     /**
      * The layout of this struct
@@ -71,8 +68,6 @@ public class GhosttyTerminalModeConfig {
      * {@snippet lang=c :
      * GhosttyMode mode
      * }
-     *
-     * @param struct 参数
      */
     public static short mode(MemorySegment struct) {
         return struct.get(mode$LAYOUT, mode$OFFSET);
@@ -83,9 +78,6 @@ public class GhosttyTerminalModeConfig {
      * {@snippet lang=c :
      * GhosttyMode mode
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void mode(MemorySegment struct, short fieldValue) {
         struct.set(mode$LAYOUT, mode$OFFSET, fieldValue);
@@ -120,8 +112,6 @@ public class GhosttyTerminalModeConfig {
      * {@snippet lang=c :
      * _Bool value
      * }
-     *
-     * @param struct 参数
      */
     public static boolean value(MemorySegment struct) {
         return struct.get(value$LAYOUT, value$OFFSET);
@@ -132,9 +122,6 @@ public class GhosttyTerminalModeConfig {
      * {@snippet lang=c :
      * _Bool value
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void value(MemorySegment struct, boolean fieldValue) {
         struct.set(value$LAYOUT, value$OFFSET, fieldValue);
@@ -143,9 +130,6 @@ public class GhosttyTerminalModeConfig {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -158,8 +142,6 @@ public class GhosttyTerminalModeConfig {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -168,9 +150,6 @@ public class GhosttyTerminalModeConfig {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -179,10 +158,6 @@ public class GhosttyTerminalModeConfig {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -191,11 +166,6 @@ public class GhosttyTerminalModeConfig {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);

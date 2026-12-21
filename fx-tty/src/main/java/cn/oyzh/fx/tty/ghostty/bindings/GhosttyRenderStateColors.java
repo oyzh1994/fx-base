@@ -26,22 +26,19 @@ import static java.lang.foreign.MemoryLayout.PathElement.*;
  */
 public class GhosttyRenderStateColors {
 
-    /**
-     * 构造GhosttyRenderStateColors实例
-     */
     GhosttyRenderStateColors() {
         // Should not be called directly
     }
 
     private static final GroupLayout $LAYOUT = MemoryLayout.structLayout(
-        ghostty_vt_h.C_LONG.withName("size"),
+        ghostty_vt_h.C_LONG_LONG.withName("size"),
         GhosttyColorRgb.layout().withName("background"),
         GhosttyColorRgb.layout().withName("foreground"),
         GhosttyColorRgb.layout().withName("cursor"),
         ghostty_vt_h.C_BOOL.withName("cursor_has_value"),
         MemoryLayout.sequenceLayout(256, GhosttyColorRgb.layout()).withName("palette"),
         MemoryLayout.paddingLayout(6)
-    ).withName("$anon$567:9");
+    ).withName("$anon$584:9");
 
     /**
      * The layout of this struct
@@ -79,8 +76,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * size_t size
      * }
-     *
-     * @param struct 参数
      */
     public static long size(MemorySegment struct) {
         return struct.get(size$LAYOUT, size$OFFSET);
@@ -91,9 +86,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * size_t size
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void size(MemorySegment struct, long fieldValue) {
         struct.set(size$LAYOUT, size$OFFSET, fieldValue);
@@ -128,8 +120,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb background
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment background(MemorySegment struct) {
         return struct.asSlice(background$OFFSET, background$LAYOUT.byteSize());
@@ -140,9 +130,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb background
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void background(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, background$OFFSET, background$LAYOUT.byteSize());
@@ -177,8 +164,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb foreground
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment foreground(MemorySegment struct) {
         return struct.asSlice(foreground$OFFSET, foreground$LAYOUT.byteSize());
@@ -189,9 +174,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb foreground
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void foreground(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, foreground$OFFSET, foreground$LAYOUT.byteSize());
@@ -226,8 +208,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb cursor
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment cursor(MemorySegment struct) {
         return struct.asSlice(cursor$OFFSET, cursor$LAYOUT.byteSize());
@@ -238,9 +218,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb cursor
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void cursor(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, cursor$OFFSET, cursor$LAYOUT.byteSize());
@@ -275,8 +252,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * _Bool cursor_has_value
      * }
-     *
-     * @param struct 参数
      */
     public static boolean cursor_has_value(MemorySegment struct) {
         return struct.get(cursor_has_value$LAYOUT, cursor_has_value$OFFSET);
@@ -287,9 +262,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * _Bool cursor_has_value
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void cursor_has_value(MemorySegment struct, boolean fieldValue) {
         struct.set(cursor_has_value$LAYOUT, cursor_has_value$OFFSET, fieldValue);
@@ -324,8 +296,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb palette[256]
      * }
-     *
-     * @param struct 参数
      */
     public static MemorySegment palette(MemorySegment struct) {
         return struct.asSlice(palette$OFFSET, palette$LAYOUT.byteSize());
@@ -336,9 +306,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb palette[256]
      * }
-     *
-     * @param struct 参数
-     * @param fieldValue 字段值
      */
     public static void palette(MemorySegment struct, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, struct, palette$OFFSET, palette$LAYOUT.byteSize());
@@ -362,9 +329,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb palette[256]
      * }
-     *
-     * @param struct 参数
-     * @param index0 参数
      */
     public static MemorySegment palette(MemorySegment struct, long index0) {
         try {
@@ -381,10 +345,6 @@ public class GhosttyRenderStateColors {
      * {@snippet lang=c :
      * GhosttyColorRgb palette[256]
      * }
-     *
-     * @param struct 参数
-     * @param index0 参数
-     * @param fieldValue 字段值
      */
     public static void palette(MemorySegment struct, long index0, MemorySegment fieldValue) {
         MemorySegment.copy(fieldValue, 0L, palette(struct, index0), 0L, GhosttyColorRgb.layout().byteSize());
@@ -393,9 +353,6 @@ public class GhosttyRenderStateColors {
     /**
      * Obtains a slice of {@code arrayParam} which selects the array element at {@code index}.
      * The returned segment has address {@code arrayParam.address() + index * layout().byteSize()}
-     *
-     * @param array 数组
-     * @param index 索引
      */
     public static MemorySegment asSlice(MemorySegment array, long index) {
         return array.asSlice(layout().byteSize() * index);
@@ -408,8 +365,6 @@ public class GhosttyRenderStateColors {
 
     /**
      * Allocate a segment of size {@code layout().byteSize()} using {@code allocator}
-     *
-     * @param allocator 参数
      */
     public static MemorySegment allocate(SegmentAllocator allocator) {
         return allocator.allocate(layout());
@@ -418,9 +373,6 @@ public class GhosttyRenderStateColors {
     /**
      * Allocate an array of size {@code elementCount} using {@code allocator}.
      * The returned segment has size {@code elementCount * layout().byteSize()}.
-     *
-     * @param elementCount 元素数量
-     * @param allocator 参数
      */
     public static MemorySegment allocateArray(long elementCount, SegmentAllocator allocator) {
         return allocator.allocate(MemoryLayout.sequenceLayout(elementCount, layout()));
@@ -429,10 +381,6 @@ public class GhosttyRenderStateColors {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, Arena arena, Consumer<MemorySegment> cleanup) {
         return reinterpret(addr, 1, arena, cleanup);
@@ -441,11 +389,6 @@ public class GhosttyRenderStateColors {
     /**
      * Reinterprets {@code addr} using target {@code arena} and {@code cleanupAction} (if any).
      * The returned segment has size {@code elementCount * layout().byteSize()}
-     *
-     * @param addr 参数
-     * @param elementCount 元素数量
-     * @param arena 参数
-     * @param cleanup 参数
      */
     public static MemorySegment reinterpret(MemorySegment addr, long elementCount, Arena arena, Consumer<MemorySegment> cleanup) {
         return addr.reinterpret(layout().byteSize() * elementCount, arena, cleanup);
