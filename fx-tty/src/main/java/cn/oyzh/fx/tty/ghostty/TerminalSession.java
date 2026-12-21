@@ -1,5 +1,6 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -82,7 +83,6 @@ final class TerminalSession implements AutoCloseable {
     private static final int GHOSTTY_SUCCESS = 0;
     private static final int GHOSTTY_INVALID_VALUE = -2;
     private static final byte[] REPLACEMENT_GRAPHEME_BYTES = "\uFFFD".getBytes(StandardCharsets.UTF_8);
-    private static final System.Logger LOGGER = System.getLogger(TerminalSession.class.getName());
     private static final int MAX_GRAPHEME_CODEPOINTS = 16;
     private static final short GRAPHEME_CLUSTER_MODE = 2027;
     private static final short SYNCHRONIZED_OUTPUT_MODE = 2026;
@@ -4949,9 +4949,7 @@ final class TerminalSession implements AutoCloseable {
     private void logInvalidRowCells(String data) {
         if (!invalidRowCellsLogged) {
             invalidRowCellsLogged = true;
-            LOGGER.log(System.Logger.Level.WARNING,
-                    "ghostty_render_state_row_cells_get(" + data + ") returned GHOSTTY_INVALID_VALUE; "
-                            + "skipping the affected row for this frame");
+            JulLog.warn("ghostty_render_state_row_cells_get({}) returned GHOSTTY_INVALID_VALUE; skipping the affected row for this frame", data);
         }
     }
 
@@ -4968,9 +4966,7 @@ final class TerminalSession implements AutoCloseable {
             int graphemeBytesCapacity) {
         if (!invalidGraphemeLogged) {
             invalidGraphemeLogged = true;
-            LOGGER.log(System.Logger.Level.WARNING,
-                    "ghostty_render_state_row_cells_get(graphemes_utf8) returned GHOSTTY_INVALID_VALUE; "
-                            + "rendering invalid grapheme cell as U+FFFD");
+            JulLog.warn("ghostty_render_state_row_cells_get(graphemes_utf8) returned GHOSTTY_INVALID_VALUE; rendering invalid grapheme cell as U+FFFD");
         }
         var length = Math.min(graphemeBytesCapacity, REPLACEMENT_GRAPHEME_BYTES.length);
         MemorySegment.copy(REPLACEMENT_GRAPHEME_BYTES, 0, graphemeBytes, ValueLayout.JAVA_BYTE, 0, length);
