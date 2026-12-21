@@ -374,6 +374,47 @@ public class FilePickerUiTest {
         });
     }
 
+    /**
+     * 面包屑与路径输入框切换时，路径栏高度应保持不变，避免下方列表上下跳动。
+     */
+    @Test
+    public void testPathBarHeightStableAcrossEdit() throws Throwable {
+        Assume.assumeTrue(available);
+        runFx(() -> {
+            FXFilePicker picker = this.picker(new FileChooserOption(FileChooserMode.FILE)
+                    .setInitialDirectory(root).setRememberDirectory(false));
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            javafx.scene.Node pathBar = picker.getScene().lookup(".fc-pathbar");
+            javafx.scene.Node crumbs = picker.getScene().lookup(".fc-crumb-scroll");
+            javafx.scene.Node pathField = picker.getScene().lookup(".fc-path-field");
+            javafx.scene.control.Button edit =
+                    (javafx.scene.control.Button) picker.getScene().lookup(".fc-edit-path");
+            Assert.assertNotNull("路径栏应存在", pathBar);
+            Assert.assertNotNull("面包屑应存在", crumbs);
+            Assert.assertNotNull("路径输入框应存在", pathField);
+            Assert.assertNotNull("编辑路径按钮应存在", edit);
+            // 面包屑与输入框必须同高，这是路径栏不跳动的前提
+            Assert.assertEquals("面包屑与路径输入框高度应一致",
+                    crumbs.prefHeight(-1), pathField.prefHeight(-1), 0.001);
+            // 切换编辑态前后，整条路径栏的偏好高度不变
+            double before = pathBar.prefHeight(-1);
+            edit.fire();
+            Assert.assertTrue("应进入路径编辑态", pathField.isVisible());
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            double editing = pathBar.prefHeight(-1);
+            Assert.assertEquals("进入路径编辑后路径栏高度不应变化", before, editing, 0.001);
+            // 退出编辑态同样不变
+            edit.fire();
+            picker.getScene().getRoot().applyCss();
+            picker.getScene().getRoot().layout();
+            Assert.assertEquals("退出路径编辑后路径栏高度不应变化",
+                    before, pathBar.prefHeight(-1), 0.001);
+            return null;
+        });
+    }
+
     @Test
     public void testInlineCreateAndRename() throws Throwable {
         Assume.assumeTrue(available);

@@ -105,11 +105,11 @@
     -fx-font-size: 0.95em;
 }
 
-/* 路径输入框（与面包屑互斥显示） */
+/* 路径输入框（与面包屑互斥显示），高度与面包屑一致（36px），切换编辑态时路径栏不跳动 */
 .fc-path-field {
-    -fx-pref-height: 28px;
-    -fx-min-height: 28px;
-    -fx-max-height: 28px;
+    -fx-pref-height: 36px;
+    -fx-min-height: 36px;
+    -fx-max-height: 36px;
     -fx-background-radius: 5;
     -fx-font-size: 0.95em;
 }
