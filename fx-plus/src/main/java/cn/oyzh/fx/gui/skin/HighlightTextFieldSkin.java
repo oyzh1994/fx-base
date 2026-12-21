@@ -42,6 +42,30 @@ public class HighlightTextFieldSkin extends FXTextFieldSkin {
      */
     public HighlightTextFieldSkin(TextField textField) {
         super(textField);
+        // 构造父类时已触发 rightProperty() 并创建图标，属性字段此时才完成初始化，
+        // 因此监听器需在父类构造完成后再注册，避免访问尚未初始化的属性字段。
+        this.initPropertyListeners();
+    }
+
+    /**
+     * 初始化属性监听器，在属性字段初始化完成后同步图标激活态背景
+     */
+    private void initPropertyListeners() {
+        this.regexProperty.addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.regex, newValue));
+        this.wholeWordProperty.addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.wholeWord, newValue));
+        this.matchCaseProperty.addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.matchCase, newValue));
+        this.regex.heightProperty().addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.regex, this.isRegex()));
+        this.wholeWord.heightProperty().addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.wholeWord, this.isWholeWord()));
+        this.matchCase.heightProperty().addListener((observable, oldValue, newValue) ->
+                this.refreshGlyphBackground(this.matchCase, this.isMatchCase()));
+        this.refreshGlyphBackground(this.regex, this.isRegex());
+        this.refreshGlyphBackground(this.wholeWord, this.isWholeWord());
+        this.refreshGlyphBackground(this.matchCase, this.isMatchCase());
     }
 
     /**
@@ -372,6 +396,22 @@ public class HighlightTextFieldSkin extends FXTextFieldSkin {
         return super.rightProperty();
     }
 
+
+    /**
+     * 刷新图标激活态背景
+     *
+     * @param glyph  目标图标
+     * @param active 是否激活
+     */
+    private void refreshGlyphBackground(SVGGlyph glyph, boolean active) {
+        if (active) {
+            glyph.setBackground(this.activeBackground(glyph));
+        } else if (glyph.isHover()) {
+            glyph.setBackground(this.focusBackground(glyph));
+        } else {
+            glyph.setBackground(null);
+        }
+    }
 
     /**
      * 获取激活态背景
