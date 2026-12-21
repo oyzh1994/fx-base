@@ -50,15 +50,17 @@ public final class SVGColorPalette {
         if (index <= 0) {
             return accent;
         }
-        // 路径较少时收窄色相跨度，保证颜色相关且可区分；路径较多时铺满色相环形成渐变
-        double step = 360.0 / Math.max(total, 6);
+        // 旧逻辑：路径较少时收窄到 60°，2 条 path 的图标（如 save）在小尺寸下看起来仍是单色
+        // 已由下方逻辑取代：2~3 条 path 使用 120° 步长，保证相邻路径颜色明显可区分；4 条及以上仍铺满色相环
+        // double step = 360.0 / Math.max(total, 6);
+        double step = total <= 3 ? 120.0 : 360.0 / Math.max(total, 6);
         double hue = (accent.getHue() + index * step) % 360.0;
         return tonal(hue, accent.getSaturation(), accent.getBrightness());
     }
 
     /**
      * 获取主题配色渐变
-     * 用于单个path内包含多条子路径、无法拆分为独立路径分别着色的svg
+     * 用于无法拆分为多条独立路径分别着色的单路径svg（含单子路径与多子路径）
      * 采用同色系双色渐变，避免跨色相彩虹渐变在暗色主题下刺眼
      *
      * @param count 渐变色数量
@@ -70,8 +72,10 @@ public final class SVGColorPalette {
         }
         Color accent = accent();
         Color start = tonal(accent.getHue(), accent.getSaturation(), accent.getBrightness());
-        // 终点沿色相环偏移一定角度，形成同色系的柔和渐变
-        Color end = tonal((accent.getHue() + 36.0) % 360.0, accent.getSaturation(), accent.getBrightness());
+        // 旧逻辑：终点只偏移 36°，单路径图标（parallel/run）渐变几乎看不出来，仍像单色
+        // 已由下方逻辑取代：偏移 72°，在保持同色系柔和感的同时让渐变可辨识
+        // Color end = tonal((accent.getHue() + 36.0) % 360.0, accent.getSaturation(), accent.getBrightness());
+        Color end = tonal((accent.getHue() + 72.0) % 360.0, accent.getSaturation(), accent.getBrightness());
         List<Stop> stops = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             double offset = i / (double) (count - 1);

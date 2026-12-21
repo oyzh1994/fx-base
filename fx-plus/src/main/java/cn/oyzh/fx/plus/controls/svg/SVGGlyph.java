@@ -186,8 +186,12 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
             if (colorful && child instanceof Group group && this.pathCount(group) > 1) {
                 // 多路径svg按主题配色为每条路径分配不同颜色，避免整体跟随主题色显得单调
                 this.updateThemeColors(group);
-            } else if (colorful && child instanceof FXSVGPath svgPath && this.subPathCount(svgPath) > 1) {
-                // 单路径但包含多条子路径的svg无法拆分着色，使用主题配色渐变避免整体单色
+            } else if (colorful && child instanceof FXSVGPath svgPath) {
+                // 旧逻辑：仅当单路径包含多条子路径时才应用渐变，导致单路径单子路径图标（parallel/run）仍为纯前景色
+                // 已由下方逻辑取代：多彩模式下所有未能拆分成多路径的 SVG 统一应用主题渐变，确保视觉上也是多彩
+                // } else if (colorful && child instanceof FXSVGPath svgPath && this.subPathCount(svgPath) > 1) {
+                //     // 单路径但包含多条子路径的svg无法拆分着色，使用主题配色渐变避免整体单色
+                //     this.updateColor(svgPath, SVGColorPalette.gradient(4));
                 this.updateColor(svgPath, SVGColorPalette.gradient(4));
             } else {
                 this.updateColors(child, ThemeManager.currentForegroundColor());
@@ -197,6 +201,7 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
 
     /**
      * 统计路径内的子路径数量
+     * 旧逻辑曾据此决定是否应用渐变；现已改为所有单路径图标统一渐变，方法保留供诊断与后续扩展
      *
      * @param svgPath 路径
      * @return 子路径数量
