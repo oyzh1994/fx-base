@@ -139,6 +139,12 @@ public class FXFilePicker extends Stage implements StageAdapter {
     private static final double DRAG_THRESHOLD = 3;
 
     /**
+     * 路径栏高度（像素）。面包屑与编辑态输入框必须同高，切换时路径栏高度保持不变，
+     * 避免下方列表上下跳动。
+     */
+    private static final double PATH_BAR_HEIGHT = 36;
+
+    /**
      * 配置
      */
     private final FileChooserOption option;
@@ -794,14 +800,18 @@ public class FXFilePicker extends Stage implements StageAdapter {
         this.crumbPane.setVbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         this.crumbPane.setFitToHeight(true);
         this.crumbPane.setPannable(true);
-        this.crumbPane.setPrefHeight(36);
-        this.crumbPane.setMinHeight(36);
-        this.crumbPane.setMaxHeight(36);
+        this.crumbPane.setPrefHeight(PATH_BAR_HEIGHT);
+        this.crumbPane.setMinHeight(PATH_BAR_HEIGHT);
+        this.crumbPane.setMaxHeight(PATH_BAR_HEIGHT);
         HBox.setHgrow(this.crumbPane, Priority.ALWAYS);
 
         // 路径输入框：与面包屑互斥显示，可直接输入绝对路径或相对路径跳转
         this.pathField = new ClearableTextField();
         this.pathField.getStyleClass().add("fc-path-field");
+        // 与面包屑同高，切换编辑态时路径栏高度不变，避免下方列表跳动
+        this.pathField.setPrefHeight(PATH_BAR_HEIGHT);
+        this.pathField.setMinHeight(PATH_BAR_HEIGHT);
+        this.pathField.setMaxHeight(PATH_BAR_HEIGHT);
         this.pathField.setPromptText(FilePickerI18n.pathPrompt());
         this.pathField.setVisible(false);
         this.pathField.setManaged(false);

@@ -47,4 +47,13 @@ public interface TtyInputListener {
      */
     default void onInputString(TtyTermWidget widget, String text) {
     }
+
+    /**
+     * 终端读取到输出数据。
+     *
+     * @param widget 终端组件
+     * @param text   输出文本
+     */
+    default void onOutput(TtyTermWidget widget, String text) {
+    }
 }

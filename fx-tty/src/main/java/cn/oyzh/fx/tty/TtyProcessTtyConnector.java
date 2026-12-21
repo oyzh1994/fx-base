@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * 基于进程的终端连接器抽象类，在 {@link ProcessTtyConnector} 基础上提供终端尺寸、
@@ -62,7 +63,37 @@ public abstract class TtyProcessTtyConnector extends ProcessTtyConnector impleme
         if (JulLog.isDebugEnabled()) {
             JulLog.debug("shell read: {}", new String(buf));
         }
+        this.fireOutput(buf, offset, len);
         return len;
+    }
+
+    /**
+     * 输出监听器
+     */
+    private Consumer<String> outputListener;
+
+    @Override
+    public void setOutputListener(Consumer<String> listener) {
+        this.outputListener = listener;
+    }
+
+    /**
+     * 通知输出监听器。
+     *
+     * @param buf    数据缓冲区
+     * @param offset 数据起始偏移
+     * @param length 数据长度
+     */
+    protected void fireOutput(char[] buf, int offset, int length) {
+        Consumer<String> listener = this.outputListener;
+        if (listener == null || length <= 0) {
+            return;
+        }
+        try {
+            listener.accept(new String(buf, offset, length));
+        } catch (Throwable ex) {
+            JulLog.debug("tty output listener failed", ex);
+        }
     }
 
     @Override

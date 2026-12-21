@@ -1,5 +1,6 @@
 package cn.oyzh.fx.tty;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.fx.plus.menu.ContextMenuManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -173,6 +174,37 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
     }
 
     /**
+     * 把终端输出转发给输入与生命周期监听器。
+     *
+     * @param ttyConnector 会话连接器
+     */
+    private void attachOutputListener(TtyConnector ttyConnector) {
+        TtyConnector target = ttyConnector;
+        if (target instanceof TtyZModemTtyConnector zmodem) {
+            target = zmodem.getConnector();
+        }
+        if (target instanceof TtyStreamable streamable) {
+            streamable.setOutputListener(this::fireOutput);
+        }
+    }
+
+    /**
+     * 通知终端收到输出。
+     *
+     * @param text 输出文本
+     */
+    private void fireOutput(String text) {
+        TtyInputListener listener = this.inputListener;
+        if (listener != null) {
+            try {
+                listener.onOutput(this, text);
+            } catch (Throwable ex) {
+                JulLog.debug("tty output listener failed", ex);
+            }
+        }
+    }
+
+    /**
      * 创建终端连接器。
      *
      * @return 终端连接器
@@ -200,6 +232,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         if (ttyConnector == null) {
             return;
         }
+        this.attachOutputListener(ttyConnector);
         TtyTerminalEngine engine = this.getEngine();
         if (engine == TtyTerminalEngine.GHOSTTY) {
             this.openGhosttySession(ttyConnector);
@@ -213,8 +246,9 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
                 panel.setManaged(true);
             }
             FXJediTermWidget session = this.createTerminalSessionFX(ttyConnector);
-            session.start();
+            // 先通知会话已打开，确保监听器（如登录脚本、命令并行）在读取线程启动前就绪
             this.fireSessionOpened(ttyConnector);
+            session.start();
         }
     }
 
@@ -227,6 +261,9 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         if (this.ghosttyView != null || this.isSessionRunning()) {
             return;
         }
+        // 先通知会话已打开，确保监听器（如登录脚本、命令并行）在后台读取线程启动前就绪；
+        // Ghostty 的终端工厂会在构造 TerminalView 时立即提交后台线程打开连接器并开始读取
+        this.fireSessionOpened(ttyConnector);
         var panel = this.getTerminalPanel();
         panel.setVisible(false);
         panel.setManaged(false);
@@ -265,8 +302,8 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
                 ex.printStackTrace();
             }
             Platform.runLater(view::requestFocus);
-            this.fireSessionOpened(ttyConnector);
         } catch (RuntimeException ex) {
+            this.fireSessionClosed();
             if (view != null) {
                 view.prefWidthProperty().unbind();
                 view.prefHeightProperty().unbind();
