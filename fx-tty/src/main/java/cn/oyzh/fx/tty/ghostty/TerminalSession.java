@@ -13,6 +13,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -2100,6 +2101,10 @@ final class TerminalSession implements AutoCloseable {
                                             wide),
                                     "ghostty_cell_get(wide)");
                             if (wide.get(ValueLayout.JAVA_INT, 0) != ghostty_vt_h.GHOSTTY_CELL_WIDE_SPACER_TAIL()) {
+                                // 缩放/字体变更时原生网格列数可能短暂大于快照的columnCount()，按需扩容避免越界
+                                if (pendingEmptyCount == pendingEmptyColumns.length) {
+                                    pendingEmptyColumns = Arrays.copyOf(pendingEmptyColumns, Math.max(16, pendingEmptyCount * 2));
+                                }
                                 pendingEmptyColumns[pendingEmptyCount++] = column;
                             }
                         } else {
