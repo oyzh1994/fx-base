@@ -1,5 +1,6 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
@@ -12,6 +13,7 @@ import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -80,6 +82,8 @@ final class TerminalSession implements AutoCloseable {
 
     private static final double CONTENT_INSET_LEFT_PX = TtyTerminalUtil.getTerminalContentInsetX();
     private static final int GHOSTTY_SUCCESS = 0;
+    private static final int GHOSTTY_INVALID_VALUE = -2;
+    private static final byte[] REPLACEMENT_GRAPHEME_BYTES = "\uFFFD".getBytes(StandardCharsets.UTF_8);
     private static final int MAX_GRAPHEME_CODEPOINTS = 16;
     private static final short GRAPHEME_CLUSTER_MODE = 2027;
     private static final short SYNCHRONIZED_OUTPUT_MODE = 2026;
@@ -218,6 +222,8 @@ final class TerminalSession implements AutoCloseable {
     private boolean backgroundTransparent;
     private Progress currentProgress;
     private boolean renderHeld;
+    private boolean invalidGraphemeLogged;
+    private boolean invalidRowCellsLogged;
     private double scrollOffsetRows;
 
     /**
@@ -2042,91 +2048,102 @@ final class TerminalSession implements AutoCloseable {
                 lineOpen = true;
             }
             if (!lineStartsOutsideViewport) {
-                requireGhosttySuccess(
-                        ghostty_vt_h.ghostty_render_state_row_get(
-                                linkRowIterator,
-                                ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_DATA_CELLS(),
-                                rowCellsPointer),
-                        "ghostty_render_state_row_get(cells)");
-                var pendingEmptyCount = 0;
-                var column = 0;
-                while (ghostty_vt_h.ghostty_render_state_row_cells_next(linkRowCells)) {
-                    GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
-                    GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
-                    GhosttyBuffer.len(graphemeBuffer, 0);
-                    var graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
-                            linkRowCells,
-                            ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
-                            graphemeBuffer);
-                    if (graphemeResult == ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
-                        graphemeBytesCapacity = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
-                        graphemeBytes = arena.allocate(graphemeBytesCapacity);
+                var cellsResult = ghostty_vt_h.ghostty_render_state_row_get(
+                        linkRowIterator,
+                        ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_DATA_CELLS(),
+                        rowCellsPointer);
+                if (cellsResult == GHOSTTY_INVALID_VALUE) {
+                    logInvalidRowCells("cells");
+                } else {
+                    requireGhosttySuccess(cellsResult, "ghostty_render_state_row_get(cells)");
+                    var pendingEmptyCount = 0;
+                    var column = 0;
+                    while (ghostty_vt_h.ghostty_render_state_row_cells_next(linkRowCells)) {
                         GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
                         GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
                         GhosttyBuffer.len(graphemeBuffer, 0);
-                        requireGhosttySuccess(
-                                ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                        linkRowCells,
-                                        ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
-                                        graphemeBuffer),
-                                "ghostty_render_state_row_cells_get(graphemes_utf8)");
-                    } else {
-                        requireGhosttySuccess(graphemeResult, "ghostty_render_state_row_cells_get(graphemes_utf8)");
-                    }
+                        var graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                linkRowCells,
+                                ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
+                                graphemeBuffer);
+                        if (graphemeResult == ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
+                            graphemeBytesCapacity = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
+                            graphemeBytes = arena.allocate(graphemeBytesCapacity);
+                            GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
+                            GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
+                            GhosttyBuffer.len(graphemeBuffer, 0);
+                            graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                    linkRowCells,
+                                    ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
+                                    graphemeBuffer);
+                        }
+                        if (graphemeResult == GHOSTTY_INVALID_VALUE) {
+                            degradeInvalidGrapheme(graphemeBuffer, graphemeBytes, graphemeBytesCapacity);
+                        } else {
+                            requireGhosttySuccess(graphemeResult, "ghostty_render_state_row_cells_get(graphemes_utf8)");
+                        }
 
-                    var graphemeByteLength = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
-                    if (graphemeByteLength == 0) {
-                        requireGhosttySuccess(
-                                ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                        linkRowCells,
-                                        ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
-                                        rawCell),
-                                "ghostty_render_state_row_cells_get(raw)");
-                        requireGhosttySuccess(
-                                ghostty_vt_h.ghostty_cell_get(
-                                        rawCell.get(ValueLayout.JAVA_LONG, 0),
-                                        ghostty_vt_h.GHOSTTY_CELL_DATA_WIDE(),
-                                        wide),
-                                "ghostty_cell_get(wide)");
-                        if (wide.get(ValueLayout.JAVA_INT, 0) != ghostty_vt_h.GHOSTTY_CELL_WIDE_SPACER_TAIL()) {
-                            pendingEmptyColumns[pendingEmptyCount++] = column;
-                        }
-                    } else {
-                        var row = viewportTop + viewportRow;
-                        for (var i = 0; i < pendingEmptyCount; i++) {
-                            text.append(' ');
-                            points.add(new Selection.ScreenPoint(pendingEmptyColumns[i], row));
-                        }
-                        pendingEmptyCount = 0;
-                        var point = new Selection.ScreenPoint(column, row);
-                        for (var offset = 0; offset < graphemeByteLength;) {
-                            var firstByte = Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset));
-                            var byteCount = firstByte < 0x80 ? 1 : firstByte < 0xE0 ? 2 : firstByte < 0xF0 ? 3 : 4;
-                            var codePoint = switch (byteCount) {
-                                case 1 ->
-                                    firstByte;
-                                case 2 ->
-                                    firstByte & 0x1F;
-                                case 3 ->
-                                    firstByte & 0x0F;
-                                case 4 ->
-                                    firstByte & 0x07;
-                                default ->
-                                    throw new AssertionError();
-                            };
-                            for (var i = 1; i < byteCount; i++) {
-                                codePoint = codePoint << 6
-                                        | Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset + i)) & 0x3F;
+                        var graphemeByteLength = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
+                        if (graphemeByteLength == 0) {
+                            var rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                    linkRowCells,
+                                    ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
+                                    rawCell);
+                            if (rawResult == GHOSTTY_INVALID_VALUE) {
+                                logInvalidRowCells("raw");
+                                break;
                             }
-                            var start = text.length();
-                            text.appendCodePoint(Character.isValidCodePoint(codePoint) ? codePoint : 0xFFFD);
-                            for (var i = start; i < text.length(); i++) {
-                                points.add(point);
+                            requireGhosttySuccess(rawResult, "ghostty_render_state_row_cells_get(raw)");
+                            requireGhosttySuccess(
+                                    ghostty_vt_h.ghostty_cell_get(
+                                            rawCell.get(ValueLayout.JAVA_LONG, 0),
+                                            ghostty_vt_h.GHOSTTY_CELL_DATA_WIDE(),
+                                            wide),
+                                    "ghostty_cell_get(wide)");
+                            if (wide.get(ValueLayout.JAVA_INT, 0) != ghostty_vt_h.GHOSTTY_CELL_WIDE_SPACER_TAIL()) {
+                                // 缩放/字体变更时原生网格列数可能短暂大于快照的columnCount()，按需扩容避免越界
+                                if (pendingEmptyCount == pendingEmptyColumns.length) {
+                                    pendingEmptyColumns = Arrays.copyOf(pendingEmptyColumns, Math.max(16, pendingEmptyCount * 2));
+                                }
+                                pendingEmptyColumns[pendingEmptyCount++] = column;
                             }
-                            offset += byteCount;
+                        } else {
+                            var row = viewportTop + viewportRow;
+                            for (var i = 0; i < pendingEmptyCount; i++) {
+                                text.append(' ');
+                                points.add(new Selection.ScreenPoint(pendingEmptyColumns[i], row));
+                            }
+                            pendingEmptyCount = 0;
+                            var point = new Selection.ScreenPoint(column, row);
+                            for (var offset = 0; offset < graphemeByteLength;) {
+                                var firstByte = Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset));
+                                var byteCount = firstByte < 0x80 ? 1 : firstByte < 0xE0 ? 2 : firstByte < 0xF0 ? 3 : 4;
+                                var codePoint = switch (byteCount) {
+                                    case 1 ->
+                                        firstByte;
+                                    case 2 ->
+                                        firstByte & 0x1F;
+                                    case 3 ->
+                                        firstByte & 0x0F;
+                                    case 4 ->
+                                        firstByte & 0x07;
+                                    default ->
+                                        throw new AssertionError();
+                                };
+                                for (var i = 1; i < byteCount; i++) {
+                                    codePoint = codePoint << 6
+                                            | Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset + i)) & 0x3F;
+                                }
+                                var start = text.length();
+                                text.appendCodePoint(Character.isValidCodePoint(codePoint) ? codePoint : 0xFFFD);
+                                for (var i = start; i < text.length(); i++) {
+                                    points.add(point);
+                                }
+                                offset += byteCount;
+                            }
                         }
+                        column++;
                     }
-                    column++;
                 }
             }
 
@@ -3055,12 +3072,16 @@ final class TerminalSession implements AutoCloseable {
                     var viewportX = 0;
                     while (ghostty_vt_h.ghostty_render_state_row_cells_next(rowCells)) {
                         var screenPoint = new Selection.ScreenPoint(viewportX, viewportTop + viewportY);
-                        requireGhosttySuccess(
-                                ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                        rowCells,
-                                        ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_SELECTED(),
-                                        selectedValue),
-                                "ghostty_render_state_row_cells_get(selected)");
+                        var selectedResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                rowCells,
+                                ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_SELECTED(),
+                                selectedValue);
+                        if (selectedResult == GHOSTTY_INVALID_VALUE) {
+                            // 渲染状态行数据与迭代位置偶发不同步时，仅跳过该行，避免中断整帧绘制。
+                            logInvalidRowCells("selected");
+                            break;
+                        }
+                        requireGhosttySuccess(selectedResult, "ghostty_render_state_row_cells_get(selected)");
                         var selected = selectedValue.get(ValueLayout.JAVA_BOOLEAN, 0);
                         var hovered = contains(hoveredLink, screenPoint);
                         var matchedLink = linkResult.matchIndex(screenPoint) >= 0;
@@ -3085,12 +3106,13 @@ final class TerminalSession implements AutoCloseable {
                             GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
                             GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
                             GhosttyBuffer.len(graphemeBuffer, 0);
-                            requireGhosttySuccess(
-                                    ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                            rowCells,
-                                            ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
-                                            graphemeBuffer),
-                                    "ghostty_render_state_row_cells_get(graphemes_utf8)");
+                            graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                    rowCells,
+                                    ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
+                                    graphemeBuffer);
+                        }
+                        if (graphemeResult == GHOSTTY_INVALID_VALUE) {
+                            degradeInvalidGrapheme(graphemeBuffer, graphemeBytes, graphemeBytesCapacity);
                         } else {
                             requireGhosttySuccess(graphemeResult, "ghostty_render_state_row_cells_get(graphemes_utf8)");
                         }
@@ -3123,12 +3145,15 @@ final class TerminalSession implements AutoCloseable {
                         }
 
                         GhosttyStyle.size(style, GhosttyStyle.sizeof());
-                        requireGhosttySuccess(
-                                ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                        rowCells,
-                                        ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_STYLE(),
-                                        style),
-                                "ghostty_render_state_row_cells_get(style)");
+                        var styleResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                rowCells,
+                                ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_STYLE(),
+                                style);
+                        if (styleResult == GHOSTTY_INVALID_VALUE) {
+                            logInvalidRowCells("style");
+                            break;
+                        }
+                        requireGhosttySuccess(styleResult, "ghostty_render_state_row_cells_get(style)");
 
                         MemorySegment.copy(
                                 GhosttyRenderStateColors.foreground(colors),
@@ -3184,12 +3209,15 @@ final class TerminalSession implements AutoCloseable {
 
                         var osc8Link = false;
                         if (rowMayHaveHyperlink) {
-                            requireGhosttySuccess(
-                                    ghostty_vt_h.ghostty_render_state_row_cells_get(
-                                            rowCells,
-                                            ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
-                                            rawCell),
-                                    "ghostty_render_state_row_cells_get(raw)");
+                            var rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                                    rowCells,
+                                    ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
+                                    rawCell);
+                            if (rawResult == GHOSTTY_INVALID_VALUE) {
+                                logInvalidRowCells("raw");
+                                break;
+                            }
+                            requireGhosttySuccess(rawResult, "ghostty_render_state_row_cells_get(raw)");
                             requireGhosttySuccess(
                                     ghostty_vt_h.ghostty_cell_get(
                                             rawCell.get(ValueLayout.JAVA_LONG, 0),
@@ -4915,6 +4943,41 @@ final class TerminalSession implements AutoCloseable {
         if (result != GHOSTTY_SUCCESS) {
             throw new IllegalStateException(operation + " failed with result=" + result);
         }
+    }
+
+    /**
+     * 记录行单元格数据失效；渲染状态与迭代位置偶发不同步时会导致
+     * ghostty_render_state_row_cells_get系列调用返回GHOSTTY_INVALID_VALUE。
+     *
+     * @param data 数据字段名
+     */
+    private void logInvalidRowCells(String data) {
+        if (!invalidRowCellsLogged) {
+            invalidRowCellsLogged = true;
+            JulLog.warn("ghostty_render_state_row_cells_get({}) returned GHOSTTY_INVALID_VALUE; skipping the affected row for this frame", data);
+        }
+    }
+
+    /**
+     * 将非法grapheme单元格降级显示为U+FFFD
+     *
+     * @param graphemeBuffer grapheme缓冲区
+     * @param graphemeBytes grapheme字节
+     * @param graphemeBytesCapacity grapheme字节容量
+     */
+    private void degradeInvalidGrapheme(
+            MemorySegment graphemeBuffer,
+            MemorySegment graphemeBytes,
+            int graphemeBytesCapacity) {
+        if (!invalidGraphemeLogged) {
+            invalidGraphemeLogged = true;
+            JulLog.warn("ghostty_render_state_row_cells_get(graphemes_utf8) returned GHOSTTY_INVALID_VALUE; rendering invalid grapheme cell as U+FFFD");
+        }
+        var length = Math.min(graphemeBytesCapacity, REPLACEMENT_GRAPHEME_BYTES.length);
+        MemorySegment.copy(REPLACEMENT_GRAPHEME_BYTES, 0, graphemeBytes, ValueLayout.JAVA_BYTE, 0, length);
+        GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
+        GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
+        GhosttyBuffer.len(graphemeBuffer, length);
     }
 
     private static final class SelectionGestureClock {

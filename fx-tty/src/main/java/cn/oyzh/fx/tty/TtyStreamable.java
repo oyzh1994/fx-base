@@ -5,6 +5,7 @@ import com.jediterm.terminal.TtyConnector;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.function.Consumer;
 
 /**
  * 可流式访问的终端连接器接口，在 {@link TtyConnector} 基础上暴露底层的输入流与输出流。
@@ -47,5 +48,13 @@ public interface TtyStreamable extends TtyConnector {
      * @throws IOException IO异常
      */
     default void onRead(char[] buffer, int offset, int length) throws IOException {
+    }
+
+    /**
+     * 设置终端输出监听器，读取到输出数据时回调。
+     *
+     * @param listener 输出监听器，可为 null
+     */
+    default void setOutputListener(Consumer<String> listener) {
     }
 }

@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.Charset;
+import java.util.function.Consumer;
 
 /**
  * 基于输入输出流的终端连接器抽象类，提供读写、终端尺寸与字符集等通用实现。
@@ -75,7 +76,37 @@ public abstract class TtyStreamConnector implements TtyTerminalSizeable, TtyStre
         if (JulLog.isDebugEnabled()) {
             JulLog.debug("shell read: {}", new String(buf));
         }
+        this.fireOutput(buf, offset, length);
         return length;
+    }
+
+    /**
+     * 输出监听器
+     */
+    private Consumer<String> outputListener;
+
+    @Override
+    public void setOutputListener(Consumer<String> listener) {
+        this.outputListener = listener;
+    }
+
+    /**
+     * 通知输出监听器。
+     *
+     * @param buf    数据缓冲区
+     * @param offset 数据起始偏移
+     * @param length 数据长度
+     */
+    protected void fireOutput(char[] buf, int offset, int length) {
+        Consumer<String> listener = this.outputListener;
+        if (listener == null || length <= 0) {
+            return;
+        }
+        try {
+            listener.accept(new String(buf, offset, length));
+        } catch (Throwable ex) {
+            JulLog.debug("tty output listener failed", ex);
+        }
     }
 
     @Override
