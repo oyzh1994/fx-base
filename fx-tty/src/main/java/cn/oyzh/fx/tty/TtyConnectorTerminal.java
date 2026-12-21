@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.locks.LockSupport;
+import java.util.function.Consumer;
 
 /**
  * 把 JediTerm 的 {@link TtyConnector} 适配为 Ghostty 终端所需的 {@link Terminal}。
@@ -39,6 +40,11 @@ public final class TtyConnectorTerminal implements Terminal {
 
     private final int rows;
 
+    /**
+     * 用户输入回调，在写入连接器后触发。
+     */
+    private final Consumer<String> inputListener;
+
     private final Object startLock = new Object();
 
     private boolean started;
@@ -53,12 +59,25 @@ public final class TtyConnectorTerminal implements Terminal {
      * @param rows 参数
      */
     public TtyConnectorTerminal(TtyConnector connector, int columns, int rows) {
+        this(connector, columns, rows, null);
+    }
+
+    /**
+     * 构造TtyConnectorTerminal实例
+     *
+     * @param connector     参数
+     * @param columns       参数
+     * @param rows          参数
+     * @param inputListener 用户输入回调，可为 null
+     */
+    public TtyConnectorTerminal(TtyConnector connector, int columns, int rows, Consumer<String> inputListener) {
         if (connector == null) {
             throw new IllegalArgumentException("connector must not be null");
         }
         this.connector = connector;
         this.columns = columns;
         this.rows = rows;
+        this.inputListener = inputListener;
     }
 
     /**
@@ -241,6 +260,14 @@ public final class TtyConnectorTerminal implements Terminal {
             // Ghostty 输出的是 UTF-8 字节，先解码为 Unicode，再交给连接器按自身字符集编码。
             String text = new String(bytes, offset, length, StandardCharsets.UTF_8);
             connector.write(text);
+            // 写入源连接器后再通知监听器，供上层将用户输入同步到其他终端。
+            if (inputListener != null) {
+                try {
+                    inputListener.accept(text);
+                } catch (Throwable ex) {
+                    JulLog.debug("tty input listener failed", ex);
+                }
+            }
         }
 
         @Override

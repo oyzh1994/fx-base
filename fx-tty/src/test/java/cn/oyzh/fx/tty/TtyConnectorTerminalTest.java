@@ -12,6 +12,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -88,6 +89,29 @@ final class TtyConnectorTerminalTest {
     }
 
     /**
+     * 写入连接器后通知输入监听器，且先写来源、再通知监听
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    void notifiesInputListenerAfterConnectorWrite() throws Exception {
+        var connector = new FakeConnector();
+        List<String> inputs = new ArrayList<>();
+        List<String> order = new ArrayList<>();
+        connector.onWrite = text -> order.add("write:" + text);
+        var terminal = new TtyConnectorTerminal(connector, 80, 24, text -> {
+            order.add("listener:" + text);
+            inputs.add(text);
+        });
+        try (OutputStream input = terminal.input()) {
+            input.write("ls\r".getBytes(StandardCharsets.UTF_8));
+            input.write("世界".getBytes(StandardCharsets.UTF_8));
+        }
+        assertEquals(List.of("ls\r", "世界"), inputs);
+        assertEquals(List.of("write:ls\r", "listener:ls\r", "write:世界", "listener:世界"), order);
+    }
+
+    /**
      * 执行supportsConnectorsThatAreNotReadyButReadable处理
      *
      * @throws Exception 异常
@@ -139,6 +163,8 @@ final class TtyConnectorTerminalTest {
 
         private int pendingIndex;
 
+        private Consumer<String> onWrite;
+
         @Override
         public int read(char[] buffer, int offset, int length) throws IOException {
             if (this.pendingOutput == null || this.pendingIndex >= this.pendingOutput.length()) {
@@ -162,6 +188,9 @@ final class TtyConnectorTerminalTest {
         @Override
         public void write(String string) {
             this.written.add(string);
+            if (this.onWrite != null) {
+                this.onWrite.accept(string);
+            }
         }
 
         @Override

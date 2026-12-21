@@ -86,12 +86,90 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
     private ContextMenu ghosttyContextMenu;
 
     /**
+     * 终端输入与生命周期监听器
+     */
+    private TtyInputListener inputListener;
+
+    /**
      * 构造终端组件。
      *
      * @param provider 设置提供者
      */
     public TtyTermWidget(SettingsProvider provider) {
         super(provider);
+    }
+
+    /**
+     * 获取终端输入与生命周期监听器。
+     *
+     * @return 监听器
+     */
+    public TtyInputListener getInputListener() {
+        return this.inputListener;
+    }
+
+    /**
+     * 设置终端输入与生命周期监听器。应在 {@link #openSession(TtyConnector)} 之前设置，
+     * 否则已打开的会话不会触发 {@link TtyInputListener#onSessionOpened}。
+     *
+     * @param inputListener 监听器
+     */
+    public void setInputListener(TtyInputListener inputListener) {
+        this.inputListener = inputListener;
+    }
+
+    @Override
+    protected void onUserInputBytes(byte[] bytes) {
+        TtyInputListener listener = this.inputListener;
+        if (listener != null) {
+            try {
+                listener.onInputBytes(this, bytes);
+            } catch (Throwable ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    @Override
+    protected void onUserInputString(String string) {
+        TtyInputListener listener = this.inputListener;
+        if (listener != null) {
+            try {
+                listener.onInputString(this, string);
+            } catch (Throwable ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * 通知会话已打开。
+     *
+     * @param connector 会话连接器
+     */
+    private void fireSessionOpened(TtyConnector connector) {
+        TtyInputListener listener = this.inputListener;
+        if (listener != null) {
+            try {
+                listener.onSessionOpened(this, connector);
+            } catch (Throwable ex) {
+                ex.printStackTrace();
+            }
+        }
+    }
+
+    /**
+     * 通知会话已关闭。
+     */
+    private void fireSessionClosed() {
+        TtyInputListener listener = this.inputListener;
+        if (listener != null) {
+            try {
+                listener.onSessionClosed(this);
+            } catch (Throwable ex) {
+                ex.printStackTrace();
+            }
+        }
     }
 
     /**
@@ -136,6 +214,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             }
             FXJediTermWidget session = this.createTerminalSessionFX(ttyConnector);
             session.start();
+            this.fireSessionOpened(ttyConnector);
         }
     }
 
@@ -159,7 +238,10 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             }
             this.ghosttyBaseFontSize = initialFontSize;
             this.ghosttyFontSize = initialFontSize;
-            view = new TerminalView((columns, rows) -> new TtyConnectorTerminal(ttyConnector, columns, rows));
+            // 取代说明：原为 new TtyConnectorTerminal(ttyConnector, columns, rows)，无用户输入回调；
+            // 现传入输入回调，使 Ghostty 引擎也能把用户输入通知给上层（用于命令并行等能力）。
+            // view = new TerminalView((columns, rows) -> new TtyConnectorTerminal(ttyConnector, columns, rows));
+            view = new TerminalView((columns, rows) -> new TtyConnectorTerminal(ttyConnector, columns, rows, this::onUserInputString));
             TtyGhosttySettings.apply(view, this.getSettingsProvider());
             // FXStackPane.layoutChildren() 会对每个子节点调用 autosize()，而 TerminalView 的
             // prefWidth/prefHeight 默认来自 80x24 的 Canvas。若不接管 pref 尺寸，布局会在
@@ -183,6 +265,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
                 ex.printStackTrace();
             }
             Platform.runLater(view::requestFocus);
+            this.fireSessionOpened(ttyConnector);
         } catch (RuntimeException ex) {
             if (view != null) {
                 view.prefWidthProperty().unbind();
@@ -637,6 +720,8 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             SystemUtil.gcLater();
         } catch (Exception ex) {
             ex.printStackTrace();
+        } finally {
+            this.fireSessionClosed();
         }
     }
 

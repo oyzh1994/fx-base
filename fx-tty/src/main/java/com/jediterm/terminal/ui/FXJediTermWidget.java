@@ -327,7 +327,39 @@ public class FXJediTermWidget extends FXStackPane implements Destroyable, Termin
             protected TtyJediTermEmulator createEmulator(TerminalDataStream dataStream, Terminal terminal) {
                 return new TtyJediTermEmulator(dataStream, terminal);
             }
+
+            @Override
+            public void sendBytes(byte[] bytes, boolean userInput) {
+                if (userInput) {
+                    FXJediTermWidget.this.onUserInputBytes(bytes);
+                }
+                super.sendBytes(bytes, userInput);
+            }
+
+            @Override
+            public void sendString(String string, boolean userInput) {
+                if (userInput) {
+                    FXJediTermWidget.this.onUserInputString(string);
+                }
+                super.sendString(string, userInput);
+            }
         };
+    }
+
+    /**
+     * 用户输入字节发送前回调，默认空实现。
+     *
+     * @param bytes 用户输入字节
+     */
+    protected void onUserInputBytes(byte[] bytes) {
+    }
+
+    /**
+     * 用户输入文本发送前回调，默认空实现。
+     *
+     * @param string 用户输入文本
+     */
+    protected void onUserInputString(String string) {
     }
 
     @Override
