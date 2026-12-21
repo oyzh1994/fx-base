@@ -214,6 +214,16 @@ public class HexView extends FXVBox implements Destroyable {
     private boolean dragFinished;
 
     /**
+     * 背景是否透明（用于主窗口背景图模式，由宿主控件统一控制）
+     */
+    private boolean backgroundTransparent;
+
+    /**
+     * 透明背景模式下绘制半透明底色的灰色（与窗口背景模式的半透明面保持一致）
+     */
+    private static final Color TRANSPARENT_BG = Color.rgb(127, 127, 127, 0.08);
+
+    /**
      * 内存数据源（优先于文件）
      */
     private byte[] dataBytes;
@@ -513,9 +523,39 @@ public class HexView extends FXVBox implements Destroyable {
     }
 
     /**
+     * 设置背景是否透明
+     * <p>
+     * 启用主窗口背景图时由宿主调用：画布改为透明底（带轻微半透明灰面保证可读性），
+     * 不再绘制不透明主题底色；关闭时恢复主题背景。
+     *
+     * @param backgroundTransparent 是否透明背景
+     */
+    public void setBackgroundTransparent(boolean backgroundTransparent) {
+        if (this.backgroundTransparent == backgroundTransparent) {
+            return;
+        }
+        this.backgroundTransparent = backgroundTransparent;
+        this.applyThemeColors();
+        this.repaint();
+    }
+
+    /**
+     * 判断背景是否透明
+     *
+     * @return 是否透明背景
+     */
+    public boolean isBackgroundTransparent() {
+        return this.backgroundTransparent;
+    }
+
+    /**
      * 应用主题背景色
      */
     private void applyThemeColors() {
+        if (this.backgroundTransparent) {
+            this.setBackground(null);
+            return;
+        }
         Color bg = ThemeManager.isDarkMode() ? D_BG : L_BG;
         Background background = ControlUtil.background(bg);
         this.setBackground(background);
@@ -906,7 +946,9 @@ public class HexView extends FXVBox implements Destroyable {
         double w = canvas.getWidth(), h = canvas.getHeight();
         g.setFont(font);
         g.setTextBaseline(VPos.TOP);
-        g.setFill(bg());
+        // 先清空上一帧，透明背景模式下用半透明灰色表面透出主窗口背景图
+        g.clearRect(0, 0, w, h);
+        g.setFill(this.backgroundTransparent ? TRANSPARENT_BG : bg());
         g.fillRect(0, 0, w, h);
 
         if (fileSize == 0) {
