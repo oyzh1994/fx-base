@@ -37,7 +37,8 @@
             <scope>provided</scope>
         </dependency>
 
-        <!-- Apache POI -->
+        <!-- Apache POI：运行库外置为驱动，编译期以 compile 传递保证 IDE 直跑可用，
+             发行包由 easyshell 的 spring-boot excludes 剪掉 -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
@@ -47,6 +48,14 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${poi.version}</version>
+        </dependency>
+
+        <!-- Apache CSV -->
+        <!-- Source: https://mvnrepository.com/artifact/org.apache.commons/commons-csv -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-csv</artifactId>
+            <version>${apache-csv.version}</version>
         </dependency>
 
         <dependency>
