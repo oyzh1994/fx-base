@@ -55,7 +55,7 @@
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-csv</artifactId>
-            <version>${apache-csv.version}</version>
+            <version>${commons-csv.version}</version>
         </dependency>
 
         <dependency>
