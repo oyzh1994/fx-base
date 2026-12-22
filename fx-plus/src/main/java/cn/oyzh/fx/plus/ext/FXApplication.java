@@ -3,6 +3,7 @@ package cn.oyzh.fx.plus.ext;
 import cn.oyzh.common.SysConst;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.SystemUtil;
+import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import com.sun.javafx.application.LauncherImpl;
@@ -50,28 +51,11 @@ public abstract class FXApplication extends Application {
             StageManager.setPrimaryStage(primaryStage);
             // 显示主窗口
             this.showMainView();
-            // 启动耗时
-            long startCost = System.currentTimeMillis() - this.startAt;
-            if (JulLog.isInfoEnabled()) {
-                JulLog.info("启动耗时:{}ms-------------------------------", startCost);
-            }
-            // 内存消耗
-            double usedMemory = SystemUtil.getUsedMemory();
-            if (JulLog.isInfoEnabled()) {
-                JulLog.info("内存消耗:{}mb-------------------------------", usedMemory);
-            }
-            // 打印特性支持情况
-            for (ConditionalFeature feature : ConditionalFeature.values()) {
-                if (JulLog.isInfoEnabled()) {
-                    JulLog.info("{}={}", feature.name(), Platform.isSupported(feature) ? "支持" : "不支持");
-                }
-            }
-            if (JulLog.isInfoEnabled()) {
-                JulLog.info("{} start.", SysConst.projectName());
-            }
+            // 启动完成
             this.afterStarted();
         } catch (Exception ex) {
             JulLog.error("start fail", ex);
+            MessageBox.exception(ex, primaryStage);
         }
     }
 
@@ -79,6 +63,25 @@ public abstract class FXApplication extends Application {
      * 启动后业务，避免部分业务塞到启动流程
      */
     protected void afterStarted() {
+        // 启动耗时
+        long startCost = System.currentTimeMillis() - this.startAt;
+        if (JulLog.isInfoEnabled()) {
+            JulLog.info("启动耗时:{}ms-------------------------------", startCost);
+        }
+        // 内存消耗
+        double usedMemory = SystemUtil.getUsedMemory();
+        if (JulLog.isInfoEnabled()) {
+            JulLog.info("内存消耗:{}mb-------------------------------", usedMemory);
+        }
+        // 打印特性支持情况
+        for (ConditionalFeature feature : ConditionalFeature.values()) {
+            if (JulLog.isInfoEnabled()) {
+                JulLog.info("{}={}", feature.name(), Platform.isSupported(feature) ? "支持" : "不支持");
+            }
+        }
+        if (JulLog.isInfoEnabled()) {
+            JulLog.info("{} start.", SysConst.projectName());
+        }
         // 初始化系统托盘
         this.initSystemTray();
     }
