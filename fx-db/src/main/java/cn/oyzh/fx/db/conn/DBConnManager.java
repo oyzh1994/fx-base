@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Properties;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 
 /**
@@ -32,6 +33,12 @@ import java.util.function.Consumer;
 public abstract class DBConnManager implements AutoCloseable {
 
     private static volatile JdbcDriverManager providerManager;
+
+    /**
+     * Provider 管理器的延迟提供者，首次创建 JDBC 连接时才解析实际管理器，
+     * 避免应用启动阶段提前加载驱动注册表与隔离类加载器池相关类。
+     */
+    private static volatile Supplier<JdbcDriverManager> providerSupplier;
 
     private static volatile Consumer<DBDriverNotFoundException> missingDriverHandler;
 
@@ -46,7 +53,48 @@ public abstract class DBConnManager implements AutoCloseable {
     public static void configureProvider(JdbcDriverManager manager,
                                          Consumer<DBDriverNotFoundException> handler) {
         providerManager = manager;
+        providerSupplier = null;
         missingDriverHandler = handler;
+    }
+
+    /**
+     * 配置 JDBC Provider 管理器的延迟提供者。
+     *
+     * <p>应用启动阶段只登记提供者，不构造驱动注册表与隔离加载器池；
+     * 首次创建 JDBC 连接时再解析并缓存实际管理器。</p>
+     *
+     * @param supplier Provider 管理器提供者
+     */
+    public static void configureProvider(Supplier<JdbcDriverManager> supplier) {
+        providerManager = null;
+        providerSupplier = supplier;
+    }
+
+    /**
+     * 获取 JDBC Provider 管理器，延迟提供者已登记时在首次访问时初始化。
+     *
+     * @return Provider 管理器，未配置返回 null
+     */
+    private static JdbcDriverManager resolveProviderManager() {
+        JdbcDriverManager manager = providerManager;
+        if (manager != null) {
+            return manager;
+        }
+        Supplier<JdbcDriverManager> supplier = providerSupplier;
+        if (supplier == null) {
+            return null;
+        }
+        synchronized (DBConnManager.class) {
+            manager = providerManager;
+            if (manager == null) {
+                manager = supplier.get();
+                if (manager != null) {
+                    providerManager = manager;
+                    providerSupplier = null;
+                }
+            }
+            return manager;
+        }
     }
 
     /**
@@ -616,7 +664,7 @@ public abstract class DBConnManager implements AutoCloseable {
      * @throws Exception Provider 缺失或连接失败
      */
     protected Connection openConnection(String url, Properties props) throws Exception {
-        JdbcDriverManager manager = providerManager;
+        JdbcDriverManager manager = resolveProviderManager();
         if (manager == null) {
             throw new SQLException("JDBC provider manager is not configured");
         }

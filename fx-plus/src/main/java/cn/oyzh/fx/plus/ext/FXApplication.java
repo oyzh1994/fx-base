@@ -34,7 +34,7 @@ public abstract class FXApplication extends Application {
     public void init() throws Exception {
         // // 设置stage全部关闭后不自动销毁进程
         // Platform.setImplicitExit(false);
-        // 禁用css日志
+        // 禁用fx的css日志
         FXUtil.disableCSSLogger();
         // 调用父类
         super.init();
@@ -66,14 +66,21 @@ public abstract class FXApplication extends Application {
                     JulLog.info("{}={}", feature.name(), Platform.isSupported(feature) ? "支持" : "不支持");
                 }
             }
-            // 初始化系统托盘
-            this.initSystemTray();
             if (JulLog.isInfoEnabled()) {
                 JulLog.info("{} start.", SysConst.projectName());
             }
+            this.afterStarted();
         } catch (Exception ex) {
             JulLog.error("start fail", ex);
         }
+    }
+
+    /**
+     * 启动后业务，避免部分业务塞到启动流程
+     */
+    protected void afterStarted() {
+        // 初始化系统托盘
+        this.initSystemTray();
     }
 
     /**
