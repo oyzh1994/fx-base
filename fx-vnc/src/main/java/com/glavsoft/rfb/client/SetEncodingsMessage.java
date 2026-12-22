@@ -1,65 +1,68 @@
-// Copyright (C) 2010 - 2014 GlavSoft LLC.
-// All rights reserved.
+// [DISABLED] 旧 TightVNC 实现已停用，整段注释保留供后续观察与回退。
+// 取代说明：协议改用 org.jfxvnc (jfxvnc 2.x)；设置项枚举改用本包 cn.oyzh.fx.vnc.EncodingType / LocalMouseCursorShape。
+// // Copyright (C) 2010 - 2014 GlavSoft LLC.
+// // All rights reserved.
+// //
+// // -----------------------------------------------------------------------
+// // This file is part of the TightVNC software.  Please visit our Web site:
+// //
+// //                       http://www.tightvnc.com/
+// //
+// // This program is free software; you can redistribute it and/or modify
+// // it under the terms of the GNU General Public License as published by
+// // the Free Software Foundation; either version 2 of the License, or
+// // (at your option) any later version.
+// //
+// // This program is distributed in the hope that it will be useful,
+// // but WITHOUT ANY WARRANTY; without even the implied warranty of
+// // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// // GNU General Public License for more details.
+// //
+// // You should have received a copy of the GNU General Public License along
+// // with this program; if not, write to the Free Software Foundation, Inc.,
+// // 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
+// // -----------------------------------------------------------------------
+// //
+// package com.glavsoft.rfb.client;
 //
-// -----------------------------------------------------------------------
-// This file is part of the TightVNC software.  Please visit our Web site:
+// import com.glavsoft.exceptions.TransportException;
+// import com.glavsoft.rfb.encoding.EncodingType;
+// import com.glavsoft.transport.Transport;
 //
-//                       http://www.tightvnc.com/
+// import java.util.Set;
 //
-// This program is free software; you can redistribute it and/or modify
-// it under the terms of the GNU General Public License as published by
-// the Free Software Foundation; either version 2 of the License, or
-// (at your option) any later version.
+// public class SetEncodingsMessage implements ClientToServerMessage {
+// 	private final Set<EncodingType> encodings;
 //
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
+// 	/**
+// 	 * 构造SetEncodingsMessage实例
+// 	 *
+// 	 * @param set 参数
+// 	 */
+// 	public SetEncodingsMessage(Set<EncodingType> set) {
+// 		this.encodings = set;
+// 	}
 //
-// You should have received a copy of the GNU General Public License along
-// with this program; if not, write to the Free Software Foundation, Inc.,
-// 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
-// -----------------------------------------------------------------------
+// 	@Override
+// 	public void send(Transport transport) throws TransportException {
+// 		transport.writeByte(ClientMessageType.SET_ENCODINGS.id)
+//                 .zero(1) // padding byte
+// 		        .writeInt16(encodings.size());
+// 		for (EncodingType enc : encodings) {
+// 			transport.writeInt32(enc.getId());
+// 		}
+// 		transport.flush();
+// 	}
 //
-package com.glavsoft.rfb.client;
-
-import com.glavsoft.exceptions.TransportException;
-import com.glavsoft.rfb.encoding.EncodingType;
-import com.glavsoft.transport.Transport;
-
-import java.util.Set;
-
-public class SetEncodingsMessage implements ClientToServerMessage {
-	private final Set<EncodingType> encodings;
-
-	/**
-	 * 构造SetEncodingsMessage实例
-	 *
-	 * @param set 参数
-	 */
-	public SetEncodingsMessage(Set<EncodingType> set) {
-		this.encodings = set;
-	}
-
-	@Override
-	public void send(Transport transport) throws TransportException {
-		transport.writeByte(ClientMessageType.SET_ENCODINGS.id)
-                .zero(1) // padding byte
-		        .writeInt16(encodings.size());
-		for (EncodingType enc : encodings) {
-			transport.writeInt32(enc.getId());
-		}
-		transport.flush();
-	}
-
-	@Override
-	public String toString() {
-		StringBuilder sb = new StringBuilder("SetEncodingsMessage: [encodings: ");
-		for (EncodingType enc : encodings) {
-			sb.append(enc.name()).append(',');
-		}
-		sb.setLength(sb.length()-1);
-		return sb.append(']').toString();
-	}
-
-}
+// 	@Override
+// 	public String toString() {
+// 		StringBuilder sb = new StringBuilder("SetEncodingsMessage: [encodings: ");
+// 		for (EncodingType enc : encodings) {
+// 			sb.append(enc.name()).append(',');
+// 		}
+// 		sb.setLength(sb.length()-1);
+// 		return sb.append(']').toString();
+// 	}
+//
+// }
+//
