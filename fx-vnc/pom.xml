@@ -16,6 +16,11 @@
         javafx for vnc
     </description>
 
+    <properties>
+        <!-- jfxvnc 2.x：org.jfxvnc 复活版本（net 为纯协议、ui 为 JavaFX 视图），取代原内嵌的 1.2.0 -->
+        <jfxvnc.version>2.0.0-rc2</jfxvnc.version>
+    </properties>
+
     <dependencies>
         <!-- 自定义类库，fx相关 -->
         <dependency>
@@ -23,29 +28,49 @@
             <artifactId>fx-plus</artifactId>
         </dependency>
 
-        <!-- &lt;!&ndash; vnc协议开始 &ndash;&gt; -->
-        <!-- <dependency> -->
-        <!--     <groupId>io.netty</groupId> -->
-        <!--     <artifactId>netty-handler</artifactId> -->
-        <!--     <version>${netty.version}</version> -->
-        <!-- </dependency> -->
-        <!-- <dependency> -->
-        <!--     <groupId>io.netty</groupId> -->
-        <!--     <artifactId>netty-handler-proxy</artifactId> -->
-        <!--     <version>${netty.version}</version> -->
-        <!-- </dependency> -->
-        <!-- <dependency> -->
-        <!--     <groupId>org.javassist</groupId> -->
-        <!--     <artifactId>javassist</artifactId> -->
-        <!--     <version>3.30.2-GA</version> -->
-        <!-- </dependency> -->
-        <!-- &lt;!&ndash; https://mvnrepository.com/artifact/org.jfxvnc/jfxvnc-net &ndash;&gt; -->
-        <!-- <dependency> -->
-        <!--     <groupId>org.jfxvnc</groupId> -->
-        <!--     <artifactId>jfxvnc-net</artifactId> -->
-        <!--     <version>1.2.0</version> -->
-        <!-- </dependency> -->
-        <!-- &lt;!&ndash; vnc协议结束 &ndash;&gt; -->
+        <!-- ========== 以下为旧 VNC 协议依赖（已停用，保留供回退参考）==========
+             取代说明：改为 jfxvnc 2.x 复活版（org.jfxvnc:jfxvnc-net + jfxvnc-ui），
+             由本模块统一传递，业务模块只需正常引入 fx-vnc 即可。
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler-proxy</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.javassist</groupId>
+            <artifactId>javassist</artifactId>
+            <version>3.30.2-GA</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jfxvnc</groupId>
+            <artifactId>jfxvnc-net</artifactId>
+            <version>1.2.0</version>
+        </dependency>
+        ========== 旧 VNC 协议依赖结束 ========== -->
+
+        <!-- jfxvnc 2.x 复活版：纯协议 net + JavaFX 视图 ui -->
+        <dependency>
+            <groupId>org.jfxvnc</groupId>
+            <artifactId>jfxvnc-net</artifactId>
+            <version>${jfxvnc.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jfxvnc</groupId>
+            <artifactId>jfxvnc-ui</artifactId>
+            <version>${jfxvnc.version}</version>
+        </dependency>
+        <!-- 代理支持：initHandler() 钩子需注入 netty 代理处理器；
+             版本显式对齐 jfxvnc 传递的 netty 4.1.142.Final（不用项目的 ${netty.version}=4.2.x，二进制不兼容） -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler-proxy</artifactId>
+            <version>4.1.142.Final</version>
+        </dependency>
     </dependencies>
 
 </project>
