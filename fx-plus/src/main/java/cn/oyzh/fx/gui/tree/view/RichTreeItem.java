@@ -485,7 +485,7 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
                         child.setVisible(itemFilter.test(child));
                         child.doFilter(itemFilter);
                     });
-                    //items.parallelStream().forEach(child -> {
+                    // items.parallelStream().forEach(child -> {
                     //    child.setVisible(itemFilter.test(child));
                     //    ThreadUtil.start(() -> child.doFilter(itemFilter));
                     //});
@@ -493,7 +493,7 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
                     items.forEach(child -> {
                         child.doFilter(itemFilter);
                     });
-                    //items.parallelStream().forEach(child -> {
+                    // items.parallelStream().forEach(child -> {
                     //    ThreadUtil.start(() -> child.doFilter(itemFilter));
                     //});
                 }
@@ -541,8 +541,14 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
             return 1;
         }
         if (o instanceof RichTreeItem<?> item) {
-            if (item.getValue() == this.getValue() || item.getValue() == null || this.getValue() == null) {
+            if (item.getValue() == this.getValue()) {
                 return 0;
+            }
+            if (this.getValue() == null || this.getValue().name() == null) {
+                return -1;
+            }
+            if (item.getValue() == null || item.getValue().name() == null) {
+                return 1;
             }
             String name1 = this.getValue().name();
             String name2 = item.getValue().name();
