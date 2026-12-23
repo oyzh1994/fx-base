@@ -36,6 +36,11 @@ public enum DBDialect {
     H2(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * DuckDB，单库（单文件）单连接，模式层级存在
+     */
+    DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * MySQL，库层级存在，无独立模式层级
      */
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),

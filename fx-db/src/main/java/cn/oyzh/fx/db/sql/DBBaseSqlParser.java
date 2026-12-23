@@ -39,6 +39,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case SQLITE -> SqlDatabase.SQLITE;
             case H2 -> SqlDatabase.H2;
             case ACCESS -> SqlDatabase.ACCESS;
+            case DUCKDB -> SqlDatabase.DUCKDB;
             default -> SqlDatabase.ANSI;
         };
     }

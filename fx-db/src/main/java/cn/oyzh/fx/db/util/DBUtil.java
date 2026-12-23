@@ -299,7 +299,8 @@ public class DBUtil {
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
-                || dialect == DBDialect.H2) {
+                || dialect == DBDialect.H2
+                || dialect == DBDialect.DUCKDB) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -450,6 +451,7 @@ public class DBUtil {
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.ACCESS
+                || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.JDBC;
     }
 
@@ -473,6 +475,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
+                || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();

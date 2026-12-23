@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, SQLITE, POSTGRESQL, SQLSERVER, MONGODB -> false;
+            case H2, SQLITE, POSTGRESQL, SQLSERVER, MONGODB, DUCKDB -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -116,6 +116,7 @@ public final class DBColumnUtil {
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
+            case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             default -> "DATETIME".equals(normalized);
         };
     }
@@ -138,6 +139,7 @@ public final class DBColumnUtil {
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
             case POSTGRESQL -> POSTGRESQL_TIME_TYPES.contains(normalized);
+            case DUCKDB -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             default -> "TIME".equals(normalized);
         };
     }
@@ -164,7 +166,7 @@ public final class DBColumnUtil {
      * @return 可为空返回 {@code true}
      */
     public static boolean isNullable(DBDialect dialect, Boolean nullable) {
-        if ((dialect == DBDialect.H2 || dialect == DBDialect.SQLITE) && nullable == null) {
+        if ((dialect == DBDialect.H2 || dialect == DBDialect.SQLITE || dialect == DBDialect.DUCKDB) && nullable == null) {
             return true;
         }
         return BooleanUtil.isTrue(nullable);
