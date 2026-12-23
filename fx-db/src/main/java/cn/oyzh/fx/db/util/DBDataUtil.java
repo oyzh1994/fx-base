@@ -32,6 +32,7 @@ public class DBDataUtil {
     public static String escapeQuotes(String str, DBDialect dialect) {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.ORACLE

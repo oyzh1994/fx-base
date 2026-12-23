@@ -32,6 +32,7 @@ public class DBBaseSqlParser extends DBSqlParser {
         this.database = switch (dialect) {
             case MYSQL -> SqlDatabase.MYSQL;
             case MARIADB -> SqlDatabase.MARIADB;
+            case OCEANBASE -> SqlDatabase.OCEANBASE;
             case DAMENG -> SqlDatabase.DM;
             case POSTGRESQL -> SqlDatabase.POSTGRESQL;
             case ORACLE -> SqlDatabase.ORACLE;
@@ -125,7 +126,8 @@ public class DBBaseSqlParser extends DBSqlParser {
             char value = sql.charAt(index);
             if (quote != 0) {
                 result.append(value);
-                if ((this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB)
+                if ((this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB
+                        || this.dialect == DBDialect.OCEANBASE)
                         && value == '\\' && index + 1 < sql.length()) {
                     result.append(sql.charAt(++index));
                 } else if (value == quote) {
