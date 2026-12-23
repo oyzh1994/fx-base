@@ -61,6 +61,11 @@ public enum DBDialect {
     POSTGRESQL(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * KingbaseES，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
      * SQL Server，库 + 模式分层，连接按库划分
      * <p>
      * 这里之所以不是按「库 + 模式」划分，是因为 SQL Server 无法在连接层指定模式：

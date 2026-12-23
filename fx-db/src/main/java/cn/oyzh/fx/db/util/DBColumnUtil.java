@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, SQLITE, POSTGRESQL, SQLSERVER, MONGODB -> false;
+            case H2, SQLITE, POSTGRESQL, KINGBASE, SQLSERVER, MONGODB -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -112,7 +112,7 @@ public final class DBColumnUtil {
         }
         return switch (dialect) {
             case H2 -> H2_DATE_TIME_TYPES.contains(normalized);
-            case POSTGRESQL -> POSTGRESQL_DATE_TIME_TYPES.contains(normalized);
+            case POSTGRESQL, KINGBASE -> POSTGRESQL_DATE_TIME_TYPES.contains(normalized);
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
@@ -137,7 +137,7 @@ public final class DBColumnUtil {
         }
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
-            case POSTGRESQL -> POSTGRESQL_TIME_TYPES.contains(normalized);
+            case POSTGRESQL, KINGBASE -> POSTGRESQL_TIME_TYPES.contains(normalized);
             default -> "TIME".equals(normalized);
         };
     }
@@ -320,7 +320,7 @@ public final class DBColumnUtil {
         if (normalized == null) {
             return false;
         }
-        if (dialect == DBDialect.POSTGRESQL) {
+        if (dialect == DBDialect.POSTGRESQL || dialect == DBDialect.KINGBASE) {
             return POSTGRESQL_IDENTITY_TYPES.contains(normalized);
         }
         return "IDENTITY".equals(normalized);
