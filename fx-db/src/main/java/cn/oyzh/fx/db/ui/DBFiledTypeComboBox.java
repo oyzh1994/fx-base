@@ -3,7 +3,7 @@ package cn.oyzh.fx.db.ui;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;

@@ -18,9 +18,9 @@ import javafx.scene.layout.Priority;
 import javafx.scene.text.Font;
 import javafx.util.Duration;
 
-import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.Down1SVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.Up1SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.CloseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.Down1SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.Up1SVGGlyph;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 
 /**

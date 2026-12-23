@@ -21,7 +21,7 @@
 - 尾部 `HBox` 使用同一高度，标签圆点和额外文字只参与水平布局，不再改变树行高度。
 - 标签数量、颜色或额外文字变化时，只能改变尾部内容，不能改变树单元高度。
 
-相关实现：`fx-plus/src/main/java/cn/oyzh/fx/gui/tree/view/RichTreeItemBox.java`。
+相关实现：`../fx-plus/src/main/java/cn/oyzh/fx/plus/gui`。
 
 ## ZModem 传输与结束序列
 

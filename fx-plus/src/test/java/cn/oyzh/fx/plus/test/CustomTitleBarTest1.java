@@ -1,16 +1,10 @@
 package cn.oyzh.fx.plus.test;
 
-import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.MessageSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.MessageSVGGlyph;
 import cn.oyzh.fx.plus.controls.FXHeaderBar;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
-import cn.oyzh.fx.plus.information.MessageBox;
 import javafx.application.Application;
-import javafx.event.ActionEvent;
-import javafx.event.Event;
-import javafx.event.EventHandler;
-import javafx.event.EventType;
 import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;

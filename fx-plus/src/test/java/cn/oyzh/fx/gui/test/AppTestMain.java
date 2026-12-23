@@ -1,12 +1,12 @@
 package cn.oyzh.fx.gui.test;
 
-import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.OpenSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.SaveSVGGlyph;
-import cn.oyzh.fx.gui.text.field.DecimalTextField;
-import cn.oyzh.fx.gui.text.field.DigitalTextField;
-import cn.oyzh.fx.gui.text.field.LimitTextField;
-import cn.oyzh.fx.gui.text.field.NumberTextField;
+import cn.oyzh.fx.plus.gui.svg.glyph.CloseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.OpenSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.SaveSVGGlyph;
+import cn.oyzh.fx.plus.gui.text.field.DecimalTextField;
+import cn.oyzh.fx.plus.gui.text.field.DigitalTextField;
+import cn.oyzh.fx.plus.gui.text.field.LimitTextField;
+import cn.oyzh.fx.plus.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.converter.DigitalConverter;

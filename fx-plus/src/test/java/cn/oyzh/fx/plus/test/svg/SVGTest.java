@@ -1,7 +1,7 @@
 package cn.oyzh.fx.plus.test.svg;
 
-import cn.oyzh.fx.gui.svg.glyph.UploadDownloadSVGGlyph;
-import cn.oyzh.fx.gui.svg.label.UploadDownloadSVGLabel;
+import cn.oyzh.fx.plus.gui.svg.glyph.UploadDownloadSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.label.UploadDownloadSVGLabel;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.svg.SVGLabel;
 import cn.oyzh.fx.plus.theme.ThemeManager;

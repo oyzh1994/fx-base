@@ -1,10 +1,10 @@
 package com.jediterm.terminal.ui;
 
 import cn.oyzh.common.object.Destroyable;
-import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.Down1SVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.Up1SVGGlyph;
-import cn.oyzh.fx.gui.text.field.MatchCaseTextField;
+import cn.oyzh.fx.plus.gui.svg.glyph.CloseSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.Down1SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.Up1SVGGlyph;
+import cn.oyzh.fx.plus.gui.text.field.MatchCaseTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -12,7 +12,6 @@ import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import cn.oyzh.fx.tty.TtyKeyListener;
 import cn.oyzh.i18n.I18nHelper;
 import com.jediterm.terminal.SubstringFinder;
-import javafx.event.EventType;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.input.KeyEvent;
@@ -25,7 +24,6 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Proxy;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.BiConsumer;
 
 public final class FXJediTermDefaultSearchComponent extends FXHBox implements FXJediTermSearchComponent, Destroyable {
 
