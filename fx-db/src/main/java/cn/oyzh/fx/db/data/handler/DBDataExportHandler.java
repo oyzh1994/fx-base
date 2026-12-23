@@ -1,6 +1,7 @@
 package cn.oyzh.fx.db.data.handler;
 
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
 
 /**
@@ -12,12 +13,18 @@ import cn.oyzh.fx.db.DBDialect;
 public abstract class DBDataExportHandler extends DataExportHandler {
 
     /**
+     * 导出配置
+     */
+    protected DBDataExportConfig config;
+
+    /**
      * 构造数据处理器
      *
      * @param dialect 数据库方言
      */
     public DBDataExportHandler(DBDialect dialect) {
         super(dialect);
+        this.config = new DBDataExportConfig();
     }
 
     /**
