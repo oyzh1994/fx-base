@@ -51,6 +51,11 @@ public enum DBDialect {
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * TiDB，MySQL 协议兼容，库层级存在，无独立模式层级
+     */
+    TIDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * MongoDB，无库/模式层级，单连接
      */
     MONGODB(false, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),

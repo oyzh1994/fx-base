@@ -290,6 +290,7 @@ public class DBUtil {
         String value = name;
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.TIDB
                 || dialect == DBDialect.ACCESS) {
             if (value.length() > 1 && value.startsWith("`") && value.endsWith("`")) {
                 value = value.substring(1, value.length() - 1);
@@ -407,7 +408,7 @@ public class DBUtil {
         if (!isSqlDialect(dialect)) {
             return val;
         }
-        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB)
+        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.TIDB)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -444,6 +445,7 @@ public class DBUtil {
     private static boolean isSqlDialect(DBDialect dialect) {
         return dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.TIDB
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
@@ -470,6 +472,7 @@ public class DBUtil {
         }
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.TIDB
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE

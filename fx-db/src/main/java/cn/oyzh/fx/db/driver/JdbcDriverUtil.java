@@ -122,7 +122,7 @@ public final class JdbcDriverUtil {
             return List.of();
         }
         String pattern = switch (type) {
-            case "MYSQL" -> "jdbc:mysql://{host}:{port}/{database}";
+            case "MYSQL", "TIDB" -> "jdbc:mysql://{host}:{port}/{database}";
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
