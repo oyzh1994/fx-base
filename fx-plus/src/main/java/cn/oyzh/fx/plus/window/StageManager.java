@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.window;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.thread.DownLatch;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
@@ -81,9 +82,21 @@ public class StageManager {
             }
         }
         if (JulLog.isInfoEnabled()) {
+            JulLog.info("javafx exit...");
+        }
+        // 设置超时
+        DownLatch latch = DownLatch.of();
+        ThreadUtil.startVirtual(() -> {
+            try {
+                Platform.exit();
+            } finally {
+                latch.countDown();
+            }
+        });
+        latch.await(3000);
+        if (JulLog.isInfoEnabled()) {
             JulLog.info("system exit...");
         }
-        Platform.exit();
         System.exit(0);
     }
 

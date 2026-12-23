@@ -36,6 +36,11 @@ public enum DBDialect {
     H2(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * DuckDB，单库（单文件）单连接，模式层级存在
+     */
+    DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * MySQL，库层级存在，无独立模式层级
      */
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
@@ -65,6 +70,11 @@ public enum DBDialect {
      * PostgreSQL，库 + 模式分层，连接按库 + 模式划分
      */
     POSTGRESQL(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
+     * KingbaseES，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
      * SQL Server，库 + 模式分层，连接按库划分

@@ -37,7 +37,7 @@ public class DBIndexTypeComboBox extends FXComboBox<String> implements DBDialect
                 this.addItem("HASH");
                 this.addItem("SPATIAL");
             }
-            // DB2/Oracle/PostgreSQL/SQLServer/SQLite/达梦：仅普通
+            // DB2/Oracle/PostgreSQL/SQLServer/SQLite/DuckDB/达梦：仅普通
             default -> this.addItem("NORMAL");
         }
     }

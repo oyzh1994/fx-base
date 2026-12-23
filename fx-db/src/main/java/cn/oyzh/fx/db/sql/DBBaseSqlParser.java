@@ -34,12 +34,13 @@ public class DBBaseSqlParser extends DBSqlParser {
             case MARIADB -> SqlDatabase.MARIADB;
             case OCEANBASE -> SqlDatabase.OCEANBASE;
             case DAMENG -> SqlDatabase.DM;
-            case POSTGRESQL -> SqlDatabase.POSTGRESQL;
+            case POSTGRESQL, KINGBASE -> SqlDatabase.POSTGRESQL;
             case ORACLE -> SqlDatabase.ORACLE;
             case DB2 -> SqlDatabase.DB2;
             case SQLITE -> SqlDatabase.SQLITE;
             case H2 -> SqlDatabase.H2;
             case ACCESS -> SqlDatabase.ACCESS;
+            case DUCKDB -> SqlDatabase.DUCKDB;
             default -> SqlDatabase.ANSI;
         };
     }
