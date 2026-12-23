@@ -17,8 +17,9 @@
     </description>
 
     <properties>
-        <!-- jfxvnc 2.x：org.jfxvnc 复活版本（net 为纯协议、ui 为 JavaFX 视图），取代原内嵌的 1.2.0 -->
-        <jfxvnc.version>2.0.0-rc2</jfxvnc.version>
+        <!-- jfxvnc 2.x：org.jfxvnc 复活版本（net 为纯协议、ui 为 JavaFX 视图），取代原内嵌的 1.2.0；
+             2.0.0-rc10 已内置全部本地 hook 修复，无需同名同包覆盖类 -->
+        <jfxvnc.version>2.0.0-rc10</jfxvnc.version>
     </properties>
 
     <dependencies>
