@@ -1,7 +1,7 @@
 package cn.oyzh.fx.gui.test;
 
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.drag.DragNodeItem;
 
 /**

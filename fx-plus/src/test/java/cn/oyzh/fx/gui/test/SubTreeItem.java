@@ -1,10 +1,8 @@
 package cn.oyzh.fx.gui.test;
 
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.drag.DragNodeItem;
-
-import java.util.Objects;
 
 /**
  * 树拖拽测试中的可拖拽子节点

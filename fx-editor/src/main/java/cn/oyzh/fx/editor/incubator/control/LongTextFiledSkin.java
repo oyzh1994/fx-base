@@ -2,10 +2,10 @@ package cn.oyzh.fx.editor.incubator.control;
 
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
-import cn.oyzh.fx.gui.skin.ActionTextFieldSkin;
-import cn.oyzh.fx.gui.svg.glyph.CancelSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.EnlargeSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.SubmitSVGGlyph;
+import cn.oyzh.fx.plus.gui.skin.ActionTextFieldSkin;
+import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.EnlargeSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.SubmitSVGGlyph;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;

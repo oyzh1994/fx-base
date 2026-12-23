@@ -1,7 +1,7 @@
 package cn.oyzh.fx.editor.incubator.control;
 
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
-import cn.oyzh.fx.gui.skin.SelectTextFiledSkin;
+import cn.oyzh.fx.plus.gui.skin.SelectTextFiledSkin;
 import cn.oyzh.fx.plus.util.ListViewUtil;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;

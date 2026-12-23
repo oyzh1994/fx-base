@@ -1,10 +1,10 @@
 package cn.oyzh.fx.gui.test;
 
-import cn.oyzh.fx.gui.toggle.EnableToggleSwitch;
-import cn.oyzh.fx.gui.tree.view.RichTreeCell;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.gui.toggle.EnableToggleSwitch;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeCell;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeItemValue;
+import cn.oyzh.fx.plus.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.pane.FXPane;
 import javafx.application.Application;

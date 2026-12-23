@@ -1,10 +1,10 @@
 package cn.oyzh.fx.plus.information;
 
 import cn.oyzh.common.object.ObjectWatcherManager;
-import cn.oyzh.fx.gui.svg.glyph.InfoSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.alert.ErrorSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.alert.QuestionSVGGlyph;
-import cn.oyzh.fx.gui.svg.glyph.alert.WarningSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.InfoSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.alert.ErrorSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.alert.QuestionSVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.alert.WarningSVGGlyph;
 import cn.oyzh.fx.plus.controls.FXHeaderBar;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;

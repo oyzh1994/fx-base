@@ -2,7 +2,7 @@ package cn.oyzh.fx.db.ui;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.gui.text.field.SelectTextFiled;
+import cn.oyzh.fx.plus.gui.text.field.SelectTextFiled;
 
 import java.util.List;
 import java.util.Objects;

@@ -2,7 +2,7 @@ package cn.oyzh.fx.editor.incubator.control;
 
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.fx.gui.text.field.LimitTextField;
+import cn.oyzh.fx.plus.gui.text.field.LimitTextField;
 
 /**
  * JSON文本输入框

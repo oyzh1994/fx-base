@@ -2,7 +2,7 @@ package cn.oyzh.fx.editor.incubator.control;
 
 
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
-import cn.oyzh.fx.gui.text.field.LimitTextField;
+import cn.oyzh.fx.plus.gui.text.field.LimitTextField;
 
 /**
  * 长文本输入框
