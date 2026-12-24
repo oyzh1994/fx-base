@@ -254,6 +254,11 @@ public class FXTextField extends TextField implements Destroyable, FlexAdapter, 
     }
 
     @Override
+    public void clear() {
+        FXUtil.runWait(super::clear);
+    }
+
+    @Override
     public void destroy() {
         //        this.setTipText(null);
         //        this.setContextMenu(null);
