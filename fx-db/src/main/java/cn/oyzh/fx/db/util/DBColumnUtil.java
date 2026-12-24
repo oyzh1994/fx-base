@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, SQLITE, POSTGRESQL, KINGBASE, SQLSERVER, MONGODB, DUCKDB -> false;
+            case H2, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -112,7 +112,7 @@ public final class DBColumnUtil {
         }
         return switch (dialect) {
             case H2 -> H2_DATE_TIME_TYPES.contains(normalized);
-            case POSTGRESQL, KINGBASE -> POSTGRESQL_DATE_TIME_TYPES.contains(normalized);
+            case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_DATE_TIME_TYPES.contains(normalized);
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
@@ -138,7 +138,7 @@ public final class DBColumnUtil {
         }
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
-            case POSTGRESQL, KINGBASE -> POSTGRESQL_TIME_TYPES.contains(normalized);
+            case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_TIME_TYPES.contains(normalized);
             case DUCKDB -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             default -> "TIME".equals(normalized);
         };
@@ -323,7 +323,7 @@ public final class DBColumnUtil {
         if (normalized == null) {
             return false;
         }
-        if (dialect == DBDialect.POSTGRESQL || dialect == DBDialect.KINGBASE) {
+        if (dialect == DBDialect.POSTGRESQL || dialect == DBDialect.KINGBASE || dialect == DBDialect.OPENGAUSS) {
             return POSTGRESQL_IDENTITY_TYPES.contains(normalized);
         }
         return "IDENTITY".equals(normalized);

@@ -44,7 +44,7 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
                 // Oracle/DB2：BTREE、位图、函数索引
                 case ORACLE, DB2 -> List.of("", "BTREE", "BITMAP", "FUNCTION");
                 // PostgreSQL：BTREE、HASH、GIN、GIST、BRIN、SPGIST
-                case POSTGRESQL, KINGBASE -> List.of("", "BTREE", "HASH", "GIN", "GIST", "BRIN", "SPGIST");
+                case POSTGRESQL, KINGBASE, OPENGAUSS -> List.of("", "BTREE", "HASH", "GIN", "GIST", "BRIN", "SPGIST");
                 // SQLServer：聚集、非聚集、列存储等
                 case SQLSERVER -> List.of("", "CLUSTERED", "NONCLUSTERED", "COLUMNSTORE", "CLUSTERED COLUMNSTORE", "NONCLUSTERED COLUMNSTORE");
                 // 达梦：BTREE、HASH、位图、聚集、全文、空间、函数

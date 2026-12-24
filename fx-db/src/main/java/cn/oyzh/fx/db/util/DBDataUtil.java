@@ -36,6 +36,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
