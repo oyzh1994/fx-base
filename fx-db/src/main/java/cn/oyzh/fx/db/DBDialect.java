@@ -56,6 +56,21 @@ public enum DBDialect {
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * PolarDB（MySQL 版），库层级存在，无独立模式层级
+     */
+    POLARDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
+     * TiDB，MySQL 协议兼容，库层级存在，无独立模式层级
+     */
+    TIDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
+     * GreatSQL，基于 MySQL 8.4 LTS 的兼容分支、协议兼容，库层级存在，无独立模式层级
+     */
+    GREATSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * OceanBase（MySQL 兼容模式），库层级存在，无独立模式层级；与 MySQL 一样按库划分连接、
      * 索引删除需用 ON 指定所属表。此处仅覆盖 MySQL 兼容模式，Oracle 兼容模式暂未接入。
      */

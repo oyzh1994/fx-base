@@ -156,6 +156,9 @@ public final class DBColumnUtil {
                 || dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.TIDB
+                || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE)
                 && "GEOMETRY".equals(normalizeType(type));
     }
@@ -187,7 +190,7 @@ public final class DBColumnUtil {
                                     String generatedStorage, Boolean metadataVirtual) {
         return switch (dialect) {
             case DAMENG -> BooleanUtil.isTrue(generated);
-            case MYSQL, TDSQL, MARIADB, OCEANBASE -> BooleanUtil.isTrue(generated)
+            case MYSQL, TDSQL, MARIADB, POLARDB, TIDB, GREATSQL, OCEANBASE -> BooleanUtil.isTrue(generated)
                     && "VIRTUAL".equalsIgnoreCase(StringUtil.blankToDefault(generatedStorage, "VIRTUAL"));
             default -> BooleanUtil.isTrue(metadataVirtual);
         };
@@ -203,7 +206,7 @@ public final class DBColumnUtil {
      */
     public static boolean supportBoolean(DBDialect dialect, String type, Integer size) {
         return DBColumnFieldManager.supportBoolean(dialect, type)
-                || ((dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.OCEANBASE)
+                || ((dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
                 && "TINYINT".equals(normalizeType(type))
                 && Objects.equals(Integer.valueOf(1), size));
     }
@@ -216,7 +219,7 @@ public final class DBColumnUtil {
      * @return 枚举类型返回 {@code true}
      */
     public static boolean isEnumType(DBDialect dialect, String type) {
-        return (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.OCEANBASE)
+        return (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
                 && "ENUM".equals(normalizeType(type));
     }
 
@@ -228,7 +231,7 @@ public final class DBColumnUtil {
      * @return SET 类型返回 {@code true}
      */
     public static boolean isSetType(DBDialect dialect, String type) {
-        return (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.OCEANBASE)
+        return (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
                 && "SET".equals(normalizeType(type));
     }
 
