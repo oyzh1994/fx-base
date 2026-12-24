@@ -289,6 +289,7 @@ public class DBUtil {
         }
         String value = name;
         if (dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.ACCESS) {
@@ -409,7 +410,7 @@ public class DBUtil {
         if (!isSqlDialect(dialect)) {
             return val;
         }
-        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.OCEANBASE)
                 ? escapeMySqlString(val)
                 : val;
@@ -446,6 +447,7 @@ public class DBUtil {
      */
     private static boolean isSqlDialect(DBDialect dialect) {
         return dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
@@ -474,6 +476,7 @@ public class DBUtil {
             return null;
         }
         if (dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG

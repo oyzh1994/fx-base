@@ -46,6 +46,11 @@ public enum DBDialect {
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * TDSQL（Tencent Distributed SQL，MySQL 兼容形态），库层级存在，无独立模式层级
+     */
+    TDSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * MariaDB，库层级存在，无独立模式层级
      */
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
