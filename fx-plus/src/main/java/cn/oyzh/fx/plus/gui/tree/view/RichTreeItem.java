@@ -275,7 +275,12 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
 
     @Override
     public void clearChild() {
-        if (this.isChildEmpty()) {
+        // 注意：不能在子节点为空时直接返回。分组首次加载结果为空后 loaded 仍为 true，
+        // 手动刷新会走 reloadChild -> clearChild -> loadChild；若这里不重置加载状态，
+        // 各分组的 loadChild 守卫会直接返回，表现为刷新不到脚本执行后新增的对象。
+        ObservableList<TreeItem<V>> rootChildren = super.getChildren();
+        if (rootChildren.isEmpty()) {
+            this.setLoaded(false);
             return;
         }
         // 清理子节点
@@ -296,11 +301,10 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
             children.clear();
         };
         FXUtil.runWait(() -> {
-            ObservableList<TreeItem<V>> children = super.getChildren();
-            for (TreeItem<?> child : children) {
+            for (TreeItem<?> child : rootChildren) {
                 clearChildren.accept(child);
             }
-            children.clear();
+            rootChildren.clear();
             this.refresh();
         });
         this.setLoaded(false);
