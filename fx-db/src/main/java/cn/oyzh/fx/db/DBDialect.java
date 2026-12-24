@@ -56,6 +56,12 @@ public enum DBDialect {
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * OceanBase（MySQL 兼容模式），库层级存在，无独立模式层级；与 MySQL 一样按库划分连接、
+     * 索引删除需用 ON 指定所属表。此处仅覆盖 MySQL 兼容模式，Oracle 兼容模式暂未接入。
+     */
+    OCEANBASE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * MongoDB，无库/模式层级，单连接
      */
     MONGODB(false, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),

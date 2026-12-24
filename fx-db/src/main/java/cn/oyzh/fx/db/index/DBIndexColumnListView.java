@@ -75,7 +75,7 @@ public class DBIndexColumnListView extends FXListView<FXHBox> {
      * @return 是否支持
      */
     private boolean supportSubPart(DBDialect dialect) {
-        return dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB;
+        return dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.OCEANBASE;
     }
 
     /**
