@@ -54,7 +54,7 @@ public class DBForeignKeyDeletePolicyComboBox extends FXComboBox<String> impleme
             // SQL Server: 无 RESTRICT，支持 SET DEFAULT
             case SQLSERVER -> List.of("CASCADE", "NO ACTION", "SET NULL", "SET DEFAULT");
             // DB2 / MySQL / MariaDB: 支持 RESTRICT，无 SET DEFAULT
-            case DB2, MYSQL, MARIADB, TIDB -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
+            case DB2, MYSQL, MARIADB, TIDB, GREATSQL -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
             // PostgreSQL / SQLite / H2 / 达梦: 五种动作齐全
             case POSTGRESQL, KINGBASE, SQLITE, H2, DAMENG ->
                     List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL", "SET DEFAULT");

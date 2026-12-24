@@ -30,7 +30,7 @@ public class DBBaseSqlParser extends DBSqlParser {
     public DBBaseSqlParser(String sqlContent, DBDialect dialect) {
         super(sqlContent, dialect);
         this.database = switch (dialect) {
-            case MYSQL, TIDB -> SqlDatabase.MYSQL;
+            case MYSQL, TIDB, GREATSQL -> SqlDatabase.MYSQL;
             case MARIADB -> SqlDatabase.MARIADB;
             case DAMENG -> SqlDatabase.DM;
             case POSTGRESQL, KINGBASE -> SqlDatabase.POSTGRESQL;
@@ -126,7 +126,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             char value = sql.charAt(index);
             if (quote != 0) {
                 result.append(value);
-                if ((this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB)
+                if ((this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.MARIADB || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.GREATSQL)
                         && value == '\\' && index + 1 < sql.length()) {
                     result.append(sql.charAt(++index));
                 } else if (value == quote) {

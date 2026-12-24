@@ -26,7 +26,7 @@ public class DBIndexTypeComboBox extends FXComboBox<String> implements DBDialect
         this.dialect = dialect;
         switch (this.dialect) {
             // MySQL/MariaDB/TiDB：普通、全文、空间
-            case MYSQL, MARIADB, TIDB -> {
+            case MYSQL, MARIADB, TIDB, GREATSQL -> {
                 this.addItem("NORMAL");
                 this.addItem("FULLTEXT");
                 this.addItem("SPATIAL");
