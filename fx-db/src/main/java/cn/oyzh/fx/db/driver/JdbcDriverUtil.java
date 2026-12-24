@@ -127,6 +127,7 @@ public final class JdbcDriverUtil {
             case "POLARDB" -> "jdbc:mysql://{host}:{port}/{database}";
             case "OCEANBASE" -> "jdbc:oceanbase://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
+            case "OPENGAUSS" -> "jdbc:opengauss://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
             case "DB2" -> "jdbc:db2://{host}:{port}/{database}";
             case "SQLSERVER" -> "jdbc:sqlserver://{host}:{port};databaseName={database}";
@@ -211,6 +212,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("oceanbase")) {
             return "OCEANBASE";
+        }
+        if (text.contains("opengauss") || text.contains("org.opengauss")) {
+            return "OPENGAUSS";
         }
         if (text.contains("postgres")) {
             return "POSTGRESQL";

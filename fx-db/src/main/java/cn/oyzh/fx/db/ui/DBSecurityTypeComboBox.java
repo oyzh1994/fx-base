@@ -85,7 +85,7 @@ public class DBSecurityTypeComboBox extends FXComboBox<String> {
                     items.add("CURRENT_USER");
                 }
                 // MySQL/MariaDB/OceanBase：仅 DEFINER/INVOKER
-                case MYSQL, MARIADB, POLARDB, OCEANBASE -> {
+                case MYSQL, TDSQL, MARIADB, POLARDB, OCEANBASE -> {
                     items.add("DEFINER");
                     items.add("INVOKER");
                 }

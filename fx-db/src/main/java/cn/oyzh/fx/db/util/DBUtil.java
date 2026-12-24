@@ -289,6 +289,7 @@ public class DBUtil {
         }
         String value = name;
         if (dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.OCEANBASE
@@ -300,6 +301,7 @@ public class DBUtil {
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.DUCKDB
@@ -409,7 +411,7 @@ public class DBUtil {
         if (!isSqlDialect(dialect)) {
             return val;
         }
-        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 ? escapeMySqlString(val)
                 : val;
@@ -446,12 +448,14 @@ public class DBUtil {
      */
     private static boolean isSqlDialect(DBDialect dialect) {
         return dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
@@ -474,12 +478,14 @@ public class DBUtil {
             return null;
         }
         if (dialect == DBDialect.MYSQL
+                || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2

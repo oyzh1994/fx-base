@@ -46,6 +46,11 @@ public enum DBDialect {
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * TDSQL（Tencent Distributed SQL，MySQL 兼容形态），库层级存在，无独立模式层级
+     */
+    TDSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * MariaDB，库层级存在，无独立模式层级
      */
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
@@ -80,6 +85,11 @@ public enum DBDialect {
      * KingbaseES，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
      */
     KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
+     * openGauss，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    OPENGAUSS(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
      * SQL Server，库 + 模式分层，连接按库划分
