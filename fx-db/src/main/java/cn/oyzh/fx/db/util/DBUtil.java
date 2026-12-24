@@ -291,6 +291,7 @@ public class DBUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.TIDB
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
@@ -302,6 +303,7 @@ public class DBUtil {
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.H2
@@ -412,7 +414,7 @@ public class DBUtil {
             return val;
         }
         String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
+                || dialect == DBDialect.POLARDB || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -450,12 +452,14 @@ public class DBUtil {
         return dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.TIDB
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
@@ -480,12 +484,14 @@ public class DBUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.TIDB
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2

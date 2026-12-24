@@ -56,6 +56,11 @@ public enum DBDialect {
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * PolarDB（MySQL 版），库层级存在，无独立模式层级
+     */
+    POLARDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * TiDB，MySQL 协议兼容，库层级存在，无独立模式层级
      */
     TIDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
@@ -90,6 +95,11 @@ public enum DBDialect {
      * KingbaseES，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
      */
     KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
+     * openGauss，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    OPENGAUSS(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
      * SQL Server，库 + 模式分层，连接按库划分

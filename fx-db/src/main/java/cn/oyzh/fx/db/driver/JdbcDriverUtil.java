@@ -124,8 +124,10 @@ public final class JdbcDriverUtil {
         String pattern = switch (type) {
             case "MYSQL", "TIDB", "GREATSQL" -> "jdbc:mysql://{host}:{port}/{database}";
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
+            case "POLARDB" -> "jdbc:mysql://{host}:{port}/{database}";
             case "OCEANBASE" -> "jdbc:oceanbase://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
+            case "OPENGAUSS" -> "jdbc:opengauss://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
             case "DB2" -> "jdbc:db2://{host}:{port}/{database}";
             case "SQLSERVER" -> "jdbc:sqlserver://{host}:{port};databaseName={database}";
@@ -199,6 +201,9 @@ public final class JdbcDriverUtil {
     public static String inferType(String jarName, String driverClass) {
         String text = ((jarName == null ? "" : jarName) + " " + (driverClass == null ? "" : driverClass))
                 .toLowerCase(java.util.Locale.ROOT);
+        if (text.contains("polardb")) {
+            return "POLARDB";
+        }
         if (text.contains("mysql") && !text.contains("mariadb")) {
             return "MYSQL";
         }
@@ -207,6 +212,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("oceanbase")) {
             return "OCEANBASE";
+        }
+        if (text.contains("opengauss") || text.contains("org.opengauss")) {
+            return "OPENGAUSS";
         }
         if (text.contains("postgres")) {
             return "POSTGRESQL";

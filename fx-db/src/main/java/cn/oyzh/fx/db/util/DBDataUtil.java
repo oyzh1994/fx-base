@@ -33,12 +33,14 @@ public class DBDataUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB
                 || dialect == DBDialect.TIDB
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
