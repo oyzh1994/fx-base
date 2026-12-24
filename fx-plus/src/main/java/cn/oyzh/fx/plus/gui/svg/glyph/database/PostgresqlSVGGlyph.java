@@ -8,12 +8,12 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * @author oyzh
  * @since 2026-11-06
  */
-public class PostgreSQLSVGGlyph extends SVGGlyph {
+public class PostgresqlSVGGlyph extends SVGGlyph {
 
     /**
      * 构造postgresql 数据库 SVG 图标控件
      */
-    public PostgreSQLSVGGlyph() {
+    public PostgresqlSVGGlyph() {
         super("/fx-svg/database/postgresql.svg");
     }
 
@@ -22,7 +22,7 @@ public class PostgreSQLSVGGlyph extends SVGGlyph {
      *
      * @param size 尺寸
      */
-    public PostgreSQLSVGGlyph(String size) {
+    public PostgresqlSVGGlyph(String size) {
         this();
         this.setSizeStr(size);
     }

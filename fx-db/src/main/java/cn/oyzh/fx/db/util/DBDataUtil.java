@@ -33,6 +33,7 @@ public class DBDataUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
@@ -40,7 +41,8 @@ public class DBDataUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
-                || dialect == DBDialect.H2) {
+                || dialect == DBDialect.H2
+                || dialect == DBDialect.DUCKDB) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);

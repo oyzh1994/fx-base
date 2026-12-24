@@ -25,8 +25,8 @@ public class DBIndexTypeComboBox extends FXComboBox<String> implements DBDialect
     public DBIndexTypeComboBox(DBDialect dialect) {
         this.dialect = dialect;
         switch (this.dialect) {
-            // MySQL/MariaDB：普通、全文、空间
-            case MYSQL, MARIADB, POLARDB -> {
+            // MySQL/MariaDB/OceanBase：普通、全文、空间
+            case MYSQL, MARIADB, POLARDB, OCEANBASE -> {
                 this.addItem("NORMAL");
                 this.addItem("FULLTEXT");
                 this.addItem("SPATIAL");
@@ -37,7 +37,7 @@ public class DBIndexTypeComboBox extends FXComboBox<String> implements DBDialect
                 this.addItem("HASH");
                 this.addItem("SPATIAL");
             }
-            // DB2/Oracle/PostgreSQL/SQLServer/SQLite/达梦：仅普通
+            // DB2/Oracle/PostgreSQL/SQLServer/SQLite/DuckDB/达梦：仅普通
             default -> this.addItem("NORMAL");
         }
     }

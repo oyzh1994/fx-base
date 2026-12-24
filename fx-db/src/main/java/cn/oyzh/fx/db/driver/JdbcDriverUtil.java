@@ -125,6 +125,7 @@ public final class JdbcDriverUtil {
             case "MYSQL" -> "jdbc:mysql://{host}:{port}/{database}";
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
             case "POLARDB" -> "jdbc:mysql://{host}:{port}/{database}";
+            case "OCEANBASE" -> "jdbc:oceanbase://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
             case "DB2" -> "jdbc:db2://{host}:{port}/{database}";
@@ -207,6 +208,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("mariadb")) {
             return "MARIADB";
+        }
+        if (text.contains("oceanbase")) {
+            return "OCEANBASE";
         }
         if (text.contains("postgres")) {
             return "POSTGRESQL";

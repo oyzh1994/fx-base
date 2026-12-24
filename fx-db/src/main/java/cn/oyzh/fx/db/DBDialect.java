@@ -36,6 +36,11 @@ public enum DBDialect {
     H2(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * DuckDB，单库（单文件）单连接，模式层级存在
+     */
+    DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * MySQL，库层级存在，无独立模式层级
      */
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
@@ -49,6 +54,12 @@ public enum DBDialect {
      * PolarDB（MySQL 版），库层级存在，无独立模式层级
      */
     POLARDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
+     * OceanBase（MySQL 兼容模式），库层级存在，无独立模式层级；与 MySQL 一样按库划分连接、
+     * 索引删除需用 ON 指定所属表。此处仅覆盖 MySQL 兼容模式，Oracle 兼容模式暂未接入。
+     */
+    OCEANBASE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
      * MongoDB，无库/模式层级，单连接

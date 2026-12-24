@@ -291,6 +291,7 @@ public class DBUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.ACCESS) {
             if (value.length() > 1 && value.startsWith("`") && value.endsWith("`")) {
                 value = value.substring(1, value.length() - 1);
@@ -301,6 +302,7 @@ public class DBUtil {
                 || dialect == DBDialect.KINGBASE
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
+                || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.H2) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
@@ -407,7 +409,8 @@ public class DBUtil {
         if (!isSqlDialect(dialect)) {
             return val;
         }
-        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB)
+        String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB
+                || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -445,6 +448,7 @@ public class DBUtil {
         return dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
@@ -454,6 +458,7 @@ public class DBUtil {
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.ACCESS
+                || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.JDBC;
     }
 
@@ -471,6 +476,7 @@ public class DBUtil {
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDB
+                || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
@@ -479,6 +485,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
+                || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();

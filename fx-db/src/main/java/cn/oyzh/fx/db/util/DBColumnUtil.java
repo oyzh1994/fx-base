@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, SQLITE, POSTGRESQL, KINGBASE, SQLSERVER, MONGODB -> false;
+            case H2, SQLITE, POSTGRESQL, KINGBASE, SQLSERVER, MONGODB, DUCKDB -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -116,6 +116,7 @@ public final class DBColumnUtil {
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
+            case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             default -> "DATETIME".equals(normalized);
         };
     }
@@ -138,6 +139,7 @@ public final class DBColumnUtil {
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
             case POSTGRESQL, KINGBASE -> POSTGRESQL_TIME_TYPES.contains(normalized);
+            case DUCKDB -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             default -> "TIME".equals(normalized);
         };
     }
@@ -153,7 +155,7 @@ public final class DBColumnUtil {
         return (dialect == DBDialect.H2
                 || dialect == DBDialect.MYSQL
                 || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.POLARDB)
+                || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 && "GEOMETRY".equals(normalizeType(type));
     }
 
@@ -165,7 +167,7 @@ public final class DBColumnUtil {
      * @return 可为空返回 {@code true}
      */
     public static boolean isNullable(DBDialect dialect, Boolean nullable) {
-        if ((dialect == DBDialect.H2 || dialect == DBDialect.SQLITE) && nullable == null) {
+        if ((dialect == DBDialect.H2 || dialect == DBDialect.SQLITE || dialect == DBDialect.DUCKDB) && nullable == null) {
             return true;
         }
         return BooleanUtil.isTrue(nullable);
@@ -184,7 +186,7 @@ public final class DBColumnUtil {
                                     String generatedStorage, Boolean metadataVirtual) {
         return switch (dialect) {
             case DAMENG -> BooleanUtil.isTrue(generated);
-            case MYSQL, MARIADB, POLARDB -> BooleanUtil.isTrue(generated)
+            case MYSQL, MARIADB, POLARDB, OCEANBASE -> BooleanUtil.isTrue(generated)
                     && "VIRTUAL".equalsIgnoreCase(StringUtil.blankToDefault(generatedStorage, "VIRTUAL"));
             default -> BooleanUtil.isTrue(metadataVirtual);
         };
@@ -200,7 +202,7 @@ public final class DBColumnUtil {
      */
     public static boolean supportBoolean(DBDialect dialect, String type, Integer size) {
         return DBColumnFieldManager.supportBoolean(dialect, type)
-                || ((dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB)
+                || ((dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 && "TINYINT".equals(normalizeType(type))
                 && Objects.equals(Integer.valueOf(1), size));
     }
@@ -213,7 +215,7 @@ public final class DBColumnUtil {
      * @return 枚举类型返回 {@code true}
      */
     public static boolean isEnumType(DBDialect dialect, String type) {
-        return (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB)
+        return (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 && "ENUM".equals(normalizeType(type));
     }
 
@@ -225,7 +227,7 @@ public final class DBColumnUtil {
      * @return SET 类型返回 {@code true}
      */
     public static boolean isSetType(DBDialect dialect, String type) {
-        return (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB)
+        return (dialect == DBDialect.MYSQL || dialect == DBDialect.MARIADB || dialect == DBDialect.POLARDB || dialect == DBDialect.OCEANBASE)
                 && "SET".equals(normalizeType(type));
     }
 
