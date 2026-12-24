@@ -4,6 +4,7 @@ import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.gui.skin.DigitalTextFieldSkin;
 import cn.oyzh.fx.plus.converter.DigitalConverter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.control.TextFormatter;
 
 import java.util.function.UnaryOperator;
@@ -295,7 +296,8 @@ public abstract class DigitalTextField extends LimitTextField {
             } else if (this.minVal != null && NumberUtil.isLT(value, this.minVal)) {
                 value = this.minVal;
             }
-            this.textFormatter.setValue(value.toString());
+            Number finalValue = value;
+            FXUtil.runWait(()-> this.textFormatter.setValue(finalValue.toString()));
         }
     }
 
