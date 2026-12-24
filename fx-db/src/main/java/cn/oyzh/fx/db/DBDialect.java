@@ -46,6 +46,11 @@ public enum DBDialect {
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * TDSQL（Tencent Distributed SQL，MySQL 兼容形态），库层级存在，无独立模式层级
+     */
+    TDSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * MariaDB，库层级存在，无独立模式层级
      */
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
@@ -59,6 +64,12 @@ public enum DBDialect {
      * GreatSQL，基于 MySQL 8.4 LTS 的兼容分支、协议兼容，库层级存在，无独立模式层级
      */
     GREATSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
+     * OceanBase（MySQL 兼容模式），库层级存在，无独立模式层级；与 MySQL 一样按库划分连接、
+     * 索引删除需用 ON 指定所属表。此处仅覆盖 MySQL 兼容模式，Oracle 兼容模式暂未接入。
+     */
+    OCEANBASE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
      * MongoDB，无库/模式层级，单连接

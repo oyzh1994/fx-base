@@ -38,8 +38,9 @@ public class DBDruidSqlParser extends DBSqlParser {
     public DBDruidSqlParser(String sqlContent, DBDialect dialect) {
         super(sqlContent, dialect);
         this.dbType = switch (dialect) {
-            case MYSQL, TIDB, GREATSQL -> DbType.mysql;
+            case MYSQL, TDSQL, TIDB, GREATSQL -> DbType.mysql;
             case MARIADB -> DbType.mariadb;
+            case OCEANBASE -> DbType.mysql;
             case DAMENG -> DbType.dm;
             case POSTGRESQL, KINGBASE -> DbType.postgresql;
             case ORACLE -> DbType.oracle;
