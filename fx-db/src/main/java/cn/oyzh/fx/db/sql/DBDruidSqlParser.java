@@ -40,7 +40,7 @@ public class DBDruidSqlParser extends DBSqlParser {
         this.dbType = switch (dialect) {
             case MYSQL, TDSQL, TIDB, GREATSQL -> DbType.mysql;
             case MARIADB -> DbType.mariadb;
-            case POLARDB -> DbType.mysql;
+            case POLARDBX -> DbType.mysql;
             case OCEANBASE -> DbType.mysql;
             case DAMENG -> DbType.dm;
             case POSTGRESQL, KINGBASE, OPENGAUSS -> DbType.postgresql;

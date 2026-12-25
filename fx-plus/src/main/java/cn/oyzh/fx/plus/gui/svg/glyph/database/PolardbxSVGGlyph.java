@@ -8,13 +8,13 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  * @author oyzh
  * @since 2026-12-24
  */
-public class PolarDBSVGGlyph extends SVGGlyph {
+public class PolardbxSVGGlyph extends SVGGlyph {
 
     /**
      * 构造 PolarDB-X 数据库 SVG 图标控件
      */
-    public PolarDBSVGGlyph() {
-        super("/fx-svg/database/polardb.svg");
+    public PolardbxSVGGlyph() {
+        super("/fx-svg/database/polardbx.svg");
     }
 
     /**
@@ -22,7 +22,7 @@ public class PolarDBSVGGlyph extends SVGGlyph {
      *
      * @param size 尺寸
      */
-    public PolarDBSVGGlyph(String size) {
+    public PolardbxSVGGlyph(String size) {
         this();
         this.setSizeStr(size);
     }

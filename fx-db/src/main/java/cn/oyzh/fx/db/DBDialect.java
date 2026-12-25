@@ -58,7 +58,7 @@ public enum DBDialect {
     /**
      * PolarDB-X（MySQL 协议兼容），库层级存在，无独立模式层级
      */
-    POLARDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+    POLARDBX(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
      * TiDB，MySQL 协议兼容，库层级存在，无独立模式层级

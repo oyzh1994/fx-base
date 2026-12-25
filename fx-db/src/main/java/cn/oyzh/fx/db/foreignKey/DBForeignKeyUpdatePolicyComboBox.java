@@ -51,7 +51,7 @@ public class DBForeignKeyUpdatePolicyComboBox extends FXComboBox<String> impleme
             // SQL Server: 无 RESTRICT，支持 SET DEFAULT
             case SQLSERVER -> List.of("CASCADE", "NO ACTION", "SET NULL", "SET DEFAULT");
             // MySQL / MariaDB / OceanBase / TiDB / GreatSQL / PolarDB-X: 支持 RESTRICT，无 SET DEFAULT
-            case MYSQL, TDSQL, MARIADB, POLARDB, OCEANBASE, TIDB, GREATSQL -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
+            case MYSQL, TDSQL, MARIADB, POLARDBX, OCEANBASE, TIDB, GREATSQL -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
             // PostgreSQL / SQLite / H2 / 达梦 / openGauss: 五种动作齐全
             case POSTGRESQL, KINGBASE, OPENGAUSS, SQLITE, H2, DAMENG ->
                     List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL", "SET DEFAULT");

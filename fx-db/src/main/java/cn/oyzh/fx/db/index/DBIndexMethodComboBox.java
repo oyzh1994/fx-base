@@ -40,7 +40,7 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
         } else {
             items = switch (dialect) {
                 // MySQL/MariaDB/OceanBase/TiDB/GreatSQL/PolarDB-X：BTREE、HASH
-                case MYSQL, TDSQL, MARIADB, POLARDB, OCEANBASE, TIDB, GREATSQL -> List.of("", "BTREE", "HASH");
+                case MYSQL, TDSQL, MARIADB, POLARDBX, OCEANBASE, TIDB, GREATSQL -> List.of("", "BTREE", "HASH");
                 // Oracle/DB2：BTREE、位图、函数索引
                 case ORACLE, DB2 -> List.of("", "BTREE", "BITMAP", "FUNCTION");
                 // PostgreSQL：BTREE、HASH、GIN、GIST、BRIN、SPGIST
