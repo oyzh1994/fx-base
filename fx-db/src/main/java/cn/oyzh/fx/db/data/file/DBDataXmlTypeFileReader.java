@@ -34,6 +34,12 @@ public class DBDataXmlTypeFileReader extends DBDataTypeFileReader {
     private DBDataImportConfig config;
 
     /**
+     * XML 文件输入流。StAX 关闭事件读取器时不会关闭外部传入的流，
+     * 必须单独持有并在 close 中关闭，否则 Windows 下文件会一直被占用。
+     */
+    private FileInputStream inputStream;
+
+    /**
      * 构造方法
      *
      * @param file   待读取的文件
@@ -43,7 +49,8 @@ public class DBDataXmlTypeFileReader extends DBDataTypeFileReader {
     public DBDataXmlTypeFileReader(File file, DBDataImportConfig config) throws Exception {
         super(file);
         this.config = config;
-        this.reader = XMLInputFactory.newInstance().createXMLEventReader(new FileInputStream(file), config.getCharset());
+        this.inputStream = new FileInputStream(file);
+        this.reader = XMLInputFactory.newInstance().createXMLEventReader(this.inputStream, config.getCharset());
         this.init();
     }
 
@@ -149,9 +156,16 @@ public class DBDataXmlTypeFileReader extends DBDataTypeFileReader {
     @Override
     public void close() {
         try {
-            if (this.reader != null) {
-                this.reader.close();
-                this.reader = null;
+            try {
+                if (this.reader != null) {
+                    this.reader.close();
+                    this.reader = null;
+                }
+            } finally {
+                if (this.inputStream != null) {
+                    this.inputStream.close();
+                    this.inputStream = null;
+                }
                 this.config = null;
             }
         } catch (Exception ex) {
