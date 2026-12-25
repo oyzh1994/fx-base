@@ -25,6 +25,13 @@ public class FXRadioButton extends RadioButton implements NodeGroup, NodeAdapter
     }
 
     /**
+     * 反转选择
+     */
+    public void reversalSelected() {
+        this.selected(!this.isSelected());
+    }
+
+    /**
      * 设置选中
      *
      * @param selected 选中
