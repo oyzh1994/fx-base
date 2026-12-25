@@ -56,7 +56,7 @@ public enum DBDialect {
     MARIADB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
-     * PolarDB（MySQL 版），库层级存在，无独立模式层级
+     * PolarDB-X（MySQL 协议兼容），库层级存在，无独立模式层级
      */
     POLARDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 

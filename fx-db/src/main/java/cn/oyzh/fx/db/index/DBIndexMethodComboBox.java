@@ -39,7 +39,7 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
             items = List.of("");
         } else {
             items = switch (dialect) {
-                // MySQL/MariaDB/OceanBase/TiDB/GreatSQL/PolarDB：BTREE、HASH
+                // MySQL/MariaDB/OceanBase/TiDB/GreatSQL/PolarDB-X：BTREE、HASH
                 case MYSQL, TDSQL, MARIADB, POLARDB, OCEANBASE, TIDB, GREATSQL -> List.of("", "BTREE", "HASH");
                 // Oracle/DB2：BTREE、位图、函数索引
                 case ORACLE, DB2 -> List.of("", "BTREE", "BITMAP", "FUNCTION");
