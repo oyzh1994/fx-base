@@ -698,6 +698,139 @@ public interface DBClient extends DBDialectObject {
     // ===== 库与模式 =====
 
     /**
+     * 创建数据库对象
+     * <p>统一库编辑页面通过此入口获取方言对应的数据库对象，避免页面依赖具体方言实现类。</p>
+     *
+     * @return 数据库对象
+     */
+    default DBDatabase newDatabase() {
+        return null;
+    }
+
+    /**
+     * 创建模式对象
+     * <p>统一模式编辑页面通过此入口获取方言对应的模式对象，避免页面依赖具体方言实现类。</p>
+     *
+     * @return 模式对象
+     */
+    default DBSchema newSchema() {
+        return null;
+    }
+
+    /**
+     * 是否支持数据库字符集属性
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseCharset() {
+        return false;
+    }
+
+    /**
+     * 是否支持数据库排序规则属性
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseCollation() {
+        return false;
+    }
+
+    /**
+     * 是否支持数据库所有者属性
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseOwner() {
+        return false;
+    }
+
+    /**
+     * 是否支持数据库编码属性
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseEncoding() {
+        return false;
+    }
+
+    /**
+     * 是否支持数据库注释属性
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseComment() {
+        return false;
+    }
+
+    /**
+     * 是否支持编辑数据库注释
+     * <p>部分数据库只支持创建时指定注释、不支持后续修改，此时编辑页仅展示不可编辑。</p>
+     *
+     * @return 结果
+     */
+    default boolean supportDatabaseCommentUpdate() {
+        return false;
+    }
+
+    /**
+     * 查询指定字符集的排序规则列表
+     * <p>返回非空列表时，排序规则使用下拉选择；空列表时由页面按文本输入处理。</p>
+     *
+     * @param charset 字符集
+     * @return 排序规则列表
+     */
+    default List<String> collations(String charset) {
+        return List.of();
+    }
+
+    /**
+     * 是否支持模式用户密码属性
+     *
+     * @return 结果
+     */
+    default boolean supportSchemaPassword() {
+        return false;
+    }
+
+    /**
+     * 是否支持模式所有者属性
+     *
+     * @return 结果
+     */
+    default boolean supportSchemaOwner() {
+        return false;
+    }
+
+    /**
+     * 是否支持模式重命名
+     *
+     * @return 结果
+     */
+    default boolean supportSchemaRename() {
+        return false;
+    }
+
+    /**
+     * 获取模式默认所有者
+     *
+     * @return 默认所有者
+     */
+    default String schemaDefaultOwner() {
+        return null;
+    }
+
+    /**
+     * 判断模式是否存在
+     *
+     * @param database 数据库名称
+     * @param schema   模式名称
+     * @return 结果
+     */
+    default boolean existSchema(String database, String schema) {
+        return false;
+    }
+
+    /**
      * 查询库列表
      *
      * @param <T> 泛型类型
