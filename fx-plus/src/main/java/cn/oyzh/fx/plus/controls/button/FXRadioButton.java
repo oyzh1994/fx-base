@@ -8,6 +8,7 @@ import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.Cursor;
 import javafx.scene.control.RadioButton;
 
@@ -21,6 +22,15 @@ public class FXRadioButton extends RadioButton implements NodeGroup, NodeAdapter
 
     {
         NodeManager.init(this);
+    }
+
+    /**
+     * 设置选中
+     *
+     * @param selected 选中
+     */
+    public void selected(boolean selected) {
+        FXUtil.runWait(() -> super.setSelected(selected));
     }
 
     @Override

@@ -82,9 +82,14 @@ public class FXCheckBox extends CheckBox implements NodeGroup, NodeAdapter, Them
      * 反转选择
      */
     public void reversalSelected() {
-        this.setSelected(!this.isSelected());
+        this.selected(!this.isSelected());
     }
 
+    /**
+     * 设置选中
+     *
+     * @param selected 选中
+     */
     public void selected(boolean selected) {
         FXUtil.runWait(() -> super.setSelected(selected));
     }
