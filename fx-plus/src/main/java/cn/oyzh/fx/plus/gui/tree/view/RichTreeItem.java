@@ -261,11 +261,13 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
 
     @Override
     public void remove() {
-        if (this.parent() instanceof RichTreeItem<?> treeItem) {
-            treeItem.unfilteredChildren().remove(this);
-        } else {
-            super.remove();
-        }
+        FXUtil.runWait(() -> {
+            if (this.parent() instanceof RichTreeItem<?> treeItem) {
+                treeItem.unfilteredChildren().remove(this);
+            } else {
+                super.remove();
+            }
+        });
     }
 
     @Override

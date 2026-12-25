@@ -2,12 +2,12 @@ package cn.oyzh.fx.plus.controls.button;
 
 import cn.oyzh.fx.plus.adapter.StateAdapter;
 import cn.oyzh.fx.plus.adapter.TipAdapter;
-import cn.oyzh.fx.plus.flex.FlexAdapter;
 import cn.oyzh.fx.plus.font.FontAdapter;
 import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Cursor;
 import javafx.scene.control.CheckBox;
@@ -53,7 +53,7 @@ public class FXCheckBox extends CheckBox implements NodeGroup, NodeAdapter, Them
     /**
      * 构造检查面板对象。
      *
-     * @param text 文本
+     * @param text     文本
      * @param selected 是否选中
      */
     public FXCheckBox(String text, boolean selected) {
@@ -83,5 +83,9 @@ public class FXCheckBox extends CheckBox implements NodeGroup, NodeAdapter, Them
      */
     public void reversalSelected() {
         this.setSelected(!this.isSelected());
+    }
+
+    public void selected(boolean selected) {
+        FXUtil.runWait(() -> super.setSelected(selected));
     }
 }
