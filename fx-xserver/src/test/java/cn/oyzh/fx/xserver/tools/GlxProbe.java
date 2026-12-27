@@ -29,6 +29,9 @@ import java.util.Locale;
  *
  * <p>**The opcode of GLX is assigned by the server**, so every run prints it - and a probe that
  * hard-codes one measures a different extension.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GlxProbe {
 

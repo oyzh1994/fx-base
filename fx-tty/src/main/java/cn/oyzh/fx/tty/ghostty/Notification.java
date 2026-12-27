@@ -8,6 +8,12 @@ import java.util.Objects;
 ///
 /// @param title the notification title
 /// @param body the notification body
+/**
+ * Notification 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public record Notification(String title, String body) {
 
     public Notification {

@@ -6,7 +6,6 @@ import javafx.scene.Scene;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
-
 /**
  * incubator 模块编辑器字体测试，对比自定义字体与默认字体的显示效果。
  *

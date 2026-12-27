@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.property;
 
-
 /**
  * 包含两个参数的属性对象
  *

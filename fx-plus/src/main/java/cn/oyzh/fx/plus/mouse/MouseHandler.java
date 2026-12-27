@@ -5,7 +5,6 @@ import javafx.event.EventType;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 
-
 /**
  * 鼠标按键处理器
  *

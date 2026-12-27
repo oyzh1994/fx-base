@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * leaves the focus on a window that no longer exists, and every keystroke aimed at the window
  * underneath is swallowed - clicks keep working, so the window looks alive while its text fields
  * cannot be typed into at all.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class InputFocusTest {
 
@@ -154,7 +157,6 @@ public class InputFocusTest {
         assertEquals(server.rootWindow(), server.input().inputFocus(), "the revert landed on the root");
         assertEquals(outer, server.input().focusWindow(), "and the keys reach the pointer's window");
     }
-
 
     /**
      * The click that lands in a window the focus is not already inside moves the focus there - the

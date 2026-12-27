@@ -71,11 +71,6 @@ public class JdbcDriverVersion implements DriverVersionEntry {
      */
     private transient boolean installed;
 
-    /**
-     * 获取版本
-     *
-     * @return 获取到的版本
-     */
     @Override
     public String getVersion() {
         return version;
@@ -126,11 +121,6 @@ public class JdbcDriverVersion implements DriverVersionEntry {
         this.jarFile = jarFile;
     }
 
-    /**
-     * 获取DepFiles
-     *
-     * @return 获取到的DepFiles
-     */
     @Override
     public List<String> getDepFiles() {
         if (this.depFiles == null) {
@@ -148,11 +138,6 @@ public class JdbcDriverVersion implements DriverVersionEntry {
         this.depFiles = depFiles == null ? new ArrayList<>() : new ArrayList<>(depFiles);
     }
 
-    /**
-     * 获取Jar目录
-     *
-     * @return 获取到的Jar目录
-     */
     @Override
     public String getJarDir() {
         return jarDir;
@@ -185,11 +170,6 @@ public class JdbcDriverVersion implements DriverVersionEntry {
         this.driverClass = driverClass;
     }
 
-    /**
-     * 获取来源
-     *
-     * @return 获取到的来源
-     */
     @Override
     public String getSource() {
         return source;
@@ -240,21 +220,11 @@ public class JdbcDriverVersion implements DriverVersionEntry {
         this.installedAt = installedAt;
     }
 
-    /**
-     * 判断是否为Installed
-     *
-     * @return 是否满足条件
-     */
     @Override
     public boolean isInstalled() {
         return installed;
     }
 
-    /**
-     * 协议入口类，JDBC 为 {@code java.sql.Driver} 实现类。
-     *
-     * @return 入口类名，可为空
-     */
     @Override
     public String getEntryClass() {
         return this.driverClass;

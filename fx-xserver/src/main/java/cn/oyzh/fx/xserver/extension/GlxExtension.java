@@ -72,6 +72,9 @@ import cn.oyzh.fx.xserver.resource.XWindow;
  * <p>Deliberately answering rather than refusing: an extension that replies to {@code QueryVersion}
  * and then drops the requests that follow is what leaves a client waiting for ever (the lesson
  * {@code XInputExtension} records), so every request here is answered or refused explicitly.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GlxExtension implements Extension {
 

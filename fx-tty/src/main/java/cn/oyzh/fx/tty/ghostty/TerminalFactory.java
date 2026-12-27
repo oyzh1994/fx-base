@@ -8,6 +8,12 @@ package cn.oyzh.fx.tty.ghostty;
 ///
 /// When launching an interactive shell, use [Shell#integrate(java.util.List, java.util.Map)]
 /// to apply shell integration before starting the process.
+/**
+ * TerminalFactory 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 @FunctionalInterface
 public interface TerminalFactory {
 

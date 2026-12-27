@@ -44,6 +44,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * sent: the ninth still arrived, so it is the sequence and not a count of what the range let through.
  *
  * <p>Usage: {@code RecordProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RecordProbe {
 

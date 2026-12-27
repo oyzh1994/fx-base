@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.fx.plus.controls.popup.FXPopup;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
@@ -247,7 +248,7 @@ public abstract class DBQueryPromptPopup<E extends DBQueryPromptItem, T extends 
             try {
                 this.replaceText(editor, item.getContent());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -284,7 +285,7 @@ public abstract class DBQueryPromptPopup<E extends DBQueryPromptItem, T extends 
                 // 显示提示词
                 optional.ifPresent(bounds -> this.show(editor, bounds.getCenterX() - 15, bounds.getCenterY() + 10));
             } catch (Exception e) {
-                e.printStackTrace();
+                JulLog.error("Exception caught", e);
             }
         });
     }

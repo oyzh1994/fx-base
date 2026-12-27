@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.format;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 
@@ -92,7 +93,7 @@ public class DigitalFormat extends DecimalFormat {
                 Number number = NumberUtil.parseNumber(sequence);
                 return this.format(number);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return "";
@@ -115,7 +116,7 @@ public class DigitalFormat extends DecimalFormat {
                 }
                 return value.toPlainString();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return "";

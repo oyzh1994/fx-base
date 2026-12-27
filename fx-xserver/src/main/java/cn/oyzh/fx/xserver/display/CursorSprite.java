@@ -16,6 +16,9 @@ package cn.oyzh.fx.xserver.display;
  * @param hotX   the hotspot, which is the point of the image the pointer is at
  * @param hotY   the same vertically
  * @param pixels non-premultiplied ARGB, {@code width * height} of them, row major
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public record CursorSprite(int x, int y, int width, int height, int hotX, int hotY, int[] pixels) {
 }

@@ -70,6 +70,9 @@ import java.util.Map;
  * server was measured to do ({@code DamageProbe 1}: nothing until a subtract, then one report per
  * change with its own area) - the specification describes it as reporting the difference between two
  * damage regions, and on this reference the difference and the box come to the same thing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DamageExtension implements Extension {
 
@@ -84,7 +87,6 @@ public final class DamageExtension implements Extension {
 
     /** Resource class of a damage object, shared by every one this extension creates. */
     private static final int WATCHER_CLASS = XResource.newExtensionClass();
-
 
     private final DamagePlugin plugin = new DamagePlugin();
 

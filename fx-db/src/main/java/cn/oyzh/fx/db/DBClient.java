@@ -1363,7 +1363,6 @@ public interface DBClient extends DBDialectObject {
      */
 //    @Deprecated
 
-
 //    default String showCreateTable(String database, String schema, String tableName) {
 //        DBTable table = new DBTableBase(this.getDialect());
 //        table.setDbName(database);
@@ -1438,7 +1437,6 @@ public interface DBClient extends DBDialectObject {
      * @return 视图，不存在时返回 {@code null}
      */
 //    @SuppressWarnings("unchecked")
-
 
 //    default <T extends DBView> T selectView(String database, String schema, String viewName) {
 //        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
@@ -1769,7 +1767,6 @@ public interface DBClient extends DBDialectObject {
      * @deprecated 改用对象入口 {@link #showCreateView(DBView)}
      */
 //    @Deprecated
-
 
 //    default String showCreateView(String database, String schema, String viewName) {
 //        DBView view = new DBViewBase(this.getDialect());
@@ -2512,7 +2509,6 @@ public interface DBClient extends DBDialectObject {
      * @deprecated 改用对象入口 {@link #showCreateTrigger(DBTrigger)}
      */
 //    @Deprecated
-
 
 //    default String showCreateTrigger(String database, String schema, String triggerName) {
 //        DBTrigger trigger = new DBTriggerBase(this.getDialect());
@@ -3261,7 +3257,6 @@ public interface DBClient extends DBDialectObject {
      */
 //    @Deprecated
 
-
 //    default String showCreateSequence(String database, String schema, String sequenceName) {
 //        DBSequence sequence = new DBSequenceBase(this.getDialect());
 //        sequence.setDbName(database);
@@ -3822,7 +3817,6 @@ public interface DBClient extends DBDialectObject {
      */
 //    @Deprecated
 
-
 //    default String showCreateFunction(String database, String schema, String functionName) {
 //        DBFunction function = new DBFunctionBase(this.getDialect());
 //        function.setDbName(database);
@@ -3875,7 +3869,6 @@ public interface DBClient extends DBDialectObject {
      * @deprecated 改用对象入口 {@link #showCreateProcedure(DBProcedure)}
      */
 //    @Deprecated
-
 
 //    default String showCreateProcedure(String database, String schema, String procedureName) {
 //        DBProcedure procedure = new DBProcedureBase(this.getDialect());

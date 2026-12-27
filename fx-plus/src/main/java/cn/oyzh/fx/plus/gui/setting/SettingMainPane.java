@@ -177,6 +177,3 @@ public class SettingMainPane extends FXHBox implements Destroyable {
         NodeDestroyUtil.destroyObject(this);
     }
 }
-
-
-

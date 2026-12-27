@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * surprises worth pinning: a grab taken on the window that already has the focus still reports the
  * pair, and a grab taken while the focus is on nothing at all reports nothing - not even to the
  * window it grabbed.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class KeyboardGrabFocusTest {
 

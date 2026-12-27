@@ -21,6 +21,9 @@ import cn.oyzh.fx.xserver.net.WebSocketListener;
  * <p>Everything a client must do, it does: the upgrade with a real {@code Sec-WebSocket-Key}, frames
  * **masked** (a server may reject an unmasked one, and this server does), and the payload lengths
  * encoded the way the protocol says.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class TinyWebSocket implements AutoCloseable {
 

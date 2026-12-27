@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * deliberately does not do. The root is the exception and the guard against over-reach: its picture
  * draws straight into the screen, so it remembers nothing and {@code finish} marks the screen the way
  * it always did.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PictureWindowDrawnTest {
 

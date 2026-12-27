@@ -19,6 +19,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * <p>Usage: {@code BitGravityProbe <host> <port> [bitGravity] [growW] [growH]}. Gravity numbers are
  * X's own: 1 NorthWest, 2 North, 3 NorthEast, 4 West, 5 Center, 6 East, 7 SouthWest, 8 South,
  * 9 SouthEast, 10 Static, 0 Forget.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class BitGravityProbe {
 

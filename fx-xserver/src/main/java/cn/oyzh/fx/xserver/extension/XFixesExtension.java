@@ -101,13 +101,15 @@ import java.util.Map;
  *       the two answers). The other two because a picture here has no client clip of its own: its
  *       clip is recomputed from the window's visible region on every request.
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XFixesExtension implements Extension {
 
     /** The two requests here whose decoders this class supplies: see {@link #decodeRequest}. */
     private static final int CREATE_REGION = 5;
     private static final int SET_REGION = 11;
-
 
     /** XFIXES 4.0: everything below is answered, and nothing above it is claimed. */
     private static final int MAJOR_VERSION = 4;

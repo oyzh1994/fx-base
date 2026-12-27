@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * first), and a request <em>without</em> one that is answered shifts the client's whole stream (the
  * cursor change GDK sends when a text field is focused, after which it asked for the pointer position
  * a million times in two minutes).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XInputTest {
 

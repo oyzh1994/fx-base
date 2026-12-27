@@ -11,6 +11,9 @@ package cn.oyzh.fx.db.driver;
  * @param serverVersionMaxExclusive 驱动声明的最高服务端版本（不包含）
  * @param serverVersionCompatible  服务端版本是否在声明范围内
  * @param warning                  诊断或兼容性警告
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public record JdbcConnectionInfo(String driverId,
                                  String driverVersion,

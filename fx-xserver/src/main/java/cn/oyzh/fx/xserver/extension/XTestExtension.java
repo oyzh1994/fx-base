@@ -28,9 +28,11 @@ import cn.oyzh.common.log.JulLog;
  * <p>{@code FakeInput} is the whole point of the extension; {@code GrabControl} is accepted and
  * ignored because this server has no notion of an impervious grab, and the extension defines no
  * events and no errors of its own (the one error code reserved for it is never raised).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XTestExtension implements Extension {
-
 
     /** XTEST 2.2 is what the generated plugin reports and what clients expect. */
     private static final byte MAJOR_VERSION = 2;

@@ -18,6 +18,9 @@ import cn.oyzh.fx.xserver.extension.Extension;
  *
  * <p>The encoding is handled in the request loop, not here; this extension only has to answer
  * {@code Enable} with the size the server is willing to accept.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class BigRequestsExtension implements Extension {
 

@@ -189,11 +189,6 @@ public class JdbcDriver implements DriverDefinition {
      */
     private transient String error;
 
-    /**
-     * 获取标识
-     *
-     * @return 获取到的标识
-     */
     @Override
     public String getId() {
         return id;
@@ -244,11 +239,6 @@ public class JdbcDriver implements DriverDefinition {
         this.type = type;
     }
 
-    /**
-     * 获取协议列表
-     *
-     * @return 获取到的协议列表
-     */
     @Override
     public List<String> getProtocols() {
         if (this.protocols == null) {
@@ -305,11 +295,6 @@ public class JdbcDriver implements DriverDefinition {
         return false;
     }
 
-    /**
-     * 获取Jdk目标
-     *
-     * @return 获取到的Jdk目标
-     */
     @Override
     public String getJdkTarget() {
         return jdkTarget;
@@ -324,11 +309,6 @@ public class JdbcDriver implements DriverDefinition {
         this.jdkTarget = jdkTarget;
     }
 
-    /**
-     * 获取Maven
-     *
-     * @return 获取到的Maven
-     */
     @Override
     public String getMaven() {
         return maven;
@@ -343,11 +323,6 @@ public class JdbcDriver implements DriverDefinition {
         this.maven = maven;
     }
 
-    /**
-     * 获取DependencyPom
-     *
-     * @return 获取到的DependencyPom
-     */
     @Override
     public String getDependencyPom() {
         return dependencyPom;
@@ -362,11 +337,6 @@ public class JdbcDriver implements DriverDefinition {
         this.dependencyPom = dependencyPom;
     }
 
-    /**
-     * 获取Dependency模式
-     *
-     * @return 获取到的Dependency模式
-     */
     @Override
     public String getDependencyMode() {
         return dependencyMode;
@@ -381,11 +351,6 @@ public class JdbcDriver implements DriverDefinition {
         this.dependencyMode = dependencyMode;
     }
 
-    /**
-     * 获取Artifacts
-     *
-     * @return 获取到的Artifacts
-     */
     @Override
     public List<DriverArtifact> getArtifacts() {
         if (this.artifacts == null) {

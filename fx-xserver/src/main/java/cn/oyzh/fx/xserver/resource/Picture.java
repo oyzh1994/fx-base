@@ -46,6 +46,9 @@ import java.util.List;
  *       protocol uses, so a scaled or rotated source can land a pixel away from where a server
  *       working in fixed point would put it.</li>
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Picture extends XResource {
 
@@ -616,7 +619,7 @@ public final class Picture extends XResource {
     /**
      * Linear blend of two non-premultiplied ARGB values.
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @param t 参数
      */
@@ -637,7 +640,7 @@ public final class Picture extends XResource {
     /**
      * 获取lerp
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @param t 参数
      * @return 处理结果

@@ -70,13 +70,13 @@ final class TtyGhosttySettings {
             JulLog.debug("apply ghostty font failed", ex);
         }
         try {
-            var previous = view.getTheme();
-            var next = theme(provider);
+            TerminalTheme previous = view.getTheme();
+            TerminalTheme next = theme(provider);
             // 主窗口背景图启用时，终端默认背景被置为透明；主题切换后要保留透明，
             // 但使用新主题的 RGB，避免退回不透明背景遮住背景图。
             if (previous != null && previous.background().getOpacity() < 1
                     && next.background().getOpacity() >= 1) {
-                var background = next.background();
+                Color background = next.background();
                 next = next.withBackground(new Color(
                         background.getRed(),
                         background.getGreen(),
@@ -198,7 +198,7 @@ final class TtyGhosttySettings {
         Color scrollbar = scrollbarBase.deriveColor(0, 1, 1, 0.45);
         Color scrollbarActive = scrollbarBase.deriveColor(0, 1, 1, 0.7);
 
-        var theme = new TerminalTheme(
+        TerminalTheme theme = new TerminalTheme(
                 background,
                 foreground,
                 colors,

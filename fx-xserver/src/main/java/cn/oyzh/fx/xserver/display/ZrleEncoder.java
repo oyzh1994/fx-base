@@ -31,6 +31,9 @@ import java.util.zip.Deflater;
  * <p>What it writes: solid, packed palette (2..16 colours), plain RLE and raw - the four subencodings
  * a screen actually needs. Palette RLE (129..255) is not emitted; a client only has to decode what
  * it is sent.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class ZrleEncoder {
 

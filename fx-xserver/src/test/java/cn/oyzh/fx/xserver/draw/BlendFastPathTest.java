@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * subject: all 256 alphas against both ends of the source and the destination (0 and 255), plus the
  * values just either side of a rounding boundary (1, 2, 127, 128, 253, 254), plus a few thousand
  * random triples. The two operators are the ones the paths are about: {@code Src} and {@code Over}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class BlendFastPathTest {
 

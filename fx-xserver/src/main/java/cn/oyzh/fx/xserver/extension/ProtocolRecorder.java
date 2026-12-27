@@ -20,6 +20,9 @@ import cn.oyzh.fx.xserver.client.ClientConnection;
  * event from whichever thread the event was produced on - so an implementation must not block. It
  * must also not throw: a recorder that has gone away must not fail the client whose message it was
  * about to record.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public interface ProtocolRecorder {
 

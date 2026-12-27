@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>A bounding shape <em>removes</em> pixels rather than clipping on top of them, and it applies to
  * the window's children too: a child that falls outside its parent's shape is not on screen either.
  * Both halves are what these tests pin.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ShapeClippingTest {
 

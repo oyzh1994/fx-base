@@ -6,6 +6,9 @@ import org.junit.Test;
 
 /**
  * 公共列类型判断测试。
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public class DBColumnUtilTest {
 

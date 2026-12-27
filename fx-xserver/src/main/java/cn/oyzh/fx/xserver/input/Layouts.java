@@ -13,6 +13,9 @@ import java.util.Map;
  * what a toolkit resolves its keycodes through. The width is the reference's own (seven, on the Xvfb
  * these were taken from), because a client indexes the array with the modifier state its own XKB layer
  * computes, and a narrower table would put the next key's symbols in the wrong place.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class Layouts {
 

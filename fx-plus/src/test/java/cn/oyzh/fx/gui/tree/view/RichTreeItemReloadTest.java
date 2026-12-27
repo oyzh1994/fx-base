@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * {@link RichTreeItem#reloadChild()} 通用状态回归测试。
+ *
+ * @author oyzh
+ * @since 2026-12-25
  */
 public class RichTreeItemReloadTest {
 

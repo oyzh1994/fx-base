@@ -12,7 +12,6 @@ import javafx.scene.control.Label;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 
-
 /**
  * 弹窗扩展测试，演示 PopupExt 的显示与自动隐藏
  *

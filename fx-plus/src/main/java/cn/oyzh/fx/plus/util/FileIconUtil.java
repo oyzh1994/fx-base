@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.util;
 
 import cn.oyzh.common.file.FileNameUtil;
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.UUIDUtil;
 import cn.oyzh.fx.plus.gui.svg.glyph.file.File3gpSVGGlyph;
@@ -244,7 +245,7 @@ public class FileIconUtil {
                 // 转换为javafx图标
                 return iconToFxImage(icon);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             } finally {
                 // 清理临时文件
                 FileUtil.del(tempFile);

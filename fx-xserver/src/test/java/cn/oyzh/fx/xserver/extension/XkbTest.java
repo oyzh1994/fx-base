@@ -30,6 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * crash is identical. It was found by bisecting: the same reply with Xvfb's own types parsed, the
  * types section being byte-for-byte the same in the two; adding the keypad type made it parse. Every
  * assertion about the map below is written against a reply that Xlib accepted.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XkbTest {
 

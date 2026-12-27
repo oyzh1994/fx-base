@@ -59,9 +59,11 @@ import cn.oyzh.fx.xserver.HostWindowStore;
  * this project loads JavaFX from the classpath, and launching through an {@code Application}
  * subclass is only supported when the jars are on the module path. Starting the toolkit directly
  * also lets the server keep its own main loop instead of handing the main thread to JavaFX.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class JavaFxBackend implements DisplayBackend {
-
 
 //    static {
 //        // JavaFX 27's macOS Metal pipeline can SIGSEGV in MTLContext.nUpdateRenderTarget while the

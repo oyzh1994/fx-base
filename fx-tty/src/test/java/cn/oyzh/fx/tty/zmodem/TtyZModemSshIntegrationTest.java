@@ -42,6 +42,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 使用真实 SSH 主机验证 ZModem 收发以及传输结束后的终端读取。
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public class TtyZModemSshIntegrationTest {
 

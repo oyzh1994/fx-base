@@ -10,7 +10,6 @@ import javafx.scene.control.Button;
 import javafx.stage.Stage;
 import jfx.incubator.scene.control.richtext.RichTextArea;
 
-
 /**
  * incubator 模块 RichTextArea 测试，演示在新窗口中创建富文本区域并验证关闭后的资源释放。
  *

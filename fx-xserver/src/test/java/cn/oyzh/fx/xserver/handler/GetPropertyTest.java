@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * which is not "everything" but a negative length - and a negative length reached the array copy as
  * an error the client was told was {@code BadImplementation} instead of being answered. Every client
  * that reads a clipboard property sends exactly that value, which is how it was found.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class GetPropertyTest {
 

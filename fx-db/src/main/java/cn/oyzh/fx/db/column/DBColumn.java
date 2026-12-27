@@ -15,6 +15,7 @@ import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 数据库列接口，统一维护列属性、当前值、原始值、变更状态及复制能力。
@@ -1774,7 +1775,7 @@ public interface DBColumn extends DBDialectObject, DBNameObject, DBDatabaseObjec
      * @return 存在普通字段变更时返回 {@code true}
      */
     default boolean isColumnChanged() {
-        for (var entry : this.changedFlag().entrySet()) {
+        for (Map.Entry<String, Boolean> entry : this.changedFlag().entrySet()) {
             if (BooleanUtil.isTrue(entry.getValue())
                     && !StringUtil.equalsAny(entry.getKey(), "primaryKey", "primaryKeySize")) {
                 return true;

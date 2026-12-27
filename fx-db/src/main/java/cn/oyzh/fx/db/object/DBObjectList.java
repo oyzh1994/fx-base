@@ -1,6 +1,5 @@
 package cn.oyzh.fx.db.object;
 
-
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -267,4 +266,3 @@ public abstract class DBObjectList<S extends DBBaseObject> extends ArrayList<S> 
         return !status.isChanged() && !status.isDeleted() && !status.isCreated();
     }
 }
-

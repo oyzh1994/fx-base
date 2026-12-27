@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * client goes on to map (a client that maps a popup per keystroke is not asking to be pulled out from
  * under the user's hands), and it happens only **after** a frame has been shown, because raising onto
  * an empty frame tells the user their application arrived and shows them nothing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HostWindowRaiseTest {
 

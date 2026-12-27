@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.controls.picker;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.adapter.TipAdapter;
 import cn.oyzh.fx.plus.flex.FlexAdapter;
@@ -40,7 +41,7 @@ public class FXColorPicker extends ColorPicker implements FlexAdapter, TipAdapte
             try {
                 this.setValue(Color.valueOf(color));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -54,7 +55,7 @@ public class FXColorPicker extends ColorPicker implements FlexAdapter, TipAdapte
         try {
             return FXColorUtil.getColorHex(this.getValue());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

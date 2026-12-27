@@ -10,6 +10,9 @@ import java.awt.Rectangle;
  * stay meaningful: obscured content is simply not preserved.
  *
  * <p>Changes are tracked as a bounding box so the display backend can blit only what moved.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Framebuffer implements PixelStore {
 

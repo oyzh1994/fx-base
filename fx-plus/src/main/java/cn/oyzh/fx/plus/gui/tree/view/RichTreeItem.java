@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.tree.view;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.CollectionUtil;
@@ -508,7 +509,7 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
                 //                items.remove(EMPTY);
                 //                this.refresh();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -572,5 +573,3 @@ public abstract class RichTreeItem<V extends RichTreeItemValue> extends FXTreeIt
         super.destroy();
     }
 }
-
-

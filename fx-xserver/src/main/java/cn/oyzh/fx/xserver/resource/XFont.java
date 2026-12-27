@@ -23,6 +23,9 @@ import java.util.Locale;
  * JVM's, and a font file on a font path is not read. The fallback is kept rather than refused
  * because a client that opens a font nobody here has should get something it can draw with - which
  * is also what an X server with a font path does, up to the point where it has no font at all.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XFont extends XResource {
 

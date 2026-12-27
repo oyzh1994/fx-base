@@ -36,4 +36,3 @@ public class FXBorderPane extends BorderPane implements FlexAdapter, LayoutAdapt
         super.layoutChildren();
     }
 }
-

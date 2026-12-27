@@ -9,6 +9,9 @@ import org.junit.Test;
 
 /**
  * 公共表与视图数据测试。
+ *
+ * @author oyzh
+ * @since 2026-12-02
  */
 public class DBTableAndViewDataTest {
 

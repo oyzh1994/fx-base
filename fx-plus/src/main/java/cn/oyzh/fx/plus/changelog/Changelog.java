@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.changelog;
 
-
 import java.util.List;
 
 /**

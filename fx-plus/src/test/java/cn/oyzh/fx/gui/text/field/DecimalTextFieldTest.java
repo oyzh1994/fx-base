@@ -17,6 +17,12 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * DecimalTextFieldTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-30
+ */
 public class DecimalTextFieldTest {
 
     /**

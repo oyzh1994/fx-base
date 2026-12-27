@@ -136,7 +136,7 @@ public class ThemeManager {
                 applyCycle(window, style);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * takes the selection only when a client does not, that a client's copy reaches the host and leaves
  * the client owning the selection, and that the two encodings and the chunked transfer survive the
  * crossing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ClipboardBridgeTest {
 
@@ -489,7 +492,6 @@ class ClipboardBridgeTest {
     private static boolean awaitText(String expected) {
         return await("the host clipboard to hold " + expected, () -> expected.equals(host.text()));
     }
-
 
     /** A condition that may have to talk to the server to answer, which most of these do. */
     private interface Check {

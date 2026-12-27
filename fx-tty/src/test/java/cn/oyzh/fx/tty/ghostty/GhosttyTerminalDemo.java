@@ -10,6 +10,9 @@ import javafx.stage.Stage;
  *
  * <p>在 IDE 中直接运行本类的 {@link #main(String[])} 即可；请确保 VM options 包含
  * {@code --enable-native-access=ALL-UNNAMED}。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 public final class GhosttyTerminalDemo extends Application {
 

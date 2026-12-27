@@ -68,9 +68,11 @@ import cn.oyzh.fx.xserver.resource.XResource;
  * XFIXES 5.0 for anything to create. So the version is a reference's 2.4 and the three surfaces
  * that could be reached are answered or delivered - measured rather than assumed, because the
  * alternative (2.0 with a note) was the state this replaced.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XInputExtension implements Extension {
-
 
     /**
      * The version this server answers with, which is now the one a reference answers (2.4, measured

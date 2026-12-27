@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.controls.svg;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.adapter.LayoutAdapter;
@@ -38,7 +39,6 @@ import javafx.stage.Window;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-
 
 /**
  * svg图像
@@ -299,7 +299,7 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
             // 设置loading图标
             this.setChild(progress);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             this.setWaiting(false);
         }
     }
@@ -497,7 +497,7 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
                 this.setColor(Color.valueOf(color.trim()));
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -594,7 +594,7 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
                 this.setMinSize(w, h);
                 this.setPrefSize(w, h);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -972,7 +972,7 @@ public class SVGGlyph extends StackPane implements LayoutAdapter, NodeGroup, Nod
                 refreshColorful(window);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

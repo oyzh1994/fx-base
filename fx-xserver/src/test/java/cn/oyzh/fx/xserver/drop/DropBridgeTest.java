@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * that publishes {@code XdndAware}, the messages a real one sends back, and the
  * {@code ConvertSelection} it makes when the drop arrives - because the platform's half of a drag
  * cannot be produced in-process.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class DropBridgeTest {
 
@@ -276,7 +279,6 @@ class DropBridgeTest {
             }
         }
     }
-
 
     /**
      * The other direction: a drag that starts inside a forwarded application, and the server finding

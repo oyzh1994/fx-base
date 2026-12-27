@@ -50,9 +50,11 @@ import cn.oyzh.fx.xserver.extension.XFixesExtension;
  * into the menu bar - the menu is a window the client places itself. Clicking the menu-bar icon
  * therefore delivers a click to the icon window, and the client's menu opens where its window is.
  * That is the honest behaviour for a server whose tray is not part of the screen.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class TrayBridge {
-
 
     /** The selection the protocol reserves for the first screen's notification area. */
     private static final String SELECTION = "_NET_SYSTEM_TRAY_S0";

@@ -14,6 +14,9 @@ import java.util.Map;
  * the table, so the keysym a client reads back and the keycode the host sends cannot disagree.
  * Clients read the mapping with {@code GetKeyboardMapping} and {@code GetModifierMapping}, so the
  * two tables below are the single source of truth for keyboard behaviour.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Keymap {
 
@@ -199,7 +202,7 @@ public final class Keymap {
     /**
      * 获取pair
      *
-     * @param a 
+     * @param a
      * @return 结果集合
      */
     private static int[] pair(int a) {
@@ -209,7 +212,7 @@ public final class Keymap {
     /**
      * 获取pair
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */

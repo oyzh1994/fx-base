@@ -21,6 +21,9 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>{@code write} takes the selection and answers requests for it, then stays connected until it is
  * killed: an X selection is lazy, so the data has to still be there when the host asks for it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ClipboardProbe {
 

@@ -29,6 +29,9 @@ import java.util.List;
  * events arrive now or later, and in what order" is read off the transcript rather than inferred.
  * The grab is taken with {@code owner_events = false} so every event is reported against the grab
  * window, and the pointer is moved in steps of a few pixels so a queued motion is easy to see.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class AllowEventsProbe {
 

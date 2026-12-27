@@ -8,6 +8,12 @@ import java.util.Set;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 
+/**
+ * KeyInput 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class KeyInput {
     /**
      * 构造KeyInput实例
@@ -33,10 +39,10 @@ final class KeyInput {
      * @return 处理结果
      */
     static Transition onKeyPressed(State state, HostPlatform platform, boolean macOptionAsAlt, KeySnapshot event) {
-        var classification = classify(event.code());
-        var pressed = copyKeys(state.pressedKeys());
-        var repeat = !pressed.add(event.code());
-        var nextState = state.withPressedKeys(pressed)
+        KeyInput.KeyClassification classification = classify(event.code());
+        EnumSet<KeyCode> pressed = copyKeys(state.pressedKeys());
+        boolean repeat = !pressed.add(event.code());
+        KeyInput.State nextState = state.withPressedKeys(pressed)
                 .withAltGraphDown(state.altGraphDown() || event.code() == KeyCode.ALT_GRAPH);
         if (!state.preedit().text().isEmpty() && state.deferredPresses().isEmpty() && !classification.modifierOnly()) {
             nextState = nextState.withPreedit(Preedit.empty());
@@ -46,8 +52,8 @@ final class KeyInput {
             return new Transition(nextState, List.of(), false, false);
         }
 
-        var action = repeat ? ghostty_vt_h.GHOSTTY_KEY_ACTION_REPEAT() : ghostty_vt_h.GHOSTTY_KEY_ACTION_PRESS();
-        var mods = modifiers(event);
+        int action = repeat ? ghostty_vt_h.GHOSTTY_KEY_ACTION_REPEAT() : ghostty_vt_h.GHOSTTY_KEY_ACTION_PRESS();
+        short mods = modifiers(event);
         if (classification.modifierOnly()) {
             return classification.bucket() != Bucket.PHYSICAL
                     ? new Transition(nextState, List.of(), false, false)
@@ -60,18 +66,18 @@ final class KeyInput {
                     : emitImmediate(nextState, event.code(), action, classification.ghosttyKey(), mods, (short) 0, 0, "", false, true);
         }
 
-        var altGrText = state.altGraphDown();
-        var macOptionText = platform.os() == HostPlatform.OS.MACOS
+        boolean altGrText = state.altGraphDown();
+        boolean macOptionText = platform.os() == HostPlatform.OS.MACOS
                 && !macOptionAsAlt
                 && event.altDown()
                 && !event.controlDown()
                 && !event.metaDown();
-        var windowsAltNumpad = platform.os() == HostPlatform.OS.WINDOWS
+        boolean windowsAltNumpad = platform.os() == HostPlatform.OS.WINDOWS
                 && event.altDown()
                 && !event.controlDown()
                 && !event.metaDown()
                 && classification.keypad();
-        var consumedMods = consumedModifiers(mods, altGrText, macOptionText);
+        short consumedMods = consumedModifiers(mods, altGrText, macOptionText);
         if (classification.bucket() == Bucket.PHYSICAL
                 && shouldEncodeImmediately(mods, altGrText, macOptionText, windowsAltNumpad)) {
             return emitImmediate(
@@ -87,7 +93,7 @@ final class KeyInput {
                     true);
         }
 
-        var pending = new PendingPress(
+        KeyInput.PendingPress pending = new PendingPress(
                 event.code(),
                 action,
                 classification.bucket() == Bucket.PHYSICAL && !windowsAltNumpad
@@ -100,7 +106,7 @@ final class KeyInput {
                         : 0,
                 false,
                 false);
-        var deferred = new ArrayList<>(nextState.deferredPresses());
+        ArrayList<KeyInput.PendingPress> deferred = new ArrayList<>(nextState.deferredPresses());
         deferred.add(pending);
         return new Transition(nextState.withDeferredPresses(deferred), List.of(), false, true);
     }
@@ -113,10 +119,10 @@ final class KeyInput {
      * @return 处理结果
      */
     static Transition onKeyReleased(State state, KeySnapshot event) {
-        var pressed = copyKeys(state.pressedKeys());
+        EnumSet<KeyCode> pressed = copyKeys(state.pressedKeys());
         pressed.remove(event.code());
-        var deferred = markDeferredReleased(state.deferredPresses(), event.code());
-        var nextState = state.withPressedKeys(pressed)
+        List<KeyInput.PendingPress> deferred = markDeferredReleased(state.deferredPresses(), event.code());
+        KeyInput.State nextState = state.withPressedKeys(pressed)
                 .withDeferredPresses(deferred)
                 .withAltGraphDown(event.code() == KeyCode.ALT_GRAPH ? false : state.altGraphDown());
         if (event.code() == KeyCode.ALT_GRAPH) {
@@ -127,12 +133,12 @@ final class KeyInput {
             return new Transition(nextState, List.of(), false, false);
         }
 
-        var classification = classify(event.code());
+        KeyInput.KeyClassification classification = classify(event.code());
         if (classification.bucket() != Bucket.PHYSICAL) {
             return new Transition(nextState.withEmittedKeys(removeEmitted(state.emittedKeys(), event.code())), List.of(), false, false);
         }
 
-        var outputs = List.<Output>of(new EncodeOutput(
+        List<KeyInput.Output> outputs = List.<Output>of(new EncodeOutput(
                 event.code(),
                 ghostty_vt_h.GHOSTTY_KEY_ACTION_RELEASE(),
                 classification.ghosttyKey(),
@@ -167,9 +173,9 @@ final class KeyInput {
         }
 
         if (!state.deferredPresses().isEmpty()) {
-            var pending = state.deferredPresses().getFirst();
+            KeyInput.PendingPress pending = state.deferredPresses().getFirst();
             if (!pending.composingEmitted() && pending.ghosttyKey() != ghostty_vt_h.GHOSTTY_KEY_UNIDENTIFIED()) {
-                var outputs = new ArrayList<Output>(2);
+                ArrayList<KeyInput.Output> outputs = new ArrayList<Output>(2);
                 outputs.add(new EncodeOutput(
                         pending.code(),
                         pending.action(),
@@ -179,7 +185,7 @@ final class KeyInput {
                         pending.unshiftedCodepoint(),
                         text,
                         false));
-                var nextState = state.withDeferredPresses(dropFirstDeferred(state.deferredPresses()));
+                KeyInput.State nextState = state.withDeferredPresses(dropFirstDeferred(state.deferredPresses()));
                 if (pending.released()) {
                     outputs.add(new EncodeOutput(
                             pending.code(),
@@ -218,10 +224,10 @@ final class KeyInput {
      * @return 处理结果
      */
     static Transition onInputMethodTextChanged(State state, String composedText, int caretPosition, String committedText) {
-        var outputs = new ArrayList<Output>(2);
-        var nextState = state;
+        ArrayList<KeyInput.Output> outputs = new ArrayList<Output>(2);
+        KeyInput.State nextState = state;
         if (!composedText.isEmpty() && !state.deferredPresses().isEmpty()) {
-            var pending = state.deferredPresses().getFirst();
+            KeyInput.PendingPress pending = state.deferredPresses().getFirst();
             if (!pending.released()
                     && !pending.composingEmitted()
                     && pending.ghosttyKey() != ghostty_vt_h.GHOSTTY_KEY_UNIDENTIFIED()) {
@@ -239,16 +245,16 @@ final class KeyInput {
             }
         }
 
-        var committed = !committedText.isEmpty();
+        boolean committed = !committedText.isEmpty();
         if (committed) {
             outputs.add(new RawTextOutput(committedText));
             nextState = nextState.withDeferredPresses(List.of());
         }
 
-        var preedit = committed || composedText.isEmpty()
+        KeyInput.Preedit preedit = committed || composedText.isEmpty()
                 ? Preedit.empty()
                 : new Preedit(composedText, caretPosition);
-        var redraw = !nextState.preedit().equals(preedit);
+        boolean redraw = !nextState.preedit().equals(preedit);
         return new Transition(nextState.withPreedit(preedit), outputs, redraw, committed);
     }
 
@@ -598,7 +604,7 @@ final class KeyInput {
      * @return 是否满足条件
      */
     private static boolean shouldEncodeImmediately(short mods, boolean altGrText, boolean macOptionText, boolean windowsAltNumpad) {
-        var hasNonShiftModifier = (mods & (ghostty_vt_h.GHOSTTY_MODS_CTRL()
+        boolean hasNonShiftModifier = (mods & (ghostty_vt_h.GHOSTTY_MODS_CTRL()
                 | ghostty_vt_h.GHOSTTY_MODS_ALT()
                 | ghostty_vt_h.GHOSTTY_MODS_SUPER())) != 0;
         return hasNonShiftModifier && !altGrText && !macOptionText && !windowsAltNumpad;
@@ -611,7 +617,7 @@ final class KeyInput {
      * @return 处理结果
      */
     private static short modifiers(KeySnapshot event) {
-        var mods = 0;
+        int mods = 0;
         if (event.shiftDown()) {
             mods |= ghostty_vt_h.GHOSTTY_MODS_SHIFT();
         }
@@ -636,7 +642,7 @@ final class KeyInput {
      * @return 处理结果
      */
     private static short consumedModifiers(short mods, boolean altGrText, boolean macOptionText) {
-        var consumed = 0;
+        int consumed = 0;
         if ((mods & ghostty_vt_h.GHOSTTY_MODS_SHIFT()) != 0) {
             consumed |= ghostty_vt_h.GHOSTTY_MODS_SHIFT();
         }
@@ -672,9 +678,9 @@ final class KeyInput {
         if (deferredPresses.isEmpty()) {
             return deferredPresses;
         }
-        var updated = new ArrayList<PendingPress>(deferredPresses.size());
-        var changed = false;
-        for (var pending : deferredPresses) {
+        ArrayList<KeyInput.PendingPress> updated = new ArrayList<PendingPress>(deferredPresses.size());
+        boolean changed = false;
+        for (KeyInput.PendingPress pending : deferredPresses) {
             if (pending.code() == code && !pending.released()) {
                 pending = pending.withReleased(true);
                 changed = true;
@@ -692,7 +698,7 @@ final class KeyInput {
      * @return 结果集合
      */
     private static Set<KeyCode> addEmitted(Set<KeyCode> emittedKeys, KeyCode code) {
-        var emitted = copyKeys(emittedKeys);
+        EnumSet<KeyCode> emitted = copyKeys(emittedKeys);
         emitted.add(code);
         return Set.copyOf(emitted);
     }
@@ -708,7 +714,7 @@ final class KeyInput {
         if (!emittedKeys.contains(code)) {
             return emittedKeys;
         }
-        var emitted = copyKeys(emittedKeys);
+        EnumSet<KeyCode> emitted = copyKeys(emittedKeys);
         emitted.remove(code);
         return Set.copyOf(emitted);
     }
@@ -720,7 +726,7 @@ final class KeyInput {
      * @return 结果集合
      */
     private static EnumSet<KeyCode> copyKeys(Set<KeyCode> keys) {
-        var result = EnumSet.noneOf(KeyCode.class);
+        EnumSet<KeyCode> result = EnumSet.noneOf(KeyCode.class);
         result.addAll(keys);
         return result;
     }

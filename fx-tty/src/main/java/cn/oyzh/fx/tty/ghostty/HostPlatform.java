@@ -1,5 +1,11 @@
 package cn.oyzh.fx.tty.ghostty;
 
+/**
+ * HostPlatform 数据结构。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 record HostPlatform(OS os, Arch arch) {
     static final HostPlatform CURRENT = detect();
 
@@ -9,14 +15,14 @@ record HostPlatform(OS os, Arch arch) {
      * @return 处理结果
      */
     private static HostPlatform detect() {
-        var osName = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
-        var os = osName.contains("mac") || osName.contains("darwin")
+        String osName = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        HostPlatform.OS os = osName.contains("mac") || osName.contains("darwin")
                 ? OS.MACOS
                 : osName.contains("win")
                         ? OS.WINDOWS
                         : OS.LINUX;
-        var archName = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
-        var arch = switch (archName) {
+        String archName = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        HostPlatform.Arch arch = switch (archName) {
             case "x8664", "amd64", "x86_64" -> Arch.X86_64;
             case "aarch64", "arm64" -> Arch.AARCH64;
             default -> throw new IllegalStateException("Unsupported os.arch: " + archName);

@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * own rule - the front takes the first buffer's contents and then every buffer is left holding what
  * the action names. The action table in particular is only visible with <em>two</em> buffers on one
  * window: with one, "keeps its contents" and "is given the front's contents" are the same picture.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class DbeTest {
 

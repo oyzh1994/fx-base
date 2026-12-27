@@ -87,6 +87,9 @@ import java.util.Optional;
  * A buffer is created at the window's size and depth, and its initial contents are left as the
  * specification leaves them (undefined): a client that swaps before drawing gets a zeroed buffer, and
  * the reference gives whatever its memory held.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DbeExtension implements Extension {
 

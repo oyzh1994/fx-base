@@ -20,6 +20,9 @@ import java.util.Map;
  * <p>Lookups carry the expected resource class so that passing a pixmap where a window is expected
  * produces {@code BadWindow} rather than a cast error, and so an unknown id produces the error the
  * client's request implies.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ResourceTable {
 

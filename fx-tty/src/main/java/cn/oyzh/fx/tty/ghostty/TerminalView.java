@@ -41,14 +41,17 @@ import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.geometry.Bounds;
 import javafx.geometry.Point2D;
 import javafx.scene.Cursor;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.InputMethodEvent;
 import javafx.scene.input.InputMethodRequests;
+import javafx.scene.input.InputMethodTextRun;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
@@ -72,6 +75,12 @@ import javafx.util.Duration;
 /// `TerminalView` starts a [Terminal] through a [TerminalFactory], renders its
 /// output, and sends keyboard, mouse, paste, and resize input back to the
 /// terminal backend.
+/**
+ * TerminalView 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public final class TerminalView extends AnchorPane implements AutoCloseable {
 
     private static final Cleaner CLEANER = Cleaner.create();
@@ -170,51 +179,51 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     private boolean outputScaleResizeScheduled;
 
     private final ObjectBinding<FontMetrics> fontMetrics = Bindings.createObjectBinding(() -> {
-        var font = this.font.get();
-        var text = new Text();
+        Font font = this.font.get();
+        Text text = new Text();
         text.setBoundsType(TextBoundsType.LOGICAL);
         text.setFont(font);
 
-        var minWidth = Double.POSITIVE_INFINITY;
-        var maxWidth = 0.0;
-        for (var c = 32; c < 127; c++) {
+        double minWidth = Double.POSITIVE_INFINITY;
+        double maxWidth = 0.0;
+        for (int c = 32; c < 127; c++) {
             text.setText(Character.toString((char) c));
-            var width = text.getLayoutBounds().getWidth();
+            double width = text.getLayoutBounds().getWidth();
             minWidth = Math.min(minWidth, width);
             maxWidth = Math.max(maxWidth, width);
         }
 
         text.setText("M_");
-        var bounds = text.getLayoutBounds();
-        var cellWidthPx = Math.max(1, (int) Math.round(maxWidth));
-        var cellHeightPx = Math.max(1, (int) Math.round(bounds.getHeight()));
-        var baselineOffsetPx = (int) Math.round(-bounds.getMinY());
+        Bounds bounds = text.getLayoutBounds();
+        int cellWidthPx = Math.max(1, (int) Math.round(maxWidth));
+        int cellHeightPx = Math.max(1, (int) Math.round(bounds.getHeight()));
+        int baselineOffsetPx = (int) Math.round(-bounds.getMinY());
         baselineOffsetPx = Math.max(0, Math.min(cellHeightPx, baselineOffsetPx));
-        var monospace = maxWidth > 0 && maxWidth - minWidth <= 0.01;
-        var fontSize = monospace ? font.getSize() * cellWidthPx / maxWidth : font.getSize();
-        var regular = new Font(font.getName(), fontSize);
-        var lookupFamilies = Font.getFontNames(font.getFamily()).contains(font.getName())
+        boolean monospace = maxWidth > 0 && maxWidth - minWidth <= 0.01;
+        double fontSize = monospace ? font.getSize() * cellWidthPx / maxWidth : font.getSize();
+        Font regular = new Font(font.getName(), fontSize);
+        List<String> lookupFamilies = Font.getFontNames(font.getFamily()).contains(font.getName())
                 ? List.of(font.getFamily())
                 : FontIndex.lookupFamilies(font.getName());
-        var bold = regular;
-        var italic = regular;
-        var boldItalic = regular;
-        for (var lookupFamily : lookupFamilies) {
-            var faceNames = Font.getFontNames(lookupFamily);
+        Font bold = regular;
+        Font italic = regular;
+        Font boldItalic = regular;
+        for (String lookupFamily : lookupFamilies) {
+            List<String> faceNames = Font.getFontNames(lookupFamily);
             if (bold.equals(regular)) {
-                var match = Font.font(lookupFamily, FontWeight.BOLD, fontSize);
+                Font match = Font.font(lookupFamily, FontWeight.BOLD, fontSize);
                 if (faceNames.contains(match.getName())) {
                     bold = match;
                 }
             }
             if (italic.equals(regular)) {
-                var match = Font.font(lookupFamily, FontPosture.ITALIC, fontSize);
+                Font match = Font.font(lookupFamily, FontPosture.ITALIC, fontSize);
                 if (faceNames.contains(match.getName())) {
                     italic = match;
                 }
             }
             if (boldItalic.equals(regular)) {
-                var match = Font.font(lookupFamily, FontWeight.BOLD, FontPosture.ITALIC, fontSize);
+                Font match = Font.font(lookupFamily, FontWeight.BOLD, FontPosture.ITALIC, fontSize);
                 if (faceNames.contains(match.getName())) {
                     boldItalic = match;
                 }
@@ -263,15 +272,15 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             render();
         });
         promptNavigationHighlightTimeline = new Timeline(new KeyFrame(PROMPT_NAVIGATION_HIGHLIGHT_DURATION, _ -> clearPromptNavigationHighlight()));
-        var initialFontMetrics = fontMetrics.get();
-        var viewRef = new WeakReference<>(this);
-        var withView = withView(viewRef);
+        TerminalView.FontMetrics initialFontMetrics = fontMetrics.get();
+        WeakReference<TerminalView> viewRef = new WeakReference<>(this);
+        Consumer<Consumer<TerminalView>> withView = withView(viewRef);
         terminalSession = new TerminalSession(
                 INITIAL_COLUMNS,
                 INITIAL_ROWS,
                 initialFontMetrics,
                 bytes -> {
-                    var view = viewRef.get();
+                    TerminalView view = viewRef.get();
                     if (view != null) {
                         view.writeBytes(bytes);
                     }
@@ -279,7 +288,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 newTitle -> withView.accept(view -> view.title.set(newTitle)),
                 newCurrentDirectory -> withView.accept(view -> view.currentDirectory.set(newCurrentDirectory)),
                 notification -> withView.accept(view -> {
-                    var handler = view.onNotification.get();
+                    Consumer<Notification> handler = view.onNotification.get();
                     if (handler != null) {
                         handler.accept(notification);
                     }
@@ -291,13 +300,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 }),
                 state -> withView.accept(view -> view.shellState.set(state)),
                 () -> withView.accept(view -> {
-                    var handler = view.onBell.get();
+                    Runnable handler = view.onBell.get();
                     if (handler != null) {
                         handler.run();
                     }
                 }),
                 held -> {
-                    var view = viewRef.get();
+                    TerminalView view = viewRef.get();
                     if (view != null) {
                         view.handleRenderHold(held);
                     }
@@ -806,8 +815,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * 处理Resize
      */
     private void handleResize() {
-        var metrics = fontMetrics.get();
-        var size = terminalSession.resize(
+        TerminalView.FontMetrics metrics = fontMetrics.get();
+        TerminalSession.Size size = terminalSession.resize(
                 getWidth(),
                 getHeight(),
                 metrics,
@@ -819,7 +828,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var currentTerminalSize = terminalSize.get();
+        TerminalSize currentTerminalSize = terminalSize.get();
         if (currentTerminalSize.columns() != size.columns() || currentTerminalSize.rows() != size.rows()) {
             terminalSize.set(new TerminalSize(size.columns(), size.rows()));
         }
@@ -843,8 +852,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      */
     private void handleFocusChange(boolean focused) {
         if (!focused) {
-            var nextKeyInputState = KeyInput.onFocusLost(keyInputState);
-            var nextMouseInputState = MouseInput.onFocusLost(mouseInputState);
+            KeyInput.State nextKeyInputState = KeyInput.onFocusLost(keyInputState);
+            MouseInput.State nextMouseInputState = MouseInput.onFocusLost(mouseInputState);
             pointerPosition = null;
             clearHover(false);
             terminalSession.resetSelectionGesture();
@@ -922,8 +931,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         if (event.getTarget() != this) {
             return;
         }
-        var composedText = new StringBuilder();
-        for (var run : event.getComposed()) {
+        StringBuilder composedText = new StringBuilder();
+        for (InputMethodTextRun run : event.getComposed()) {
             composedText.append(run.getText());
         }
         if (applyTransition(KeyInput.onInputMethodTextChanged(
@@ -965,7 +974,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var hit = contentHit(event);
+        TerminalSession.CellHit hit = contentHit(event);
         if (hit == null) {
             mouseInputState = mouseInputState.withPressGesture(null);
             clearHover(true);
@@ -1011,19 +1020,19 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var pressGesture = mouseInputState.pressGesture();
+        MouseInput.PressGesture pressGesture = mouseInputState.pressGesture();
         if (!event.isPrimaryButtonDown() || pressGesture == null || pressGesture.button() != TerminalSession.MouseButton.LEFT) {
             return;
         }
 
-        var hit = selectionHit(event);
+        TerminalSession.CellHit hit = selectionHit(event);
         if (hit == null) {
             clearRenderedHover(true);
             return;
         }
 
         clearRenderedHover(false);
-        var rectangle = isRectangleSelection(event);
+        boolean rectangle = isRectangleSelection(event);
         selectionDrag = new SelectionDrag(event.getX(), event.getY(), rectangle);
         terminalSession.selectionGestureDrag(hit, event.getX(), event.getY(), rectangle, fontMetrics.get(), getHeight());
         updateSelectionAutoscroll();
@@ -1069,7 +1078,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var releasedGesture = mouseInputState.pressGesture();
+        MouseInput.PressGesture releasedGesture = mouseInputState.pressGesture();
         mouseInputState = mouseInputState.withPressGesture(null);
         stopSelectionAutoscroll();
         if (releasedGesture == null) {
@@ -1077,7 +1086,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var hit = contentHit(event);
+        TerminalSession.CellHit hit = contentHit(event);
         terminalSession.selectionGestureRelease(hit);
         if (copyOnSelect.get() && terminalSession.hasSelection()) {
             copySelection(false);
@@ -1147,23 +1156,23 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         event.consume();
         pointerPosition = new PointerPosition(event.getX(), event.getY());
         refreshHover(false);
-        var overContent = !isInScrollbar(event.getX());
-        var discrete = isDiscreteWheelScroll(mouseInputState.scrollGestureActive(), event);
+        boolean overContent = !isInScrollbar(event.getX());
+        boolean discrete = isDiscreteWheelScroll(mouseInputState.scrollGestureActive(), event);
         if (discrete) {
-            var tickDelta = discreteScrollDeltaTicks(event);
+            double tickDelta = discreteScrollDeltaTicks(event);
             if (tickDelta == 0) {
                 return;
             }
 
-            var scrollUpdate = MouseInput.accumulateDiscreteScroll(mouseInputState, tickDelta);
+            MouseInput.ScrollUpdate scrollUpdate = MouseInput.accumulateDiscreteScroll(mouseInputState, tickDelta);
             mouseInputState = scrollUpdate.state();
-            var wholeTicks = scrollUpdate.lineDelta();
+            int wholeTicks = scrollUpdate.lineDelta();
             if (wholeTicks == 0) {
                 return;
             }
 
-            var mouseTrackingEnabled = overContent && isMouseTrackingEnabled();
-            var wroteToApplication = false;
+            boolean mouseTrackingEnabled = overContent && isMouseTrackingEnabled();
+            boolean wroteToApplication = false;
             if (mouseTrackingEnabled) {
                 wroteToApplication = writeBytes(terminalSession.encodeMouseScroll(
                         event.getX(),
@@ -1184,12 +1193,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var deltaRows = smoothScrollDeltaRows(event);
+        double deltaRows = smoothScrollDeltaRows(event);
         if (!Double.isFinite(deltaRows) || deltaRows == 0) {
             return;
         }
 
-        var mouseTrackingEnabled = overContent && isMouseTrackingEnabled();
+        boolean mouseTrackingEnabled = overContent && isMouseTrackingEnabled();
         if (!mouseTrackingEnabled && !alternateScrollEnabled(overContent)) {
             promptNavigationRow = -1;
             terminalSession.scrollViewportSmoothlyBy(-deltaRows);
@@ -1198,14 +1207,14 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
 
-        var scrollUpdate = MouseInput.accumulateSmoothScroll(mouseInputState, deltaRows);
+        MouseInput.ScrollUpdate scrollUpdate = MouseInput.accumulateSmoothScroll(mouseInputState, deltaRows);
         mouseInputState = scrollUpdate.state();
-        var wholeRows = scrollUpdate.lineDelta();
+        int wholeRows = scrollUpdate.lineDelta();
         if (wholeRows == 0) {
             return;
         }
 
-        var wroteToApplication = false;
+        boolean wroteToApplication = false;
         if (mouseTrackingEnabled) {
             wroteToApplication = writeBytes(terminalSession.encodeMouseScroll(
                     event.getX(),
@@ -1245,9 +1254,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean writeAlternateScrollKeys(int deltaRows, short mods) {
-        var code = deltaRows > 0 ? KeyCode.UP : KeyCode.DOWN;
-        var classification = KeyInput.classify(code);
-        var output = new KeyInput.EncodeOutput(
+        KeyCode code = deltaRows > 0 ? KeyCode.UP : KeyCode.DOWN;
+        KeyInput.KeyClassification classification = KeyInput.classify(code);
+        KeyInput.EncodeOutput output = new KeyInput.EncodeOutput(
                 code,
                 ghostty_vt_h.GHOSTTY_KEY_ACTION_PRESS(),
                 classification.ghosttyKey(),
@@ -1256,8 +1265,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 classification.unshiftedCodepoint(),
                 "",
                 false);
-        var wroteToPty = false;
-        for (var i = 0; i < Math.abs(deltaRows); i++) {
+        boolean wroteToPty = false;
+        for (int i = 0; i < Math.abs(deltaRows); i++) {
             wroteToPty |= writeBytes(terminalSession.encode(output, isMacOptionAsAlt()));
         }
         if (wroteToPty) {
@@ -1276,7 +1285,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean handleScrollbarPress(double y) {
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (scrollbar == null || !scrollbar.scrollable()) {
             return false;
         }
@@ -1287,7 +1296,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
 
         scrollViewportTo(scrollbar.targetOffsetForTrackPress(y));
-        var updatedScrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo updatedScrollbar = scrollbarInfo();
         if (updatedScrollbar != null && updatedScrollbar.scrollable()) {
             mouseInputState = MouseInput.startScrollbarDrag(mouseInputState, updatedScrollbar.thumbGrabRatio(y));
         }
@@ -1301,7 +1310,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean dragScrollbarTo(double y) {
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (scrollbar == null || !scrollbar.scrollable()) {
             mouseInputState = MouseInput.stopScrollbarDrag(mouseInputState);
             return false;
@@ -1373,8 +1382,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return 0;
         }
 
-        var multiplierY = event.getMultiplierY();
-        var deltaTicks = multiplierY != 0
+        double multiplierY = event.getMultiplierY();
+        double deltaTicks = multiplierY != 0
                 ? event.getDeltaY() / multiplierY
                 : event.getDeltaY() / DEFAULT_SCROLL_MULTIPLIER_Y;
         if (!Double.isFinite(deltaTicks) || deltaTicks == 0) {
@@ -1435,7 +1444,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 处理结果
      */
     private static short eventModifiers(boolean shiftDown, boolean controlDown, boolean altDown, boolean metaDown) {
-        var mods = 0;
+        int mods = 0;
         if (shiftDown) {
             mods |= ghostty_vt_h.GHOSTTY_MODS_SHIFT();
         }
@@ -1542,7 +1551,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return null;
         }
         if (hit.hyperlinkUri() != null && !hit.hyperlinkUri().isEmpty()) {
-            var selection = terminalSession.hyperlinkSelection(hit.screenPoint(), hit.hyperlinkUri());
+            Selection selection = terminalSession.hyperlinkSelection(hit.screenPoint(), hit.hyperlinkUri());
             if (selection.isEmpty()) {
                 return null;
             }
@@ -1552,7 +1561,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                     () -> getOsc8LinkAction().accept(hit.hyperlinkUri()));
         }
 
-        var match = terminalSession.linkMatcherAt(hit.screenPoint(), getLinkMatchers());
+        TerminalSession.MatchedLinkMatcher match = terminalSession.linkMatcherAt(hit.screenPoint(), getLinkMatchers());
         if (match == null || match.selection().isEmpty()) {
             return null;
         }
@@ -1579,8 +1588,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @param redraw 参数
      */
     private void refreshHover(boolean redraw) {
-        var pointer = pointerPosition;
-        var scrollbar = scrollbarInfo();
+        TerminalView.PointerPosition pointer = pointerPosition;
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         setScrollbarHovered(pointer != null
                 && isInScrollbar(pointer.x())
                 && pointer.y() >= 0
@@ -1590,7 +1599,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
         ActiveLink nextHover = null;
         if (pointer != null && !(isMouseTrackingEnabled() && !isInScrollbar(pointer.x()))) {
-            var hit = contentHit(pointer.x(), pointer.y());
+            TerminalSession.CellHit hit = contentHit(pointer.x(), pointer.y());
             if (hit != null) {
                 nextHover = activeLink(hit);
             }
@@ -1601,12 +1610,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             hoveredLink.set(nextHover == null ? null : nextHover.terminalLink());
         }
 
-        var pressGesture = mouseInputState.pressGesture();
-        var suppressRendering = mouseInputState.scrollbarDragging()
+        MouseInput.PressGesture pressGesture = mouseInputState.pressGesture();
+        boolean suppressRendering = mouseInputState.scrollbarDragging()
                 || pressGesture != null && pressGesture.button() == TerminalSession.MouseButton.LEFT;
-        var nextRenderedHover = suppressRendering ? null : hoveredActiveLink;
-        var nextCursor = nextRenderedHover == null ? terminalSession.mouseCursor() : Cursor.HAND;
-        var changed = !sameTarget(renderedHoveredLink, nextRenderedHover)
+        ActiveLink nextRenderedHover = suppressRendering ? null : hoveredActiveLink;
+        Cursor nextCursor = nextRenderedHover == null ? terminalSession.mouseCursor() : Cursor.HAND;
+        boolean changed = !sameTarget(renderedHoveredLink, nextRenderedHover)
                 || getCursor() != nextCursor;
         renderedHoveredLink = nextRenderedHover;
         setCursor(nextCursor);
@@ -1632,7 +1641,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @param scrollbarHovered scrollbarHovered
      */
     private void setScrollbarHovered(boolean scrollbarHovered) {
-        var nextMouseInputState = MouseInput.setScrollbarHovered(mouseInputState, scrollbarHovered);
+        MouseInput.State nextMouseInputState = MouseInput.setScrollbarHovered(mouseInputState, scrollbarHovered);
         if (!nextMouseInputState.equals(mouseInputState)) {
             mouseInputState = nextMouseInputState;
             redraw();
@@ -1643,7 +1652,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * 停止ScrollbarDrag
      */
     private void stopScrollbarDrag() {
-        var nextMouseInputState = MouseInput.stopScrollbarDrag(mouseInputState);
+        MouseInput.State nextMouseInputState = MouseInput.stopScrollbarDrag(mouseInputState);
         if (!nextMouseInputState.equals(mouseInputState)) {
             mouseInputState = nextMouseInputState;
             redraw();
@@ -1656,8 +1665,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @param redraw 参数
      */
     private void clearHover(boolean redraw) {
-        var applicationCursor = terminalSession.mouseCursor();
-        var changed = hoveredActiveLink != null || renderedHoveredLink != null || getCursor() != applicationCursor;
+        Cursor applicationCursor = terminalSession.mouseCursor();
+        boolean changed = hoveredActiveLink != null || renderedHoveredLink != null || getCursor() != applicationCursor;
         hoveredActiveLink = null;
         hoveredLink.set(null);
         renderedHoveredLink = null;
@@ -1673,8 +1682,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @param redraw 参数
      */
     private void clearRenderedHover(boolean redraw) {
-        var applicationCursor = terminalSession.mouseCursor();
-        var changed = renderedHoveredLink != null || getCursor() != applicationCursor;
+        Cursor applicationCursor = terminalSession.mouseCursor();
+        boolean changed = renderedHoveredLink != null || getCursor() != applicationCursor;
         renderedHoveredLink = null;
         setCursor(applicationCursor);
         if (changed && redraw) {
@@ -1706,13 +1715,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * 处理SelectionAutoscroll
      */
     private void handleSelectionAutoscroll() {
-        var drag = selectionDrag;
+        TerminalView.SelectionDrag drag = selectionDrag;
         if (drag == null) {
             selectionAutoscroll.stop();
             return;
         }
 
-        var hit = terminalSession.clampedHitTest(
+        TerminalSession.CellHit hit = terminalSession.clampedHitTest(
                 drag.x(),
                 drag.y(),
                 getWidth(),
@@ -1889,8 +1898,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      */
     private static void openBuiltInWebPageUrl(String text) {
         try {
-            var uri = URI.create(text);
-            var scheme = uri.getScheme();
+            URI uri = URI.create(text);
+            String scheme = uri.getScheme();
             if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
                 openHyperlink(uri);
             }
@@ -1905,7 +1914,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean handleTerminalShortcut(KeyEvent event) {
-        for (var shortcut : getTerminalShortcuts()) {
+        for (TerminalShortcut shortcut : getTerminalShortcuts()) {
             if (shortcut.combination().match(event) && shortcut.action().getAsBoolean()) {
                 return true;
             }
@@ -1938,7 +1947,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return false;
         }
 
-        var content = new ClipboardContent();
+        ClipboardContent content = new ClipboardContent();
         content.putString(selectedText());
         if (Clipboard.getSystemClipboard().setContent(content) && clear) {
             clearSelection();
@@ -2015,7 +2024,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
         setCursorBlinking(true);
-        var rate = BLINK_INTERVAL.toMillis() / (double) millis;
+        double rate = BLINK_INTERVAL.toMillis() / (double) millis;
         cursorBlinkTimeline.setRate(rate);
         textBlinkTimeline.setRate(rate);
         resetCursorBlink();
@@ -2074,7 +2083,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     ///
     /// @return `true` if clipboard text was sent; otherwise `false`
     public boolean pasteClipboard() {
-        var text = pasteableClipboardText();
+        String text = pasteableClipboardText();
         if (text == null) {
             return false;
         }
@@ -2090,7 +2099,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 结果字符串
      */
     private static String pasteableClipboardText() {
-        var text = Clipboard.getSystemClipboard().getString();
+        String text = Clipboard.getSystemClipboard().getString();
         return text == null || text.isEmpty() ? null : text;
     }
 
@@ -2145,7 +2154,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return;
         }
         if (!Platform.isFxApplicationThread()) {
-            var copy = bytes.clone();
+            byte[] copy = bytes.clone();
             Platform.runLater(() -> this.writeLocalOutput(copy));
             return;
         }
@@ -2172,12 +2181,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     ///
     /// @return `true` if the selection can be opened as a URL
     public boolean isSelectionUrl() {
-        var text = selectedText();
+        String text = selectedText();
         if (text == null || text.isBlank()) {
             return false;
         }
         try {
-            var scheme = URI.create(text.trim()).getScheme();
+            String scheme = URI.create(text.trim()).getScheme();
             return "http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme);
         } catch (RuntimeException _) {
             return false;
@@ -2188,13 +2197,13 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     ///
     /// @return `true` if a URL was opened
     public boolean openSelectedUrl() {
-        var text = selectedText();
+        String text = selectedText();
         if (text == null || text.isBlank()) {
             return false;
         }
         try {
-            var uri = URI.create(text.trim());
-            var scheme = uri.getScheme();
+            URI uri = URI.create(text.trim());
+            String scheme = uri.getScheme();
             if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
                 return false;
             }
@@ -2336,7 +2345,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     ///
     /// @return `true` if scrolling was available; otherwise `false`
     public boolean scrollViewportToTop() {
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (!canScrollViewport(scrollbar)) {
             return false;
         }
@@ -2348,7 +2357,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
     ///
     /// @return `true` if scrolling was available; otherwise `false`
     public boolean scrollViewportToBottom() {
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (!canScrollViewport(scrollbar)) {
             return false;
         }
@@ -2507,12 +2516,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean scrollViewportByRows(long deltaRows) {
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (!canScrollViewport(scrollbar) || deltaRows == 0) {
             return false;
         }
 
-        var nextOffset = Math.clamp(scrollbar.offset() + deltaRows, 0, scrollbar.scrollableRows());
+        long nextOffset = Math.clamp(scrollbar.offset() + deltaRows, 0, scrollbar.scrollableRows());
         scrollViewportTo(nextOffset);
         return true;
     }
@@ -2524,8 +2533,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean scrollViewportToPrompt(int direction) {
-        var scrollbar = scrollbarInfo();
-        var target = promptNavigationTarget(direction, scrollbar);
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
+        int target = promptNavigationTarget(direction, scrollbar);
         if (target < 0) {
             return false;
         }
@@ -2560,12 +2569,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return -1;
         }
 
-        var anchor = promptNavigationAnchor(direction, scrollbar);
+        long anchor = promptNavigationAnchor(direction, scrollbar);
         if (anchor < 0 && direction < 0) {
             return -1;
         }
 
-        var target = direction < 0
+        int target = direction < 0
                 ? terminalSession.promptRowBefore(anchor)
                 : terminalSession.promptRowAfter(anchor);
         if (target >= 0) {
@@ -2589,7 +2598,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             return promptNavigationHighlightRow;
         }
 
-        var cursorPromptRow = cursorPromptRow(scrollbar);
+        long cursorPromptRow = cursorPromptRow(scrollbar);
         if (cursorPromptRow < 0) {
             return initialPromptNavigationAnchor(direction, scrollbar);
         }
@@ -2603,12 +2612,12 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 处理结果
      */
     private long cursorPromptRow(TerminalSession.ScrollbarInfo scrollbar) {
-        var cursorLocation = currentCursorLocation();
+        TerminalView.CursorLocation cursorLocation = currentCursorLocation();
         if (cursorLocation == null) {
             return -1;
         }
 
-        var row = scrollbar.offset() + cursorLocation.cellY();
+        long row = scrollbar.offset() + cursorLocation.cellY();
         return terminalSession.isPromptRow(row) ? row : -1;
     }
 
@@ -2690,18 +2699,18 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * 执行scrollSelectionFocusInto视图处理
      */
     private void scrollSelectionFocusIntoView() {
-        var nextFocus = terminalSession.selectionFocus();
+        Selection.ScreenPoint nextFocus = terminalSession.selectionFocus();
         if (nextFocus == null) {
             return;
         }
 
-        var scrollbar = scrollbarInfo();
+        TerminalSession.ScrollbarInfo scrollbar = scrollbarInfo();
         if (scrollbar == null || scrollbar.visible() <= 0) {
             return;
         }
 
-        var viewportTop = scrollbar.offset();
-        var viewportBottom = viewportTop + scrollbar.visible() - 1;
+        long viewportTop = scrollbar.offset();
+        long viewportBottom = viewportTop + scrollbar.visible() - 1;
         if (nextFocus.y() < viewportTop) {
             scrollViewportTo(nextFocus.y());
         } else if (nextFocus.y() > viewportBottom) {
@@ -2735,18 +2744,18 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean applyTransition(KeyInput.Transition transition) {
-        var previousKeyInputState = keyInputState;
-        var hadSelection = terminalSession.hasSelection();
+        KeyInput.State previousKeyInputState = keyInputState;
+        boolean hadSelection = terminalSession.hasSelection();
         keyInputState = transition.state();
         if (transition.clearSelection()) {
             clearSelection();
         }
 
-        var wroteToPty = false;
-        for (var output : transition.outputs()) {
+        boolean wroteToPty = false;
+        for (KeyInput.Output output : transition.outputs()) {
             switch (output) {
                 case KeyInput.EncodeOutput encodeOutput -> {
-                    var producedBytes = writeBytes(terminalSession.encode(encodeOutput, isMacOptionAsAlt()));
+                    boolean producedBytes = writeBytes(terminalSession.encode(encodeOutput, isMacOptionAsAlt()));
                     keyInputState = KeyInput.acknowledgeEncode(
                             keyInputState,
                             encodeOutput.code(),
@@ -2754,7 +2763,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                             producedBytes);
                     wroteToPty |= producedBytes;
                 }
-                case KeyInput.RawTextOutput(var text) -> {
+                case KeyInput.RawTextOutput(String text) -> {
                     if (!text.isEmpty()) {
                         wroteToPty |= writeBytes(text.getBytes(StandardCharsets.UTF_8));
                     }
@@ -2768,7 +2777,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             refreshHover(false);
         }
 
-        var redraw = transition.redraw()
+        boolean redraw = transition.redraw()
                 || wroteToPty
                 || hadSelection != terminalSession.hasSelection()
                 || !previousKeyInputState.preedit().equals(keyInputState.preedit());
@@ -2828,8 +2837,8 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
             render();
             return;
         }
-        var now = System.nanoTime();
-        var interval = frameIntervalNanos();
+        long now = System.nanoTime();
+        long interval = frameIntervalNanos();
         if (now >= nextRenderNanos) {
             nextRenderNanos = now + interval;
             render();
@@ -2837,7 +2846,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         }
         if (!renderScheduled) {
             renderScheduled = true;
-            var delayMs = Math.max(1.0, (nextRenderNanos - now) / 1_000_000.0);
+            double delayMs = Math.max(1.0, (nextRenderNanos - now) / 1_000_000.0);
             renderThrottle.setDuration(Duration.millis(delayMs));
             renderThrottle.playFromStart();
         }
@@ -2859,14 +2868,14 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         if (terminalSession.renderHeld()) {
             return;
         }
-        var width = getWidth();
-        var height = getHeight();
+        double width = getWidth();
+        double height = getHeight();
         if (width <= 0 || height <= 0) {
             return;
         }
         canvas.resize(width, height);
 
-        var graphics = canvas.getGraphicsContext2D();
+        GraphicsContext graphics = canvas.getGraphicsContext2D();
         graphics.setFontSmoothingType(FontSmoothingType.GRAY);
         graphics.setImageSmoothing(useAntialiasing);
         blinkState = terminalSession.render(
@@ -3027,28 +3036,28 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         private void drain(PtySession ptySession) {
             // Output arriving during this drain schedules one follow-up; everything already queued is drained below.
             drainScheduled.set(false);
-            var terminal = terminalRef.get();
+            TerminalView terminal = terminalRef.get();
             if (terminal == null) {
                 return;
             }
 
-            var outputs = ptySession.pollProcessOutputs();
+            List<PtySession.ProcessOutput> outputs = ptySession.pollProcessOutputs();
             if (outputs.isEmpty()) {
                 return;
             }
 
-            var totalBytes = 0;
-            for (var output : outputs) {
-                if (output instanceof PtySession.Chunk(var bytes)) {
+            int totalBytes = 0;
+            for (PtySession.ProcessOutput output : outputs) {
+                if (output instanceof PtySession.Chunk(byte[] bytes)) {
                     totalBytes += bytes.length;
                 }
             }
 
             if (totalBytes != 0) {
-                var bytes = new byte[totalBytes];
-                var offset = 0;
-                for (var output : outputs) {
-                    if (output instanceof PtySession.Chunk(var chunk)) {
+                byte[] bytes = new byte[totalBytes];
+                int offset = 0;
+                for (PtySession.ProcessOutput output : outputs) {
+                    if (output instanceof PtySession.Chunk(byte[] chunk)) {
                         System.arraycopy(chunk, 0, bytes, offset, chunk.length);
                         offset += chunk.length;
                     }
@@ -3060,7 +3069,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
                 redrawPending = true;
             }
 
-            if (outputs.getLast() instanceof PtySession.Closed(var state)) {
+            if (outputs.getLast() instanceof PtySession.Closed(TerminalState state)) {
                 terminal.progress.set(null);
                 terminal.terminalState.set(state);
                 closed = true;
@@ -3069,7 +3078,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
         @Override
         public void handle(long now) {
-            var terminal = terminalRef.get();
+            TerminalView terminal = terminalRef.get();
             if (terminal == null) {
                 stop();
                 return;
@@ -3107,15 +3116,15 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
         @Override
         public Point2D getTextLocation(int offset) {
-            var cursorLocation = currentCursorLocation();
+            TerminalView.CursorLocation cursorLocation = currentCursorLocation();
             if (cursorLocation == null) {
                 return new Point2D(0, 0);
             }
 
-            var codePointCount = keyInputState.preedit().text().codePointCount(0, keyInputState.preedit().text().length());
-            var clampedOffset = Math.clamp(offset, 0, codePointCount);
-            var metrics = fontMetrics.get();
-            var screenPoint = localToScreen(
+            int codePointCount = keyInputState.preedit().text().codePointCount(0, keyInputState.preedit().text().length());
+            int clampedOffset = Math.clamp(offset, 0, codePointCount);
+            TerminalView.FontMetrics metrics = fontMetrics.get();
+            Point2D screenPoint = localToScreen(
                     cursorLocation.pixelX() + clampedOffset * (double) metrics.cellWidthPx(),
                     cursorLocation.pixelY() + metrics.cellHeightPx());
             return screenPoint != null
@@ -3125,14 +3134,14 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
 
         @Override
         public int getLocationOffset(int x, int y) {
-            var cursorLocation = currentCursorLocation();
+            TerminalView.CursorLocation cursorLocation = currentCursorLocation();
             if (cursorLocation == null) {
                 return 0;
             }
 
-            var localPoint = screenToLocal(x, y);
-            var dx = Math.max(0, localPoint.getX() - cursorLocation.pixelX());
-            var codePointCount = keyInputState.preedit().text().codePointCount(0, keyInputState.preedit().text().length());
+            Point2D localPoint = screenToLocal(x, y);
+            double dx = Math.max(0, localPoint.getX() - cursorLocation.pixelX());
+            int codePointCount = keyInputState.preedit().text().codePointCount(0, keyInputState.preedit().text().length());
             return Math.clamp((int) Math.floor(dx / fontMetrics.get().cellWidthPx()), 0, codePointCount);
         }
 
@@ -3174,9 +3183,9 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
          * @return 结果字符串
          */
         private static Map<String, List<String>> build() {
-            var index = new HashMap<String, List<String>>();
-            for (var family : Font.getFamilies()) {
-                for (var faceName : Font.getFontNames(family)) {
+            HashMap<String, List<String>> index = new HashMap<String, List<String>>();
+            for (String family : Font.getFamilies()) {
+                for (String faceName : Font.getFontNames(family)) {
                     index.computeIfAbsent(faceName, _ -> new ArrayList<>()).add(family);
                 }
             }
@@ -3307,7 +3316,7 @@ public final class TerminalView extends AnchorPane implements AutoCloseable {
         return action -> {
             try {
                 Platform.runLater(() -> {
-                    var view = viewRef.get();
+                    TerminalView view = viewRef.get();
                     if (view != null) {
                         action.accept(view);
                     }

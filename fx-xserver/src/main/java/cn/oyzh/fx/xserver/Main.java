@@ -11,6 +11,9 @@ import java.io.IOException;
  * <p>This class deliberately does not extend {@code javafx.application.Application}: JavaFX is on
  * the classpath rather than the module path, and launching an {@code Application} subclass that
  * way is rejected by the runtime. The backend starts the toolkit itself.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Main {
 

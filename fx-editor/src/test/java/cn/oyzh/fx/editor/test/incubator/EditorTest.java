@@ -1,5 +1,6 @@
 package cn.oyzh.fx.editor.test.incubator;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.ResourceUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -47,7 +48,6 @@ import jfx.incubator.scene.control.richtext.model.StyledTextModel;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.Set;
-
 
 /**
  * incubator 模块编辑器综合测试，演示 Editor 的文本编辑、样式设置、字体调整与主题切换等操作。
@@ -128,7 +128,7 @@ public class EditorTest extends Application {
                     String data = IOUtil.readDefaultString(stream);
                     editor.showData(data, t1);
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         });
@@ -148,9 +148,7 @@ public class EditorTest extends Application {
             //     editor.setPrompts(Set.of(t1));
             // }
 
-
             Set<Node> nodes = editor.lookupAll("*");
-
 
             for (Node node : nodes) {
                 if (node instanceof Text text) {
@@ -367,7 +365,6 @@ public class EditorTest extends Application {
         vBox.addChild(editor);
         // vBox.addChild(editor1);
 
-
         Scene scene = new Scene(vBox);
 
         stage.setWidth(800);
@@ -407,7 +404,6 @@ public class EditorTest extends Application {
 
         vBox.getChildren().add(hBox1);
         vBox.getChildren().add(hBox2);
-
 
         Scene scene = new Scene(vBox);
 

@@ -15,6 +15,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * are different findings.
  *
  * <p>Usage: {@code SyncProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SyncProbe {
 

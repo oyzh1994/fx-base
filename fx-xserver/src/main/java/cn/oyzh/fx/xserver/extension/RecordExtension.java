@@ -92,9 +92,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * are. The ranges are 24 bytes of first/last pairs; the one this server's own probe registers is
  * {@code 0..127 / 0..127 / 128..255:0..65535 twice / events 2..127 / device 2..6 / errors 0..255 /
  * started 1 / died 1}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RecordExtension implements Extension, ProtocolRecorder {
-
 
     // Minor opcodes, in the protocol's own order.
     private static final int QUERY_VERSION = 0;

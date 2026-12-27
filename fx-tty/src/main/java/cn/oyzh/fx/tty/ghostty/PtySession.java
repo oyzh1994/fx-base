@@ -1,5 +1,7 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -10,6 +12,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
+/**
+ * PtySession 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class PtySession implements AutoCloseable {
 
     private static final ExecutorService IO = Executors.newThreadPerTaskExecutor(
@@ -62,12 +70,12 @@ final class PtySession implements AutoCloseable {
      * @return 结果集合
      */
     List<ProcessOutput> pollProcessOutputs() {
-        var firstOutput = processOutputs.poll();
+        PtySession.ProcessOutput firstOutput = processOutputs.poll();
         if (firstOutput == null) {
             return List.of();
         }
 
-        var outputs = new ArrayList<ProcessOutput>(1 + processOutputs.size());
+        ArrayList<PtySession.ProcessOutput> outputs = new ArrayList<ProcessOutput>(1 + processOutputs.size());
         outputs.add(firstOutput);
         processOutputs.drainTo(outputs);
         return outputs;
@@ -83,12 +91,12 @@ final class PtySession implements AutoCloseable {
      */
     private Void runProcess(TerminalFactory terminalFactory, int initialColumns, int initialRows) throws Exception {
         try {
-            try (var terminal = terminalFactory.open(initialColumns, initialRows)) {
+            try (Terminal terminal = terminalFactory.open(initialColumns, initialRows)) {
                 // output task, no cleanup since we want to emit closed event when the process exits
-                var outputTask = IO.submit(() -> {
-                    try (var input = terminal.output()) {
-                        var buffer = new byte[8 * 1024];
-                        var read = input.read(buffer);
+                Future<Object> outputTask = IO.submit(() -> {
+                    try (InputStream input = terminal.output()) {
+                        byte[] buffer = new byte[8 * 1024];
+                        int read = input.read(buffer);
                         while (read >= 0) {
                             putProcessOutput(new Chunk(Arrays.copyOf(buffer, read)));
                             read = input.read(buffer);
@@ -98,16 +106,16 @@ final class PtySession implements AutoCloseable {
                 });
                 // input task, no cleanup since we want to consume the proc commands even after the process exits
                 IO.submit(() -> {
-                    try (var output = terminal.input()) {
+                    try (OutputStream output = terminal.input()) {
                         while (true) {
                             switch (commands.take()) {
-                                case WriteInput(var bytes) -> {
+                                case WriteInput(byte[] bytes) -> {
                                     try {
                                         output.write(bytes);
                                     } catch (Exception _) {
                                     }
                                 }
-                                case ResizePty(var columns, var rows, var widthPx, var heightPx) -> {
+                                case ResizePty(int columns, int rows, int widthPx, int heightPx) -> {
                                     try {
                                         terminal.resize(columns, rows, widthPx, heightPx);
                                     } catch (Exception _) {

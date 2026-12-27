@@ -81,6 +81,9 @@ import java.io.IOException;
  * instead. GDK reads exactly those, and the visible cost was a window that never looked focused
  * (no focus ring, no caret) while the keys went on arriving, because the focus is what a toolkit
  * takes from the event it could not read.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Xi2Event implements XEvent {
 

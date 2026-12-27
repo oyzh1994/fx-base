@@ -37,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * there; and the extensions that answer zero because they have no events at all (BIG-REQUESTS,
  * XC-MISC, Composite, Present, XGE - all measured against a reference, and {@link RecordTest} pins
  * RECORD's) stay at zero, because no client library hooks a range it is told is empty.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ExtensionEventBaseTest {
 

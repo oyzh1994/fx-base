@@ -23,6 +23,9 @@ import java.io.IOException;
  * <p>It stays connected and keeps the selection until it is killed, which is what a drag in progress
  * looks like. The drag itself - the gesture, and the platform session it starts - is the part a
  * script drives from outside.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DragOutProbe {
 

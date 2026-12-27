@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * <p>It is not here because a client uses it: this server has one screen and always will. It is here
  * because a client *asks*, and Xlib's own {@code XineramaIsActive} does not survive being told the
  * extension is absent - the question is what a toolkit asks at startup, so the answer has to exist.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XineramaTest {
 

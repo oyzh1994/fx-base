@@ -44,9 +44,11 @@ import java.util.function.Consumer;
  *
  * <p>Loopback is the caller's decision, not this class's: it binds whatever address it is given, and
  * the VNC backend gives it the same one the RFB port uses.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class WebSocketListener {
-
 
     /** The magic string RFC 6455 appends to a client's key to prove the server understood the ask. */
     private static final String GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";

@@ -19,6 +19,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * <p>The rectangle is on the root, so what it watches is what the <em>screen</em> shows - an
  * application's own drawing, not the server's pointer sprite, which is drawn over the frame and never
  * into the framebuffer (see the design notes).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class BlinkProbe {
 

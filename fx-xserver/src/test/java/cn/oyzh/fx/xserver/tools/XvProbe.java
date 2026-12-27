@@ -25,6 +25,9 @@ import java.nio.charset.StandardCharsets;
  * `tools/xv-probe` had to check rather than trust the specification's prose.
  *
  * <p>Usage: {@code XvProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XvProbe {
 

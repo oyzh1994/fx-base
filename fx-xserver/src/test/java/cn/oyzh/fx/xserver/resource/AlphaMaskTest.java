@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * <p>Text was unaffected throughout, because the glyph path decodes through the format already; it
  * was the picture path that did not.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class AlphaMaskTest {
 

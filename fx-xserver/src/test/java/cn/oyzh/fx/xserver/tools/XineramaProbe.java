@@ -16,6 +16,9 @@ import java.util.Locale;
  *
  * <p>Each answer is printed as the numbers the server sent, so two servers can be compared field by
  * field rather than by "it replied".
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XineramaProbe {
 

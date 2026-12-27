@@ -17,6 +17,9 @@ import javafx.stage.Stage;
  * -Drdp.username=oyzh
  * -Drdp.password=123456
  * </pre>
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public class RdpHostTest extends FXApplication {
 

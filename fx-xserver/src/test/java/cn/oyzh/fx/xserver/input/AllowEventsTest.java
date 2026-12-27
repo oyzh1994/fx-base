@@ -38,6 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * <p>The arrangement is the one the probe uses, and it needs two clients for the replay cases: the
  * client that armed the grab and the client whose window is under the pointer. One client alone
  * cannot tell "the grab delivered it" from "the application delivered it".
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class AllowEventsTest {
 

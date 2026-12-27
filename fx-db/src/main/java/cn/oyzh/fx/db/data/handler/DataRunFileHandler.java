@@ -19,4 +19,3 @@ public abstract class DataRunFileHandler extends DataHandler {
         super(dialect);
     }
 }
-

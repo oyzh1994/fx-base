@@ -33,7 +33,7 @@ public class FXMLLoaderExt extends FXMLLoader {
             this.setResources(I18nResourceBundle.INSTANCE);
             return super.load();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("load fxml fail, url:{} err:{}", fxmlUrl, ex.getMessage());
         }
         return null;

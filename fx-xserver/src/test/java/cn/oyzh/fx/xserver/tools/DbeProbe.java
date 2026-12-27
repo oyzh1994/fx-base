@@ -37,6 +37,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * came back into the buffer - which is the whole question a swap action answers.
  *
  * <p>Usage: {@code DbeProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DbeProbe {
 

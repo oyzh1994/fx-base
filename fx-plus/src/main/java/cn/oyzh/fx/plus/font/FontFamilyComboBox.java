@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.font;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.i18n.I18nHelper;
@@ -35,7 +36,7 @@ public class FontFamilyComboBox extends FXComboBox<String> {
             try {
                 super.select(fontFamily);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 super.select(this.getDefault());
             }
         }

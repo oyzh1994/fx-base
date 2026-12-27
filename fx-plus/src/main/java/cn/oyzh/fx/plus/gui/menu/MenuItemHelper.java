@@ -2932,7 +2932,6 @@ public class MenuItemHelper {
         return (FXMenuItem) MenuItemManager.getMenuItem(I18nHelper.deleteType(), new DeleteSVGGlyph(), action);
     }
 
-
     /**
      * 删除索引
      *
@@ -2954,6 +2953,3 @@ public class MenuItemHelper {
     }
 
 }
-
-
-

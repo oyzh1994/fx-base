@@ -39,6 +39,9 @@ import java.util.Set;
  * <p>Each name is opened and its <em>own</em> answer is recorded, so an alias ("fixed") and the XLFD
  * it resolves to ("-misc-fixed-medium-r-semicondensed--13-120-75-75-c-60-iso10646-1") both end up
  * served, by the same table.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GenBitmapFont {
 

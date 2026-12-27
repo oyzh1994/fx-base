@@ -26,6 +26,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  *
  * <p>The pixels are read back with {@code GetImage} rather than captured with {@code xwd}, so the
  * output is text: run it against both servers and diff.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PolyProbe {
 

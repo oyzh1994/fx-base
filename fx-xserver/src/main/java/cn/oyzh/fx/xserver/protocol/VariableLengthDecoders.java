@@ -66,6 +66,9 @@ import java.util.List;
  *
  * <p>If the library is ever fixed upstream this class can be deleted and the dispatch in
  * {@code RequestDispatcher} simplified back to a single call.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class VariableLengthDecoders {
 

@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The test runs in the **default one-screen-per-client mode**, because a client asks its own root
  * rather than the master's: publishing it once on the master is what the same mistake looked like for
  * {@code _XKB_RULES_NAMES} (see {@link XkbRulesNamesTest}).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowManagerHintsTest {
 

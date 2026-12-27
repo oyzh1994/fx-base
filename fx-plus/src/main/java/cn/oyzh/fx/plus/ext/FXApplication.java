@@ -66,17 +66,17 @@ public abstract class FXApplication extends Application {
         // 启动耗时
         long startCost = System.currentTimeMillis() - this.startAt;
         if (JulLog.isInfoEnabled()) {
-            JulLog.info("启动耗时:{}ms-------------------------------", startCost);
+            JulLog.info("Startup elapsed: {} ms-------------------------------", startCost);
         }
         // 内存消耗
         double usedMemory = SystemUtil.getUsedMemory();
         if (JulLog.isInfoEnabled()) {
-            JulLog.info("内存消耗:{}mb-------------------------------", usedMemory);
+            JulLog.info("Memory used: {} MB-------------------------------", usedMemory);
         }
         // 打印特性支持情况
         for (ConditionalFeature feature : ConditionalFeature.values()) {
             if (JulLog.isInfoEnabled()) {
-                JulLog.info("{}={}", feature.name(), Platform.isSupported(feature) ? "支持" : "不支持");
+                JulLog.info("{}={}", feature.name(), Platform.isSupported(feature) ? "supported" : "unsupported");
             }
         }
         if (JulLog.isInfoEnabled()) {
@@ -99,7 +99,7 @@ public abstract class FXApplication extends Application {
             // 运行时间
             long runAlive = System.currentTimeMillis() - this.startAt;
             if (JulLog.isInfoEnabled()) {
-                JulLog.info("运行时间:{}ms-------------------------------", runAlive);
+                JulLog.info("Running time: {} ms-------------------------------", runAlive);
             }
             super.stop();
             if (JulLog.isInfoEnabled()) {
@@ -108,7 +108,7 @@ public abstract class FXApplication extends Application {
             // System.exit(0);
             //            StageManager.exit();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         } finally {
             System.exit(0);
         }
@@ -184,7 +184,7 @@ public abstract class FXApplication extends Application {
             }
         } catch (Exception ex) {
             JulLog.error("launch fail", ex);
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

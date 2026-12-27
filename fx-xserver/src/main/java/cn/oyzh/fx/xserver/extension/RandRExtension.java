@@ -78,6 +78,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>Version 1.6 is advertised because that is what the protocol has been since 2012 and a client that
  * asks for less is answered with its own version - the reply fields it then expects are the ones it
  * knows about, and the ones added later sit in the part of the reply a 1.1 client does not read.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RandRExtension implements Extension {
 
@@ -104,7 +107,6 @@ public final class RandRExtension implements Extension {
 
     /** The gamma ramp's size: what a client expects to be able to read, and what a real one has. */
     private static final int GAMMA_SIZE = 256;
-
 
     private final RandrPlugin plugin = new RandrPlugin();
 

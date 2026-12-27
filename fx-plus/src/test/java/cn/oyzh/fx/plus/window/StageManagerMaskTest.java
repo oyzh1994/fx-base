@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 遮罩状态已存在时，回调不能落到 FX 线程执行。
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class StageManagerMaskTest {
 

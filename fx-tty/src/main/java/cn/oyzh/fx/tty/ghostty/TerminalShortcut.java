@@ -12,6 +12,12 @@ import javafx.scene.input.KeyCombination;
 ///
 /// @param combination the key combination that activates the shortcut
 /// @param action the action to run when the shortcut is activated
+/**
+ * TerminalShortcut 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public record TerminalShortcut(KeyCombination combination, BooleanSupplier action) {
     public TerminalShortcut {
         Objects.requireNonNull(combination, "combination");

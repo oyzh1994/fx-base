@@ -15,6 +15,8 @@ import static org.junit.Assert.assertTrue;
  * Db2 通用方言测试。
  *
  * @since 2026-12-15
+ *
+ * @author oyzh
  */
 public class Db2DialectTest {
 

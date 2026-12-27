@@ -94,6 +94,9 @@ import cn.oyzh.fx.xserver.resource.FontPath;
  * come from tables captured off a reference server (with the Java font left as the fallback for a
  * name no table has), and colours from the reference's own {@code rgb.txt} bundled with the jar.
  * Both are documented where they are used.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ResourceHandlers {
 

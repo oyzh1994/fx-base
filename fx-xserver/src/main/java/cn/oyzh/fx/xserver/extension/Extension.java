@@ -12,6 +12,9 @@ import cn.oyzh.fx.xserver.resource.XWindow;
  * <p>Request decoding is delegated to the generated {@link XProtocolPlugin} for the extension,
  * which knows every opcode and field layout. Extensions only implement behaviour, so adding a new
  * one means wiring the plugin and handling the decoded requests.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public interface Extension {
 

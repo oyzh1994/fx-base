@@ -19,6 +19,9 @@ import java.nio.charset.StandardCharsets;
  * <p>They are re-read whenever they are written rather than read once when the window appears: a
  * terminal putting the current directory or the running program in its title does that constantly,
  * and the whole point is that the host window follows.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public record WindowIdentity(String title, int[] iconArgb, int iconWidth, int iconHeight,
                              boolean fullScreen, boolean urgent) {

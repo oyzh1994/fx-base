@@ -24,6 +24,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * -Drdp.holdMillis=2000
  * -Drdp.gapMillis=1000
  * </pre>
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public final class RdpConnectDiagnostics {
 

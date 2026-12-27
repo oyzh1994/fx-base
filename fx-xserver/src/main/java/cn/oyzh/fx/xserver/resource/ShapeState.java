@@ -27,6 +27,9 @@ import java.util.TreeSet;
  * extensions need the same operations on them. It is exact for rectilinear regions: the band
  * decomposition below splits both operands at every rectangle edge, solves each horizontal band
  * as one dimensional intervals, then merges bands that came out identical back together.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ShapeState {
 
@@ -423,7 +426,7 @@ public final class ShapeState {
     /**
      * 获取union
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -440,7 +443,7 @@ public final class ShapeState {
     /**
      * 获取intersect
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -454,7 +457,7 @@ public final class ShapeState {
     /**
      * 获取subtract
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -483,7 +486,7 @@ public final class ShapeState {
      * operation over them cost millions of comparisons, and setting the shape stopped the server
      * for over half a minute.
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @param operation 参数
      */
@@ -574,7 +577,7 @@ public final class ShapeState {
     /**
      * 获取combineSpans
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @param operation 参数
      * @return 结果集合
@@ -592,7 +595,7 @@ public final class ShapeState {
     /**
      * 获取intersectSpans
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -620,7 +623,7 @@ public final class ShapeState {
     /**
      * 获取subtractSpans
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -688,7 +691,7 @@ public final class ShapeState {
     /**
      * 获取concat
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 结果集合
      */
@@ -702,7 +705,7 @@ public final class ShapeState {
     /**
      * 判断是否sameSpans
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @return 是否满足条件
      */

@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * position rather than alphabetically, which makes the letters from {@code s} to {@code k} the
  * ones a table built by counting off from {@code a} silently gets wrong: they all land six
  * keycodes early, so {@code s} arrives as {@code b}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class KeymapTest {
 

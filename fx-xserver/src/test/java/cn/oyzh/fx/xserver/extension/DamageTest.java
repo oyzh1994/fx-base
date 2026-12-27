@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * (`tools/DamageProbe`) rather than taken from the specification: {@code RawRectangles} reports every
  * drawing request as it happens, with that request's own area, and the two bounding levels report
  * nothing until a {@code Subtract} asks for it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class DamageTest {
 

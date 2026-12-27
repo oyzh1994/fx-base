@@ -32,10 +32,20 @@ public enum EncodingType {
         this.name = name;
     }
 
+    /**
+     * 获取标识。
+     *
+     * @return 处理结果。
+     */
     public int getId() {
         return this.id;
     }
 
+    /**
+     * 获取名称。
+     *
+     * @return 处理结果。
+     */
     public String getName() {
         return this.name;
     }
@@ -55,6 +65,12 @@ public enum EncodingType {
         ordinaryEncodings.add(RAW_ENCODING);
     }
 
+    /**
+     * 根据参数创建标识。
+     *
+     * @param id 标识。
+     * @return 处理结果。
+     */
     public static EncodingType ofId(int id) {
         for (EncodingType type : values()) {
             if (type.getId() == id) {
@@ -64,6 +80,12 @@ public enum EncodingType {
         return RAW_ENCODING;
     }
 
+    /**
+     * 根据参数创建名称。
+     *
+     * @param name 名称。
+     * @return 处理结果。
+     */
     public static EncodingType ofName(String name) {
         for (EncodingType type : values()) {
             if (StringUtil.endsWithIgnoreCase(name, type.name)) {

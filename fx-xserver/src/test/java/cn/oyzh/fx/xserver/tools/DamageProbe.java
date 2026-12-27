@@ -17,6 +17,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * {@code RawRectangles} reports what was drawn rather than where the drawn things end up.
  *
  * <p>Usage: {@code DamageProbe <host> <port> [level]} - the level defaults to 0 ({@code Bounding}).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DamageProbe {
 

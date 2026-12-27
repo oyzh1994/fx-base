@@ -6,6 +6,7 @@ import com.github.moaxcp.x11.protocol.XProtocolPlugin;
 import com.github.moaxcp.x11.protocol.XRequest;
 import com.github.moaxcp.x11.protocol.render.AddGlyphs;
 import com.github.moaxcp.x11.protocol.render.AddTraps;
+import com.github.moaxcp.x11.protocol.render.Animcursorelt;
 import com.github.moaxcp.x11.protocol.render.ChangePicture;
 import com.github.moaxcp.x11.protocol.render.Color;
 import com.github.moaxcp.x11.protocol.render.Composite;
@@ -51,6 +52,7 @@ import com.github.moaxcp.x11.protocol.render.SetPictureFilter;
 import com.github.moaxcp.x11.protocol.render.SetPictureTransform;
 import com.github.moaxcp.x11.protocol.render.SubPixel;
 import com.github.moaxcp.x11.protocol.render.Transform;
+import com.github.moaxcp.x11.protocol.render.Trap;
 import com.github.moaxcp.x11.protocol.render.Trapezoid;
 import com.github.moaxcp.x11.protocol.render.Trapezoids;
 import com.github.moaxcp.x11.protocol.render.TriFan;
@@ -148,9 +150,11 @@ import cn.oyzh.fx.xserver.protocol.RenderDecoders;
  * {@code BadPictOp}, {@code BadGlyphSet} and {@code BadGlyph}, allocated in that order from
  * {@link #firstError()}. The last is reserved rather than raised, for the reason given on
  * {@link #ERROR_PICT_FORMAT}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RenderExtension implements Extension {
-
 
     /** 0.11 is the last release with a specification, and everything it adds is answered here. */
     private static final int MAJOR_VERSION = 0;
@@ -1145,7 +1149,7 @@ public final class RenderExtension implements Extension {
         int offsetX = request.getXOff();
         int offsetY = request.getYOff();
         List<Shape> shapes = new ArrayList<>(request.getTraps().size());
-        for (var trap : request.getTraps()) {
+        for (Trap trap : request.getTraps()) {
             double topY = fixed(trap.getTop().getY()) + offsetY;
             double bottomY = fixed(trap.getBot().getY()) + offsetY;
             if (bottomY <= topY) {
@@ -1660,7 +1664,7 @@ public final class RenderExtension implements Extension {
             throw ProtocolException.badValue(0);
         }
         XCursor first = null;
-        for (var element : request.getCursors()) {
+        for (Animcursorelt element : request.getCursors()) {
             XCursor cursor = (XCursor) server.resources().require(client, element.getCursor(),
                     XResource.CLASS_CURSOR, false);
             if (first == null) {

@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link TtyConnectorTerminal} 适配器测试。
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 final class TtyConnectorTerminalTest {
 

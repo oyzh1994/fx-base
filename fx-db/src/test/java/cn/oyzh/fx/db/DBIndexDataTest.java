@@ -13,6 +13,9 @@ import java.util.List;
 
 /**
  * 公共索引数据与变更状态测试。
+ *
+ * @author oyzh
+ * @since 2026-12-02
  */
 public class DBIndexDataTest {
 

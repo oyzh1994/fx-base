@@ -41,9 +41,11 @@ import cn.oyzh.fx.xserver.handler.AtomHandlers;
  * <p>Threading follows {@link cn.oyzh.fx.xserver.clipboard.ClipboardBridge}: the bridge's
  * state is guarded by the server lock, which request threads already hold, and the one thing that
  * could block - the platform's side of a drop - happens before any of it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DropBridge {
-
 
     /** The selection a drag's data is served through, by the convention every toolkit implements. */
     private static final String XDND_SELECTION = "XdndSelection";

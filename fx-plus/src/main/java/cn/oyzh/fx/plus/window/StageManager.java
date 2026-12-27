@@ -77,7 +77,7 @@ public class StageManager {
                         JulLog.info("exit listener:{} success.", listener.getClass());
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             }
         }
@@ -137,7 +137,6 @@ public class StageManager {
         }
         return null;
     }
-
 
     /**
      * 获取舞台
@@ -457,7 +456,7 @@ public class StageManager {
                         callback.run();
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     JulLog.warn("showMask callback error:{}", ex);
                 } finally {
                     // 移除标志位

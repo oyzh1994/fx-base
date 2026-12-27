@@ -16,5 +16,11 @@ import javafx.stage.PopupWindow;
         arrowLocation = Popover.ArrowLocation.BOTTOM_LEFT,
         anchorLocation = PopupWindow.AnchorLocation.WINDOW_TOP_LEFT
 )
+/**
+ * Test1PopupController 测试类。
+ *
+ * @author oyzh
+ * @since 2026-05-20
+ */
 public class Test1PopupController {
 }

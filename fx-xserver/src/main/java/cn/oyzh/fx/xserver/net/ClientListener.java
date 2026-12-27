@@ -23,9 +23,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * <p>Both transports X clients use are offered: TCP on port 6000 + display number, and the
  * Unix domain socket at {@code /tmp/.X11-unix/X<display>} that local clients prefer. A display is
  * only usable once at least one of them is listening.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ClientListener {
-
 
     public static final Path UNIX_SOCKET_DIR = Path.of("/tmp/.X11-unix");
 

@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link GhosttyTerminals} 便捷工厂测试。
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 final class GhosttyTerminalsTest {
 

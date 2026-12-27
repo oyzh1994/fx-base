@@ -15,7 +15,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-
 /**
  * 选择组件适配器
  *
@@ -660,4 +659,3 @@ public interface SelectAdapter<T> extends PropAdapter {
         });
     }
 }
-

@@ -57,6 +57,9 @@ import cn.oyzh.fx.xserver.resource.XPixmap;
  *   <li>Text is rasterized from the AWT font that backs the {@link XFont} rather than from X
  *       bitmap fonts, so glyph shapes differ from an Xorg server's built-in fonts.</li>
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Rasterizer {
 

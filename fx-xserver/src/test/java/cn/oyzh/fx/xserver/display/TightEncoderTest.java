@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Both ends of the content rule are pinned, because only one of them is a win: a photograph has to
  * take the lossy encoder and a flat panel or text has to stay on ZRLE, which is lossless. A heuristic
  * that answered "photographic" too often would blur exactly the text this server exists to forward.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class TightEncoderTest {
 

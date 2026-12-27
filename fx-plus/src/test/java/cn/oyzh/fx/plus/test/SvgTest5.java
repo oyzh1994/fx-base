@@ -7,7 +7,6 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Stage;
 
-
 /**
  * SVG 图标缩放测试，验证图标按容器尺寸缩放
  *

@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * translucent window - and expect the top byte to come back unchanged. Dropping it turns every
  * transparent pixel opaque black, which is what a cursor image looks like when it arrives as the
  * solid block a user sees under the pointer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class ArgbAlphaTest {
 

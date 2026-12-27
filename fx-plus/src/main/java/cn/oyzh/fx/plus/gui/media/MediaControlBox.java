@@ -22,7 +22,6 @@ import javafx.util.Duration;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.Locale;
 
-
 /**
  * 媒体播放控制面板，提供进度、播放/暂停/停止与音量控制
  *

@@ -35,6 +35,9 @@ import cn.oyzh.fx.xserver.extension.Extension;
  * {@code GetScreenSize} - they are for a client that already knows it is on a Xinerama display, which
  * no client of this one is. A client that asks for them gets {@code BadRequest} from the dispatcher,
  * which is the honest answer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XineramaExtension implements Extension {
 

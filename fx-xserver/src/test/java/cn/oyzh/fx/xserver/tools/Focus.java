@@ -15,6 +15,9 @@ import java.net.Socket;
  * <p>Part of the verification kit ({@code docs/backlog.md} §1). It is how "the click was ignored
  * because the window was not focused" is separated from "the click never arrived" - set the focus
  * somewhere else, then click, and read the server log.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Focus {
 

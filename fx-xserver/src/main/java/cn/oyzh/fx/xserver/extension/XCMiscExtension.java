@@ -24,6 +24,9 @@ import cn.oyzh.fx.xserver.client.ProtocolException;
  * <p>Xlib keeps a pool of resource ids it has not used yet and refills it by asking the server for
  * a range. Without this extension a long running client that exhausts its pool cannot get more, so
  * it is worth answering even though the server never allocates ids on the client's behalf.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XCMiscExtension implements Extension {
 

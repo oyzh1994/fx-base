@@ -104,7 +104,7 @@ public class SVGLoader {
             }
             svgPath = content.toString();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         if (svgPath == null) {
             return null;
@@ -179,7 +179,7 @@ public class SVGLoader {
                 paths.add(path);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return paths.isEmpty() ? null : paths;
     }
@@ -237,7 +237,7 @@ public class SVGLoader {
             try {
                 alpha = Double.parseDouble(opacity.trim());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         Paint fill = this.parsePaint(element.attributeValue("fill"), alpha);
@@ -253,7 +253,7 @@ public class SVGLoader {
             try {
                 path.setStrokeWidth(Double.parseDouble(strokeWidth.trim()));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -275,7 +275,7 @@ public class SVGLoader {
             try {
                 return Paint.valueOf(value);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 return null;
             }
         }
@@ -301,7 +301,7 @@ public class SVGLoader {
                 int b = Integer.parseInt(arr[2]);
                 return new int[]{r, g, b};
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return null;

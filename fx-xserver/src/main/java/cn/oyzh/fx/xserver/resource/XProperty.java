@@ -11,6 +11,9 @@ package cn.oyzh.fx.xserver.resource;
  * the reading client's byte order on the way out. A property written by a little-endian client and
  * read by a big-endian one would otherwise come back byte swapped, which breaks the 16 and 32 bit
  * formats that toolkits rely on.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XProperty {
 

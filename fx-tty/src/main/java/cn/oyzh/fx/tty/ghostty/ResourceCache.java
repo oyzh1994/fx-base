@@ -2,6 +2,7 @@ package cn.oyzh.fx.tty.ghostty;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.FileVisitResult;
@@ -16,6 +17,12 @@ import java.util.HexFormat;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.ZipInputStream;
 
+/**
+ * ResourceCache 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class ResourceCache {
     private static final ConcurrentHashMap<Resource, Path> CACHE = new ConcurrentHashMap<>();
 
@@ -36,23 +43,23 @@ final class ResourceCache {
             throw new IllegalArgumentException("Expected absolute resource path: " + resourcePath);
         }
         return CACHE.computeIfAbsent(new Resource(anchor, resourcePath), _ -> {
-            try (var input = anchor.getResourceAsStream(resourcePath)) {
+            try (InputStream input = anchor.getResourceAsStream(resourcePath)) {
                 if (input == null) {
                     throw new IllegalStateException("Missing bundled resource: " + resourcePath);
                 }
-                var bytes = input.readAllBytes();
-                var digest = sha256(bytes);
-                var relative = Path.of(resourcePath.substring(1));
+                byte[] bytes = input.readAllBytes();
+                String digest = sha256(bytes);
+                Path relative = Path.of(resourcePath.substring(1));
                 if (relative.isAbsolute() || relative.normalize().startsWith("..")) {
                     throw new IllegalArgumentException("Unsafe resource path: " + resourcePath);
                 }
-                var directory = cacheRoot().resolve("fx-tty").resolve(relative.getParent()).resolve(digest);
-                var target = directory.resolve(relative.getFileName());
+                Path directory = cacheRoot().resolve("fx-tty").resolve(relative.getParent()).resolve(digest);
+                Path target = directory.resolve(relative.getFileName());
                 if (Files.isRegularFile(target) && Files.size(target) == bytes.length) {
                     return target;
                 }
                 Files.createDirectories(directory);
-                var temporary = Files.createTempFile(directory, relative.getFileName() + "-", ".tmp");
+                Path temporary = Files.createTempFile(directory, relative.getFileName() + "-", ".tmp");
                 try {
                     Files.write(temporary, bytes);
                     move(temporary, target);
@@ -79,22 +86,22 @@ final class ResourceCache {
             throw new IllegalArgumentException("Expected absolute zip resource path: " + resourcePath);
         }
         return CACHE.computeIfAbsent(new Resource(anchor, resourcePath), _ -> {
-            try (var input = anchor.getResourceAsStream(resourcePath)) {
+            try (InputStream input = anchor.getResourceAsStream(resourcePath)) {
                 if (input == null) {
                     throw new IllegalStateException("Missing bundled resource: " + resourcePath);
                 }
-                var bytes = input.readAllBytes();
-                var digest = sha256(bytes);
-                var cachePath = Path.of(resourcePath.substring(1, resourcePath.length() - ".zip".length()));
+                byte[] bytes = input.readAllBytes();
+                String digest = sha256(bytes);
+                Path cachePath = Path.of(resourcePath.substring(1, resourcePath.length() - ".zip".length()));
                 if (cachePath.isAbsolute() || cachePath.normalize().startsWith("..")) {
                     throw new IllegalArgumentException("Unsafe resource path: " + resourcePath);
                 }
-                var directory = cacheRoot().resolve("fx-tty").resolve(cachePath).resolve(digest);
+                Path directory = cacheRoot().resolve("fx-tty").resolve(cachePath).resolve(digest);
                 if (Files.isDirectory(directory)) {
                     return directory;
                 }
                 Files.createDirectories(directory.getParent());
-                var temporary = Files.createTempDirectory(directory.getParent(), directory.getFileName() + "-");
+                Path temporary = Files.createTempDirectory(directory.getParent(), directory.getFileName() + "-");
                 try {
                     unzip(bytes, temporary);
                     move(temporary, directory);
@@ -119,7 +126,7 @@ final class ResourceCache {
     private static Path cacheRoot() {
         switch (HostPlatform.CURRENT.os()) {
             case WINDOWS -> {
-                var localAppData = System.getenv("LOCALAPPDATA");
+                String localAppData = System.getenv("LOCALAPPDATA");
                 if (localAppData != null && !localAppData.isBlank()) {
                     return Path.of(localAppData);
                 }
@@ -128,7 +135,7 @@ final class ResourceCache {
                 return Path.of(System.getProperty("user.home"), "Library", "Caches");
             }
             case LINUX -> {
-                var xdgCacheHome = System.getenv("XDG_CACHE_HOME");
+                String xdgCacheHome = System.getenv("XDG_CACHE_HOME");
                 if (xdgCacheHome != null && !xdgCacheHome.isBlank()) {
                     return Path.of(xdgCacheHome);
                 }
@@ -145,10 +152,10 @@ final class ResourceCache {
      * @throws IOException 异常
      */
     private static void unzip(byte[] bytes, Path destination) throws IOException {
-        try (var zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
             java.util.zip.ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                var resolved = destination.resolve(entry.getName()).normalize();
+                Path resolved = destination.resolve(entry.getName()).normalize();
                 if (!resolved.startsWith(destination)) {
                     throw new IOException("zip entry escapes destination: " + entry.getName());
                 }

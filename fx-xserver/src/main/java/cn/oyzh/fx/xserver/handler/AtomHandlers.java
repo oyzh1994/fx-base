@@ -46,6 +46,9 @@ import cn.oyzh.fx.xserver.tray.TrayBridge;
  * <p>These four are grouped because they are the inter-client communication channel: a client
  * publishes state as a property, names it with an atom, hands a selection to another client, and
  * the notification reaches the peer either as a property notify or as an explicitly sent event.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class AtomHandlers {
 

@@ -13,6 +13,9 @@ import java.util.Map;
  * <p>Usage: {@code Rect file.png x y w h [columns]}. Part of the verification kit
  * ({@code docs/backlog.md} §1); a uniform block where a dialog used to be is how a "ghost" - a window
  * that closed but whose pixels were never repainted - is spotted without a screenshot viewer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Rect {
 

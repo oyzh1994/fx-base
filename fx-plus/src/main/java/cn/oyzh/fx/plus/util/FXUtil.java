@@ -398,7 +398,7 @@ public class FXUtil {
             byteArrayOutputStream.flush();
             return new Image(new ByteArrayInputStream(byteArrayOutputStream.toByteArray()));
         } catch (IOException e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
             return null;
         } finally {
             IOUtil.close(byteArrayOutputStream);

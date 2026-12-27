@@ -6,11 +6,23 @@ import java.util.Objects;
 ///
 /// Shells may omit steps or report a prompt more than once. These states
 /// reflect the reported markers without inferring missing transitions.
+/**
+ * ShellState 数据结构。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public sealed interface ShellState permits ShellState.Prompt, ShellState.InputReady, ShellState.Running, ShellState.Finished {
 
     /// The shell started drawing a prompt.
     ///
     /// @param kind the kind of prompt being drawn
+/**
+ * Prompt 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
     record Prompt(PromptKind kind) implements ShellState {
         public Prompt {
             Objects.requireNonNull(kind, "kind");

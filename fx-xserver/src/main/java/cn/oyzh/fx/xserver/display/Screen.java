@@ -18,6 +18,9 @@ import java.util.Map;
  *
  * <p>Only a single screen is exposed, which is what essentially every client expects; the type
  * exists so multi-screen support is a matter of adding entries rather than a rewrite.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Screen {
 

@@ -7,6 +7,9 @@ import java.util.Locale;
  * <p>Latin-1 printable characters use their Unicode code point as the keysym, which is a rule of
  * the protocol rather than a coincidence. Everything else lives in the 0xFE00-0xFFFF range with
  * the well known names below.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Keysyms {
 

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * broken is not the region a window has but the event it is sent: a child whose region is perfectly
  * correct is still left blank when the map reports it as gaining nothing, since it "already" had
  * that region by the time the parent's map reached it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ExposeOnMapTest {
 

@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 
-
 /**
  * incubator 模块编辑器舞台测试，演示通过 StageAdapter 打开自定义编辑器窗口。
  *

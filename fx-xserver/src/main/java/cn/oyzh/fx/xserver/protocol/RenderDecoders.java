@@ -44,6 +44,9 @@ import java.util.List;
  *
  * <p>Requests whose lists have an explicit count field are not affected and are decoded by the
  * generated code as usual.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RenderDecoders {
 

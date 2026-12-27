@@ -6,6 +6,9 @@ package cn.oyzh.fx.xserver.display;
  * <p>Server side visuals are values, not resources - they cannot be created or destroyed by
  * clients. Each one has an id that is stable for the lifetime of the server and that clients put
  * in {@code CreateWindow}, colormaps and RENDER pictures.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public record VisualInfo(
         int id,

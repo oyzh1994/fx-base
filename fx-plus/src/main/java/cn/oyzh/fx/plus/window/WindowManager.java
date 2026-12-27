@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.window;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.collections.ObservableList;
 import javafx.stage.Window;
@@ -36,7 +37,7 @@ public class WindowManager {
             }
         } catch (NoSuchElementException ignore) {
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

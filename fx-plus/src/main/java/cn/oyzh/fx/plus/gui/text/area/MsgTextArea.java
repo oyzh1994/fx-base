@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.text.area;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
@@ -138,7 +139,7 @@ public class MsgTextArea extends FXTextArea {
 //                super.appendText(s);
                 this.doAppend(s);
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

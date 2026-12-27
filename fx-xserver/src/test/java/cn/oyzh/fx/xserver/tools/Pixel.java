@@ -10,6 +10,9 @@ import java.io.File;
  * <p>Usage: {@code Pixel file.png x y}. Part of the verification kit ({@code docs/backlog.md} §1);
  * the images it reads are the ones the server dumps ({@code -Dfx-xserver.dumpFrame}) or the ones
  * {@link Xwd} converts from an {@code xwd} capture.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Pixel {
 

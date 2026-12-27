@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * cursor - so this is a difference from a reference and not a client's mistake. The hotspot is only an
  * offset into the image, so a hotspot outside it is a cursor whose image hangs off its own origin,
  * which is drawable.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class CursorRequestTest {
 

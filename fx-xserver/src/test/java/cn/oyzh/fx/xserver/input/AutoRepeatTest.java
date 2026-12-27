@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The repeats come from the display tick, so the test drives that call directly with the time it
  * wants: {@code XServer.pollAutoRepeat} is exactly what the tick runs, and taking the time as an
  * argument is what makes a 660 millisecond delay testable in a millisecond.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class AutoRepeatTest {
 

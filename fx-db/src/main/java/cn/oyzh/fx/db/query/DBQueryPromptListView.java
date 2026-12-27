@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.controls.list.FXListView;
@@ -98,7 +99,7 @@ public abstract class DBQueryPromptListView<E extends DBQueryPromptItem> extends
                     hBox1.setBackground(null);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         if (pickedIndex >= 0) {
@@ -108,7 +109,7 @@ public abstract class DBQueryPromptListView<E extends DBQueryPromptItem> extends
                     hBox1.setBackground(ControlUtil.background(Color.DEEPSKYBLUE));
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         this.currentPickIndex = pickedIndex;

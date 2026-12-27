@@ -11,6 +11,9 @@ import java.io.File;
  * pixels around the point, magnified {@code scale} times. Part of the verification kit
  * ({@code docs/backlog.md} §1); a 40x40 icon at 12x is how "the icon is drawn twice, offset" was
  * finally seen.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Crop {
 

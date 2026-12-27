@@ -39,9 +39,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * and touch the display's own state; this class never does either itself. The work happens on the
  * display tick's next frame, which is where windows are opened and closed, so a command and a
  * frame can never disagree about whether a window exists.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ControlListener {
-
 
     private final XServer server;
     private final int port;

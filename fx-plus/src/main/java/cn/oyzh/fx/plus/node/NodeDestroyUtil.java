@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.node;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.ReflectUtil;
@@ -170,7 +171,7 @@ public class NodeDestroyUtil {
                             NodeUtil.removeNode(object1);
                         }
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                     }
                     // 执行销毁
                     try {
@@ -178,13 +179,13 @@ public class NodeDestroyUtil {
                             destroyable.destroy();
                         }
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                     }
                     // 清理上下文菜单
                     try {
                         ContextMenuManager.clearContextMenu(object);
                     } catch (Exception ex) {
-                        ex.printStackTrace();
+                        JulLog.error("Exception caught", ex);
                     }
                     setNullable = true;
                 }
@@ -205,7 +206,7 @@ public class NodeDestroyUtil {
                     ReflectUtil.setFieldValue(field, null, object);
                 }
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

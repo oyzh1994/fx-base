@@ -39,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link TtyTermWidget} 双引擎切换测试。
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 final class TtyTermWidgetEngineTest {
 

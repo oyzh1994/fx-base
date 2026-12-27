@@ -8,6 +8,9 @@ import java.util.List;
 
 /**
  * Raw JDBC result sets and their owning statements.
+ *
+ * @author oyzh
+ * @since 2026-11-01
  */
 public final class DBRawQueryResults implements AutoCloseable {
 

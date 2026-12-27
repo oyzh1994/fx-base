@@ -8,13 +8,16 @@ import java.util.Locale;
  * <p>Usage: {@code Shift A.xwd B.xwd [x y w h]}. Part of the verification kit
  * ({@code docs/backlog.md} §1); the minimum of the table is the answer - at (0,0) it is a rendering
  * difference, anywhere else it is a shift, and the two are very different bugs.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Shift {
 
     /**
      * 程序入口
      *
-     * @param a 
+     * @param a
      * @throws Exception 异常
      */
     public static void main(String[] a) throws Exception {

@@ -6,6 +6,9 @@ import java.awt.Rectangle;
  * A rectangular array of pixels addressed as 0xAARRGGBB, shared by the screen framebuffer and by
  * pixmaps and windows. Internally everything is 32 bit ARGB; the depth of the owning drawable
  * decides how those values are packed when they cross the protocol boundary.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public interface PixelStore {
 

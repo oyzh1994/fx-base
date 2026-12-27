@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.chooser.demo;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;
@@ -65,7 +66,7 @@ public class PickerScreenShot extends Application {
                 this.write(image, file);
                 System.out.println("screen: " + file.getAbsolutePath());
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             } finally {
                 picker.hide();
                 Platform.exit();

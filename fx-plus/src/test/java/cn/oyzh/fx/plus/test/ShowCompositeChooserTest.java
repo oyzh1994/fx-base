@@ -4,8 +4,13 @@ import javax.swing.JFileChooser;
 import javax.swing.SwingUtilities;
 import java.io.File;
 
+/**
+ * ShowCompositeChooserTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-12-06
+ */
 public class ShowCompositeChooserTest {
-
 
     static void main() {
         showCompositeChooser();

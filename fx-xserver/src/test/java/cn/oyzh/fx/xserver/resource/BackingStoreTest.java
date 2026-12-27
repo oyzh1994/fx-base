@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * being its picture and it had to be asked to draw again. Now the drawing goes into its own store
  * whether it shows or not, so what it drew while covered is what appears when it is uncovered - and
  * there is still nothing to expose.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class BackingStoreTest {
 

@@ -8,13 +8,16 @@ import java.util.TreeMap;
  * <p>Usage: {@code Colors in.xwd x y w h}. Part of the verification kit ({@code docs/backlog.md} §1):
  * it is how "the icon has three colours here and twenty against Xvfb" was read off, which is the
  * difference between antialiasing and coverage that has been quantised.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Colors {
 
     /**
      * 程序入口
      *
-     * @param a 
+     * @param a
      * @throws Exception 异常
      */
     public static void main(String[] a) throws Exception {

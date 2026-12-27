@@ -218,4 +218,3 @@ public abstract class DBDataTransportHandler<D> extends DataTransportHandler imp
     }
 
 }
-

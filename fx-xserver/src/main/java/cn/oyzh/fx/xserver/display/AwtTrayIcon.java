@@ -25,9 +25,11 @@ import java.awt.image.BufferedImage;
  * bar does not flicker through remove/add on every frame. The image arrives from the server's tray
  * poll thread, and everything here is handed to AWT's event dispatch thread, because that is the only
  * thread the toolkit's own classes are safe to touch from.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class AwtTrayIcon {
-
 
     /** The one icon this backend owns, or null when the menu bar shows nothing. */
     private TrayIcon icon;

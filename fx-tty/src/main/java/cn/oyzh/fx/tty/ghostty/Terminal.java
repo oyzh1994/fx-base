@@ -8,6 +8,12 @@ import java.io.OutputStream;
 /// The terminal exposes byte streams from the perspective of the UI: bytes read
 /// from [#output()] are terminal output to render, and bytes written to
 /// [#input()] are user input sent to the terminal.
+/**
+ * Terminal 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public interface Terminal extends AutoCloseable {
 
     /// The terminal view reads this stream and writes the received bytes to the

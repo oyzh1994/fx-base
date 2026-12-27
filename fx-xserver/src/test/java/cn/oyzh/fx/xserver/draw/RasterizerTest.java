@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * failure means this implementation has drifted from what a client sees on a real display. The
  * drawables are pixmaps with a null screen, which is why the tests set colours with the
  * {@code *Argb} setters: those are the only GC setters that consult the screen's visual.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class RasterizerTest {
 

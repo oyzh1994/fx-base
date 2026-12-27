@@ -1,6 +1,5 @@
 package cn.oyzh.fx.terminal.execute;
 
-
 /**
  * 终端执行结果
  *

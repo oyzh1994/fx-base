@@ -4,8 +4,10 @@ import cn.oyzh.common.util.StringUtil;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
@@ -19,6 +21,12 @@ import java.util.Objects;
 /// The launch environment identifies fx-tty's terminal capabilities. Shell
 /// integration additionally augments supported interactive shells so the
 /// terminal can observe lifecycle events such as prompts and command boundaries.
+/**
+ * Shell 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public final class Shell {
     /**
      * 构造Shell实例
@@ -47,7 +55,7 @@ public final class Shell {
             throw new IllegalArgumentException("command must not be empty");
         }
 
-        var terminalEnvironment = new LinkedHashMap<>(environment);
+        LinkedHashMap<String, String> terminalEnvironment = new LinkedHashMap<>(environment);
         if (StringUtil.isBlank(terminalEnvironment.get("TERM"))) {
             terminalEnvironment.put("TERM", "xterm-256color");
         }
@@ -56,9 +64,9 @@ public final class Shell {
         }
         terminalEnvironment.remove("VTE_VERSION");
 
-        var executable = command.getFirst();
-        var separator = Math.max(executable.lastIndexOf('/'), executable.lastIndexOf('\\'));
-        var name = executable.substring(separator + 1).toLowerCase(Locale.ROOT);
+        String executable = command.getFirst();
+        int separator = Math.max(executable.lastIndexOf('/'), executable.lastIndexOf('\\'));
+        String name = executable.substring(separator + 1).toLowerCase(Locale.ROOT);
         if (name.equals("bash")) {
             return integrateBash(command, terminalEnvironment);
         }
@@ -86,14 +94,14 @@ public final class Shell {
      * @return 处理结果
      */
     private static Launcher integrateBash(List<String> command, Map<String, String> environment) {
-        var integratedCommand = new ArrayList<String>();
+        ArrayList<String> integratedCommand = new ArrayList<String>();
         integratedCommand.add(command.getFirst());
         integratedCommand.add("--posix");
 
-        var inject = new StringBuilder("1");
+        StringBuilder inject = new StringBuilder("1");
         String rcfile = null;
-        for (var i = 1; i < command.size(); i++) {
-            var argument = command.get(i);
+        for (int i = 1; i < command.size(); i++) {
+            String argument = command.get(i);
             if (argument.equals("--posix") || argument.startsWith("-") && !argument.startsWith("--") && argument.contains("c")) {
                 return new Launcher(command, environment);
             }
@@ -115,8 +123,8 @@ public final class Shell {
             }
         }
 
-        var script = ResourceCache.extractZip(Shell.class, "/ghostty/shell/bash.zip").resolve("ghostty.bash");
-        var env = environment.get("ENV");
+        Path script = ResourceCache.extractZip(Shell.class, "/ghostty/shell/bash.zip").resolve("ghostty.bash");
+        String env = environment.get("ENV");
         if (env != null) {
             environment.put("GHOSTTY_BASH_ENV", env);
         }
@@ -140,7 +148,7 @@ public final class Shell {
      * @return 处理结果
      */
     private static Launcher integrateCmd(List<String> command, Map<String, String> environment) {
-        var prompt = environment.getOrDefault("PROMPT", "$P$G");
+        String prompt = environment.getOrDefault("PROMPT", "$P$G");
         environment.put("PROMPT", "$e]133;D$e\\$e]133;A;redraw=last;cl=line$e\\$e]9;9;$P$e\\" + prompt + "$e]133;B$e\\");
         return new Launcher(command, environment);
     }
@@ -153,7 +161,7 @@ public final class Shell {
      * @return 处理结果
      */
     private static Launcher integrateFish(List<String> command, Map<String, String> environment) {
-        var resources = ResourceCache.extractZip(Shell.class, "/ghostty/shell/fish.zip");
+        Path resources = ResourceCache.extractZip(Shell.class, "/ghostty/shell/fish.zip");
         environment.put("GHOSTTY_SHELL_INTEGRATION_XDG_DIR", resources.toString());
         environment.put("XDG_DATA_DIRS", resources + File.pathSeparator + environment.getOrDefault("XDG_DATA_DIRS", "/usr/local/share:/usr/share"));
         return new Launcher(command, environment);
@@ -167,10 +175,10 @@ public final class Shell {
      * @return 处理结果
      */
     private static Launcher integratePowershell(List<String> command, Map<String, String> environment) {
-        try (var input = Shell.class.getResourceAsStream("/ghostty/shell/pwsh/ghosttyfx.ps1")) {
-            var script = new String(input.readAllBytes(), StandardCharsets.UTF_8);
-            var encodedScript = Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
-            var integratedCommand = new ArrayList<>(command);
+        try (InputStream input = Shell.class.getResourceAsStream("/ghostty/shell/pwsh/ghosttyfx.ps1")) {
+            String script = new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            String encodedScript = Base64.getEncoder().encodeToString(script.getBytes(StandardCharsets.UTF_16LE));
+            ArrayList<String> integratedCommand = new ArrayList<>(command);
             integratedCommand.add("-NoExit");
             integratedCommand.add("-EncodedCommand");
             integratedCommand.add(encodedScript);
@@ -188,8 +196,8 @@ public final class Shell {
      * @return 处理结果
      */
     private static Launcher integrateZsh(List<String> command, Map<String, String> environment) {
-        var zdotdir = ResourceCache.extractZip(Shell.class, "/ghostty/shell/zsh.zip");
-        var existing = environment.get("ZDOTDIR");
+        Path zdotdir = ResourceCache.extractZip(Shell.class, "/ghostty/shell/zsh.zip");
+        String existing = environment.get("ZDOTDIR");
         if (existing != null) {
             environment.put("GHOSTTY_ZSH_ZDOTDIR", existing);
         }

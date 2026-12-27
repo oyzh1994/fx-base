@@ -22,7 +22,6 @@ public class NordDarkTheme implements ThemeStyle {
         return THEME.getName();
     }
 
-
     @Override
     public String getUserAgentStylesheet() {
         return THEME.getUserAgentStylesheet();

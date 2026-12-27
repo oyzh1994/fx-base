@@ -41,6 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code perKeyRepeat} array a client sends is <em>ignored</em> - measured three ways, all zeros, all
  * ones, and beside a rate change, and the reference's bitmap never moved. Per-key repeat stays the
  * core protocol's, where it has been since A11.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XkbControlsTest {
 

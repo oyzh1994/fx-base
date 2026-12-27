@@ -58,6 +58,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * blank here to line up with; the completion is reported as {@code Copy}, which is what happened.
  * Sync fences are honoured in the sense that they are accepted - they are already triggered, since
  * this server finishes every request before it reads the next (SYNC).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PresentExtension implements Extension {
 

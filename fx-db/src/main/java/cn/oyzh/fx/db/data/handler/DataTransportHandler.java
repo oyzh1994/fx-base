@@ -19,4 +19,3 @@ public abstract class DataTransportHandler extends DataHandler {
         super(dialect);
     }
 }
-

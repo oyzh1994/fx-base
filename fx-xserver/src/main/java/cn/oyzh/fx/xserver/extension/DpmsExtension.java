@@ -43,6 +43,9 @@ import cn.oyzh.fx.xserver.extension.Extension;
  * all (measured - {@code QueryExtension} answers 0), so every reply here follows the protocol
  * description and the two version numbers the extension has ever had, rather than a diff against
  * another server.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DpmsExtension implements Extension {
 

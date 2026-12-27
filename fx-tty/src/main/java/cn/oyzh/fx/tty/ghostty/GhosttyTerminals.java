@@ -83,7 +83,7 @@ public final class GhosttyTerminals {
             throw new IllegalArgumentException("command must not be empty");
         }
         return new TerminalView((columns, rows) -> {
-            var launcher = Shell.integrate(command, environment);
+            Shell.Launcher launcher = Shell.integrate(command, environment);
             return new PtyTerminal(launcher.command(), directory, launcher.environment(), columns, rows);
         });
     }
@@ -95,22 +95,22 @@ public final class GhosttyTerminals {
      */
     public static List<String> defaultShellCommand() {
         if (HostPlatform.CURRENT.os() == HostPlatform.OS.WINDOWS) {
-            for (var candidate : List.of("pwsh.exe", "powershell.exe", "cmd.exe")) {
+            for (String candidate : List.of("pwsh.exe", "powershell.exe", "cmd.exe")) {
                 if (isOnPath(candidate)) {
                     return List.of(candidate);
                 }
             }
             return List.of("cmd.exe");
         }
-        var shell = System.getenv("SHELL");
+        String shell = System.getenv("SHELL");
         if (shell != null && !shell.isBlank() && Files.isExecutable(Path.of(shell))) {
             return List.of(shell);
         }
-        var name = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        var candidates = name.contains("mac") || name.contains("darwin")
+        String name = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        List<String> candidates = name.contains("mac") || name.contains("darwin")
                 ? List.of("/bin/zsh", "/bin/bash", "/bin/sh")
                 : List.of("/bin/bash", "/bin/sh");
-        for (var candidate : candidates) {
+        for (String candidate : candidates) {
             if (Files.isExecutable(Path.of(candidate))) {
                 return List.of(candidate);
             }
@@ -125,11 +125,11 @@ public final class GhosttyTerminals {
      * @return 是否满足条件
      */
     private static boolean isOnPath(String executable) {
-        var path = System.getenv("PATH");
+        String path = System.getenv("PATH");
         if (path == null) {
             return false;
         }
-        for (var entry : path.split(java.io.File.pathSeparator)) {
+        for (String entry : path.split(java.io.File.pathSeparator)) {
             if (!entry.isBlank() && Files.isRegularFile(Path.of(entry, executable))) {
                 return true;
             }
@@ -143,7 +143,7 @@ public final class GhosttyTerminals {
      * @return 工作目录
      */
     public static Path defaultWorkingDirectory() {
-        var directory = Path.of(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
+        Path directory = Path.of(System.getProperty("user.dir", ".")).toAbsolutePath().normalize();
         return Files.isDirectory(directory) ? directory : Path.of(System.getProperty("user.home"));
     }
 }

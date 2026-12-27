@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.font;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.util.StyleUtil;
@@ -396,7 +397,7 @@ public class FontUtil {
                     return Double.parseDouble(size);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return javafx.scene.text.Font.getDefault().getSize();
@@ -576,7 +577,6 @@ public class FontUtil {
         return family;
     }
 
-
     /**
      * 计算字符宽度
      *
@@ -620,6 +620,5 @@ public class FontUtil {
         }
         return text.getLayoutBounds().getHeight();
     }
-
 
 }

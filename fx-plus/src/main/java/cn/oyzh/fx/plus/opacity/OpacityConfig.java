@@ -1,8 +1,5 @@
 package cn.oyzh.fx.plus.opacity;
 
-
-
-
 /**
  * 透明度配置，包含窗口透明度与标题栏透明度
  *

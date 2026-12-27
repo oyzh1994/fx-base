@@ -3,6 +3,7 @@ package cn.oyzh.fx.xserver.handler;
 import static cn.oyzh.fx.xserver.util.X11Arrays.*;
 
 import cn.oyzh.common.log.JulLog;
+import com.github.moaxcp.x11.protocol.xproto.Arc;
 import com.github.moaxcp.x11.protocol.xproto.ClearArea;
 import com.github.moaxcp.x11.protocol.xproto.CopyArea;
 import com.github.moaxcp.x11.protocol.xproto.CopyPlane;
@@ -12,6 +13,7 @@ import com.github.moaxcp.x11.protocol.xproto.GetImageReply;
 import com.github.moaxcp.x11.protocol.xproto.ImageText16;
 import com.github.moaxcp.x11.protocol.xproto.ImageText8;
 import com.github.moaxcp.x11.protocol.xproto.NoExposureEvent;
+import com.github.moaxcp.x11.protocol.xproto.Point;
 import com.github.moaxcp.x11.protocol.xproto.PolyArc;
 import com.github.moaxcp.x11.protocol.xproto.PolyFillArc;
 import com.github.moaxcp.x11.protocol.xproto.PolyFillRectangle;
@@ -36,6 +38,7 @@ import cn.oyzh.fx.xserver.resource.XGC;
 import cn.oyzh.fx.xserver.resource.XPixmap;
 import cn.oyzh.fx.xserver.resource.XResource;
 import cn.oyzh.fx.xserver.resource.XWindow;
+import com.github.moaxcp.x11.protocol.xproto.Segment;
 import java.awt.Rectangle;
 import java.util.ArrayList;
 import java.util.List;
@@ -49,10 +52,11 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
  * <p>Everything funnels through {@link Rasterizer}, which owns the X11 raster operation semantics.
  * This class only has to resolve the drawable, the graphics context and the clip rectangle that the
  * window hierarchy imposes, and translate the request's arguments into calls.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DrawHandlers {
-
-
 
     /** Coordinate modes. */
     private static final int COORD_MODE_ORIGIN = 0;
@@ -338,7 +342,7 @@ public final class DrawHandlers {
         Target target = target(drawable, gc);
         int[] points = new int[r.getSegments().size() * 4];
         int i = 0;
-        for (var segment : r.getSegments()) {
+        for (Segment segment : r.getSegments()) {
             points[i++] = segment.getX1();
             points[i++] = segment.getY1();
             points[i++] = segment.getX2();
@@ -358,11 +362,10 @@ public final class DrawHandlers {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         Target target = target(drawable, gc);
-        for (var rectangle : r.getRectangles()) {
-            target.rasterizer().drawRect(target.x(rectangle.getX()), target.y(rectangle.getY()),
-                    Short.toUnsignedInt(rectangle.getWidth()),
-                    Short.toUnsignedInt(rectangle.getHeight()));
-        }
+        r.getRectangles().forEach(rectangle ->
+                target.rasterizer().drawRect(target.x(rectangle.getX()), target.y(rectangle.getY()),
+                        Short.toUnsignedInt(rectangle.getWidth()),
+                        Short.toUnsignedInt(rectangle.getHeight())));
         afterDrawing(client, gc, drawable, target, 0);
     }
 
@@ -376,7 +379,7 @@ public final class DrawHandlers {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         Target target = target(drawable, gc);
-        for (var arc : r.getArcs()) {
+        for (Arc arc : r.getArcs()) {
             target.rasterizer().drawArc(target.x(arc.getX()), target.y(arc.getY()),
                     Short.toUnsignedInt(arc.getWidth()),
                     Short.toUnsignedInt(arc.getHeight()), arc.getAngle1(), arc.getAngle2());
@@ -394,11 +397,10 @@ public final class DrawHandlers {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         Target target = target(drawable, gc);
-        for (var rectangle : r.getRectangles()) {
-            target.rasterizer().fillRect(target.x(rectangle.getX()), target.y(rectangle.getY()),
-                    Short.toUnsignedInt(rectangle.getWidth()),
-                    Short.toUnsignedInt(rectangle.getHeight()));
-        }
+        r.getRectangles().forEach(rectangle ->
+                target.rasterizer().fillRect(target.x(rectangle.getX()), target.y(rectangle.getY()),
+                        Short.toUnsignedInt(rectangle.getWidth()),
+                        Short.toUnsignedInt(rectangle.getHeight())));
         afterDrawing(client, gc, drawable, target, 0);
     }
 
@@ -412,7 +414,7 @@ public final class DrawHandlers {
         XGC gc = gc(client, r.getGc());
         XResource drawable = server.resources().requireDrawable(client, r.getDrawable());
         Target target = target(drawable, gc);
-        for (var arc : r.getArcs()) {
+        for (Arc arc : r.getArcs()) {
             target.rasterizer().fillArc(target.x(arc.getX()), target.y(arc.getY()),
                     Short.toUnsignedInt(arc.getWidth()),
                     Short.toUnsignedInt(arc.getHeight()), arc.getAngle1(), arc.getAngle2());
@@ -933,7 +935,7 @@ public final class DrawHandlers {
         int lastX = 0;
         int lastY = 0;
         for (int i = 0; i < points.size(); i++) {
-            var point = points.get(i);
+            Point point = points.get(i);
             if (mode == COORD_MODE_PREVIOUS && i > 0) {
                 lastX += point.getX();
                 lastY += point.getY();

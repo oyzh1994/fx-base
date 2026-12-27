@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.gui.skin;
 
 import atlantafx.base.controls.Calendar;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.DateSVGGlyph;
@@ -134,7 +135,7 @@ public class DateTextFieldSkin extends ActionTextFieldSkin {
                 return LocalDateTime.parse(this.getText(), this.formatter());
             } catch (DateTimeParseException ignore) {
             } catch (Exception e) {
-                e.printStackTrace();
+                JulLog.error("Exception caught", e);
             }
         }
         return null;

@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>The backend is a recording one, so nothing here touches the real macOS menu bar: a test run
  * would otherwise put icons in it and take them away.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class TrayBridgeTest {
 

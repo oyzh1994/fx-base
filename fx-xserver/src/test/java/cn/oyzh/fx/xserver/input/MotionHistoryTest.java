@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>What the history holds is what the pointer <em>did</em>, filed under the window it was in at
  * the time, not what was delivered: a motion swallowed by a grab, or made over another client's
  * window, is still the pointer's history and still belongs to the window it happened in.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class MotionHistoryTest {
 

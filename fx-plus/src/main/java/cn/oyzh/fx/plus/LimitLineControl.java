@@ -24,7 +24,7 @@ public interface LimitLineControl {
         }
         if (this.getMaxLine() != null) {
             try {
-                var count = text.lines().count();
+                long count = text.lines().count();
                 // 新增
                 if (change.isAdded() && NumberUtil.isGTEq(count, this.getMaxLine())) {
                     return false;

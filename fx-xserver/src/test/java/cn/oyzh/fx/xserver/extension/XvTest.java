@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * and the GC are resolved before the port, so a GC of {@code None} is {@code BadGContext} rather than
  * {@code BadPort}. That last one is not a detail - the probe caught it, and a chapter of this server's
  * history is extensions that answered the right refusal for the wrong reason.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XvTest {
 

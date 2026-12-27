@@ -34,10 +34,20 @@ public class DBTableIdentityParam extends DBScopeBase {
         this.enabled = enabled;
     }
 
+    /**
+     * 获取表。
+     *
+     * @return 处理结果。
+     */
     public String getTable() {
         return this.table;
     }
 
+    /**
+     * 判断是否是否启用。
+     *
+     * @return 判断结果。
+     */
     public boolean isEnabled() {
         return this.enabled;
     }

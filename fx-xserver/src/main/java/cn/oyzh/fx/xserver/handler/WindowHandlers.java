@@ -73,9 +73,11 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
  * (SubstructureNotify), and the {@code event} field of those notifications is the window the
  * client selected on rather than the window that changed - which is why each notification is built
  * per delivery target rather than once.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class WindowHandlers {
-
 
     /**
      * How many Exposes one change may put in a series before it is sent as its bounding rectangle.

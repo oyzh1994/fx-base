@@ -26,9 +26,11 @@ import java.util.Properties;
  * <p>Nothing here is allowed to be the reason a server fails to start: an unreadable file is a
  * server that has not remembered anything yet, and an unwritable one is a server that will not
  * remember anything this time.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class HostWindowStore {
-
 
     /** Where the positions are kept unless {@code -Dfx-xserver.hostWindows} says otherwise. */
     private static final String DEFAULT_PATH = ".fx-xserver/host-windows.properties";

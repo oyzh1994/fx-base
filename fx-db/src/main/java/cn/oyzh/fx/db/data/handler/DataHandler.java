@@ -1,6 +1,6 @@
 package cn.oyzh.fx.db.data.handler;
 
-
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
@@ -136,7 +136,7 @@ public abstract class DataHandler implements DataAction {
         if (ex instanceof InterruptedException) {
             throw ex;
         }
-        ex.printStackTrace();
+        JulLog.error("Exception caught", ex);
         if (this.messageHandler != null) {
             this.messageHandler.accept(ex.getMessage());
         }

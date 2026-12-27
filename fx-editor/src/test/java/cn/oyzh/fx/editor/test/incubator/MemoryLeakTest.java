@@ -11,7 +11,6 @@ import java.lang.ref.WeakReference;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
-
 /**
  * 编辑器内存泄漏测试，通过弱引用监控窗口关闭后对象是否被回收。
  *

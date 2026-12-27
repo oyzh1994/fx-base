@@ -1,5 +1,11 @@
 package cn.oyzh.fx.tty.ghostty;
 
+/**
+ * Selection 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 record Selection(ScreenPoint from, ScreenPoint to, boolean rectangle) {
     Selection {
         if ((from == null) != (to == null)) {
@@ -65,7 +71,7 @@ record Selection(ScreenPoint from, ScreenPoint to, boolean rectangle) {
      * @return 处理结果
      */
     private static int compare(ScreenPoint left, ScreenPoint right) {
-        var byY = Integer.compare(left.y(), right.y());
+        int byY = Integer.compare(left.y(), right.y());
         return byY != 0 ? byY : Integer.compare(left.x(), right.x());
     }
 

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.information;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.ObjectWatcherManager;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -24,7 +25,6 @@ import javafx.stage.Window;
 import javafx.stage.WindowEvent;
 
 import java.awt.*;
-
 
 /**
  * 消息提示
@@ -217,7 +217,7 @@ public class Toast {
                 this.window = null;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         NodeDestroyUtil.destroyObject(this);
     }

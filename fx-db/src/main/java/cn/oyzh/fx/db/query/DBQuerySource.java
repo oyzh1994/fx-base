@@ -13,6 +13,9 @@ import java.util.regex.Pattern;
  *
  * @param schema 模式或数据库
  * @param name   表或视图
+ *
+ * @author oyzh
+ * @since 2026-12-01
  */
 public record DBQuerySource(String schema, String name) {
 

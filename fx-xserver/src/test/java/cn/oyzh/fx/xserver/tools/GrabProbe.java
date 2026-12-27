@@ -28,6 +28,9 @@ package cn.oyzh.fx.xserver.tools;
  * detail and its mode: the mode is where a grab's own crossings show up, and which of them a reference
  * server sends is exactly what the design notes' §7 deviations needed to know (they were measured for
  * *active* grabs, and a passive one is not the same case).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GrabProbe {
 

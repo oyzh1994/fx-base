@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver;
 
+import java.awt.Rectangle;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -8,6 +9,9 @@ import java.util.Locale;
 /**
  * Command line options for the server. Parsed in X-server style so that the usual
  * {@code --display :1 -screen 0 1280x800x24} invocation works.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ServerOptions {
 
@@ -450,7 +454,7 @@ public final class ServerOptions {
             return;
         }
         try {
-            var bounds = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
+            Rectangle bounds = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment()
                     .getMaximumWindowBounds();
             if (bounds.width > 0 && bounds.height > 0
                     && (bounds.width < width || bounds.height < height)) {

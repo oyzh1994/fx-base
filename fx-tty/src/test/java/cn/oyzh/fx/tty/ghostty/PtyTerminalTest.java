@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link PtyTerminal} 与 {@link GhosttyTerminals} 的基础测试。
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 final class PtyTerminalTest {
 

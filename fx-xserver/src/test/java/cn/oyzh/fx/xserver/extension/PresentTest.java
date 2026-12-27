@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * cosmetic: a generic event's length field is the only thing that says it is longer than the thirty
  * two bytes a client assumes, and with it left at zero the client reads the fixed part and leaves the
  * rest in the stream, so every message after it is read from the wrong offset.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PresentTest {
 

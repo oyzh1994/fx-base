@@ -1,6 +1,5 @@
 package cn.oyzh.fx.db.condition;
 
-
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.object.DBDialectObject;
 import cn.oyzh.fx.db.util.DBUtil;

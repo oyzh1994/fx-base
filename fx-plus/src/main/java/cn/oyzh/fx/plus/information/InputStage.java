@@ -20,7 +20,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
-
 /**
  * 输入框舞台，用于弹出单行文本输入窗口并获取用户输入内容
  *

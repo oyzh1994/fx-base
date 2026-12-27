@@ -11,7 +11,6 @@ import javafx.scene.control.Label;
 import javafx.stage.Popup;
 import javafx.stage.Stage;
 
-
 /**
  * 原生弹窗测试，演示 Popup 的显示与自动隐藏
  *

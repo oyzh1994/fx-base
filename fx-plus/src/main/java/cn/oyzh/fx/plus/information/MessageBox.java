@@ -201,7 +201,7 @@ public class MessageBox {
      */
     @Deprecated
     public static void exception(Throwable ex) {
-        ex.printStackTrace();
+        JulLog.error("Exception caught", ex);
         JulLog.error("exception", ex);
         exception(ex, (String) null);
     }
@@ -243,7 +243,7 @@ public class MessageBox {
      * @param owner 父窗口
      */
     public static void exception(Throwable ex, String title, Window owner) {
-        ex.printStackTrace();
+        JulLog.error("Exception caught", ex);
         String err;
         if (Exception_Parser != null) {
             err = Exception_Parser.apply(ex);
@@ -253,7 +253,6 @@ public class MessageBox {
         title = title == null ? I18nHelper.exception() : title;
         alert(Alert.AlertType.WARNING, title, null, err, owner);
     }
-
 
     /**
      * 信息窗口
@@ -525,7 +524,7 @@ public class MessageBox {
                 tooltip.show(node);
             });
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return tooltip;
     }

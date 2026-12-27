@@ -42,10 +42,11 @@ import java.util.Map;
  * <p>Order is preserved because there is one queue per connection and one thread taking from it: what
  * is enqueued first is written first, whether it is a reply, an event or an error, and the writer
  * flushes after each message so a client waiting for one is not left waiting for the next.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ClientOutput {
-
-
 
     /** Fixed size of an event or error on the wire. */
     private static final int EVENT_SIZE = 32;

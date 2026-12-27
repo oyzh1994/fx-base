@@ -132,13 +132,13 @@ public class TtyZModemProcessor implements CopyStreamListener {
             }
         } catch (BufferUnderflowException ex) {
             // 远端中止或连接被切断时协议包会不完整，这种情况只记录日志，不再弹出错误窗口。
-            JulLog.warn("ZModem数据不完整，传输已中止", ex);
+            JulLog.warn("Incomplete ZModem data; transfer aborted", ex);
         } catch (Exception ex) {
             // 取消传输时底层流可能因远端退出而抛出异常，不属于需要提示用户的错误。
             if (this.isCancelled()) {
                 return;
             }
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             MessageBox.exception(ex, StageManager.getFrontWindow());
         }
     }
@@ -260,7 +260,7 @@ public class TtyZModemProcessor implements CopyStreamListener {
             future.complete(files);
             return future.get();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Collections.emptyList();
     }
@@ -277,7 +277,7 @@ public class TtyZModemProcessor implements CopyStreamListener {
             future.complete(file);
             return future.get();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }

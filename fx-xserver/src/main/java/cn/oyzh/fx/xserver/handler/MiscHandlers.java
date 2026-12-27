@@ -42,6 +42,9 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
 /**
  * Server level requests: extension lookup, screen saver and pointer/keyboard tuning, access
  * control, and the connection control requests.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class MiscHandlers {
 

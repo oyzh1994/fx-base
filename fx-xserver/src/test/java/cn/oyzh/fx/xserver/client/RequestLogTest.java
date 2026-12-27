@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * set it - so the line named a request that had succeeded, and the one it was about could only be
  * worked out from the message. Both halves are asserted here: the request that is refused, and the
  * request before it, which must not be the one named.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class RequestLogTest {
 

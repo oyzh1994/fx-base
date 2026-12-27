@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.controller;
 
+import cn.oyzh.common.log.JulLog;
 import javafx.util.Callback;
 
 /**
@@ -16,7 +17,7 @@ public class ControllerFactory implements Callback<Class<?>, Object> {
             Object controller = clazz.getConstructor().newInstance();
             return controller;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             throw new RuntimeException(ex.getMessage());
         }
     }

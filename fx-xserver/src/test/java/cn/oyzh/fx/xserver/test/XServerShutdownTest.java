@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * loop but told nobody, so the program on the far end of a forwarded display kept running with no
  * display to draw to and the ssh that started it never returned. And a client that quit on its own
  * left the server holding a window that went on being a live display for nobody.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XServerShutdownTest {
 

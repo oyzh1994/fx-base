@@ -9,6 +9,9 @@ import cn.oyzh.fx.xserver.resource.XPixmap;
  *
  * <p>The cursor is drawn straight into the framebuffer at the pointer position, which keeps the
  * sprite handling identical for every display backend.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XCursor extends XResource {
 

@@ -8,6 +8,9 @@ import java.io.IOException;
 
 /**
  * JediTerm emulator that preserves all parameters in ANSI mode sequences.
+ *
+ * @author oyzh
+ * @since 2026-11-13
  */
 public class TtyJediTermEmulator extends JediEmulator {
 

@@ -12,6 +12,12 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+/**
+ * RichTreeItemExtraCountTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-22
+ */
 public class RichTreeItemExtraCountTest {
 
     /**

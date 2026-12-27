@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * went - so a backend that has no window has to say so, and the two backends that have none have to
  * be the ones that claim it. What is pinned here is the decision, which is a pure function because
  * the case that went wrong is the one a machine with a display cannot otherwise reach.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HeadlessWindowTest {
 

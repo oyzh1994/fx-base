@@ -60,7 +60,7 @@ public class HelpTerminalCommandHandler extends BaseTerminalCommandHandler<Termi
             //            result.setResult(TextUtil.beautifyFormat(list, 5, 2));
             result.setResult(this.formatOutput(list));
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("execute error", ex);
         }
         return result;

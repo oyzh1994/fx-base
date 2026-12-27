@@ -76,7 +76,6 @@ public class DBRecordData extends HashMap<DBColumn, Object> {
         return null;
     }
 
-
     /**
      * 移除指定列
      *

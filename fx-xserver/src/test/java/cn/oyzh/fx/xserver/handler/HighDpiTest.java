@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * at that resolution, and the server cannot set a client's own toolkit flags. The one thing it *can*
  * do is answer the question a toolkit asks the display: {@code Xft.dpi} in the resource manager, the
  * same property `xrdb -merge` sets. A client that reads it follows by itself.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HighDpiTest {
 

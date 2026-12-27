@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * mapping changed, and presses it. This is the platform-independent half of input methods: every
  * toolkit on every host reports composed text the same way (JavaFX as {@code KEY_TYPED}, AWT as
  * {@code keyTyped}), and what happens after that is this server's.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class TypedCharacterTest {
 

@@ -21,6 +21,9 @@ import java.net.Socket;
  * {@code GetInputFocus}, {@code GrabKeyboard}, {@code QueryTree} - answers in those thirty two bytes,
  * and a request whose reply carried extra data would leave the stream out of step and has no business
  * here.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class Wire implements AutoCloseable {
 

@@ -33,6 +33,9 @@ import java.io.ByteArrayOutputStream;
  * the compatibility map. They are parts of a {@code GetMap} a client may ask for, and a reply simply
  * does not claim them - {@code present} says which parts it carries. {@code xkbcomp} and
  * {@code setxkbmap} would need them; the toolkits that matter do not ask.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XkbMap {
 

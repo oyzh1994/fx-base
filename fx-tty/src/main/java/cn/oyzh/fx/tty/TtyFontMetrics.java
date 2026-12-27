@@ -4,7 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
-
 /**
  * 终端字体度量信息，用于计算指定字体下文本的宽高与基线下降值。
  *

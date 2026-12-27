@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
-
 import cn.oyzh.common.util.NumberUtil;
 
 import java.util.Date;

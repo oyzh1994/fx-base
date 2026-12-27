@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * a change <em>to</em> PointerRoot reports the window the pointer is in even when that window is the
  * one it is leaving, and a change to the <em>root window</em> does not. Both are measured, and both
  * are in the comments where they are implemented rather than here.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class FocusReportingTest {
 

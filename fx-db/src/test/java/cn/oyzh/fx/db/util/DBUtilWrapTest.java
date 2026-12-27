@@ -9,6 +9,9 @@ import org.junit.Test;
  * <p>
  * 作用域缺失时不能把 Java 的 null 拼成 SQL 里的 null 标识符，
  * 否则会生成 DROP INDEX ... ON null.表名 这类必然语法错误的语句。
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class DBUtilWrapTest {
 

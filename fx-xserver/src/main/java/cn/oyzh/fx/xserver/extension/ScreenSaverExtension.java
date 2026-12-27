@@ -33,6 +33,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p><b>The version is 1.1 and that is the reference's answer, not a guess</b> (measured against Xvfb
  * with {@code tools/ScreenSaverProbe}): a client that reads the version and then asks for
  * {@code QueryInfo} gets the fields it expects.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ScreenSaverExtension implements Extension {
 

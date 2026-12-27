@@ -21,9 +21,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <p>Children are stored back to front, so index 0 is the bottom-most child and the last element
  * is on top. That matches the X stacking order and makes obscuring and expose generation a matter
  * of walking the list.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XWindow extends XResource {
-
 
     // window classes
     public static final int COPY_FROM_PARENT = 0;

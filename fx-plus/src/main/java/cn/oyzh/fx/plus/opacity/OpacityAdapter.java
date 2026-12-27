@@ -5,7 +5,6 @@ import cn.oyzh.fx.plus.adapter.PropAdapter;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import javafx.stage.Window;
 
-
 /**
  * 透明度适配器，为窗口等对象提供透明度配置的启用与变更能力
  *
@@ -82,7 +81,7 @@ public interface OpacityAdapter extends PropAdapter {
 //                    }
 //                }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 JulLog.warn("changeOpacity error", ex);
             }
         }

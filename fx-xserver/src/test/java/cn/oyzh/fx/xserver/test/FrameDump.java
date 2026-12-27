@@ -21,6 +21,9 @@ import java.io.File;
  *
  * <p>Usage: {@code FrameDump <display> <prefix> [--log-requests]}. The dump lands in
  * {@code <prefix>.png}; point any X client at the display while it runs.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class FrameDump {
 

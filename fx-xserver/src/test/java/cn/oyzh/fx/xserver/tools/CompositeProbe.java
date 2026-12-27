@@ -21,6 +21,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  *
  * <p>Usage: {@code CompositeProbe &lt;host&gt; &lt;port&gt;} - adds {@code redirect} to leave the
  * window redirected at the end, which is how a second probe can read the named pixmap afterwards.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class CompositeProbe {
 

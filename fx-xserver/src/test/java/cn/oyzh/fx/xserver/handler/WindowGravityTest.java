@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  *
  * <p>The reference moves the child silently, with no {@code ConfigureNotify}; this server does too,
  * and hands back the area the child left, which is what the second test pins.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowGravityTest {
 

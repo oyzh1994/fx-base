@@ -61,7 +61,7 @@ public interface StageAdapter extends WindowAdapter, ThemeAdapter {
             this.clearListener();
             NodeDestroyUtil.destroyObject(this);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -335,7 +335,7 @@ public interface StageAdapter extends WindowAdapter, ThemeAdapter {
                         this.changeTheme(ThemeManager.currentTheme());
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     JulLog.warn("showing error", ex);
                 }
             });

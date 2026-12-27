@@ -20,6 +20,9 @@ import java.util.Locale;
  * {@code which = 0x7} ({@code XkbAllClientInfoMask}) that {@code xdotool} makes, plus {@code
  * XkbGetState} and {@code XkbGetControls}, which the toolkits ask for. The GetMap reply is the big
  * one: a header whose counts say how far each array reaches, then the arrays.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XkbProbe {
 

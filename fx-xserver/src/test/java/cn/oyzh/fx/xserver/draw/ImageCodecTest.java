@@ -15,6 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * <p>These exist because a {@code GetImage} on a depth one drawable used to throw
  * {@code ArrayIndexOutOfBoundsException}: the encoder wrote one byte per pixel for a format that
  * packs one bit per pixel, so a request any client could make took the connection down with it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ImageCodecTest {
 

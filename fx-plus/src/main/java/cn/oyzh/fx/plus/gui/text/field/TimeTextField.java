@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.gui.skin.TimeTextFieldSkin;
 
 import java.sql.Timestamp;
@@ -58,7 +59,7 @@ public class TimeTextField extends LimitTextField {
                 Date utilDate = format.parse(text);
                 return new Timestamp(utilDate.getTime());
             } catch (ParseException ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         if (super.value() instanceof Date utilDate) {

@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * heap is reported as well - see the message on the last test - and the assertions are on the thing
  * that decides it: {@link #settledHeap()} collects first, so the last test weighs what the
  * connections <em>hold</em> rather than what they happened to have allocated.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class IdleScreenMemoryTest {
 

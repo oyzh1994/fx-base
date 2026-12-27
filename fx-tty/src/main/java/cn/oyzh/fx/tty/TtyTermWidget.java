@@ -5,6 +5,7 @@ import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.fx.plus.menu.ContextMenuManager;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.tty.ghostty.TerminalSize;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.fx.tty.ghostty.TerminalShortcut;
 import cn.oyzh.fx.tty.ghostty.TerminalView;
@@ -14,17 +15,22 @@ import com.jediterm.terminal.TtyConnector;
 import com.jediterm.terminal.ui.FXJediTermWidget;
 import com.jediterm.terminal.ui.FXTerminalAction;
 import com.jediterm.terminal.ui.FXTerminalActionPresentation;
+import com.jediterm.terminal.ui.FXTerminalPanel;
 import com.jediterm.terminal.ui.TerminalAction;
 import com.jediterm.terminal.ui.TerminalActionPresentation;
 import com.jediterm.terminal.ui.TerminalActionProvider;
 import com.jediterm.terminal.ui.settings.SettingsProvider;
 import javafx.application.Platform;
+import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
 import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.Scene;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.StackPane;
@@ -126,7 +132,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             try {
                 listener.onInputBytes(this, bytes);
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -138,7 +144,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             try {
                 listener.onInputString(this, string);
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -154,7 +160,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             try {
                 listener.onSessionOpened(this, connector);
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -168,7 +174,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             try {
                 listener.onSessionClosed(this);
             } catch (Throwable ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -240,7 +246,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         }
         if (this.canOpenSession()) {
             // 组件可能在 Ghostty 会话关闭后被复用，需要恢复 JediTerm 面板
-            var panel = this.getTerminalPanel();
+            FXTerminalPanel panel = this.getTerminalPanel();
             if (!panel.isVisible()) {
                 panel.setVisible(true);
                 panel.setManaged(true);
@@ -264,7 +270,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         // 先通知会话已打开，确保监听器（如登录脚本、命令并行）在后台读取线程启动前就绪；
         // Ghostty 的终端工厂会在构造 TerminalView 时立即提交后台线程打开连接器并开始读取
         this.fireSessionOpened(ttyConnector);
-        var panel = this.getTerminalPanel();
+        FXTerminalPanel panel = this.getTerminalPanel();
         panel.setVisible(false);
         panel.setManaged(false);
         TerminalView view = null;
@@ -299,7 +305,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
                 this.installGhosttyContextMenu(view);
             } catch (RuntimeException ex) {
                 // 快捷键/菜单初始化失败不应阻止终端会话打开
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
             Platform.runLater(view::requestFocus);
         } catch (RuntimeException ex) {
@@ -418,7 +424,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      */
     public TermSize getTermSize() {
         if (this.ghosttyView != null) {
-            var size = this.ghosttyView.getTerminalSize();
+            TerminalSize size = this.ghosttyView.getTerminalSize();
             return new TermSize(size.columns(), size.rows());
         }
         if (this.getTtyConnector() instanceof TtyTerminalSizeable size) {
@@ -434,7 +440,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
 
     @Override
     public void requestFocus() {
-        var view = this.ghosttyView;
+        TerminalView view = this.ghosttyView;
         if (view != null) {
             FXUtil.runWait(view::requestFocus);
             return;
@@ -482,12 +488,12 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      * @param size 大小
      */
     private void applyGhosttyFontSize(float size) {
-        var view = this.ghosttyView;
+        TerminalView view = this.ghosttyView;
         if (view == null) {
             return;
         }
         this.ghosttyFontSize = size;
-        var provider = this.getSettingsProvider();
+        SettingsProvider provider = this.getSettingsProvider();
         if (provider instanceof TtyTermSettingsProvider settingsProvider) {
             settingsProvider.setTerminalFontSize(size);
             view.setFont(TtyGhosttySettings.font(provider));
@@ -502,8 +508,8 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      * @param view 视图
      */
     private void installGhosttyShortcuts(TerminalView view) {
-        var provider = this.getSettingsProvider();
-        var shortcuts = view.getTerminalShortcuts();
+        SettingsProvider provider = this.getSettingsProvider();
+        ObservableList<TerminalShortcut> shortcuts = view.getTerminalShortcuts();
         int index = 0;
         index = this.addGhosttyShortcuts(shortcuts, index, provider.getOpenUrlActionPresentation(), view::openSelectedUrl);
         index = this.addGhosttyShortcuts(shortcuts, index, provider.getCopyActionPresentation(), view::copySelection);
@@ -543,7 +549,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
     private int addGhosttyShortcuts(java.util.List<TerminalShortcut> shortcuts, int index,
                                     TerminalActionPresentation presentation, BooleanSupplier action) {
         if (presentation instanceof FXTerminalActionPresentation fxPresentation) {
-            for (var combination : fxPresentation.getKeyCombinations()) {
+            for (KeyCombination combination : fxPresentation.getKeyCombinations()) {
                 shortcuts.add(index++, new TerminalShortcut(combination, action));
             }
         }
@@ -556,7 +562,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      * @param view 视图
      */
     private void installGhosttyContextMenu(TerminalView view) {
-        var menu = ContextMenuManager.createNewContextMenu(java.util.List.<javafx.scene.control.MenuItem>of());
+        ContextMenu menu = ContextMenuManager.createNewContextMenu(java.util.List.<javafx.scene.control.MenuItem>of());
         this.ghosttyContextMenu = menu;
         menu.setAutoHide(true);
         menu.setHideOnEscape(true);
@@ -567,20 +573,20 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
         };
         menu.setOnShowing(event -> {
             this.populateGhosttyContextMenu(menu);
-            var scene = view.getScene();
+            Scene scene = view.getScene();
             if (scene != null) {
                 scene.removeEventFilter(MouseEvent.MOUSE_PRESSED, hideOnScenePress);
                 scene.addEventFilter(MouseEvent.MOUSE_PRESSED, hideOnScenePress);
             }
         });
         menu.setOnHidden(event -> {
-            var scene = view.getScene();
+            Scene scene = view.getScene();
             if (scene != null) {
                 scene.removeEventFilter(MouseEvent.MOUSE_PRESSED, hideOnScenePress);
             }
             // 仅在焦点仍属于终端/无焦点时恢复焦点，避免抢走用户刚点击的其他控件焦点。
             if (this.ghosttyView != null) {
-                var owner = scene == null ? null : scene.getFocusOwner();
+                Node owner = scene == null ? null : scene.getFocusOwner();
                 if (owner == null || owner == this.ghosttyView) {
                     this.ghosttyView.requestFocus();
                 }
@@ -611,7 +617,7 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      * @param screenY screenY
      */
     private void showGhosttyContextMenu(TerminalView view, double screenX, double screenY) {
-        var menu = this.ghosttyContextMenu;
+        ContextMenu menu = this.ghosttyContextMenu;
         if (menu != null && !menu.isShowing()) {
             this.populateGhosttyContextMenu(menu);
             menu.show(view, screenX, screenY);
@@ -633,12 +639,12 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
      * @param menu 参数
      */
     void populateGhosttyContextMenu(ContextMenu menu) {
-        var view = this.ghosttyView;
+        TerminalView view = this.ghosttyView;
         if (view == null) {
             return;
         }
-        var provider = this.getSettingsProvider();
-        var actions = new ArrayList<TerminalAction>();
+        SettingsProvider provider = this.getSettingsProvider();
+        ArrayList<TerminalAction> actions = new ArrayList<TerminalAction>();
         // 查找放在第一项，与当前 JediTerm 菜单保持一致
         addGhosttyAction(actions, provider.getFindActionPresentation(), view::openSearch, null, false, KeyCode.F);
         addGhosttyAction(actions, provider.getOpenUrlActionPresentation(), view::openSelectedUrl,
@@ -705,9 +711,9 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
     private static void addGhosttyAction(List<TerminalAction> actions, TerminalActionPresentation presentation,
                                          BooleanSupplier action, BooleanSupplier enabled,
                                          boolean separatorBefore, KeyCode mnemonicKey) {
-        var fxPresentation = presentation instanceof FXTerminalActionPresentation fx
+        FXTerminalActionPresentation fxPresentation = presentation instanceof FXTerminalActionPresentation fx
                 ? fx : new FXTerminalActionPresentation(presentation.getName());
-        var item = new FXTerminalAction(fxPresentation, event -> action.getAsBoolean());
+        FXTerminalAction item = new FXTerminalAction(fxPresentation, event -> action.getAsBoolean());
         if (enabled != null) {
             item.withEnabledSupplier(() -> enabled.getAsBoolean());
         }
@@ -721,26 +727,26 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
     @Override
     public void changeTheme(ThemeStyle style) {
         super.changeTheme(style);
-        var view = this.ghosttyView;
+        TerminalView view = this.ghosttyView;
         if (view != null) {
             try {
                 // JediTerm 在主题切换时会重绘并重新读取 provider 的搜索/链接等颜色；
                 // Ghostty 需要重新应用主题，否则会一直保留打开会话时的颜色。
                 TtyGhosttySettings.apply(view, this.getSettingsProvider());
             } catch (RuntimeException ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
 
     @Override
     public void close() {
-        var menu = this.ghosttyContextMenu;
+        ContextMenu menu = this.ghosttyContextMenu;
         this.ghosttyContextMenu = null;
         if (menu != null) {
             menu.hide();
         }
-        var view = this.ghosttyView;
+        TerminalView view = this.ghosttyView;
         this.ghosttyView = null;
         this.ghosttyConnector = null;
         if (view != null) {
@@ -749,14 +755,14 @@ public abstract class TtyTermWidget extends FXJediTermWidget {
             try {
                 view.close();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         try {
             super.close();
             SystemUtil.gcLater();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         } finally {
             this.fireSessionClosed();
         }

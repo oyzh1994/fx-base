@@ -24,10 +24,21 @@ public enum LocalMouseCursorShape {
         this.cursorName = name;
     }
 
+    /**
+     * 获取光标名称。
+     *
+     * @return 处理结果。
+     */
     public String getCursorName() {
         return this.cursorName;
     }
 
+    /**
+     * 根据参数创建光标名称。
+     *
+     * @param cursorName 光标名称。
+     * @return 处理结果。
+     */
     public static LocalMouseCursorShape ofCursorName(String cursorName) {
         for (LocalMouseCursorShape value : values()) {
             if (StringUtil.endsWithIgnoreCase(value.getCursorName(), cursorName)) {

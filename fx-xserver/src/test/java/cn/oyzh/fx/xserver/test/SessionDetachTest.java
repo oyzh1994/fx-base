@@ -37,6 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * wrong for a detached session, and the pixels a detached screen drew are no longer in any damage
  * rectangle by the time a window comes back. Both have a way of looking right in a quick manual run
  * and wrong the first time somebody leaves a session detached overnight.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class SessionDetachTest {
 

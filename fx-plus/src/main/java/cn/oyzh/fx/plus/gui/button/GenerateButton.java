@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.gui.button;
 
-
 import cn.oyzh.fx.plus.gui.svg.glyph.GenerateSVGGlyph;
 import cn.oyzh.fx.plus.controls.button.IconButton;
 

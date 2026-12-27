@@ -13,6 +13,9 @@ import java.nio.charset.StandardCharsets;
  * is about: a server with access control on must refuse it, and an {@code -ac} server must answer it.
  *
  * <p>Prints the vendor string on a setup reply, or the reason on a refusal, on one line.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class AuthProbe {
 

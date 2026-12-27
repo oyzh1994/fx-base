@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.chooser.demo;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.chooser.FileChooserMode;
 import cn.oyzh.fx.plus.chooser.FileChooserOption;
 import cn.oyzh.fx.plus.chooser.FileChooserUtil;
@@ -296,7 +297,7 @@ public class FilePickerSnapshotTool {
                 new File(dir, "photo.png").setLastModified(System.currentTimeMillis() - 400 * day);
                 return dir;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 return new File(System.getProperty("user.home"));
             }
         }
@@ -359,7 +360,7 @@ public class FilePickerSnapshotTool {
                         this.extraRoot = null;
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 } finally {
                     picker.hide();
                     this.next();

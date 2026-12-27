@@ -40,6 +40,9 @@ import java.util.Locale;
  * answer is read off the transcript: which window the server chose, and whether the client that owns
  * the window under the pointer was told at all. The header of {@code tools/README.md} says what the
  * measurement against a reference server was and what it decided.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class KeyTargetProbe {
 

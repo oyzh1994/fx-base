@@ -22,6 +22,9 @@ import java.util.Map;
  *
  * <p>Usage: {@code GenLayouts &lt;host&gt; &lt;port&gt; &lt;name&gt; [name...]} - writes Java source
  * to stdout, one table per name.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GenLayouts {
 

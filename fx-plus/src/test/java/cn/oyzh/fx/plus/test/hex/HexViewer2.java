@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.test.hex;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.controls.hex.HexView;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -97,7 +98,7 @@ public class HexViewer2 extends Application {
                 File file = FXChooserHelper.choose("打开文件", primaryStage);
                 if (file != null) {
                     try { hexViewer.openFile(file); primaryStage.setTitle("Hex Viewer - " + file.getName()); }
-                    catch (IOException ex) { ex.printStackTrace(); }
+                    catch (IOException ex) { JulLog.error("Exception caught", ex); }
                 }
                 e.consume();
             }

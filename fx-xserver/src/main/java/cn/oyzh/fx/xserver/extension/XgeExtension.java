@@ -42,6 +42,9 @@ import java.util.Optional;
  * <p>The extension defines no events and no errors, which is why it is registered with zero of
  * each - and why {@code QueryExtension} reports 0 for both, which is what a reference answers
  * (measured; see {@link ExtensionRegistry}).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XgeExtension implements Extension {
 

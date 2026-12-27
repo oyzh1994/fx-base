@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  *
  * <p>The grab is armed on the root because that is also the real case: {@code GrabButton} on the root
  * is how a client takes a global shortcut.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PassiveGrabTest {
 

@@ -36,7 +36,6 @@ public interface DBFunction extends DBRoutine {
         DBObjectUtil.setObject(this, "returnParam", returnParam);
     }
 
-
     /**
      * 获取修改前的返回参数
      *

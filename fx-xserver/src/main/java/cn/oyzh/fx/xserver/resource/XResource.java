@@ -6,6 +6,9 @@ import cn.oyzh.fx.xserver.resource.ResourceTable;
 /**
  * Base class for everything a client can name with a resource id: windows, pixmaps, graphics
  * contexts, fonts, cursors, colormaps and the extension defined resource types.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public abstract class XResource {
 

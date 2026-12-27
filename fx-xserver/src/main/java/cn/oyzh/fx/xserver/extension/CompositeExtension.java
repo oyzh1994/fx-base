@@ -68,6 +68,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * to be told when to update sees fresher pixels than it asked for rather than stale ones. The
  * difference shows only for a compositor that relies on *not* seeing a change, which is a
  * tearing-avoidance trick rather than a correctness one.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class CompositeExtension implements Extension {
 

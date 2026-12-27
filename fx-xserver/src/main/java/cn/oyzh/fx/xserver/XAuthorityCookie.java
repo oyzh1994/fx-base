@@ -10,6 +10,9 @@ import java.util.Objects;
  * <p>The wire/Xauthority representation is arbitrary bytes, while configuration and {@code xauth}
  * normally show those bytes as hexadecimal. The standard cookie length is sixteen bytes, so a
  * generated value is thirty two hexadecimal digits.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XAuthorityCookie {
 

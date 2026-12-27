@@ -73,6 +73,9 @@ import java.util.Map;
  * {@code type} a spec names against the resource's own type atom, which is what the specification
  * says; a reference answers nothing for any non-zero type, even the resource's own, and a probe that
  * asks with the WINDOW atom for a window gets one row from this server and none from Xvfb.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ResExtension implements Extension {
 

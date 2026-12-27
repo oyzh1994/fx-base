@@ -3,9 +3,21 @@ package cn.oyzh.fx.tty.ghostty;
 import java.util.Objects;
 
 /// The lifecycle state of a [TerminalView]'s terminal backend.
+/**
+ * TerminalState 数据结构。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public sealed interface TerminalState permits TerminalState.Running, TerminalState.Closed, TerminalState.Failed {
 
     /// The terminal backend is open.
+/**
+ * Running 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
     record Running() implements TerminalState {
     }
 

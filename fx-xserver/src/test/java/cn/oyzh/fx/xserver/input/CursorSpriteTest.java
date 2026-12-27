@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * patches wherever the pointer had been: a client that drew over the sprite made the saved copy
  * stale, and the next pointer move put that stale copy back. Keeping it out also means a client's
  * own pixels are never covered by it, and {@code GetImage} never reads it back.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class CursorSpriteTest {
 

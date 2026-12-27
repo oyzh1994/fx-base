@@ -34,6 +34,9 @@ import java.io.ByteArrayOutputStream;
  * position makes a difference readable.
  *
  * <p>Usage: {@code ResProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ResProbe {
 

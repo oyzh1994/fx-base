@@ -33,6 +33,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * back and the rewrite disabled, a {@code KeyRelease} arrives as type 2. The fifth event,
  * {@code CirculateRequest}, has no driver here - a server with no window manager never sends one - so
  * it is pinned where it lives, in the table the encoder uses.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class EventTypeByteTest {
 

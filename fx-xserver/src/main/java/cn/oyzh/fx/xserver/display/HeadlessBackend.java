@@ -8,6 +8,9 @@ import java.awt.Rectangle;
  * <p>The framebuffer still exists and clients can still connect, draw and read pixels back; only
  * the copy to a real display is missing. That makes this the backend for tests, for CI and for
  * machines that have no display but still need an X server to talk to, the role Xvfb plays.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class HeadlessBackend implements DisplayBackend {
 

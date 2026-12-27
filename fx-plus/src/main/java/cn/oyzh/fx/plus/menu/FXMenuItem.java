@@ -160,7 +160,6 @@ public class FXMenuItem extends MenuItem implements FontAdapter, NodeAdapter, St
         NodeAdapter.super.initNode();
     }
 
-
     @Override
     public void destroy() {
         this.setText(null);

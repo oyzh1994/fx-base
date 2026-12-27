@@ -54,9 +54,11 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
  * <p>Grabs are the mechanism window managers and menus are built on: a client asks to receive
  * pointer or keyboard events even when they happen outside its windows. Active grabs are honoured
  * here; passive grabs are recorded and matched when a button or key is pressed.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class InputHandlers {
-
 
     /** Grab status values reported to clients. */
     private static final byte GRAB_SUCCESS = InputState.GRAB_SUCCESS;

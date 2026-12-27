@@ -119,7 +119,7 @@ public class TerminalManager {
                 JulLog.warn("registerHandler fail, commandHandlerClass:{}", commandHandlerClass);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandHandlerClass:{}", commandHandlerClass, ex);
         }
     }
@@ -137,7 +137,7 @@ public class TerminalManager {
                 list.add(commandHandler);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandHandler:{}", commandHandler.getClass(), ex);
         }
     }
@@ -161,7 +161,7 @@ public class TerminalManager {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("findHandlers error commandHandlerClass:{}", commandHandlerClass, ex);
         }
         return null;
@@ -183,7 +183,7 @@ public class TerminalManager {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return null;
     }
@@ -210,7 +210,7 @@ public class TerminalManager {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("findHandler error input:{}", input, ex);
         }
         return null;
@@ -296,7 +296,7 @@ public class TerminalManager {
             }
             return commands.stream().sorted(Comparator.comparing(TerminalCommandHandler::commandFullName)).collect(Collectors.toList());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("findHandlers error commandText:{} matchType:{}", commandText, matchType, ex);
         }
         return Collections.emptyList();

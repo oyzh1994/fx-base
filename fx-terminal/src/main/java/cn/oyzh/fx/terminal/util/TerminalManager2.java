@@ -102,7 +102,7 @@ public class TerminalManager2 {
             }
         } catch (Exception ex) {
             loaded = false;
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("doLoadHandlers error", ex);
         }
     }
@@ -137,7 +137,7 @@ public class TerminalManager2 {
                 JulLog.warn("registerHandler fail, commandHandlerClass:{}", commandHandlerClass);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandHandlerClass:{}", commandHandlerClass, ex);
         }
     }
@@ -153,7 +153,7 @@ public class TerminalManager2 {
                 COMMAND_HANDLERS.add(commandHandler);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandHandler:{}", commandHandler.getClass(), ex);
         }
     }
@@ -176,7 +176,7 @@ public class TerminalManager2 {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandHandlerClass:{}", commandHandlerClass, ex);
         }
         return null;
@@ -205,7 +205,7 @@ public class TerminalManager2 {
             }
             return commands.parallelStream().sorted(Comparator.comparing(TerminalCommandHandler::commandFullName)).collect(Collectors.toList());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("registerHandler error commandText:{} matchType:{}", commandText, matchType, ex);
         }
         return null;
@@ -234,7 +234,7 @@ public class TerminalManager2 {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("findHandler error input:{}", input, ex);
         }
         return null;

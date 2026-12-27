@@ -18,7 +18,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.paint.Paint;
 import javafx.scene.text.Text;
 
-
 /**
  * fx控件工具类
  *

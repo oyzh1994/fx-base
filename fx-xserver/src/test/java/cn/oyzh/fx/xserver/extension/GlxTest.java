@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>What a test can check that a screenshot cannot: the config list's **40 ints per visual**, which
  * is a layout a client reads into a fixed struct - eighteen fields and then eleven
  * {@code (token, value)} pairs, the numbers measured against Xvfb's own answer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class GlxTest {
 

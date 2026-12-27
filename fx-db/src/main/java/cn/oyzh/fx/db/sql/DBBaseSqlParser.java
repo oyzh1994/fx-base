@@ -2,6 +2,7 @@ package cn.oyzh.fx.db.sql;
 
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.db.SqlUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDialect;
 
@@ -88,7 +89,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             this.sqlList = new ArrayList<>(sqlList);
             success = true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         if (!success) {
             sqlList.clear();
@@ -111,7 +112,7 @@ public class DBBaseSqlParser extends DBSqlParser {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return sql;
     }
@@ -163,7 +164,7 @@ public class DBBaseSqlParser extends DBSqlParser {
         try {
             return SqlUtil.format(sql, this.database);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return sql;
     }
@@ -173,7 +174,7 @@ public class DBBaseSqlParser extends DBSqlParser {
         try {
             return SqlUtil.compressSql(sql, this.database);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return sql;
     }

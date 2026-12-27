@@ -136,4 +136,4 @@ public class AnimationExample extends Application {
             AnimationExample.main(args);
         }
     }
-}    
+}

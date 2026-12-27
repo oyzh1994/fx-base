@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.swing;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.fx.plus.theme.ThemeManager;
@@ -45,7 +46,7 @@ public class SwingUtil {
                 SwingUtilities.invokeAndWait(func);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -62,7 +63,7 @@ public class SwingUtil {
                 SwingUtilities.invokeLater(func);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

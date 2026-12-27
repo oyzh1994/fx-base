@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * every one of these messages is about something the target did not ask for in advance - a drag
  * entering its window, a window manager being asked for something - so a server that required a mask
  * would drop the lot. This is the shape XDND is built out of, which is where it was found.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ClientMessageTest {
 

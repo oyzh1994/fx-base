@@ -27,6 +27,9 @@ import java.net.Socket;
  * mode it cannot drive another client - run the server with {@code --single-window} to script a
  * client's GUI. And a press or release with no preceding motion uses the pointer's current position,
  * which is how a click is sent without moving the pointer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Drive {
 

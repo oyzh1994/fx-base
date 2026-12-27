@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.i18n;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.converter.SimpleStringConverter;
@@ -31,7 +32,7 @@ public class LocaleComboBox extends FXComboBox<Locale> {
             try {
                 super.select(I18nLocales.getLocale(localeName));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 this.selectFirst();
             }
         }

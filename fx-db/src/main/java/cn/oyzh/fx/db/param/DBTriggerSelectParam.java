@@ -53,7 +53,6 @@ public class DBTriggerSelectParam extends DBScopeBase {
         return param;
     }
 
-
     /**
      * 是否查询完整信息
      *

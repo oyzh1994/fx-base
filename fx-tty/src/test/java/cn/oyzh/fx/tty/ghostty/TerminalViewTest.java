@@ -70,6 +70,12 @@ import org.junit.jupiter.api.BeforeAll;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 
+/**
+ * TerminalViewTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class TerminalViewTest {
     private static final Duration START_TIMEOUT = Duration.ofSeconds(30);
     private static final Duration STOP_TIMEOUT = Duration.ofSeconds(30);

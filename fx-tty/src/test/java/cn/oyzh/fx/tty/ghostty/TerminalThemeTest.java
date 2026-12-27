@@ -8,6 +8,12 @@ import java.util.stream.IntStream;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
+/**
+ * TerminalThemeTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class TerminalThemeTest {
 
     /**

@@ -14,6 +14,9 @@ import java.io.IOException;
  * {@code SelectCursorInput} and prints whatever arrives.
  *
  * <p>Usage: {@code CursorProbe <host> <port>}
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class CursorProbe {
 

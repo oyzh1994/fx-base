@@ -32,6 +32,9 @@ import java.util.List;
  * (`clang -o /tmp/host-drag tools/host-drag.c -framework ApplicationServices`), and note that the
  * kit's own `host-drag.c` is too abrupt to deliver a *drop* - a variant with ~700 ms before the
  * button goes up is what a drop needs.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class HostDragSource {
 

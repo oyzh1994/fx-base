@@ -42,6 +42,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.xserver.draw.Framebuffer;
 import cn.oyzh.fx.xserver.extension.ProtocolRecorder;
 
+import com.github.moaxcp.x11.protocol.xproto.MappingNotifyEvent;
 import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.Rectangle;
@@ -85,9 +86,11 @@ import cn.oyzh.fx.xserver.resource.ShapeState;
 
 /**
  * The X server itself: screens, the resource tables, connected clients and the request loop.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XServer {
-
 
     /**
      * Client index 0 is reserved for the server, which owns the root window and colormaps.
@@ -429,7 +432,7 @@ public final class XServer {
         }
         // RENDER defines no events and five errors: BadPictFormat, BadPicture, BadPictOp,
         // BadGlyphSet and BadGlyph, in the order the plugin reads them back.
-        var render = new RenderExtension();
+        RenderExtension render = new RenderExtension();
         extensions.register(render, render.eventCount(), render.errorCount());
         // Composite defines no events and no errors: it is requests and replies, and the redirect it
         // sets is what stops a window being composited onto the screen (B5's third part). Registered
@@ -953,7 +956,6 @@ public final class XServer {
         return clipboard;
     }
 
-
     /**
      * 打开客户端Screen
      *
@@ -1285,7 +1287,7 @@ public final class XServer {
      * @param count 数量
      */
     public void broadcastMappingNotify(byte request, byte firstKeycode, byte count) {
-        var event = com.github.moaxcp.x11.protocol.xproto.MappingNotifyEvent.builder()
+        MappingNotifyEvent.MappingNotifyEventBuilder event = com.github.moaxcp.x11.protocol.xproto.MappingNotifyEvent.builder()
                 .firstEventOffset((byte) 0)
                 .sentEvent(false)
                 .request(request)
@@ -1920,7 +1922,6 @@ public final class XServer {
             window.present(session.screen(), damage, cursor);
         }
     }
-
 
     /**
      * How long the rectangle a client's windows occupy has to hold still before the host window is

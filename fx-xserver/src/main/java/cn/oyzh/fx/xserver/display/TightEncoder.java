@@ -35,6 +35,9 @@ import java.util.Iterator;
  *   <li>A Tight-encoded rectangle may not be wider than <b>2048</b> pixels, so the caller has to keep
  *       its rectangles inside that (see {@code RfbSession.splitForTight}).
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class TightEncoder {
 

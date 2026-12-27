@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * back as black and every test passed, while the JavaFX window, which uploads premultiplied and
  * therefore treats alpha zero as a hole, showed nothing at all. A screen has no alpha, so the
  * framebuffer must not be able to store one.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class OpaqueScreenTest {
 

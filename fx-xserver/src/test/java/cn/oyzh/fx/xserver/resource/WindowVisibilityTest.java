@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>This is what drawing is clipped to. Without it a window paints over whatever is on top of it,
  * and the covered window - which is never told it was covered - does not draw again: a dialog
  * disappears the moment the window under it repaints.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class WindowVisibilityTest {
 

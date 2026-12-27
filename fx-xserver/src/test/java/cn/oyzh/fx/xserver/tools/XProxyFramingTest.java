@@ -13,6 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * months-old note in the kit ("EasyShell hangs through {@code XProxy}, the reason was never found")
  * was one of them. The arithmetic is two small functions now, and these are their cases - the very
  * bytes that were captured off the wire when each was found.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XProxyFramingTest {
 

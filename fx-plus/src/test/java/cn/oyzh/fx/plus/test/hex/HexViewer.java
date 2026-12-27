@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.test.hex;
 
+import cn.oyzh.common.log.JulLog;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -89,7 +90,7 @@ public class HexViewer extends Application {
                 File file = FXChooserHelper.choose("打开文件", primaryStage);
                 if (file != null) {
                     try { hexViewer.openFile(file); primaryStage.setTitle("Hex Viewer - " + file.getName()); }
-                    catch (IOException ex) { ex.printStackTrace(); }
+                    catch (IOException ex) { JulLog.error("Exception caught", ex); }
                 }
                 e.consume();
             }

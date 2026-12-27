@@ -21,6 +21,9 @@ import java.io.IOException;
  * <p>Usage: {@code SelectionProbe <host> <port> [selection-name]} - the name defaults to
  * {@code CLIPBOARD}, but any selection can be probed, which is how a client that watches something
  * else (EasyShell watches {@code _NET_WM_CM_S0} to see whether a compositor appears) is checked.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SelectionProbe {
 

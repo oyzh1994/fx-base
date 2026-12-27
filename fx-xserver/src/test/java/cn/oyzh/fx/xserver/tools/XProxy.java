@@ -31,6 +31,9 @@ import java.util.concurrent.atomic.AtomicLong;
  * short table prints as {@code op-<n>} (and every extension request carries its minor opcode, which is
  * the only label two servers' extension traffic can be compared by). The behaviour that matters (walk the byte stream, log one
  * line per message) is unchanged.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XProxy {
 

@@ -20,7 +20,6 @@ public class SvgTest1 extends Application {
         // SVGGlyph glyph = new SVGGlyph("/minus.svg");
         SVGGlyph glyph = new SVGGlyph("/folder.svg");
 
-
         FXHBox box = new FXHBox(glyph);
         Scene scene = new Scene(box);
         primaryStage.setWidth(200);

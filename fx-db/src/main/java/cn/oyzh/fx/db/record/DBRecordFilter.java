@@ -217,4 +217,3 @@ public abstract class DBRecordFilter implements DBDialectObject {
         return this.getCondition().getDialect();
     }
 }
-

@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * header is 32 bytes with the data's own length in the length field, a batch holds consecutive client
  * messages while a server message is a datum of its own, and <b>no stream ever ends with
  * EndOfData</b> - the reference sent none for a disable, a free or a second enable.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class RecordTest {
 

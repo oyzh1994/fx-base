@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.gui.skin.DigitalTextFieldSkin;
@@ -311,7 +312,7 @@ public abstract class DigitalTextField extends LimitTextField {
             }
         } catch (NumberFormatException ignore) {
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

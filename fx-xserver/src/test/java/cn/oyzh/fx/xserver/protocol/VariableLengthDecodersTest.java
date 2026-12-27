@@ -47,6 +47,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
  * direct check of the custom decoders: a miscounted list shows up immediately as a missing element.
  * This is the test that would have caught the truncated text and missing button outlines that a
  * real client exposed.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class VariableLengthDecodersTest {
 

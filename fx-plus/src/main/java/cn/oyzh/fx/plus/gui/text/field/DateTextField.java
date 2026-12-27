@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.gui.skin.DateTextFieldSkin;
 
 import java.text.ParseException;
@@ -56,7 +57,7 @@ public class DateTextField extends LimitTextField {
                 SimpleDateFormat format = this.getDateFormat() == null ? FORMAT : this.getDateFormat();
                 return format.parse(text);
             } catch (ParseException ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         if (super.value() instanceof Date date) {

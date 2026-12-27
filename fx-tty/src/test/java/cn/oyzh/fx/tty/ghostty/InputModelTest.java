@@ -8,6 +8,12 @@ import org.junit.jupiter.api.Test;
 import cn.oyzh.fx.tty.ghostty.bindings.ghostty_vt_h;
 import javafx.scene.input.KeyCode;
 
+/**
+ * InputModelTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class InputModelTest {
     /**
      * 执行classifiesEvery键代码处理

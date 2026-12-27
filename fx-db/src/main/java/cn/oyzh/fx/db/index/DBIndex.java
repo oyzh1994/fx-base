@@ -40,7 +40,6 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
      */
     String TYPE_UNIQUE = "UNIQUE";
 
-
     /**
      * 获取唯一标识。
      *

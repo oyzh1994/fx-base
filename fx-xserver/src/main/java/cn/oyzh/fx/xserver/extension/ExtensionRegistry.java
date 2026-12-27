@@ -12,6 +12,9 @@ import java.util.Map;
  *
  * <p>Opcode space is handed out from 128 upward in registration order. The assignment has to be
  * stable for the lifetime of the server because clients cache it from {@code QueryExtension}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ExtensionRegistry {
 

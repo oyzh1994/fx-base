@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * holds that fast path to the pixel-by-pixel answer it replaced: the same pixels across two surfaces,
  * a same-surface copy that overlaps in both axes (where the row order matters), and a request that
  * runs off both the destination and the source.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class FramebufferCopyTest {
 
@@ -83,7 +86,7 @@ class FramebufferCopyTest {
     /**
      * 执行samePixels处理
      *
-     * @param a 
+     * @param a
      * @param b 参数
      * @param what 参数
      */

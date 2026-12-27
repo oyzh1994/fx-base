@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>What is tested here is the *server's* half: a backend that refuses to open a window makes the
  * server stop instead of carrying on. The other half - the toolkit startup being bounded at all -
  * needs a machine that cannot open a window, and is the live check in the backlog's entry.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HostWindowFailureTest {
 

@@ -18,9 +18,11 @@ import java.lang.reflect.InvocationTargetException;
  * toolkit. The server has to run on such machines anyway, so the JavaFX path is started for real
  * before it is chosen and any failure - {@link Throwable}, including the {@link LinkageError}
  * raised when the jars are absent - falls back to Swing instead of aborting the server.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class BackendFactory {
-
 
     /** Title for the window when the caller has none; matches the default of {@link ServerOptions}. */
     public static final String DEFAULT_TITLE = "cn/oyzh/fx/xserver";

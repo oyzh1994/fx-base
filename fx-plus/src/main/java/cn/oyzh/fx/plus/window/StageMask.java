@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.window;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.ObjectWatcherManager;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.BooleanUtil;
@@ -260,7 +261,7 @@ public class StageMask extends Stage implements StageAdapter {
             try {
                 this.cancelAction.run();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -273,7 +274,7 @@ public class StageMask extends Stage implements StageAdapter {
             try {
                 this.closeCallback.run();
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

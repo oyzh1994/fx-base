@@ -18,6 +18,9 @@ import java.awt.Rectangle;
  * live on that screen, so they cannot be drawn over by another client's, and its input goes to that
  * screen's own pointer and focus. The window is opened when the client first maps something, shows
  * the part of the screen the client's windows occupy, and goes away with the connection.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ScreenSession {
 

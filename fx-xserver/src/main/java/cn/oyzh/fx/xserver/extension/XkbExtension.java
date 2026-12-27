@@ -75,9 +75,11 @@ import java.util.List;
  * whole range a server advertises, and a base of zero would put it on top of the core events that
  * every client reads. A reference answers base 85; measured 2026-10-03 while fixing A18, which is
  * the same trap under libXi and XInput.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XkbExtension implements Extension {
-
 
     /** Xlib speaks 1.0 to a server that has the extension and 1.0 is all it needs of it. */
     private static final short MAJOR_VERSION = 1;

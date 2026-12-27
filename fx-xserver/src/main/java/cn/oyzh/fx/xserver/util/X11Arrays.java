@@ -7,6 +7,9 @@ import java.util.Collection;
  *
  * <p>The protocol classes describe wire data as primitive arrays. These methods keep call sites
  * concise and handle both varargs values and existing arrays.</p>
+ *
+ * @author oyzh
+ * @since 2026-11-09
  */
 public final class X11Arrays {
     /**

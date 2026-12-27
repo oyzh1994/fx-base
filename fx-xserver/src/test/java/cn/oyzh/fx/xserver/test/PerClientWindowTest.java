@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * X screen, and it is also what keeps two applications from drawing over each other: two clients on
  * two screens share no pixels at all, where two clients on one screen would fight over the same
  * framebuffer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PerClientWindowTest {
 

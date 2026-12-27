@@ -19,6 +19,9 @@ package cn.oyzh.fx.xserver.tools;
  * windows, in the same order, at the same coordinates. Motion is not injected: pair it with
  * {@link Drive} ({@code M x y}) to put the pointer somewhere worth asking about, and read the dump in
  * between.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PointProbe {
 

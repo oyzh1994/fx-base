@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * <p>Single-window mode, because the cursor test drives the pointer through XTEST and XTEST is
  * scoped to the sender's own screen: in the default mode a probe client cannot reach another
  * connection's windows.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XFixesNotifyTest {
 

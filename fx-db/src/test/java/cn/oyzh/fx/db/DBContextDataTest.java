@@ -13,6 +13,9 @@ import org.junit.Test;
  *
  * <p>库名、模式名、所属表名由外部环境注入，设计页在加载后补全它们
  * 不能把对象标记成已变更。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class DBContextDataTest {
 

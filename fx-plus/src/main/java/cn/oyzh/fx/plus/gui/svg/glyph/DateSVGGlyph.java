@@ -27,4 +27,3 @@ public class DateSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 }
-

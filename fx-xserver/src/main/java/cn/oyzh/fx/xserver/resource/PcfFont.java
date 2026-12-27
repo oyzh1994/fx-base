@@ -38,6 +38,9 @@ import java.util.zip.GZIPInputStream;
  *       <b>encodings</b> section is what says which glyph a code means, and it is the only thing that
  *       can be used for that: the metrics are in glyph order.
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PcfFont {
 

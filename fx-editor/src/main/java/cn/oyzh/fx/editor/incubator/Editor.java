@@ -421,7 +421,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
                 d.refresh(this.getModel());
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -832,7 +832,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -1166,7 +1166,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
             EditorTextPos pos = this.getPosByIndex(start, end);
             super.replaceText(pos.getStart(), pos.getEnd(), content);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1329,7 +1329,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
         try {
             this.replaceText(start, end, "");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1478,7 +1478,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
             // 初始化文字样式
             this.initTextStyle();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("changeTheme error", ex);
         }
     }
@@ -1820,7 +1820,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
         try {
             super.redo();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -1829,7 +1829,7 @@ public class Editor extends CodeArea implements RemoveNodeable, ScrollBarAdapter
         try {
             super.undo();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

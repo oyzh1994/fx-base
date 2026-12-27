@@ -19,4 +19,3 @@ public abstract class DataDumpHandler extends DataHandler {
         super(dialect);
     }
 }
-

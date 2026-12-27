@@ -66,9 +66,11 @@ import cn.oyzh.fx.xserver.handler.AtomHandlers;
  * size, and a requestor that asks for a large property gets all of it. It <em>receives</em> through
  * {@code INCR} when it must, because a source client's choice of {@code INCR} is not one this
  * server gets to make for it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ClipboardBridge {
-
 
     /** The selection that is bridged. */
     private static final String CLIPBOARD = "CLIPBOARD";

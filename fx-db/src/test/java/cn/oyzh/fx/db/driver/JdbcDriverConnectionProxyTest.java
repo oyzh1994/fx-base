@@ -9,6 +9,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * JDBC 连接代理的租约释放边界测试。
+ *
+ * @author oyzh
+ * @since 2026-12-15
  */
 public class JdbcDriverConnectionProxyTest {
 

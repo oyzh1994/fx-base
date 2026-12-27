@@ -4,6 +4,12 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertSame;
 
+/**
+ * ThemeUtilTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-19
+ */
 public class ThemeUtilTest {
 
     /**

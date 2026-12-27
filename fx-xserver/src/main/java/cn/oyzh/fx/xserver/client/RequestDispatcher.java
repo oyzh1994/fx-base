@@ -31,9 +31,11 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
  * bitcase and switch in the protocol. That turns dispatch into a pattern match over the request
  * type rather than a hand written opcode switch, and it means the wire format cannot drift from
  * the server's idea of it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RequestDispatcher {
-
 
     private final XServer server;
     private final XprotoPlugin xproto = new XprotoPlugin();

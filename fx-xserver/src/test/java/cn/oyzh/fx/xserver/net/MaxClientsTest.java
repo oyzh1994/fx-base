@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * because a slot is taken from the accept: a connection that is still in its setup handshake already
  * has a resource id space reserved for it. A refused connection is closed at once, which is what a
  * client sees as the socket ending before any reply.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class MaxClientsTest {
 

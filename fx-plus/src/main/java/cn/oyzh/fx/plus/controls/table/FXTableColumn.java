@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.controls.table;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.fx.plus.flex.FlexAdapter;
 import cn.oyzh.fx.plus.node.NodeDestroyUtil;
@@ -21,7 +22,6 @@ import javafx.scene.control.skin.TableColumnHeader;
 import javafx.util.Callback;
 
 import java.util.function.Consumer;
-
 
 /**
  * 表格列
@@ -148,7 +148,7 @@ public class FXTableColumn<S, T> extends TableColumn<S, T> implements FlexAdapte
             this.setCellValueFactory(new PropertyValueFactory<>(valueName));
             this.setProp(VALUE_NAME_PROP, valueName);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

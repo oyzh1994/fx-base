@@ -16,6 +16,9 @@ import java.util.Locale;
  * <p>What it answers that the request log cannot: whether a window is still mapped after a click,
  * where it is, whether it is override-redirect, and what it calls itself. The {@code transient-for}
  * column is how a dialog is told from a toplevel.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class WinTree {
 

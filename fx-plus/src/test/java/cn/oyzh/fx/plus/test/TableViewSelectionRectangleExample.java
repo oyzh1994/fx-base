@@ -137,7 +137,6 @@ public class TableViewSelectionRectangleExample extends Application {
             }
         });
 
-
         // 设置行工厂，用于获取行高
         tableView.setRowFactory(tv -> {
             TableRow<Person> row = new TableRow<>();
@@ -156,7 +155,6 @@ public class TableViewSelectionRectangleExample extends Application {
         primaryStage.setScene(scene);
         primaryStage.show();
 
-
 //        // 获取指定行（例如第一行）的高度
 //        int rowIndex = 0;
 //        TableRow<Person> row = (TableRow<Person>) tableView.lookup(".table-row-cell[index=" + rowIndex + "]");
@@ -164,7 +162,6 @@ public class TableViewSelectionRectangleExample extends Application {
 //            double rowHeight = row.getHeight();
 //            System.out.println("Row " + rowIndex + " height: " + rowHeight);
 //        }
-
 
 //        // 使用 Platform.runLater 确保在 JavaFX 应用线程的下一次脉冲中执行
 //        Platform.runLater(() -> {
@@ -199,9 +196,7 @@ public class TableViewSelectionRectangleExample extends Application {
 //            System.out.println("Row " + rowIndex + " height: " + rowHeight);
 //        }
 
-
 //        System.out.println(TableViewUtil.getRowHeight(tableView));
-
 
         double rowHeight = TableViewUtil.getRowHeight(tableView);
         double startY = tableView.getLayoutBounds().getMinY();

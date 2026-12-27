@@ -1,5 +1,11 @@
 package cn.oyzh.fx.tty.ghostty;
 
+/**
+ * MouseInput 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class MouseInput {
     /**
      * 构造MouseInput实例
@@ -57,7 +63,7 @@ final class MouseInput {
      * @return 处理结果
      */
     static State startScrollbarDrag(State state, double thumbGrabRatio) {
-        var nextState = state
+        MouseInput.State nextState = state
                 .withScrollbarThumbGrabRatio(Math.clamp(thumbGrabRatio, 0.0, 1.0))
                 .withScrollbarDragging(true);
         return state.equals(nextState) ? state : nextState;
@@ -100,9 +106,9 @@ final class MouseInput {
             return new ScrollUpdate(state, 0);
         }
 
-        var totalTicks = state.discreteScrollRemainder() + deltaTicks;
-        var wholeTicks = (int) totalTicks;
-        var remainderTicks = totalTicks - wholeTicks;
+        double totalTicks = state.discreteScrollRemainder() + deltaTicks;
+        int wholeTicks = (int) totalTicks;
+        double remainderTicks = totalTicks - wholeTicks;
         return new ScrollUpdate(state.withDiscreteScrollRemainder(remainderTicks), wholeTicks);
     }
 
@@ -118,9 +124,9 @@ final class MouseInput {
             return new ScrollUpdate(state, 0);
         }
 
-        var totalRows = state.smoothScrollRemainderRows() + deltaRows;
-        var wholeRows = (int) totalRows;
-        var remainderRows = totalRows - wholeRows;
+        double totalRows = state.smoothScrollRemainderRows() + deltaRows;
+        int wholeRows = (int) totalRows;
+        double remainderRows = totalRows - wholeRows;
         return new ScrollUpdate(state.withSmoothScrollRemainderRows(remainderRows), wholeRows);
     }
 

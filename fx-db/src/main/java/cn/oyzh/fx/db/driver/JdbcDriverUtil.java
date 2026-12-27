@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.jar.JarEntry;
 import java.util.jar.JarFile;
@@ -77,7 +78,7 @@ public final class JdbcDriverUtil {
     public static List<String> scanDriverClasses(Path jar) throws IOException {
         List<String> classes = new ArrayList<>();
         try (JarFile jarFile = new JarFile(jar.toFile())) {
-            var entries = jarFile.entries();
+            Enumeration<JarEntry> entries = jarFile.entries();
             while (entries.hasMoreElements()) {
                 JarEntry entry = entries.nextElement();
                 String name = entry.getName();

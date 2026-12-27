@@ -8,6 +8,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+/**
+ * XAuthorityCookieTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-10-16
+ */
 class XAuthorityCookieTest {
 
     /**

@@ -28,6 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * DPMS has **no** reference - Xvfb does not have the extension at all, which that probe also
  * measured - so its replies follow the protocol rather than a diff, and `Capable` says no because this
  * server cannot power the display down.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ScreenSaverTest {
 

@@ -32,4 +32,3 @@ public class AddDocumentSVGGlyph extends SVGGlyph {
         return 0.9;
     }
 }
-

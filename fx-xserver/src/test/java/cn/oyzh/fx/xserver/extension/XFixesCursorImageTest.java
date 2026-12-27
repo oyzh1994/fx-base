@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * - but a cursor created before it, or a window and a warp left behind by a test that ran earlier,
  * are both plausible and neither was proved. Running them where neither can see the other makes the
  * question moot; a session with time to spare can put the tests back together and answer it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XFixesCursorImageTest {
 

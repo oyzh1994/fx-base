@@ -19,6 +19,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * <p>The actions are a comma separated list because they share one window: a window that asks to be
  * fullscreen and then asks not to is a sequence on one connection, and a fresh connection each time
  * would be asking about a different window.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class WindowStateProbe {
 

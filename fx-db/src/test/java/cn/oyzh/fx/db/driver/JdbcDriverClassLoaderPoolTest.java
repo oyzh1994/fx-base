@@ -20,6 +20,9 @@ import static org.junit.Assert.fail;
 
 /**
  * JDBC 驱动类加载器池的回收策略测试。
+ *
+ * @author oyzh
+ * @since 2026-12-18
  */
 public class JdbcDriverClassLoaderPoolTest {
 

@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * damage</b>, and the damage must be smaller than the surface (otherwise the precision is nominal).
  * A primitive that writes without going through {@code writePixel} or a block fill fails here rather
  * than in somebody's viewer.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class DamageTrackingTest {
 

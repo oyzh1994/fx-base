@@ -17,6 +17,9 @@ import java.util.List;
  *
  * <p>The class id comes from one {@code newExtensionClass()} call rather than one per extension.
  * Two would type the same concept twice, and a region each extension could not see the other's.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RegionResource extends XResource {
 

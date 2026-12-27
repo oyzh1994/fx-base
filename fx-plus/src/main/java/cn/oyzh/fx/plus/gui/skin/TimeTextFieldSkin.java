@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.gui.skin;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.gui.svg.glyph.CancelSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.DateSVGGlyph;
@@ -172,7 +173,7 @@ public class TimeTextFieldSkin extends ActionTextFieldSkin {
                 return LocalTime.parse(text, this.formatter());
             } catch (DateTimeParseException ignore) {
             } catch (Exception e) {
-                e.printStackTrace();
+                JulLog.error("Exception caught", e);
             }
         }
         return null;

@@ -16,6 +16,9 @@ import java.io.IOException;
  *
  * <p>Bytes are written in the recipient's byte order at build time, so a built event can be handed
  * straight to {@link net} output without further translation.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RawEvent implements XEvent {
 

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.flex;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 
 /**
@@ -96,7 +97,7 @@ public class FlexUtil {
                 }
                 return val;
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
         return Double.NaN;

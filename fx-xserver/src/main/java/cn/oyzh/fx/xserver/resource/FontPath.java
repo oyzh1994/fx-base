@@ -25,9 +25,11 @@ import java.util.Map;
  * a font path is the system's own font configuration and does not change under a running server.
  * A name that resolves to nothing is remembered as such, because a client that asks for a font
  * nobody has usually asks again.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class FontPath {
-
 
     /** The alias and directory files, which are the two names the standard fixes. */
     private static final String ALIASES = "fonts.alias";

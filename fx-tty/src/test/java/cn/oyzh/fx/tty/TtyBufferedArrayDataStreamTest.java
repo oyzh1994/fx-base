@@ -14,6 +14,9 @@ import static org.junit.Assert.fail;
 
 /**
  * 终端首屏读取与重绘同步测试。
+ *
+ * @author oyzh
+ * @since 2026-10-24
  */
 public class TtyBufferedArrayDataStreamTest {
 

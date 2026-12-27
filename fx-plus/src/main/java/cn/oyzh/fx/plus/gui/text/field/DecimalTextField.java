@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
-
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.converter.DigitalConverter;

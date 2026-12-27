@@ -15,6 +15,9 @@ package cn.oyzh.fx.xserver.display;
  * (the numbers have to be the ones it set, or it cannot tell its own change took), and one that
  * subscribes to {@code ScreenSaverNotify} (it is told when the state changes, which here is when a
  * client forces it).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ScreenSaverState {
 

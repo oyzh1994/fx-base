@@ -13,6 +13,9 @@ import java.util.Map;
  * <p>Atoms are interned strings: clients turn a name into a small integer once and use that
  * everywhere afterwards. The first 68 are fixed by the protocol and every server must answer them
  * identically, so they are pre-populated in the order given by {@code Xatom.h}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class AtomTable {
 

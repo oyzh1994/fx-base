@@ -1,8 +1,6 @@
 package cn.oyzh.fx.plus.theme;
 
-
 import cn.oyzh.common.util.StringUtil;
-
 
 /**
  * 主题配置

@@ -6,6 +6,12 @@ import java.math.BigInteger;
 
 import static org.junit.Assert.assertEquals;
 
+/**
+ * DigitalFormatBigIntegerTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-18
+ */
 public class DigitalFormatBigIntegerTest {
 
     private static final String LARGE_INTEGER = "9999999999999999999999999999";

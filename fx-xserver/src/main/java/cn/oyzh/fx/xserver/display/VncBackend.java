@@ -35,9 +35,11 @@ import cn.oyzh.fx.xserver.net.WebSocketListener;
  * from the session's own thread, and only when that client asks for an update. That is the RFB
  * protocol's own backpressure - and this server's rule (E5) that no other client waits for a slow
  * one - arrived at from two directions at once.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class VncBackend implements DisplayBackend {
-
 
     private final int port;
     /** The port the browser path listens on (a WebSocket carrying RFB), or -1 for none. */

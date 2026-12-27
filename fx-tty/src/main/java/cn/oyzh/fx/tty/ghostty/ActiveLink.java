@@ -3,6 +3,12 @@ package cn.oyzh.fx.tty.ghostty;
 import java.util.Objects;
 import java.util.regex.MatchResult;
 
+/**
+ * ActiveLink 数据结构。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 record ActiveLink(TerminalLink terminalLink, Selection selection, Runnable action) {
     /**
      * 判断是否same目标
@@ -15,11 +21,11 @@ record ActiveLink(TerminalLink terminalLink, Selection selection, Runnable actio
             return false;
         }
         return switch (terminalLink) {
-            case TerminalLink.Osc8(var target) ->
-                    other.terminalLink instanceof TerminalLink.Osc8(var otherTarget)
+            case TerminalLink.Osc8(String target) ->
+                    other.terminalLink instanceof TerminalLink.Osc8(String otherTarget)
                             && target.equals(otherTarget);
-            case TerminalLink.Regex(var matcher, var match) ->
-                    other.terminalLink instanceof TerminalLink.Regex(var otherMatcher, var otherMatch)
+            case TerminalLink.Regex(TerminalLinkMatcher matcher, MatchResult match) ->
+                    other.terminalLink instanceof TerminalLink.Regex(TerminalLinkMatcher otherMatcher, MatchResult otherMatch)
                             && matcher.equals(otherMatcher)
                             && sameMatch(match, otherMatch);
         };
@@ -36,7 +42,7 @@ record ActiveLink(TerminalLink terminalLink, Selection selection, Runnable actio
         if (match.groupCount() != other.groupCount()) {
             return false;
         }
-        for (var i = 0; i <= match.groupCount(); i++) {
+        for (int i = 0; i <= match.groupCount(); i++) {
             if (match.start(i) != other.start(i)
                     || match.end(i) != other.end(i)
                     || !Objects.equals(match.group(i), other.group(i))) {

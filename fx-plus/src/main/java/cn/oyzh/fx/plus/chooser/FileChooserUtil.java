@@ -1218,10 +1218,20 @@ public class FileChooserUtil {
             this.iconPath = iconPath;
         }
 
+        /**
+         * 获取类型。
+         *
+         * @return 处理结果。
+         */
         public PlaceType getType() {
             return type;
         }
 
+        /**
+         * 获取目录。
+         *
+         * @return 处理结果。
+         */
         public File getDirectory() {
             return directory;
         }
@@ -1235,6 +1245,11 @@ public class FileChooserUtil {
             return label;
         }
 
+        /**
+         * 获取图标路径。
+         *
+         * @return 处理结果。
+         */
         public String getIconPath() {
             return iconPath;
         }

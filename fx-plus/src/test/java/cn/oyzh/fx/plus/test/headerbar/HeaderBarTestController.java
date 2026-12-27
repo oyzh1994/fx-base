@@ -22,6 +22,12 @@ import javafx.stage.Modality;
         stageStyle = FXStageStyle.EXTENDED,
         value = "/headerBar/test.fxml"
 )
+/**
+ * HeaderBarTestController 测试类。
+ *
+ * @author oyzh
+ * @since 2025-08-19
+ */
 public class HeaderBarTestController extends StageController {
 
     @FXML

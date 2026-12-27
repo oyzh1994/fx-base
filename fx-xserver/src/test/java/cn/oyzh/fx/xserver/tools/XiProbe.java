@@ -29,6 +29,9 @@ import java.util.Locale;
  * DeviceClass} records whose length is in the record itself. Getting any of it a byte out makes
  * {@code xinput} print nonsense or fault, and nothing in this repository's own model says what is
  * right - {@code tools/XkbProbe}'s lesson, which is why this tool prints bytes.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XiProbe {
 

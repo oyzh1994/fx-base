@@ -8,6 +8,9 @@ import cn.oyzh.fx.xserver.draw.PixelStore;
 /**
  * An off screen drawable. Pixmaps own their pixels; they have no position on the screen and
  * receive no events.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XPixmap extends XResource implements PixelStore {
 

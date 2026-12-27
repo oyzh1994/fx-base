@@ -196,7 +196,7 @@ public class EditorUtil {
             //            searchIndex = matchText.index() + matchText.text().length();
             editor.selectRange(matchText.index(), matchText.index() + matchText.text().length());
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             //        } finally {
             //            editor.setProp(HIGHLIGHT_SEARCH_INDEX, searchIndex);
         }
@@ -398,13 +398,13 @@ public class EditorUtil {
                     continue;
                 }
                 String text = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
-                var json = JSONUtil.parseObject(text);
+                JSONObject json = JSONUtil.parseObject(text);
                 String type = json.getString("type");
                 boolean dark = "dark".equalsIgnoreCase(type);
                 if (!dark && !"light".equalsIgnoreCase(type)) {
                     continue;
                 }
-                var colors = json.getJSONObject("colors");
+                JSONObject colors = json.getJSONObject("colors");
                 if (colors == null) {
                     continue;
                 }

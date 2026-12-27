@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.theme.custom;
 
 import cn.oyzh.common.file.FileUtil;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
 import cn.oyzh.fx.plus.theme.ThemeUtil;
@@ -81,7 +82,7 @@ public class CustomTheme implements ThemeStyle {
             File file = new File(filePath);
             this.themePath = file.toURI().toURL().toString();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

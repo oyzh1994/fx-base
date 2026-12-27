@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  *
  * <p>A drag is the only thing that grows a screen, so the tests drive one the way the host window
  * does: {@code InputSink.windowResized}, which the display tick picks up.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ScreenResizeTest {
 

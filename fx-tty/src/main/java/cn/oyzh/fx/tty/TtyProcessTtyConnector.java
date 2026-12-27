@@ -126,7 +126,7 @@ public abstract class TtyProcessTtyConnector extends ProcessTtyConnector impleme
                 this.terminalSizeProperty.set(termSize);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -159,7 +159,7 @@ public abstract class TtyProcessTtyConnector extends ProcessTtyConnector impleme
         try {
             return this.getProcess().getWinSize();
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return null;
     }

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.query;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.sql.DBSqlEditor;
@@ -125,9 +126,8 @@ public abstract class DBQueryEditor extends DBSqlEditor {
                 this.selectRange(start + fixedStart, end + fixedEnd);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
-
 
 }

@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * where the subencodings, the CPIXEL width, the tile edges and the run lengths are pinned one at a
  * time. The decoder here is deliberately naive - it reads what RFC 6143 says is on the wire, in the
  * order it says - because the point is to catch the encoder agreeing with itself.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ZrleEncoderTest {
 

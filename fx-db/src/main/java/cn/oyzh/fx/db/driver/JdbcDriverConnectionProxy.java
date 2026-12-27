@@ -10,6 +10,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * 带驱动 ClassLoader 租约的 JDBC 连接代理。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 final class JdbcDriverConnectionProxy implements InvocationHandler {
 

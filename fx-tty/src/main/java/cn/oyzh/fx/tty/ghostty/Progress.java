@@ -3,6 +3,12 @@ package cn.oyzh.fx.tty.ghostty;
 import java.util.Objects;
 
 /// A progress indication from the application running in the terminal.
+/**
+ * Progress 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public sealed interface Progress permits Progress.Determinate, Progress.Indeterminate {
 
     /// Returns the progress state.
@@ -11,6 +17,12 @@ public sealed interface Progress permits Progress.Determinate, Progress.Indeterm
     State state();
 
     /// The state of a progress indication.
+/**
+ * State 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
     enum State {
         ACTIVE,
         PAUSED,

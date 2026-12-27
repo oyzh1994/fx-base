@@ -16,6 +16,8 @@ import static org.junit.Assert.assertTrue;
  * H2 通用方言测试。
  *
  * @since 2026-11-03
+ *
+ * @author oyzh
  */
 public class H2DialectTest {
 

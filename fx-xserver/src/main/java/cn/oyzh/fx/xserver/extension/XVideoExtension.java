@@ -55,6 +55,9 @@ import cn.oyzh.fx.xserver.resource.XResource;
  * <p>The wire format comes from {@code X11/extensions/Xvproto.h} - there is no generated protocol
  * module for Xv in the x11 library - and every answer above was measured with {@code tools/XvProbe}
  * against a reference.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XVideoExtension implements Extension {
 

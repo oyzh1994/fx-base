@@ -26,6 +26,9 @@ package cn.oyzh.fx.xserver.event;
  *   <li>The length field is the event's size in four byte units <b>minus eight</b>, which is how a
  *       sixty-eight byte event carries a length of {@code 9}.
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XInputMasks {
 

@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>Each request is built by hand rather than through a {@code RawXClient} helper, which is the
  * shape the probes use too: the layouts come from the generated protocol classes and are the ones the
  * probe confirmed against a reference.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class CompositeTest {
 
@@ -137,7 +140,6 @@ class CompositeTest {
         }
     }
 
-
     /**
      * The overlay is as deep as the root, and that is what a compositor's RENDER setup needs.
      *
@@ -208,7 +210,6 @@ class CompositeTest {
         client.sendRequest(request);
         return RawXClient.readInt(client.readReply(), 8);
     }
-
 
     /**
      * Creating the overlay does not paint anything: what was on the screen stays there.

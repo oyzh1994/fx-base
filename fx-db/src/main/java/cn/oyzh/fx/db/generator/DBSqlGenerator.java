@@ -67,4 +67,3 @@ public abstract class DBSqlGenerator implements DBDialectObject {
         return builder.toString().trim();
     }
 }
-

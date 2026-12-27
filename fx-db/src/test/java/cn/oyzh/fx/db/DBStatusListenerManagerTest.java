@@ -14,6 +14,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>同一张表的记录页和设计页可能同时打开，两者用同一个键值注册监听器。
  * 早期实现按键值只保留一个监听器，后注册的顶掉先注册的，
  * 先打开的页面收不到变更通知（保存按钮一直禁用）。</p>
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class DBStatusListenerManagerTest {
 

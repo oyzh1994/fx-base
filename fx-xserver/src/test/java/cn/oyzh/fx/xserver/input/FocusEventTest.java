@@ -22,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  *
  * <p>Every expectation here was measured against a reference server (Xvfb) for the same requests,
  * with `/tmp/FocusProbe.java`; the details are the reference's, not this server's idea of them.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class FocusEventTest {
 

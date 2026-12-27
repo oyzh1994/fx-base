@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Share and enjoy". The numbers below are the ones {@code tools/FontProbe} read off the reference
  * server for the same file, so what this pins is agreement with a reference rather than with this
  * reader's own idea of the format.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PcfFontTest {
 

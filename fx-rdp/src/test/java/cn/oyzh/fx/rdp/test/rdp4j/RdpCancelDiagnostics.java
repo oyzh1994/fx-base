@@ -9,6 +9,9 @@ import java.time.Duration;
  *
  * <p>用于复现“关闭页签后旧连接仍在后台建立，随后与新连接争抢同一 RDP 会话”
  * 导致的 TLS 重置。正常运行输出 {@code cancel=ok} 且退出码为 0。</p>
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public final class RdpCancelDiagnostics {
 

@@ -23,6 +23,9 @@ import java.util.concurrent.TimeUnit;
  *   java --enable-native-access=ALL-UNNAMED -cp &lt;test classpath&gt; \
  *        cn.oyzh.fx.rdp.test.clipboard.ClipboardOwnershipRegression
  * </pre>
+ *
+ * @author oyzh
+ * @since 2026-11-27
  */
 public final class ClipboardOwnershipRegression {
 

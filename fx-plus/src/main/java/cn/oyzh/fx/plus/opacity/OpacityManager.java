@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.opacity;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.fx.plus.window.WindowManager;
@@ -93,7 +94,7 @@ public class OpacityManager {
                     }
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }

@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>The backend is a test one, so what "opening at a position" means is observable: a real one would
  * move a real window, which a test cannot watch.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HostWindowPositionTest {
 

@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * holds it, an owner-events grab does not, and an explicit grab decides which window the release of
  * a press that opened a popup belongs to. The crossing pairs a grab itself produces are deliberately
  * not among them - see the design notes.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class GrabCrossingTest {
 

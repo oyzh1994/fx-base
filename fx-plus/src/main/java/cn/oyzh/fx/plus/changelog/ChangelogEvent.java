@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.changelog;
 
-
 import cn.oyzh.event.Event;
 
 /**

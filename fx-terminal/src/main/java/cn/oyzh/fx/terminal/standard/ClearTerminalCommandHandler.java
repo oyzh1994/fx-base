@@ -1,5 +1,6 @@
 package cn.oyzh.fx.terminal.standard;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.terminal.Terminal;
 import cn.oyzh.fx.terminal.command.BaseTerminalCommandHandler;
@@ -44,7 +45,7 @@ public class ClearTerminalCommandHandler extends BaseTerminalCommandHandler<Clea
             }
             result.setResult("");
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return result;
     }

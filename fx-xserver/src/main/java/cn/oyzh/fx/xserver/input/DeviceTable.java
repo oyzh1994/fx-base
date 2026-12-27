@@ -34,6 +34,9 @@ import java.util.List;
  * <p>The table is server-wide, like a reference's device list. The *pointer positions* are not: they
  * live in each screen's {@link InputState}, which is this server's own structure and is unchanged by
  * a device appearing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class DeviceTable {
 

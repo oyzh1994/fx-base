@@ -394,7 +394,6 @@ public class HighlightTextFieldSkin extends FXTextFieldSkin {
         return super.rightProperty();
     }
 
-
     /**
      * 刷新图标激活态背景
      *

@@ -38,6 +38,9 @@ import java.io.IOException;
  * press, where the mask is empty - so the words are a fixed size here rather than the axis count.
  * A client reads the mask with that length and then walks whatever the mask has set, so a client
  * that is given a shorter event reads the next message's bytes as its own.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Xi2RawEvent implements XEvent {
 

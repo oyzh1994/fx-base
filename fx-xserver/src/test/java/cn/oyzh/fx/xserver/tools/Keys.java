@@ -27,6 +27,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * ({@code XTestExtension} -&gt; {@code server.inputFor(client)}), so in the default
  * one-window-per-client mode this cannot type into another client; run the server with
  * {@code --single-window} to script a client's GUI.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Keys {
 

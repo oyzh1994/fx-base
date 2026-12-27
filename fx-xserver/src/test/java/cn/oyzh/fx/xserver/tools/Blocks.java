@@ -7,13 +7,16 @@ package cn.oyzh.fx.xserver.tools;
  * <p>Usage: {@code Blocks A.xwd B.xwd [blockSize [x y w h]]}. Part of the verification kit
  * ({@code docs/backlog.md} §1); it is how "every icon in the toolbar differs" or "only the top fifty
  * rows differ" is read off a comparison in one line per row.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Blocks {
 
     /**
      * 程序入口
      *
-     * @param a 
+     * @param a
      * @throws Exception 异常
      */
     public static void main(String[] a) throws Exception {

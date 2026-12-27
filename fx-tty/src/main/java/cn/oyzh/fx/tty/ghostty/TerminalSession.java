@@ -68,6 +68,7 @@ import cn.oyzh.fx.tty.ghostty.bindings.GhosttyTerminalTitleChangedFn;
 import cn.oyzh.fx.tty.ghostty.bindings.GhosttyTerminalWritePtyFn;
 import cn.oyzh.fx.tty.ghostty.bindings.GhosttyTerminalXtversionFn;
 import cn.oyzh.fx.tty.ghostty.bindings.ghostty_vt_h;
+import java.util.regex.Matcher;
 import javafx.application.ColorScheme;
 import javafx.application.Platform;
 import javafx.scene.Cursor;
@@ -77,6 +78,12 @@ import javafx.scene.image.PixelFormat;
 import javafx.scene.image.WritableImage;
 import javafx.scene.paint.Color;
 
+/**
+ * TerminalSession 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class TerminalSession implements AutoCloseable {
 
     private static final double CONTENT_INSET_LEFT_PX = TtyTerminalUtil.getTerminalContentInsetX();
@@ -126,7 +133,7 @@ final class TerminalSession implements AutoCloseable {
     private static final int KITTY_BELOW_BACKGROUND_Z = Integer.MIN_VALUE / 2;
     private static final byte[] XTVERSION_BYTES = "ghosttyfx".getBytes(StandardCharsets.UTF_8);
     private static final Comparator<KittyPlacement> KITTY_PLACEMENT_ORDER = (left, right) -> {
-        var z = Integer.compare(left.z(), right.z());
+        int z = Integer.compare(left.z(), right.z());
         return z != 0 ? z : Integer.compareUnsigned(left.imageId(), right.imageId());
     };
     private static final long SELECTION_REPEAT_INTERVAL_NS = 500_000_000L;
@@ -271,8 +278,8 @@ final class TerminalSession implements AutoCloseable {
         GhosttyString.ptr(xtversionString, callbackArena.allocateFrom(ValueLayout.JAVA_BYTE, XTVERSION_BYTES));
         GhosttyString.len(xtversionString, XTVERSION_BYTES.length);
 
-        try (var arena = Arena.ofConfined()) {
-            var terminalPointer = arena.allocate(ValueLayout.ADDRESS);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment terminalPointer = arena.allocate(ValueLayout.ADDRESS);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_new(
                             MemorySegment.NULL,
@@ -281,10 +288,10 @@ final class TerminalSession implements AutoCloseable {
                             (short) initialRows),
                     "ghostty_terminal_new");
             terminal = terminalPointer.get(ValueLayout.ADDRESS, 0);
-            var searchPointer = arena.allocate(ValueLayout.ADDRESS);
+            MemorySegment searchPointer = arena.allocate(ValueLayout.ADDRESS);
             requireGhosttySuccess(ghostty_vt_h.ghostty_search_new(MemorySegment.NULL, searchPointer, terminal), "ghostty_search_new");
             search = searchPointer.get(ValueLayout.ADDRESS, 0);
-            var scrollbackLimit = arena.allocate(ValueLayout.JAVA_LONG);
+            MemorySegment scrollbackLimit = arena.allocate(ValueLayout.JAVA_LONG);
             scrollbackLimit.set(ValueLayout.JAVA_LONG, 0, INITIAL_MAX_SCROLLBACK);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
@@ -292,7 +299,7 @@ final class TerminalSession implements AutoCloseable {
                             ghostty_vt_h.GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES(),
                             scrollbackLimit),
                     "ghostty_terminal_set(scrollback_max_bytes)");
-            var mode = GhosttyTerminalModeConfig.allocate(arena);
+            MemorySegment mode = GhosttyTerminalModeConfig.allocate(arena);
             GhosttyTerminalModeConfig.mode(mode, GRAPHEME_CLUSTER_MODE);
             GhosttyTerminalModeConfig.value(mode, true);
             requireGhosttySuccess(
@@ -303,7 +310,7 @@ final class TerminalSession implements AutoCloseable {
                     "ghostty_terminal_set(mode)");
 
             renderState = newAddress(arena, "ghostty_render_state_new", RENDER_STATE_ALLOCATOR);
-            var overscan = GhosttyRenderStateOverscan.allocate(arena);
+            MemorySegment overscan = GhosttyRenderStateOverscan.allocate(arena);
             // A fractional Canvas remainder plus a fractional scroll can reveal two extra rows.
             GhosttyRenderStateOverscan.below(overscan, (short) 2);
             requireGhosttySuccess(
@@ -331,14 +338,14 @@ final class TerminalSession implements AutoCloseable {
             configureKittyGraphics(arena);
             setDefaultCursorStyle(0);
             setCursorBlinking(true);
-            var palette = GhosttyColorRgb.allocateArray(PALETTE_SIZE, arena);
+            MemorySegment palette = GhosttyColorRgb.allocateArray(PALETTE_SIZE, arena);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_get(
                             terminal,
                             ghostty_vt_h.GHOSTTY_TERMINAL_DATA_COLOR_PALETTE_DEFAULT(),
                             palette),
                     "ghostty_terminal_get(color_palette_default)");
-            for (var i = 0; i < PALETTE_SIZE; i++) {
+            for (int i = 0; i < PALETTE_SIZE; i++) {
                 builtInPalette.add(toFxColor(GhosttyColorRgb.asSlice(palette, i)));
             }
         }
@@ -433,8 +440,8 @@ final class TerminalSession implements AutoCloseable {
         if (!renderHeld) {
             return;
         }
-        try (var arena = Arena.ofConfined()) {
-            var mode = GhosttyTerminalModeConfig.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment mode = GhosttyTerminalModeConfig.allocate(arena);
             GhosttyTerminalModeConfig.mode(mode, SYNCHRONIZED_OUTPUT_MODE);
             GhosttyTerminalModeConfig.value(mode, false);
             requireGhosttySuccess(
@@ -474,10 +481,10 @@ final class TerminalSession implements AutoCloseable {
      * @param theme 参数
      */
     void applyTheme(TerminalTheme theme) {
-        try (var arena = Arena.ofConfined()) {
-            var background = toNativeColor(theme.background(), arena);
-            var foreground = toNativeColor(theme.foreground(), arena);
-            var cursor = toNativeColor(theme.cursorColor(), arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment background = toNativeColor(theme.background(), arena);
+            MemorySegment foreground = toNativeColor(theme.foreground(), arena);
+            MemorySegment cursor = toNativeColor(theme.cursorColor(), arena);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
                             terminal,
@@ -512,8 +519,8 @@ final class TerminalSession implements AutoCloseable {
      * @param value 值
      */
     void setCursorBlinking(boolean value) {
-        try (var arena = Arena.ofConfined()) {
-            var blink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment blink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
             blink.set(ValueLayout.JAVA_BOOLEAN, 0, value);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
@@ -531,13 +538,13 @@ final class TerminalSession implements AutoCloseable {
      * @param shellStyle ShellStyle
      */
     void setDefaultCursorStyle(int shellStyle) {
-        var nativeStyle = switch (shellStyle) {
+        int nativeStyle = switch (shellStyle) {
             case 1 -> ghostty_vt_h.GHOSTTY_CURSOR_STYLE_UNDERLINE();
             case 2 -> ghostty_vt_h.GHOSTTY_CURSOR_STYLE_BAR();
             default -> ghostty_vt_h.GHOSTTY_CURSOR_STYLE_BLOCK();
         };
-        try (var arena = Arena.ofConfined()) {
-            var style = arena.allocate(ValueLayout.JAVA_INT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment style = arena.allocate(ValueLayout.JAVA_INT);
             style.set(ValueLayout.JAVA_INT, 0, nativeStyle);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
@@ -555,8 +562,8 @@ final class TerminalSession implements AutoCloseable {
      * @param bytes 字节数组
      */
     void setScrollbackMaxBytes(long bytes) {
-        try (var arena = Arena.ofConfined()) {
-            var scrollbackLimit = arena.allocate(ValueLayout.JAVA_LONG);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment scrollbackLimit = arena.allocate(ValueLayout.JAVA_LONG);
             scrollbackLimit.set(ValueLayout.JAVA_LONG, 0, Math.max(0, bytes));
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
@@ -591,7 +598,7 @@ final class TerminalSession implements AutoCloseable {
      * @param arena 参数
      */
     private void configureKittyGraphics(Arena arena) {
-        var storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
         storageLimit.set(ValueLayout.JAVA_LONG, 0, KITTY_IMAGE_STORAGE_LIMIT);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_terminal_set(
@@ -600,7 +607,7 @@ final class TerminalSession implements AutoCloseable {
                         storageLimit),
                 "ghostty_terminal_set(kitty_image_storage_limit)");
 
-        var disabled = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment disabled = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         disabled.set(ValueLayout.JAVA_BOOLEAN, 0, false);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_terminal_set(
@@ -621,7 +628,7 @@ final class TerminalSession implements AutoCloseable {
                         disabled),
                 "ghostty_terminal_set(kitty_image_medium_shared_mem)");
 
-        var apcLimit = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment apcLimit = arena.allocate(ValueLayout.JAVA_LONG);
         apcLimit.set(ValueLayout.JAVA_LONG, 0, KITTY_APC_MAX_BYTES);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_terminal_set(
@@ -635,8 +642,8 @@ final class TerminalSession implements AutoCloseable {
      * 恢复Kitty图片Storage限制
      */
     private void restoreKittyImageStorageLimit() {
-        try (var arena = Arena.ofConfined()) {
-            var storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment storageLimit = arena.allocate(ValueLayout.JAVA_LONG);
             storageLimit.set(ValueLayout.JAVA_LONG, 0, KITTY_IMAGE_STORAGE_LIMIT);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_set(
@@ -671,8 +678,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean reportSize(MemorySegment terminal, MemorySegment userdata, MemorySegment outSize) {
-        var sizeReport = outSize.reinterpret(GhosttySizeReportSize.sizeof());
-        var currentSize = size;
+        MemorySegment sizeReport = outSize.reinterpret(GhosttySizeReportSize.sizeof());
+        TerminalSession.Size currentSize = size;
         GhosttySizeReportSize.rows(sizeReport, (short) currentSize.rows());
         GhosttySizeReportSize.columns(sizeReport, (short) currentSize.columns());
         GhosttySizeReportSize.cell_width(sizeReport, physicalCellWidthPx);
@@ -689,20 +696,20 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean reportDeviceAttributes(MemorySegment terminal, MemorySegment userdata, MemorySegment outAttributes) {
-        var attributes = outAttributes.reinterpret(GhosttyDeviceAttributes.sizeof());
-        var primary = GhosttyDeviceAttributes.primary(attributes);
+        MemorySegment attributes = outAttributes.reinterpret(GhosttyDeviceAttributes.sizeof());
+        MemorySegment primary = GhosttyDeviceAttributes.primary(attributes);
         GhosttyDeviceAttributesPrimary.conformance_level(primary, (short) ghostty_vt_h.GHOSTTY_DA_CONFORMANCE_VT220());
         GhosttyDeviceAttributesPrimary.features(primary, 0, (short) ghostty_vt_h.GHOSTTY_DA_FEATURE_COLUMNS_132());
         GhosttyDeviceAttributesPrimary.features(primary, 1, (short) ghostty_vt_h.GHOSTTY_DA_FEATURE_SELECTIVE_ERASE());
         GhosttyDeviceAttributesPrimary.features(primary, 2, (short) ghostty_vt_h.GHOSTTY_DA_FEATURE_ANSI_COLOR());
         GhosttyDeviceAttributesPrimary.num_features(primary, 3);
 
-        var secondary = GhosttyDeviceAttributes.secondary(attributes);
+        MemorySegment secondary = GhosttyDeviceAttributes.secondary(attributes);
         GhosttyDeviceAttributesSecondary.device_type(secondary, (short) ghostty_vt_h.GHOSTTY_DA_DEVICE_TYPE_VT220());
         GhosttyDeviceAttributesSecondary.firmware_version(secondary, (short) 1);
         GhosttyDeviceAttributesSecondary.rom_cartridge(secondary, (short) 0);
 
-        var tertiary = GhosttyDeviceAttributes.tertiary(attributes);
+        MemorySegment tertiary = GhosttyDeviceAttributes.tertiary(attributes);
         GhosttyDeviceAttributesTertiary.unit_id(tertiary, 0);
         return true;
     }
@@ -716,7 +723,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean reportColorScheme(MemorySegment terminal, MemorySegment userdata, MemorySegment outScheme) {
-        var scheme = Platform.getPreferences().getColorScheme();
+        ColorScheme scheme = Platform.getPreferences().getColorScheme();
         if (scheme == null) {
             return false;
         }
@@ -748,8 +755,8 @@ final class TerminalSession implements AutoCloseable {
      * @param userdata 参数
      */
     private void reportTitleChanged(MemorySegment terminal, MemorySegment userdata) {
-        try (var arena = Arena.ofConfined()) {
-            var title = GhosttyString.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment title = GhosttyString.allocate(arena);
             if (ghostty_vt_h.ghostty_terminal_get(
                     this.terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_TITLE(),
@@ -766,8 +773,8 @@ final class TerminalSession implements AutoCloseable {
      * @param userdata 参数
      */
     private void reportPwdChanged(MemorySegment terminal, MemorySegment userdata) {
-        try (var arena = Arena.ofConfined()) {
-            var pwd = GhosttyString.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment pwd = GhosttyString.allocate(arena);
             if (ghostty_vt_h.ghostty_terminal_get(
                     this.terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_PWD(),
@@ -785,7 +792,7 @@ final class TerminalSession implements AutoCloseable {
      * @param notification 参数
      */
     private void reportNotification(MemorySegment terminal, MemorySegment userdata, MemorySegment notification) {
-        var value = notification.reinterpret(GhosttyTerminalDesktopNotification.sizeof());
+        MemorySegment value = notification.reinterpret(GhosttyTerminalDesktopNotification.sizeof());
         this.notification.accept(new Notification(
                 toJavaString(GhosttyTerminalDesktopNotification.title(value)),
                 toJavaString(GhosttyTerminalDesktopNotification.body(value))));
@@ -800,8 +807,8 @@ final class TerminalSession implements AutoCloseable {
      */
     private void reportProgress(MemorySegment terminal, MemorySegment userdata, MemorySegment report) {
         try {
-            var value = report.reinterpret(GhosttyTerminalProgressReport.sizeof());
-            var nativeState = GhosttyTerminalProgressReport.state(value);
+            MemorySegment value = report.reinterpret(GhosttyTerminalProgressReport.sizeof());
+            int nativeState = GhosttyTerminalProgressReport.state(value);
             Progress progress;
             if (nativeState == ghostty_vt_h.GHOSTTY_TERMINAL_PROGRESS_STATE_REMOVE()) {
                 progress = null;
@@ -817,7 +824,7 @@ final class TerminalSession implements AutoCloseable {
                 } else {
                     return;
                 }
-                var percentage = GhosttyTerminalProgressReport.progress(value);
+                byte percentage = GhosttyTerminalProgressReport.progress(value);
                 if (nativeState == ghostty_vt_h.GHOSTTY_TERMINAL_PROGRESS_STATE_PAUSE()
                         && percentage == -1
                         && currentProgress instanceof Progress.Determinate current) {
@@ -847,10 +854,10 @@ final class TerminalSession implements AutoCloseable {
      */
     private void reportShellState(MemorySegment terminal, MemorySegment userdata, MemorySegment event) {
         try {
-            var value = event.reinterpret(GhosttyTerminalSemanticPrompt.sizeof());
-            var kind = GhosttyTerminalSemanticPrompt.kind(value);
+            MemorySegment value = event.reinterpret(GhosttyTerminalSemanticPrompt.sizeof());
+            int kind = GhosttyTerminalSemanticPrompt.kind(value);
             if (kind == ghostty_vt_h.GHOSTTY_SEMANTIC_PROMPT_PROMPT_START()) {
-                var promptKind = PROMPT_KINDS.get(GhosttyTerminalSemanticPrompt.prompt_kind(value));
+                ShellState.PromptKind promptKind = PROMPT_KINDS.get(GhosttyTerminalSemanticPrompt.prompt_kind(value));
                 if (promptKind == null) {
                     return;
                 }
@@ -876,11 +883,11 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果字符串
      */
     private static String toJavaString(MemorySegment value) {
-        var length = GhosttyString.len(value);
+        long length = GhosttyString.len(value);
         if (length == 0) {
             return "";
         }
-        var pointer = GhosttyString.ptr(value);
+        MemorySegment pointer = GhosttyString.ptr(value);
         if (pointer.equals(MemorySegment.NULL)) {
             return "";
         }
@@ -933,13 +940,13 @@ final class TerminalSession implements AutoCloseable {
             return null;
         }
 
-        var cellWidthPx = Math.clamp((int) Math.round(metrics.cellWidthPx() * scaleX), 1, MAX_GHOSTTY_DIMENSION);
-        var cellHeightPx = Math.clamp((int) Math.round(metrics.cellHeightPx() * scaleY), 1, MAX_GHOSTTY_DIMENSION);
-        var columns = Math.clamp(
+        int cellWidthPx = Math.clamp((int) Math.round(metrics.cellWidthPx() * scaleX), 1, MAX_GHOSTTY_DIMENSION);
+        int cellHeightPx = Math.clamp((int) Math.round(metrics.cellHeightPx() * scaleY), 1, MAX_GHOSTTY_DIMENSION);
+        int columns = Math.clamp(
                 (int) Math.floor(Math.max(0, widthPx - CONTENT_INSET_LEFT_PX - scrollbarReservedWidthPx) / metrics.cellWidthPx()),
                 1,
                 MAX_GHOSTTY_DIMENSION / cellWidthPx);
-        var rows = Math.clamp(
+        int rows = Math.clamp(
                 (int) Math.floor(heightPx / metrics.cellHeightPx()),
                 1,
                 MAX_GHOSTTY_DIMENSION / cellHeightPx);
@@ -966,8 +973,8 @@ final class TerminalSession implements AutoCloseable {
      * @param bytes 字节数组
      */
     void writeToTerminal(byte[] bytes) {
-        try (var arena = Arena.ofConfined()) {
-            var nativeBytes = arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment nativeBytes = arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes);
             try {
                 ghostty_vt_h.ghostty_terminal_vt_write(terminal, nativeBytes, bytes.length);
             } finally {
@@ -985,9 +992,9 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     byte[] encodeFocus(boolean focused) {
-        try (var arena = Arena.ofConfined()) {
-            var buffer = arena.allocate(8);
-            var written = arena.allocate(ValueLayout.JAVA_LONG);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment buffer = arena.allocate(8);
+            MemorySegment written = arena.allocate(ValueLayout.JAVA_LONG);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_focus_encode(
                             focused ? ghostty_vt_h.GHOSTTY_FOCUS_GAINED() : ghostty_vt_h.GHOSTTY_FOCUS_LOST(),
@@ -995,7 +1002,7 @@ final class TerminalSession implements AutoCloseable {
                             buffer.byteSize(),
                             written),
                     "ghostty_focus_encode");
-            var length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
+            int length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
             return length == 0
                     ? new byte[0]
                     : buffer.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE);
@@ -1013,8 +1020,8 @@ final class TerminalSession implements AutoCloseable {
             return;
         }
 
-        try (var arena = Arena.ofConfined()) {
-            var behavior = GhosttyTerminalScrollViewport.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment behavior = GhosttyTerminalScrollViewport.allocate(arena);
             GhosttyTerminalScrollViewport.tag(behavior, ghostty_vt_h.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_DELTA());
             GhosttyTerminalScrollViewportValue.delta(GhosttyTerminalScrollViewport.value(behavior), deltaRows);
             ghostty_vt_h.ghostty_terminal_scroll_viewport(terminal, behavior);
@@ -1029,8 +1036,8 @@ final class TerminalSession implements AutoCloseable {
      */
     void scrollViewportTo(long row) {
         scrollOffsetRows = 0;
-        try (var arena = Arena.ofConfined()) {
-            var behavior = GhosttyTerminalScrollViewport.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment behavior = GhosttyTerminalScrollViewport.allocate(arena);
             GhosttyTerminalScrollViewport.tag(behavior, ghostty_vt_h.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW());
             GhosttyTerminalScrollViewportValue.row(GhosttyTerminalScrollViewport.value(behavior), row);
             ghostty_vt_h.ghostty_terminal_scroll_viewport(terminal, behavior);
@@ -1043,8 +1050,8 @@ final class TerminalSession implements AutoCloseable {
      */
     void scrollViewportToBottom() {
         scrollOffsetRows = 0;
-        try (var arena = Arena.ofConfined()) {
-            var behavior = GhosttyTerminalScrollViewport.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment behavior = GhosttyTerminalScrollViewport.allocate(arena);
             GhosttyTerminalScrollViewport.tag(behavior, ghostty_vt_h.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_BOTTOM());
             ghostty_vt_h.ghostty_terminal_scroll_viewport(terminal, behavior);
         }
@@ -1057,8 +1064,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean mouseTrackingEnabled() {
-        try (var arena = Arena.ofConfined()) {
-            var mouseTracking = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment mouseTracking = arena.allocate(ValueLayout.JAVA_BOOLEAN);
             return ghostty_vt_h.ghostty_terminal_get(
                     terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_MOUSE_TRACKING(),
@@ -1072,8 +1079,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     Cursor mouseCursor() {
-        try (var arena = Arena.ofConfined()) {
-            var shape = arena.allocate(ValueLayout.JAVA_INT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment shape = arena.allocate(ValueLayout.JAVA_INT);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_MOUSE_SHAPE(), shape),
                     "ghostty_terminal_get(mouse_shape)");
@@ -1090,18 +1097,18 @@ final class TerminalSession implements AutoCloseable {
         if (!Double.isFinite(deltaRows) || deltaRows == 0) {
             return;
         }
-        try (var arena = Arena.ofConfined()) {
-            var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar),
                     "ghostty_terminal_get(scrollbar)");
-            var offset = GhosttyTerminalScrollbar.offset(scrollbar);
-            var target = Math.clamp(offset + scrollOffsetRows + deltaRows,
+            long offset = GhosttyTerminalScrollbar.offset(scrollbar);
+            double target = Math.clamp(offset + scrollOffsetRows + deltaRows,
                     0.0, Math.max(0, GhosttyTerminalScrollbar.total(scrollbar) - GhosttyTerminalScrollbar.len(scrollbar)));
-            var row = (long) Math.floor(target);
+            long row = (long) Math.floor(target);
             scrollOffsetRows = target - row;
             if (row != offset) {
-                var behavior = GhosttyTerminalScrollViewport.allocate(arena);
+                MemorySegment behavior = GhosttyTerminalScrollViewport.allocate(arena);
                 GhosttyTerminalScrollViewport.tag(behavior, ghostty_vt_h.GHOSTTY_TERMINAL_SCROLL_VIEWPORT_ROW());
                 GhosttyTerminalScrollViewportValue.row(GhosttyTerminalScrollViewport.value(behavior), row);
                 ghostty_vt_h.ghostty_terminal_scroll_viewport(terminal, behavior);
@@ -1116,8 +1123,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean alternateScreenActive() {
-        try (var arena = Arena.ofConfined()) {
-            var activeScreen = arena.allocate(ValueLayout.JAVA_INT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment activeScreen = arena.allocate(ValueLayout.JAVA_INT);
             return ghostty_vt_h.ghostty_terminal_get(
                     terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_ACTIVE_SCREEN(),
@@ -1232,17 +1239,17 @@ final class TerminalSession implements AutoCloseable {
             double heightPx,
             TerminalView.FontMetrics metrics,
             double scrollbarReservedWidthPx) {
-        var button = lineDelta > 0
+        int button = lineDelta > 0
                 ? ghostty_vt_h.GHOSTTY_MOUSE_BUTTON_FOUR()
                 : ghostty_vt_h.GHOSTTY_MOUSE_BUTTON_FIVE();
-        var count = Math.abs(lineDelta);
-        var chunks = new byte[count * 2][];
-        var chunkCount = 0;
-        var totalLength = 0;
+        int count = Math.abs(lineDelta);
+        byte[][] chunks = new byte[count * 2][];
+        int chunkCount = 0;
+        int totalLength = 0;
         refreshMouseEncoder(false, widthPx, heightPx, metrics, scrollbarReservedWidthPx);
-        var mouseY = y + scrollOffsetRows * metrics.cellHeightPx();
-        for (var i = 0; i < count; i++) {
-            var press = encodeMouseButton(
+        double mouseY = y + scrollOffsetRows * metrics.cellHeightPx();
+        for (int i = 0; i < count; i++) {
+            byte[] press = encodeMouseButton(
                     ghostty_vt_h.GHOSTTY_MOUSE_ACTION_PRESS(),
                     button,
                     x,
@@ -1253,7 +1260,7 @@ final class TerminalSession implements AutoCloseable {
                 totalLength += press.length;
             }
 
-            var release = encodeMouseButton(
+            byte[] release = encodeMouseButton(
                     ghostty_vt_h.GHOSTTY_MOUSE_ACTION_RELEASE(),
                     button,
                     x,
@@ -1268,10 +1275,10 @@ final class TerminalSession implements AutoCloseable {
             return new byte[0];
         }
 
-        var bytes = new byte[totalLength];
-        var offset = 0;
-        for (var i = 0; i < chunkCount; i++) {
-            var chunk = chunks[i];
+        byte[] bytes = new byte[totalLength];
+        int offset = 0;
+        for (int i = 0; i < chunkCount; i++) {
+            byte[] chunk = chunks[i];
             System.arraycopy(chunk, 0, bytes, offset, chunk.length);
             offset += chunk.length;
         }
@@ -1287,8 +1294,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int viewportRowCount(int fallback, int cellHeightPx, double heightPx) {
-        try (var arena = Arena.ofConfined()) {
-            var rows = arena.allocate(ValueLayout.JAVA_SHORT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rows = arena.allocate(ValueLayout.JAVA_SHORT);
             if (ghostty_vt_h.ghostty_terminal_get(
                     terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_ROWS(),
@@ -1309,8 +1316,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     ScrollbarInfo scrollbarInfo(double widthPx, double heightPx, double scrollbarReservedWidthPx, double minScrollbarHeightPx) {
-        try (var arena = Arena.ofConfined()) {
-            var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
             if (ghostty_vt_h.ghostty_terminal_get(
                     terminal,
                     ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(),
@@ -1318,17 +1325,17 @@ final class TerminalSession implements AutoCloseable {
                 return null;
             }
 
-            var total = GhosttyTerminalScrollbar.total(scrollbar);
-            var visible = GhosttyTerminalScrollbar.len(scrollbar);
+            long total = GhosttyTerminalScrollbar.total(scrollbar);
+            long visible = GhosttyTerminalScrollbar.len(scrollbar);
             if (visible <= 0) {
                 return null;
             }
 
-            var scrollableRows = Math.max(0, total - visible);
-            var thumbHeight = scrollableRows == 0
+            long scrollableRows = Math.max(0, total - visible);
+            double thumbHeight = scrollableRows == 0
                     ? 0
                     : Math.max(minScrollbarHeightPx, heightPx * ((double) visible / total));
-            var thumbY = scrollableRows == 0
+            double thumbY = scrollableRows == 0
                     ? 0
                     : (heightPx - thumbHeight) * ((GhosttyTerminalScrollbar.offset(scrollbar) + scrollOffsetRows) / scrollableRows);
             return new ScrollbarInfo(
@@ -1349,13 +1356,13 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int promptRowBefore(long row) {
-        var rows = totalRowCount();
+        int rows = totalRowCount();
         if (rows <= 0 || row <= 0) {
             return -1;
         }
 
-        try (var arena = Arena.ofConfined()) {
-            for (var currentRow = Math.toIntExact(Math.min(row - 1, rows - 1L)); currentRow >= 0; currentRow--) {
+        try (Arena arena = Arena.ofConfined()) {
+            for (int currentRow = Math.toIntExact(Math.min(row - 1, rows - 1L)); currentRow >= 0; currentRow--) {
                 if (rowSemanticPrompt(currentRow, arena) == ghostty_vt_h.GHOSTTY_ROW_SEMANTIC_PROMPT()) {
                     return currentRow;
                 }
@@ -1371,13 +1378,13 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int promptRowAfter(long row) {
-        var rows = totalRowCount();
+        int rows = totalRowCount();
         if (rows <= 0 || row >= rows - 1L) {
             return -1;
         }
 
-        try (var arena = Arena.ofConfined()) {
-            for (var currentRow = Math.toIntExact(Math.max(0, row + 1)); currentRow < rows; currentRow++) {
+        try (Arena arena = Arena.ofConfined()) {
+            for (int currentRow = Math.toIntExact(Math.max(0, row + 1)); currentRow < rows; currentRow++) {
                 if (rowSemanticPrompt(currentRow, arena) == ghostty_vt_h.GHOSTTY_ROW_SEMANTIC_PROMPT()) {
                     return currentRow;
                 }
@@ -1393,12 +1400,12 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean isPromptRow(long row) {
-        var rows = totalRowCount();
+        int rows = totalRowCount();
         if (row < 0 || row >= rows) {
             return false;
         }
 
-        try (var arena = Arena.ofConfined()) {
+        try (Arena arena = Arena.ofConfined()) {
             return rowSemanticPrompt(Math.toIntExact(row), arena) == ghostty_vt_h.GHOSTTY_ROW_SEMANTIC_PROMPT();
         }
     }
@@ -1409,7 +1416,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean hasSelection() {
-        try (var arena = Arena.ofConfined()) {
+        try (Arena arena = Arena.ofConfined()) {
             return !activeSelection(arena).equals(MemorySegment.NULL);
         }
     }
@@ -1435,9 +1442,9 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean selectAll() {
-        try (var arena = Arena.ofConfined()) {
-            var selection = GhosttySelection.allocate(arena);
-            var result = ghostty_vt_h.ghostty_terminal_select_all(terminal, selection);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment selection = GhosttySelection.allocate(arena);
+            int result = ghostty_vt_h.ghostty_terminal_select_all(terminal, selection);
             if (result == ghostty_vt_h.GHOSTTY_NO_VALUE()) {
                 setActiveSelection(MemorySegment.NULL);
                 updateRenderState();
@@ -1458,8 +1465,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean adjustSelection(int adjustment) {
-        try (var arena = Arena.ofConfined()) {
-            var selection = activeSelection(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment selection = activeSelection(arena);
             if (selection.equals(MemorySegment.NULL)) {
                 return false;
             }
@@ -1479,8 +1486,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     Selection.ScreenPoint selectionFocus() {
-        try (var arena = Arena.ofConfined()) {
-            var selection = activeSelection(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment selection = activeSelection(arena);
             if (selection.equals(MemorySegment.NULL)) {
                 return null;
             }
@@ -1495,23 +1502,23 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果字符串
      */
     String selectedText() {
-        try (var arena = Arena.ofConfined()) {
-            var selection = activeSelection(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment selection = activeSelection(arena);
             if (selection.equals(MemorySegment.NULL)) {
                 return "";
             }
-            var formatterPointer = arena.allocate(ValueLayout.ADDRESS);
+            MemorySegment formatterPointer = arena.allocate(ValueLayout.ADDRESS);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_formatter_terminal_new(MemorySegment.NULL, formatterPointer, terminal),
                     "ghostty_formatter_terminal_new");
-            var formatter = formatterPointer.get(ValueLayout.ADDRESS, 0);
+            MemorySegment formatter = formatterPointer.get(ValueLayout.ADDRESS, 0);
             try {
-                var unwrap = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+                MemorySegment unwrap = arena.allocate(ValueLayout.JAVA_BOOLEAN);
                 unwrap.set(ValueLayout.JAVA_BOOLEAN, 0, true);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_formatter_set(formatter, ghostty_vt_h.GHOSTTY_FORMATTER_OPT_UNWRAP(), unwrap),
                         "ghostty_formatter_set(unwrap)");
-                var trim = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+                MemorySegment trim = arena.allocate(ValueLayout.JAVA_BOOLEAN);
                 trim.set(ValueLayout.JAVA_BOOLEAN, 0, true);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_formatter_set(formatter, ghostty_vt_h.GHOSTTY_FORMATTER_OPT_TRIM(), trim),
@@ -1520,17 +1527,17 @@ final class TerminalSession implements AutoCloseable {
                         ghostty_vt_h.ghostty_formatter_set(formatter, ghostty_vt_h.GHOSTTY_FORMATTER_OPT_SELECTION(), selection),
                         "ghostty_formatter_set(selection)");
 
-                var outputPointer = arena.allocate(ValueLayout.ADDRESS);
-                var outputLength = arena.allocate(ValueLayout.JAVA_LONG);
+                MemorySegment outputPointer = arena.allocate(ValueLayout.ADDRESS);
+                MemorySegment outputLength = arena.allocate(ValueLayout.JAVA_LONG);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_formatter_format_alloc(formatter, MemorySegment.NULL, outputPointer, outputLength),
                         "ghostty_formatter_format_alloc");
-                var length = outputLength.get(ValueLayout.JAVA_LONG, 0);
+                long length = outputLength.get(ValueLayout.JAVA_LONG, 0);
                 if (length == 0) {
                     return "";
                 }
 
-                var output = outputPointer.get(ValueLayout.ADDRESS, 0);
+                MemorySegment output = outputPointer.get(ValueLayout.ADDRESS, 0);
                 try {
                     return new String(output.reinterpret(length).toArray(ValueLayout.JAVA_BYTE), StandardCharsets.UTF_8);
                 } finally {
@@ -1556,10 +1563,10 @@ final class TerminalSession implements AutoCloseable {
             double x,
             double y,
             TerminalView.FontMetrics metrics) {
-        try (var arena = Arena.ofConfined()) {
-            var event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_PRESS());
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_PRESS());
             try {
-                var ref = gridRef(hit.screenPoint(), arena);
+                MemorySegment ref = gridRef(hit.screenPoint(), arena);
                 if (ref == null) {
                     return false;
                 }
@@ -1594,10 +1601,10 @@ final class TerminalSession implements AutoCloseable {
             boolean rectangle,
             TerminalView.FontMetrics metrics,
             double heightPx) {
-        try (var arena = Arena.ofConfined()) {
-            var event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_DRAG());
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_DRAG());
             try {
-                var ref = gridRef(hit.screenPoint(), arena);
+                MemorySegment ref = gridRef(hit.screenPoint(), arena);
                 if (ref == null) {
                     return false;
                 }
@@ -1631,17 +1638,17 @@ final class TerminalSession implements AutoCloseable {
             boolean rectangle,
             TerminalView.FontMetrics metrics,
             double heightPx) {
-        try (var arena = Arena.ofConfined()) {
-            var event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_AUTOSCROLL_TICK());
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_AUTOSCROLL_TICK());
             try {
-                var viewportY = hit.viewportY();
-                var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+                int viewportY = hit.viewportY();
+                MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar),
                         "ghostty_terminal_get(scrollbar)");
-                var direction = selectionGestureAutoscroll();
-                var offset = GhosttyTerminalScrollbar.offset(scrollbar);
-                var bottom = GhosttyTerminalScrollbar.total(scrollbar) - GhosttyTerminalScrollbar.len(scrollbar);
+                TerminalSession.SelectionAutoscroll direction = selectionGestureAutoscroll();
+                long offset = GhosttyTerminalScrollbar.offset(scrollbar);
+                long bottom = GhosttyTerminalScrollbar.total(scrollbar) - GhosttyTerminalScrollbar.len(scrollbar);
                 if (scrollOffsetRows != 0) {
                     if ((direction == SelectionAutoscroll.UP && offset == 0)
                             || (direction == SelectionAutoscroll.DOWN && offset + 1 >= bottom)) {
@@ -1651,9 +1658,9 @@ final class TerminalSession implements AutoCloseable {
                     }
                 }
                 // A downward tick removes one available row before resolving the endpoint.
-                var nextOffset = direction == SelectionAutoscroll.DOWN ? Math.min(offset + 1, bottom) : offset;
+                long nextOffset = direction == SelectionAutoscroll.DOWN ? Math.min(offset + 1, bottom) : offset;
                 viewportY = Math.min(viewportY, Math.toIntExact(GhosttyTerminalScrollbar.total(scrollbar) - nextOffset - 1));
-                var viewport = GhosttyPointCoordinate.allocate(arena);
+                MemorySegment viewport = GhosttyPointCoordinate.allocate(arena);
                 GhosttyPointCoordinate.x(viewport, (short) hit.viewportX());
                 GhosttyPointCoordinate.y(viewport, viewportY);
                 requireGhosttySuccess(
@@ -1678,11 +1685,11 @@ final class TerminalSession implements AutoCloseable {
      * @param hit 参数
      */
     void selectionGestureRelease(CellHit hit) {
-        try (var arena = Arena.ofConfined()) {
-            var event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_RELEASE());
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment event = selectionGestureEvent(arena, ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_EVENT_TYPE_RELEASE());
             try {
                 if (hit != null) {
-                    var ref = gridRef(hit.screenPoint(), arena);
+                    MemorySegment ref = gridRef(hit.screenPoint(), arena);
                     if (ref != null) {
                         setSelectionGestureRef(event, ref);
                     }
@@ -1707,8 +1714,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean selectionGestureDragged() {
-        try (var arena = Arena.ofConfined()) {
-            var dragged = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment dragged = arena.allocate(ValueLayout.JAVA_BOOLEAN);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_selection_gesture_get(
                             selectionGesture,
@@ -1726,8 +1733,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int selectionGestureClickCount() {
-        try (var arena = Arena.ofConfined()) {
-            var clickCount = arena.allocate(ValueLayout.JAVA_BYTE);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment clickCount = arena.allocate(ValueLayout.JAVA_BYTE);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_selection_gesture_get(
                             selectionGesture,
@@ -1745,8 +1752,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     SelectionAutoscroll selectionGestureAutoscroll() {
-        try (var arena = Arena.ofConfined()) {
-            var autoscroll = arena.allocate(ValueLayout.JAVA_INT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment autoscroll = arena.allocate(ValueLayout.JAVA_INT);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_selection_gesture_get(
                             selectionGesture,
@@ -1754,7 +1761,7 @@ final class TerminalSession implements AutoCloseable {
                             ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_DATA_AUTOSCROLL(),
                             autoscroll),
                     "ghostty_selection_gesture_get(autoscroll)");
-            var value = autoscroll.get(ValueLayout.JAVA_INT, 0);
+            int value = autoscroll.get(ValueLayout.JAVA_INT, 0);
             if (value == ghostty_vt_h.GHOSTTY_SELECTION_GESTURE_AUTOSCROLL_UP()) {
                 return SelectionAutoscroll.UP;
             }
@@ -1771,9 +1778,9 @@ final class TerminalSession implements AutoCloseable {
      * @param query 查询
      */
     void setSearchNeedle(String query) {
-        try (var arena = Arena.ofConfined()) {
-            var bytes = query.getBytes(StandardCharsets.UTF_8);
-            var needle = GhosttyString.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            byte[] bytes = query.getBytes(StandardCharsets.UTF_8);
+            MemorySegment needle = GhosttyString.allocate(arena);
             GhosttyString.ptr(needle, ArrayUtil.isEmpty(bytes) ? MemorySegment.NULL : arena.allocateFrom(ValueLayout.JAVA_BYTE, bytes));
             GhosttyString.len(needle, bytes.length);
             requireGhosttySuccess(ghostty_vt_h.ghostty_search_set(search, ghostty_vt_h.GHOSTTY_SEARCH_OPT_NEEDLE(), needle), "ghostty_search_set(needle)");
@@ -1786,12 +1793,12 @@ final class TerminalSession implements AutoCloseable {
      * @param budgetNs budgetNs
      */
     void advanceSearch(long budgetNs) {
-        try (var arena = Arena.ofConfined()) {
-            var status = arena.allocate(ValueLayout.JAVA_INT);
-            var start = System.nanoTime();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment status = arena.allocate(ValueLayout.JAVA_INT);
+            long start = System.nanoTime();
             do {
                 requireGhosttySuccess(ghostty_vt_h.ghostty_search_tick(search, status), "ghostty_search_tick");
-                var value = status.get(ValueLayout.JAVA_INT, 0);
+                int value = status.get(ValueLayout.JAVA_INT, 0);
                 if (value == ghostty_vt_h.GHOSTTY_SEARCH_STATUS_COMPLETE()) {
                     break;
                 }
@@ -1809,11 +1816,11 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean selectSearchMatch(boolean next) {
-        try (var arena = Arena.ofConfined()) {
-            var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
             requireGhosttySuccess(ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar), "ghostty_terminal_get(scrollbar)");
-            var previousOffset = GhosttyTerminalScrollbar.offset(scrollbar);
-            var result = next
+            long previousOffset = GhosttyTerminalScrollbar.offset(scrollbar);
+            int result = next
                     ? ghostty_vt_h.ghostty_search_select_next(search)
                     : ghostty_vt_h.ghostty_search_select_prev(search);
             if (result == ghostty_vt_h.GHOSTTY_NO_VALUE()) {
@@ -1836,36 +1843,36 @@ final class TerminalSession implements AutoCloseable {
      */
     SearchSnapshot searchSnapshot() {
         requireGhosttySuccess(ghostty_vt_h.ghostty_search_feed(search), "ghostty_search_feed");
-        try (var arena = Arena.ofConfined()) {
-            var total = arena.allocate(ValueLayout.JAVA_LONG);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment total = arena.allocate(ValueLayout.JAVA_LONG);
             requireGhosttySuccess(ghostty_vt_h.ghostty_search_get(search, ghostty_vt_h.GHOSTTY_SEARCH_DATA_TOTAL_MATCHES(), total), "ghostty_search_get(total_matches)");
-            var index = arena.allocate(ValueLayout.JAVA_LONG);
-            var selectedIndex = ghostty_vt_h.ghostty_search_get(search, ghostty_vt_h.GHOSTTY_SEARCH_DATA_SELECTED_INDEX(), index);
+            MemorySegment index = arena.allocate(ValueLayout.JAVA_LONG);
+            int selectedIndex = ghostty_vt_h.ghostty_search_get(search, ghostty_vt_h.GHOSTTY_SEARCH_DATA_SELECTED_INDEX(), index);
             if (selectedIndex != ghostty_vt_h.GHOSTTY_NO_VALUE()) {
                 requireGhosttySuccess(selectedIndex, "ghostty_search_get(selected_index)");
             }
-            var selected = selectedIndex == GHOSTTY_SUCCESS ? Math.toIntExact(index.get(ValueLayout.JAVA_LONG, 0)) : -1;
-            var selectedMatch = Selection.empty();
+            int selected = selectedIndex == GHOSTTY_SUCCESS ? Math.toIntExact(index.get(ValueLayout.JAVA_LONG, 0)) : -1;
+            Selection selectedMatch = Selection.empty();
             if (selected >= 0) {
-                var match = GhosttySelection.allocate(arena);
+                MemorySegment match = GhosttySelection.allocate(arena);
                 requireGhosttySuccess(ghostty_vt_h.ghostty_search_get(search, ghostty_vt_h.GHOSTTY_SEARCH_DATA_SELECTED_MATCH(), match), "ghostty_search_get(selected_match)");
                 selectedMatch = searchSelection(match, arena);
             }
-            var matches = searchMatches(ghostty_vt_h.GHOSTTY_SEARCH_DATA_VIEWPORT_MATCHES(), arena);
+            ArrayList<Selection> matches = searchMatches(ghostty_vt_h.GHOSTTY_SEARCH_DATA_VIEWPORT_MATCHES(), arena);
             // Give the selected match priority where highlights overlap.
-            var highlightedMatch = matches.indexOf(selectedMatch);
+            int highlightedMatch = matches.indexOf(selectedMatch);
             if (highlightedMatch >= 0) {
                 matches.remove(highlightedMatch);
                 matches.addFirst(selectedMatch);
                 highlightedMatch = 0;
             }
-            var markerRows = new ArrayList<Integer>();
-            for (var match : searchMatches(ghostty_vt_h.GHOSTTY_SEARCH_DATA_MATCHES(), arena)) {
+            ArrayList<Integer> markerRows = new ArrayList<Integer>();
+            for (Selection match : searchMatches(ghostty_vt_h.GHOSTTY_SEARCH_DATA_MATCHES(), arena)) {
                 if (!match.isEmpty()) {
                     markerRows.add(match.normalized().from().y());
                 }
             }
-            var status = arena.allocate(ValueLayout.JAVA_INT);
+            MemorySegment status = arena.allocate(ValueLayout.JAVA_INT);
             requireGhosttySuccess(ghostty_vt_h.ghostty_search_get(search, ghostty_vt_h.GHOSTTY_SEARCH_DATA_STATUS(), status), "ghostty_search_get(status)");
             return new SearchSnapshot(SearchResult.append(SearchResult.empty(), matches, columnCount(), markerRows),
                     highlightedMatch, selected,
@@ -1882,19 +1889,19 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     private ArrayList<Selection> searchMatches(int data, Arena arena) {
-        var buffer = GhosttySelectionBuffer.allocate(arena);
-        var capacityResult = ghostty_vt_h.ghostty_search_get(search, data, buffer);
+        MemorySegment buffer = GhosttySelectionBuffer.allocate(arena);
+        int capacityResult = ghostty_vt_h.ghostty_search_get(search, data, buffer);
         if (capacityResult != ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
             requireGhosttySuccess(capacityResult, "ghostty_search_get(matches capacity)");
         }
-        var capacity = GhosttySelectionBuffer.len(buffer);
-        var storage = GhosttySelection.allocateArray(capacity, arena);
+        long capacity = GhosttySelectionBuffer.len(buffer);
+        MemorySegment storage = GhosttySelection.allocateArray(capacity, arena);
         GhosttySelectionBuffer.ptr(buffer, storage);
         GhosttySelectionBuffer.cap(buffer, capacity);
         requireGhosttySuccess(ghostty_vt_h.ghostty_search_get(search, data, buffer), "ghostty_search_get(matches)");
-        var matches = new ArrayList<Selection>();
-        for (var i = 0; i < GhosttySelectionBuffer.len(buffer); i++) {
-            var match = searchSelection(storage.asSlice(i * GhosttySelection.sizeof(), GhosttySelection.sizeof()), arena);
+        ArrayList<Selection> matches = new ArrayList<Selection>();
+        for (int i = 0; i < GhosttySelectionBuffer.len(buffer); i++) {
+            Selection match = searchSelection(storage.asSlice(i * GhosttySelection.sizeof(), GhosttySelection.sizeof()), arena);
             if (!match.isEmpty()) {
                 matches.add(match);
             }
@@ -1910,8 +1917,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private Selection searchSelection(MemorySegment match, Arena arena) {
-        var from = screenPoint(GhosttySelection.start(match), arena);
-        var to = screenPoint(GhosttySelection.end(match), arena);
+        Selection.ScreenPoint from = screenPoint(GhosttySelection.start(match), arena);
+        Selection.ScreenPoint to = screenPoint(GhosttySelection.end(match), arena);
         return from == null || to == null ? Selection.empty() : Selection.linear(from, to);
     }
 
@@ -1938,16 +1945,16 @@ final class TerminalSession implements AutoCloseable {
             return null;
         }
 
-        var line = logicalLine(point);
+        TerminalSession.LogicalLine line = logicalLine(point);
         if (line.text().isEmpty()) {
             return null;
         }
 
-        for (var i = 0; i < linkMatchers.size(); i++) {
-            var linkMatcher = linkMatchers.get(i);
-            var matcher = linkMatcher.pattern().matcher(line.text());
+        for (int i = 0; i < linkMatchers.size(); i++) {
+            TerminalLinkMatcher linkMatcher = linkMatchers.get(i);
+            Matcher matcher = linkMatcher.pattern().matcher(line.text());
             while (matcher.find()) {
-                var selection = line.selection(matcher.start(), matcher.end());
+                Selection selection = line.selection(matcher.start(), matcher.end());
                 if (!selection.isEmpty() && contains(selection, point)) {
                     return new MatchedLinkMatcher(i, linkMatcher, matcher.toMatchResult(), selection);
                 }
@@ -1974,7 +1981,7 @@ final class TerminalSession implements AutoCloseable {
             return List.of();
         }
 
-        var rows = totalRowCount();
+        int rows = totalRowCount();
         if (rows <= 0) {
             return List.of();
         }
@@ -1982,16 +1989,16 @@ final class TerminalSession implements AutoCloseable {
         startRow = Math.clamp(startRow, 0, rows - 1);
         endRow = Math.clamp(endRow, startRow, rows - 1);
 
-        var selections = new ArrayList<Selection>();
-        for (var line : renderStateLogicalLines(startRow, endRow, arena)) {
+        ArrayList<Selection> selections = new ArrayList<Selection>();
+        for (TerminalSession.LogicalLine line : renderStateLogicalLines(startRow, endRow, arena)) {
             if (line.text().isEmpty()) {
                 continue;
             }
 
-            for (var linkMatcher : linkMatchers) {
-                var matcher = linkMatcher.pattern().matcher(line.text());
+            for (TerminalLinkMatcher linkMatcher : linkMatchers) {
+                Matcher matcher = linkMatcher.pattern().matcher(line.text());
                 while (matcher.find()) {
-                    var selection = line.selection(matcher.start(), matcher.end());
+                    Selection selection = line.selection(matcher.start(), matcher.end());
                     if (!selection.isEmpty()) {
                         selections.add(selection);
                     }
@@ -2010,24 +2017,24 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     private List<LogicalLine> renderStateLogicalLines(int viewportTop, int endRow, Arena arena) {
-        var rowCellsPointer = arena.allocate(ValueLayout.ADDRESS);
+        MemorySegment rowCellsPointer = arena.allocate(ValueLayout.ADDRESS);
         rowCellsPointer.set(ValueLayout.ADDRESS, 0, linkRowCells);
-        var rawRow = arena.allocate(ValueLayout.JAVA_LONG);
-        var wrap = arena.allocate(ValueLayout.JAVA_BOOLEAN);
-        var wrapContinuation = arena.allocate(ValueLayout.JAVA_BOOLEAN);
-        var rawCell = arena.allocate(ValueLayout.JAVA_LONG);
-        var wide = arena.allocate(ValueLayout.JAVA_INT);
-        var graphemeBuffer = GhosttyBuffer.allocate(arena);
-        var graphemeBytesCapacity = MAX_GRAPHEME_CODEPOINTS * 4;
-        var graphemeBytes = arena.allocate(graphemeBytesCapacity);
-        var pendingEmptyColumns = new int[Math.max(0, columnCount())];
-        var lines = new ArrayList<LogicalLine>();
-        var text = new StringBuilder();
-        var points = new ArrayList<Selection.ScreenPoint>();
-        var lineStartRow = viewportTop;
-        var lineStartsOutsideViewport = false;
-        var lineOpen = false;
-        var viewportRow = 0;
+        MemorySegment rawRow = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment wrap = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment wrapContinuation = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment rawCell = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment wide = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment graphemeBuffer = GhosttyBuffer.allocate(arena);
+        int graphemeBytesCapacity = MAX_GRAPHEME_CODEPOINTS * 4;
+        MemorySegment graphemeBytes = arena.allocate(graphemeBytesCapacity);
+        int[] pendingEmptyColumns = new int[Math.max(0, columnCount())];
+        ArrayList<TerminalSession.LogicalLine> lines = new ArrayList<LogicalLine>();
+        StringBuilder text = new StringBuilder();
+        ArrayList<Selection.ScreenPoint> points = new ArrayList<Selection.ScreenPoint>();
+        int lineStartRow = viewportTop;
+        boolean lineStartsOutsideViewport = false;
+        boolean lineOpen = false;
+        int viewportRow = 0;
 
         while (viewportTop + viewportRow <= endRow
                 && ghostty_vt_h.ghostty_render_state_row_iterator_next(linkRowIterator)) {
@@ -2057,7 +2064,7 @@ final class TerminalSession implements AutoCloseable {
                 lineOpen = true;
             }
             if (!lineStartsOutsideViewport) {
-                var cellsResult = ghostty_vt_h.ghostty_render_state_row_get(
+                int cellsResult = ghostty_vt_h.ghostty_render_state_row_get(
                         linkRowIterator,
                         ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_DATA_CELLS(),
                         rowCellsPointer);
@@ -2065,13 +2072,13 @@ final class TerminalSession implements AutoCloseable {
                     logInvalidRowCells("cells");
                 } else {
                     requireGhosttySuccess(cellsResult, "ghostty_render_state_row_get(cells)");
-                    var pendingEmptyCount = 0;
-                    var column = 0;
+                    int pendingEmptyCount = 0;
+                    int column = 0;
                     while (ghostty_vt_h.ghostty_render_state_row_cells_next(linkRowCells)) {
                         GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
                         GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
                         GhosttyBuffer.len(graphemeBuffer, 0);
-                        var graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                        int graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                 linkRowCells,
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
                                 graphemeBuffer);
@@ -2092,9 +2099,9 @@ final class TerminalSession implements AutoCloseable {
                             requireGhosttySuccess(graphemeResult, "ghostty_render_state_row_cells_get(graphemes_utf8)");
                         }
 
-                        var graphemeByteLength = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
+                        int graphemeByteLength = Math.toIntExact(GhosttyBuffer.len(graphemeBuffer));
                         if (graphemeByteLength == 0) {
-                            var rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                            int rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                     linkRowCells,
                                     ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
                                     rawCell);
@@ -2117,17 +2124,17 @@ final class TerminalSession implements AutoCloseable {
                                 pendingEmptyColumns[pendingEmptyCount++] = column;
                             }
                         } else {
-                            var row = viewportTop + viewportRow;
-                            for (var i = 0; i < pendingEmptyCount; i++) {
+                            int row = viewportTop + viewportRow;
+                            for (int i = 0; i < pendingEmptyCount; i++) {
                                 text.append(' ');
                                 points.add(new Selection.ScreenPoint(pendingEmptyColumns[i], row));
                             }
                             pendingEmptyCount = 0;
-                            var point = new Selection.ScreenPoint(column, row);
-                            for (var offset = 0; offset < graphemeByteLength;) {
-                                var firstByte = Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset));
-                                var byteCount = firstByte < 0x80 ? 1 : firstByte < 0xE0 ? 2 : firstByte < 0xF0 ? 3 : 4;
-                                var codePoint = switch (byteCount) {
+                            Selection.ScreenPoint point = new Selection.ScreenPoint(column, row);
+                            for (int offset = 0; offset < graphemeByteLength;) {
+                                int firstByte = Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset));
+                                int byteCount = firstByte < 0x80 ? 1 : firstByte < 0xE0 ? 2 : firstByte < 0xF0 ? 3 : 4;
+                                int codePoint = switch (byteCount) {
                                     case 1 ->
                                         firstByte;
                                     case 2 ->
@@ -2139,13 +2146,13 @@ final class TerminalSession implements AutoCloseable {
                                     default ->
                                         throw new AssertionError();
                                 };
-                                for (var i = 1; i < byteCount; i++) {
+                                for (int i = 1; i < byteCount; i++) {
                                     codePoint = codePoint << 6
                                             | Byte.toUnsignedInt(graphemeBytes.get(ValueLayout.JAVA_BYTE, offset + i)) & 0x3F;
                                 }
-                                var start = text.length();
+                                int start = text.length();
                                 text.appendCodePoint(Character.isValidCodePoint(codePoint) ? codePoint : 0xFFFD);
-                                for (var i = start; i < text.length(); i++) {
+                                for (int i = start; i < text.length(); i++) {
                                     points.add(point);
                                 }
                                 offset += byteCount;
@@ -2189,7 +2196,7 @@ final class TerminalSession implements AutoCloseable {
             return SearchResult.empty();
         }
 
-        var result = cachedLinks;
+        TerminalSession.CachedLinks result = cachedLinks;
         if (result != null
                 && result.viewportTop() == viewportTop
                 && result.viewportBottom() == viewportBottom) {
@@ -2210,10 +2217,10 @@ final class TerminalSession implements AutoCloseable {
             List<TerminalLinkMatcher> linkMatchers,
             int viewportTop,
             int viewportBottom) {
-        var columns = columnCount();
-        var visibleSelections = new ArrayList<Selection>();
-        try (var arena = Arena.ofConfined()) {
-            var rowIteratorPointer = arena.allocate(ValueLayout.ADDRESS);
+        int columns = columnCount();
+        ArrayList<Selection> visibleSelections = new ArrayList<Selection>();
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rowIteratorPointer = arena.allocate(ValueLayout.ADDRESS);
             rowIteratorPointer.set(ValueLayout.ADDRESS, 0, linkRowIterator);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_render_state_get(
@@ -2221,13 +2228,13 @@ final class TerminalSession implements AutoCloseable {
                             ghostty_vt_h.GHOSTTY_RENDER_STATE_DATA_ROW_ITERATOR(),
                             rowIteratorPointer),
                     "ghostty_render_state_get(row_iterator)");
-            for (var selection : linkMatcherSelections(linkMatchers, viewportTop, viewportBottom, arena)) {
-                var normalized = selection.normalized();
+            for (Selection selection : linkMatcherSelections(linkMatchers, viewportTop, viewportBottom, arena)) {
+                Selection normalized = selection.normalized();
                 if (normalized.to().y() < viewportTop || normalized.from().y() > viewportBottom) {
                     continue;
                 }
-                var fromRow = Math.max(viewportTop, normalized.from().y());
-                var toRow = Math.min(viewportBottom, normalized.to().y());
+                int fromRow = Math.max(viewportTop, normalized.from().y());
+                int toRow = Math.min(viewportBottom, normalized.to().y());
                 visibleSelections.add(Selection.linear(
                         new Selection.ScreenPoint(
                                 fromRow == normalized.from().y() ? normalized.from().x() : 0,
@@ -2237,7 +2244,7 @@ final class TerminalSession implements AutoCloseable {
                                 toRow)));
             }
         }
-        var result = new CachedLinks(
+        TerminalSession.CachedLinks result = new CachedLinks(
                 viewportTop,
                 viewportBottom,
                 SearchResult.append(
@@ -2261,8 +2268,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int columnCount() {
-        try (var arena = Arena.ofConfined()) {
-            var cols = arena.allocate(ValueLayout.JAVA_SHORT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment cols = arena.allocate(ValueLayout.JAVA_SHORT);
             if (ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_COLS(), cols) != GHOSTTY_SUCCESS) {
                 return 0;
             }
@@ -2276,8 +2283,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     int totalRowCount() {
-        try (var arena = Arena.ofConfined()) {
-            var rows = arena.allocate(ValueLayout.JAVA_LONG);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment rows = arena.allocate(ValueLayout.JAVA_LONG);
             if (ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_TOTAL_ROWS(), rows) != GHOSTTY_SUCCESS) {
                 return 0;
             }
@@ -2347,7 +2354,7 @@ final class TerminalSession implements AutoCloseable {
             TerminalView.FontMetrics metrics,
             double scrollbarReservedWidthPx,
             boolean clamp) {
-        var contentWidth = Math.max(0, widthPx - CONTENT_INSET_LEFT_PX - scrollbarReservedWidthPx);
+        double contentWidth = Math.max(0, widthPx - CONTENT_INSET_LEFT_PX - scrollbarReservedWidthPx);
         if (contentWidth <= 0 || heightPx <= 0) {
             return null;
         }
@@ -2356,18 +2363,18 @@ final class TerminalSession implements AutoCloseable {
             return null;
         }
 
-        var localX = x - CONTENT_INSET_LEFT_PX;
-        var hitX = clamp ? Math.clamp(localX, 0.0, Math.max(0.0, contentWidth - 1.0)) : localX;
-        var hitY = (clamp ? Math.clamp(y, 0.0, Math.max(0.0, heightPx - 1.0)) : y)
+        double localX = x - CONTENT_INSET_LEFT_PX;
+        double hitX = clamp ? Math.clamp(localX, 0.0, Math.max(0.0, contentWidth - 1.0)) : localX;
+        double hitY = (clamp ? Math.clamp(y, 0.0, Math.max(0.0, heightPx - 1.0)) : y)
                 + scrollOffsetRows * metrics.cellHeightPx();
-        try (var arena = Arena.ofConfined()) {
-            var point = GhosttyPoint.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment point = GhosttyPoint.allocate(arena);
             GhosttyPoint.tag(point, ghostty_vt_h.GHOSTTY_POINT_TAG_VIEWPORT());
-            var coordinate = GhosttyPointCoordinate.allocate(arena);
+            MemorySegment coordinate = GhosttyPointCoordinate.allocate(arena);
             GhosttyPointCoordinate.x(coordinate, (short) Math.clamp((int) Math.floor(hitX / metrics.cellWidthPx()), 0, Math.max(0, columnCount() - 1)));
-            var viewportY = Math.max(0, (int) Math.floor(hitY / metrics.cellHeightPx()));
+            int viewportY = Math.max(0, (int) Math.floor(hitY / metrics.cellHeightPx()));
             if (clamp) {
-                var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+                MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar),
                         "ghostty_terminal_get(scrollbar)");
@@ -2376,12 +2383,12 @@ final class TerminalSession implements AutoCloseable {
             GhosttyPointCoordinate.y(coordinate, viewportY);
             GhosttyPointValue.coordinate(GhosttyPoint.value(point), coordinate);
 
-            var gridRef = GhosttyGridRef.allocate(arena);
+            MemorySegment gridRef = GhosttyGridRef.allocate(arena);
             if (ghostty_vt_h.ghostty_terminal_grid_ref(terminal, point, gridRef) != GHOSTTY_SUCCESS) {
                 return null;
             }
 
-            var screenCoordinate = GhosttyPointCoordinate.allocate(arena);
+            MemorySegment screenCoordinate = GhosttyPointCoordinate.allocate(arena);
             if (ghostty_vt_h.ghostty_terminal_point_from_grid_ref(
                     terminal,
                     gridRef,
@@ -2390,16 +2397,16 @@ final class TerminalSession implements AutoCloseable {
                 return null;
             }
 
-            var cell = arena.allocate(ValueLayout.JAVA_LONG);
+            MemorySegment cell = arena.allocate(ValueLayout.JAVA_LONG);
             if (ghostty_vt_h.ghostty_grid_ref_cell(gridRef, cell) != GHOSTTY_SUCCESS) {
                 return null;
             }
 
-            var hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+            MemorySegment hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_cell_get(cell.get(ValueLayout.JAVA_LONG, 0), ghostty_vt_h.GHOSTTY_CELL_DATA_HAS_TEXT(), hasText),
                     "ghostty_cell_get(has_text)");
-            var hyperlinkUri = hyperlinkUri(gridRef, arena);
+            String hyperlinkUri = hyperlinkUri(gridRef, arena);
             return new CellHit(
                     new Selection.ScreenPoint(
                             Short.toUnsignedInt(GhosttyPointCoordinate.x(screenCoordinate)),
@@ -2419,27 +2426,27 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     LogicalLine logicalLine(Selection.ScreenPoint point) {
-        var columns = columnCount();
-        var rows = totalRowCount();
+        int columns = columnCount();
+        int rows = totalRowCount();
         if (columns <= 0 || rows <= 0 || point.y() >= rows) {
             return LogicalLine.empty();
         }
 
-        try (var arena = Arena.ofConfined()) {
-            var current = point;
+        try (Arena arena = Arena.ofConfined()) {
+            Selection.ScreenPoint current = point;
             while (current.y() > 0 && rowWrapContinuation(current, arena)) {
                 current = new Selection.ScreenPoint(current.x(), current.y() - 1);
             }
 
-            var startRow = current.y();
-            var endRow = current.y();
+            int startRow = current.y();
+            int endRow = current.y();
             while (endRow + 1 < rows && rowWrap(new Selection.ScreenPoint(columns - 1, endRow), arena)) {
                 endRow++;
             }
 
-            var text = new StringBuilder();
-            var points = new ArrayList<Selection.ScreenPoint>();
-            for (var row = startRow; row <= endRow; row++) {
+            StringBuilder text = new StringBuilder();
+            ArrayList<Selection.ScreenPoint> points = new ArrayList<Selection.ScreenPoint>();
+            for (int row = startRow; row <= endRow; row++) {
                 appendLogicalLineRow(text, points, row, columns, arena);
             }
             return new LogicalLine(text.toString(), List.copyOf(points));
@@ -2458,28 +2465,28 @@ final class TerminalSession implements AutoCloseable {
             return Selection.empty();
         }
 
-        var columns = columnCount();
+        int columns = columnCount();
         if (columns <= 0) {
             return Selection.empty();
         }
 
-        try (var arena = Arena.ofConfined()) {
+        try (Arena arena = Arena.ofConfined()) {
             if (!uri.equals(cellHyperlink(point, arena))) {
                 return Selection.empty();
             }
 
-            var start = point;
+            Selection.ScreenPoint start = point;
             while (true) {
-                var previous = previous(start, columns);
+                Selection.ScreenPoint previous = previous(start, columns);
                 if (previous.equals(start) || !isSoftWrappedBoundary(previous, start, columns, arena) || !uri.equals(cellHyperlink(previous, arena))) {
                     break;
                 }
                 start = previous;
             }
 
-            var end = point;
+            Selection.ScreenPoint end = point;
             while (true) {
-                var next = next(end, columns);
+                Selection.ScreenPoint next = next(end, columns);
                 if (next.equals(end) || !isSoftWrappedBoundary(end, next, columns, arena) || !uri.equals(cellHyperlink(next, arena))) {
                     break;
                 }
@@ -2497,8 +2504,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     boolean readMode(short mode) {
-        try (var arena = Arena.ofConfined()) {
-            var config = GhosttyTerminalModeConfig.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment config = GhosttyTerminalModeConfig.allocate(arena);
             GhosttyTerminalModeConfig.mode(config, mode);
             return ghostty_vt_h.ghostty_terminal_get(
                             terminal,
@@ -2517,7 +2524,7 @@ final class TerminalSession implements AutoCloseable {
      */
     byte[] encode(KeyInput.EncodeOutput output, boolean macOptionAsAlt) {
         refreshKeyEncoder(macOptionAsAlt);
-        try (var arena = Arena.ofConfined()) {
+        try (Arena arena = Arena.ofConfined()) {
             ghostty_vt_h.ghostty_key_event_set_action(keyEvent, output.action());
             ghostty_vt_h.ghostty_key_event_set_key(keyEvent, output.ghosttyKey());
             ghostty_vt_h.ghostty_key_event_set_mods(keyEvent, output.mods());
@@ -2525,9 +2532,9 @@ final class TerminalSession implements AutoCloseable {
             ghostty_vt_h.ghostty_key_event_set_unshifted_codepoint(keyEvent, output.unshiftedCodepoint());
             ghostty_vt_h.ghostty_key_event_set_composing(keyEvent, output.composing());
 
-            var utf8String = GhosttyString.allocate(arena);
+            MemorySegment utf8String = GhosttyString.allocate(arena);
             if (!output.utf8().isEmpty()) {
-                var utf8 = output.utf8().getBytes(StandardCharsets.UTF_8);
+                byte[] utf8 = output.utf8().getBytes(StandardCharsets.UTF_8);
                 GhosttyString.ptr(utf8String, arena.allocateFrom(ValueLayout.JAVA_BYTE, utf8));
                 GhosttyString.len(utf8String, utf8.length);
             }
@@ -2548,16 +2555,16 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     private byte[] encodeKeyEvent(Arena arena) {
-        var written = arena.allocate(ValueLayout.JAVA_LONG);
-        var buffer = arena.allocate(KEY_BUFFER_SIZE);
-        var result = ghostty_vt_h.ghostty_key_encoder_encode(
+        MemorySegment written = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment buffer = arena.allocate(KEY_BUFFER_SIZE);
+        int result = ghostty_vt_h.ghostty_key_encoder_encode(
                 keyEncoder,
                 keyEvent,
                 buffer,
                 buffer.byteSize(),
                 written);
         if (result == ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
-            var required = written.get(ValueLayout.JAVA_LONG, 0);
+            long required = written.get(ValueLayout.JAVA_LONG, 0);
             buffer = arena.allocate(required);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_key_encoder_encode(
@@ -2571,7 +2578,7 @@ final class TerminalSession implements AutoCloseable {
             requireGhosttySuccess(result, "ghostty_key_encoder_encode");
         }
 
-        var length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
+        int length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
         if (length == 0) {
             return new byte[0];
         }
@@ -2586,11 +2593,11 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     byte[] encodePaste(String text, boolean bracketed) {
-        var input = text.getBytes(StandardCharsets.UTF_8);
-        try (var arena = Arena.ofConfined()) {
-            var data = arena.allocateFrom(ValueLayout.JAVA_BYTE, input);
-            var written = arena.allocate(ValueLayout.JAVA_LONG);
-            var result = ghostty_vt_h.ghostty_paste_encode(
+        byte[] input = text.getBytes(StandardCharsets.UTF_8);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment data = arena.allocateFrom(ValueLayout.JAVA_BYTE, input);
+            MemorySegment written = arena.allocate(ValueLayout.JAVA_LONG);
+            int result = ghostty_vt_h.ghostty_paste_encode(
                     data,
                     input.length,
                     bracketed,
@@ -2601,7 +2608,7 @@ final class TerminalSession implements AutoCloseable {
                 requireGhosttySuccess(result, "ghostty_paste_encode");
             }
 
-            var buffer = arena.allocate(Math.max(1, written.get(ValueLayout.JAVA_LONG, 0)));
+            MemorySegment buffer = arena.allocate(Math.max(1, written.get(ValueLayout.JAVA_LONG, 0)));
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_paste_encode(
                             data,
@@ -2611,7 +2618,7 @@ final class TerminalSession implements AutoCloseable {
                             buffer.byteSize(),
                             written),
                     "ghostty_paste_encode");
-            var length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
+            int length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
             return buffer.asSlice(0, length).toArray(ValueLayout.JAVA_BYTE);
         }
     }
@@ -2630,8 +2637,8 @@ final class TerminalSession implements AutoCloseable {
             double canvasWidth,
             double canvasHeight,
             TerminalView.FontMetrics metrics) {
-        var placements = new ArrayList<KittyPlacement>();
-        var graphicsPointer = arena.allocate(ValueLayout.ADDRESS);
+        ArrayList<TerminalSession.KittyPlacement> placements = new ArrayList<KittyPlacement>();
+        MemorySegment graphicsPointer = arena.allocate(ValueLayout.ADDRESS);
         if (ghostty_vt_h.ghostty_terminal_get(
                 terminal,
                 ghostty_vt_h.GHOSTTY_TERMINAL_DATA_KITTY_GRAPHICS(),
@@ -2640,23 +2647,23 @@ final class TerminalSession implements AutoCloseable {
             kittyStorageGeneration = 0;
             return placements;
         }
-        var graphics = graphicsPointer.get(ValueLayout.ADDRESS, 0);
+        MemorySegment graphics = graphicsPointer.get(ValueLayout.ADDRESS, 0);
         if (graphics.equals(MemorySegment.NULL)) {
             kittyImageCache.clear();
             kittyStorageGeneration = 0;
             return placements;
         }
 
-        var storageGenerationValue = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment storageGenerationValue = arena.allocate(ValueLayout.JAVA_LONG);
         if (ghostty_vt_h.ghostty_kitty_graphics_get(
                 graphics,
                 ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_DATA_GENERATION(),
                 storageGenerationValue) != GHOSTTY_SUCCESS) {
             return placements;
         }
-        var storageGeneration = storageGenerationValue.get(ValueLayout.JAVA_LONG, 0);
+        long storageGeneration = storageGenerationValue.get(ValueLayout.JAVA_LONG, 0);
 
-        var iteratorPointer = arena.allocate(ValueLayout.ADDRESS);
+        MemorySegment iteratorPointer = arena.allocate(ValueLayout.ADDRESS);
         iteratorPointer.set(ValueLayout.ADDRESS, 0, kittyPlacementIterator);
         if (ghostty_vt_h.ghostty_kitty_graphics_get(
                 graphics,
@@ -2665,40 +2672,40 @@ final class TerminalSession implements AutoCloseable {
             return placements;
         }
 
-        var placementKeys = arena.allocate(MemoryLayout.sequenceLayout(4, ValueLayout.JAVA_INT));
+        MemorySegment placementKeys = arena.allocate(MemoryLayout.sequenceLayout(4, ValueLayout.JAVA_INT));
         placementKeys.setAtIndex(ValueLayout.JAVA_INT, 0, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_IMAGE_ID());
         placementKeys.setAtIndex(ValueLayout.JAVA_INT, 1, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_X_OFFSET());
         placementKeys.setAtIndex(ValueLayout.JAVA_INT, 2, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_Y_OFFSET());
         placementKeys.setAtIndex(ValueLayout.JAVA_INT, 3, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_PLACEMENT_DATA_Z());
-        var imageIdValue = arena.allocate(ValueLayout.JAVA_INT);
-        var xOffsetValue = arena.allocate(ValueLayout.JAVA_INT);
-        var yOffsetValue = arena.allocate(ValueLayout.JAVA_INT);
-        var zValue = arena.allocate(ValueLayout.JAVA_INT);
-        var placementValues = arena.allocate(MemoryLayout.sequenceLayout(4, ValueLayout.ADDRESS));
+        MemorySegment imageIdValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment xOffsetValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment yOffsetValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment zValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment placementValues = arena.allocate(MemoryLayout.sequenceLayout(4, ValueLayout.ADDRESS));
         placementValues.setAtIndex(ValueLayout.ADDRESS, 0, imageIdValue);
         placementValues.setAtIndex(ValueLayout.ADDRESS, 1, xOffsetValue);
         placementValues.setAtIndex(ValueLayout.ADDRESS, 2, yOffsetValue);
         placementValues.setAtIndex(ValueLayout.ADDRESS, 3, zValue);
 
-        var imageKeys = arena.allocate(MemoryLayout.sequenceLayout(5, ValueLayout.JAVA_INT));
+        MemorySegment imageKeys = arena.allocate(MemoryLayout.sequenceLayout(5, ValueLayout.JAVA_INT));
         imageKeys.setAtIndex(ValueLayout.JAVA_INT, 0, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_WIDTH());
         imageKeys.setAtIndex(ValueLayout.JAVA_INT, 1, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_HEIGHT());
         imageKeys.setAtIndex(ValueLayout.JAVA_INT, 2, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_FORMAT());
         imageKeys.setAtIndex(ValueLayout.JAVA_INT, 3, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_GENERATION());
         imageKeys.setAtIndex(ValueLayout.JAVA_INT, 4, ghostty_vt_h.GHOSTTY_KITTY_GRAPHICS_IMAGE_DATA_PIXELS());
-        var imageWidthValue = arena.allocate(ValueLayout.JAVA_INT);
-        var imageHeightValue = arena.allocate(ValueLayout.JAVA_INT);
-        var imageFormatValue = arena.allocate(ValueLayout.JAVA_INT);
-        var imageGenerationValue = arena.allocate(ValueLayout.JAVA_LONG);
-        var imagePixelsValue = GhosttyString.allocate(arena);
-        var imageValues = arena.allocate(MemoryLayout.sequenceLayout(5, ValueLayout.ADDRESS));
+        MemorySegment imageWidthValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment imageHeightValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment imageFormatValue = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment imageGenerationValue = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment imagePixelsValue = GhosttyString.allocate(arena);
+        MemorySegment imageValues = arena.allocate(MemoryLayout.sequenceLayout(5, ValueLayout.ADDRESS));
         imageValues.setAtIndex(ValueLayout.ADDRESS, 0, imageWidthValue);
         imageValues.setAtIndex(ValueLayout.ADDRESS, 1, imageHeightValue);
         imageValues.setAtIndex(ValueLayout.ADDRESS, 2, imageFormatValue);
         imageValues.setAtIndex(ValueLayout.ADDRESS, 3, imageGenerationValue);
         imageValues.setAtIndex(ValueLayout.ADDRESS, 4, imagePixelsValue);
 
-        var renderInfo = GhosttyKittyGraphicsPlacementRenderInfo.allocate(arena);
+        MemorySegment renderInfo = GhosttyKittyGraphicsPlacementRenderInfo.allocate(arena);
         while (ghostty_vt_h.ghostty_kitty_graphics_placement_next(kittyPlacementIterator)) {
             if (ghostty_vt_h.ghostty_kitty_graphics_placement_get_multi(
                     kittyPlacementIterator,
@@ -2708,8 +2715,8 @@ final class TerminalSession implements AutoCloseable {
                     MemorySegment.NULL) != GHOSTTY_SUCCESS) {
                 continue;
             }
-            var imageId = imageIdValue.get(ValueLayout.JAVA_INT, 0);
-            var image = ghostty_vt_h.ghostty_kitty_graphics_image(graphics, imageId);
+            int imageId = imageIdValue.get(ValueLayout.JAVA_INT, 0);
+            MemorySegment image = ghostty_vt_h.ghostty_kitty_graphics_image(graphics, imageId);
             if (image.equals(MemorySegment.NULL)) {
                 continue;
             }
@@ -2725,8 +2732,8 @@ final class TerminalSession implements AutoCloseable {
             if (!GhosttyKittyGraphicsPlacementRenderInfo.viewport_visible(renderInfo)) {
                 // Ghostty c320 resolves offscreen pinned/relative origins here; invalid origins have row 0.
                 // Recheck on native updates: offscreen coordinates aren't guaranteed by the C API.
-                var column = GhosttyKittyGraphicsPlacementRenderInfo.viewport_col(renderInfo);
-                var row = GhosttyKittyGraphicsPlacementRenderInfo.viewport_row(renderInfo);
+                int column = GhosttyKittyGraphicsPlacementRenderInfo.viewport_col(renderInfo);
+                int row = GhosttyKittyGraphicsPlacementRenderInfo.viewport_row(renderInfo);
                 if (row < size.rows() || row >= size.rows() + 2
                         || column >= size.columns()
                         || column + Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.grid_cols(renderInfo)) <= 0) {
@@ -2742,10 +2749,10 @@ final class TerminalSession implements AutoCloseable {
                     MemorySegment.NULL) != GHOSTTY_SUCCESS) {
                 continue;
             }
-            var imageGeneration = imageGenerationValue.get(ValueLayout.JAVA_LONG, 0);
-            var cachedImage = kittyImageCache.get(imageGeneration);
+            long imageGeneration = imageGenerationValue.get(ValueLayout.JAVA_LONG, 0);
+            TerminalSession.CachedKittyImage cachedImage = kittyImageCache.get(imageGeneration);
             if (cachedImage == null) {
-                var copiedImage = copyKittyImage(
+                Image copiedImage = copyKittyImage(
                         imageWidthValue.get(ValueLayout.JAVA_INT, 0),
                         imageHeightValue.get(ValueLayout.JAVA_INT, 0),
                         imageFormatValue.get(ValueLayout.JAVA_INT, 0),
@@ -2758,24 +2765,24 @@ final class TerminalSession implements AutoCloseable {
                 kittyImageCache.put(imageGeneration, cachedImage);
             }
 
-            var sourceX = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_x(renderInfo));
-            var sourceY = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_y(renderInfo));
-            var sourceWidth = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_width(renderInfo));
-            var sourceHeight = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_height(renderInfo));
-            var destinationWidthPx = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.pixel_width(renderInfo));
-            var destinationHeightPx = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.pixel_height(renderInfo));
+            long sourceX = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_x(renderInfo));
+            long sourceY = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_y(renderInfo));
+            long sourceWidth = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_width(renderInfo));
+            long sourceHeight = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.source_height(renderInfo));
+            long destinationWidthPx = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.pixel_width(renderInfo));
+            long destinationHeightPx = Integer.toUnsignedLong(GhosttyKittyGraphicsPlacementRenderInfo.pixel_height(renderInfo));
             if (sourceWidth == 0 || sourceHeight == 0 || destinationWidthPx == 0 || destinationHeightPx == 0) {
                 continue;
             }
-            var terminalScaleX = physicalCellWidthPx / (double) metrics.cellWidthPx();
-            var terminalScaleY = physicalCellHeightPx / (double) metrics.cellHeightPx();
-            var destinationX = GhosttyKittyGraphicsPlacementRenderInfo.viewport_col(renderInfo) * metrics.cellWidthPx()
+            double terminalScaleX = physicalCellWidthPx / (double) metrics.cellWidthPx();
+            double terminalScaleY = physicalCellHeightPx / (double) metrics.cellHeightPx();
+            double destinationX = GhosttyKittyGraphicsPlacementRenderInfo.viewport_col(renderInfo) * metrics.cellWidthPx()
                     + Integer.toUnsignedLong(xOffsetValue.get(ValueLayout.JAVA_INT, 0)) / terminalScaleX;
-            var destinationY = GhosttyKittyGraphicsPlacementRenderInfo.viewport_row(renderInfo) * metrics.cellHeightPx()
+            double destinationY = GhosttyKittyGraphicsPlacementRenderInfo.viewport_row(renderInfo) * metrics.cellHeightPx()
                     + Integer.toUnsignedLong(yOffsetValue.get(ValueLayout.JAVA_INT, 0)) / terminalScaleY
                     - scrollOffsetRows * metrics.cellHeightPx();
-            var destinationWidth = destinationWidthPx / terminalScaleX;
-            var destinationHeight = destinationHeightPx / terminalScaleY;
+            double destinationWidth = destinationWidthPx / terminalScaleX;
+            double destinationHeight = destinationHeightPx / terminalScaleY;
             if (destinationX >= canvasWidth
                     || destinationY >= canvasHeight
                     || destinationX + destinationWidth <= 0
@@ -2798,7 +2805,7 @@ final class TerminalSession implements AutoCloseable {
 
         if (storageGeneration != kittyStorageGeneration) {
             kittyImageCache.entrySet().removeIf(entry -> {
-                var image = ghostty_vt_h.ghostty_kitty_graphics_image(graphics, entry.getValue().imageId());
+                MemorySegment image = ghostty_vt_h.ghostty_kitty_graphics_image(graphics, entry.getValue().imageId());
                 if (image.equals(MemorySegment.NULL)
                         || ghostty_vt_h.ghostty_kitty_graphics_image_get(
                                 image,
@@ -2825,9 +2832,9 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private static Image copyKittyImage(int widthValue, int heightValue, int format, MemorySegment data, long dataLength) {
-        var width = Integer.toUnsignedLong(widthValue);
-        var height = Integer.toUnsignedLong(heightValue);
-        var bytesPerPixel = format == ghostty_vt_h.GHOSTTY_KITTY_IMAGE_FORMAT_RGB()
+        long width = Integer.toUnsignedLong(widthValue);
+        long height = Integer.toUnsignedLong(heightValue);
+        int bytesPerPixel = format == ghostty_vt_h.GHOSTTY_KITTY_IMAGE_FORMAT_RGB()
                 ? 3
                 : format == ghostty_vt_h.GHOSTTY_KITTY_IMAGE_FORMAT_RGBA() ? 4 : 0;
         if (width == 0
@@ -2850,10 +2857,10 @@ final class TerminalSession implements AutoCloseable {
             return null;
         }
 
-        var pixelWidth = (int) width;
-        var pixelHeight = (int) height;
-        var source = data.reinterpret(dataLength).toArray(ValueLayout.JAVA_BYTE);
-        var image = new WritableImage(pixelWidth, pixelHeight);
+        int pixelWidth = (int) width;
+        int pixelHeight = (int) height;
+        byte[] source = data.reinterpret(dataLength).toArray(ValueLayout.JAVA_BYTE);
+        WritableImage image = new WritableImage(pixelWidth, pixelHeight);
         if (bytesPerPixel == 3) {
             image.getPixelWriter().setPixels(
                     0,
@@ -2867,8 +2874,8 @@ final class TerminalSession implements AutoCloseable {
             return image;
         }
 
-        var bgra = new byte[source.length];
-        for (var i = 0; i < source.length; i += 4) {
+        byte[] bgra = new byte[source.length];
+        for (int i = 0; i < source.length; i += 4) {
             bgra[i] = source[i + 2];
             bgra[i + 1] = source[i + 1];
             bgra[i + 2] = source[i];
@@ -2899,7 +2906,7 @@ final class TerminalSession implements AutoCloseable {
             List<KittyPlacement> placements,
             long minimumZ,
             long maximumZ) {
-        for (var placement : placements) {
+        for (TerminalSession.KittyPlacement placement : placements) {
             if (placement.z() < minimumZ || placement.z() >= maximumZ) {
                 continue;
             }
@@ -2958,8 +2965,8 @@ final class TerminalSession implements AutoCloseable {
             int promptNavigationHighlightRow) {
         graphics.setFont(metrics.regular());
 
-        try (var arena = Arena.ofConfined()) {
-            var colors = GhosttyRenderStateColors.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment colors = GhosttyRenderStateColors.allocate(arena);
             GhosttyRenderStateColors.size(colors, GhosttyRenderStateColors.sizeof());
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_render_state_get(
@@ -2970,8 +2977,8 @@ final class TerminalSession implements AutoCloseable {
 
             // 背景可能需要透明以透出宿主窗口的背景图。Canvas 必须先清除上一帧，
             // 否则从“不透明背景”切到“透明背景”时旧像素会残留。
-            var themeBackground = theme.background();
-            var defaultBackground = themeBackground.getOpacity() < 1
+            Color themeBackground = theme.background();
+            Color defaultBackground = themeBackground.getOpacity() < 1
                     ? themeBackground
                     : toFxColor(GhosttyRenderStateColors.background(colors));
             graphics.clearRect(0, 0, width, height);
@@ -2980,10 +2987,10 @@ final class TerminalSession implements AutoCloseable {
                 graphics.fillRect(0, 0, width, height);
             }
 
-            var kittyPlacements = kittyPlacements(arena, width, height, metrics);
+            ArrayList<TerminalSession.KittyPlacement> kittyPlacements = kittyPlacements(arena, width, height, metrics);
             drawKittyPlacements(graphics, kittyPlacements, Long.MIN_VALUE, KITTY_BELOW_BACKGROUND_Z);
 
-            var rowIteratorPointer = arena.allocate(ValueLayout.ADDRESS);
+            MemorySegment rowIteratorPointer = arena.allocate(ValueLayout.ADDRESS);
             rowIteratorPointer.set(ValueLayout.ADDRESS, 0, rowIterator);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_render_state_get(
@@ -2992,55 +2999,55 @@ final class TerminalSession implements AutoCloseable {
                             rowIteratorPointer),
                     "ghostty_render_state_get(row_iterator)");
 
-            var rowCellsPointer = arena.allocate(ValueLayout.ADDRESS);
+            MemorySegment rowCellsPointer = arena.allocate(ValueLayout.ADDRESS);
             rowCellsPointer.set(ValueLayout.ADDRESS, 0, rowCells);
-            var style = GhosttyStyle.allocate(arena);
-            var foreground = GhosttyColorRgb.allocate(arena);
-            var background = GhosttyColorRgb.allocate(arena);
-            var swappedColor = GhosttyColorRgb.allocate(arena);
-            var selectedValue = arena.allocate(ValueLayout.JAVA_BOOLEAN);
-            var graphemeBuffer = GhosttyBuffer.allocate(arena);
-            var graphemeBytesCapacity = MAX_GRAPHEME_CODEPOINTS * 4;
-            var graphemeBytes = arena.allocate(graphemeBytesCapacity);
-            var rawRow = arena.allocate(ValueLayout.JAVA_LONG);
-            var rowHasHyperlink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
-            var rawCell = arena.allocate(ValueLayout.JAVA_LONG);
-            var cellHasHyperlink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
-            var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
-            var viewportTop = ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar) == GHOSTTY_SUCCESS
+            MemorySegment style = GhosttyStyle.allocate(arena);
+            MemorySegment foreground = GhosttyColorRgb.allocate(arena);
+            MemorySegment background = GhosttyColorRgb.allocate(arena);
+            MemorySegment swappedColor = GhosttyColorRgb.allocate(arena);
+            MemorySegment selectedValue = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+            MemorySegment graphemeBuffer = GhosttyBuffer.allocate(arena);
+            int graphemeBytesCapacity = MAX_GRAPHEME_CODEPOINTS * 4;
+            MemorySegment graphemeBytes = arena.allocate(graphemeBytesCapacity);
+            MemorySegment rawRow = arena.allocate(ValueLayout.JAVA_LONG);
+            MemorySegment rowHasHyperlink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+            MemorySegment rawCell = arena.allocate(ValueLayout.JAVA_LONG);
+            MemorySegment cellHasHyperlink = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+            MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+            int viewportTop = ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar) == GHOSTTY_SUCCESS
                     ? Math.toIntExact(GhosttyTerminalScrollbar.offset(scrollbar))
                     : 0;
-            var visibleRows = Math.max(1, (int) Math.ceil(height / metrics.cellHeightPx()));
-            var linkResult = hyperlinksEnabled
+            int visibleRows = Math.max(1, (int) Math.ceil(height / metrics.cellHeightPx()));
+            TerminalSession.SearchResult linkResult = hyperlinksEnabled
                     ? linkMatcherResult(linkMatchers, viewportTop, viewportTop + visibleRows)
                     : SearchResult.empty();
-            var highlightedViewportRow = promptNavigationHighlightRow >= viewportTop
+            int highlightedViewportRow = promptNavigationHighlightRow >= viewportTop
                     && promptNavigationHighlightRow < viewportTop + visibleRows
                             ? promptNavigationHighlightRow - viewportTop
                             : -1;
-            var cursor = renderStateCursor(metrics, height);
-            var cursorX = cursor == null
+            MemorySegment cursor = renderStateCursor(metrics, height);
+            int cursorX = cursor == null
                     ? -1
                     : Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_x(cursor));
-            var cursorY = cursor == null
+            int cursorY = cursor == null
                     ? -1
                     : Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor));
-            var preeditCellCount = preedit.text().codePointCount(0, preedit.text().length());
-            var cursorText = "";
-            var cursorBold = false;
-            var cursorItalic = false;
-            var hasCursorBlink = focused && cursor != null && GhosttyRenderStateCursor.blinking(cursor);
-            var hasTextBlink = false;
+            int preeditCellCount = preedit.text().codePointCount(0, preedit.text().length());
+            String cursorText = "";
+            boolean cursorBold = false;
+            boolean cursorItalic = false;
+            boolean hasCursorBlink = focused && cursor != null && GhosttyRenderStateCursor.blinking(cursor);
+            boolean hasTextBlink = false;
 
-            var splitCellRendering = false;
-            for (var placement : kittyPlacements) {
+            boolean splitCellRendering = false;
+            for (TerminalSession.KittyPlacement placement : kittyPlacements) {
                 if (placement.z() >= KITTY_BELOW_BACKGROUND_Z && placement.z() < 0) {
                     splitCellRendering = true;
                     break;
                 }
             }
-            for (var pass = 0; pass < (splitCellRendering ? 2 : 1); pass++) {
-                var backgroundOnly = splitCellRendering && pass == 0;
+            for (int pass = 0; pass < (splitCellRendering ? 2 : 1); pass++) {
+                boolean backgroundOnly = splitCellRendering && pass == 0;
                 if (pass > 0) {
                     drawKittyPlacements(graphics, kittyPlacements, KITTY_BELOW_BACKGROUND_Z, 0);
                     rowIteratorPointer.set(ValueLayout.ADDRESS, 0, rowIterator);
@@ -3053,8 +3060,8 @@ final class TerminalSession implements AutoCloseable {
                 }
 
                 // Overscan is requested only below, so iterator indices still equal viewport rows.
-                var y = -scrollOffsetRows * metrics.cellHeightPx();
-                var viewportY = 0;
+                double y = -scrollOffsetRows * metrics.cellHeightPx();
+                int viewportY = 0;
                 while (ghostty_vt_h.ghostty_render_state_row_iterator_next(rowIterator)) {
                     requireGhosttySuccess(
                             ghostty_vt_h.ghostty_render_state_row_get(
@@ -3068,7 +3075,7 @@ final class TerminalSession implements AutoCloseable {
                                     ghostty_vt_h.GHOSTTY_ROW_DATA_HYPERLINK(),
                                     rowHasHyperlink),
                             "ghostty_row_get(hyperlink)");
-                    var rowMayHaveHyperlink = hyperlinksEnabled
+                    boolean rowMayHaveHyperlink = hyperlinksEnabled
                             && rowHasHyperlink.get(ValueLayout.JAVA_BOOLEAN, 0);
                     if ((!splitCellRendering || backgroundOnly) && viewportY == highlightedViewportRow) {
                         graphics.setFill(applyOpacity(theme.foreground(), 0.16));
@@ -3084,11 +3091,11 @@ final class TerminalSession implements AutoCloseable {
                                     rowCellsPointer),
                             "ghostty_render_state_row_get(cells)");
 
-                    var x = CONTENT_INSET_LEFT_PX;
-                    var viewportX = 0;
+                    double x = CONTENT_INSET_LEFT_PX;
+                    int viewportX = 0;
                     while (ghostty_vt_h.ghostty_render_state_row_cells_next(rowCells)) {
-                        var screenPoint = new Selection.ScreenPoint(viewportX, viewportTop + viewportY);
-                        var selectedResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                        Selection.ScreenPoint screenPoint = new Selection.ScreenPoint(viewportX, viewportTop + viewportY);
+                        int selectedResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                 rowCells,
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_SELECTED(),
                                 selectedValue);
@@ -3098,13 +3105,13 @@ final class TerminalSession implements AutoCloseable {
                             break;
                         }
                         requireGhosttySuccess(selectedResult, "ghostty_render_state_row_cells_get(selected)");
-                        var selected = selectedValue.get(ValueLayout.JAVA_BOOLEAN, 0);
-                        var hovered = contains(hoveredLink, screenPoint);
-                        var matchedLink = linkResult.matchIndex(screenPoint) >= 0;
-                        var searchMatch = searchResult.matchIndex(screenPoint);
-                        var searchHighlighted = searchMatch >= 0;
-                        var currentSearchMatch = searchMatch == selectedSearchMatch;
-                        var preeditCell = cursor != null
+                        boolean selected = selectedValue.get(ValueLayout.JAVA_BOOLEAN, 0);
+                        boolean hovered = contains(hoveredLink, screenPoint);
+                        boolean matchedLink = linkResult.matchIndex(screenPoint) >= 0;
+                        int searchMatch = searchResult.matchIndex(screenPoint);
+                        boolean searchHighlighted = searchMatch >= 0;
+                        boolean currentSearchMatch = searchMatch == selectedSearchMatch;
+                        boolean preeditCell = cursor != null
                                 && preeditCellCount > 0
                                 && viewportY == cursorY
                                 && viewportX >= cursorX
@@ -3112,7 +3119,7 @@ final class TerminalSession implements AutoCloseable {
                         GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
                         GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
                         GhosttyBuffer.len(graphemeBuffer, 0);
-                        var graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                        int graphemeResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                 rowCells,
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_GRAPHEMES_UTF8(),
                                 graphemeBuffer);
@@ -3132,7 +3139,7 @@ final class TerminalSession implements AutoCloseable {
                         } else {
                             requireGhosttySuccess(graphemeResult, "ghostty_render_state_row_cells_get(graphemes_utf8)");
                         }
-                        var graphemeByteLength = GhosttyBuffer.len(graphemeBuffer);
+                        long graphemeByteLength = GhosttyBuffer.len(graphemeBuffer);
                         if (graphemeByteLength == 0) {
                             if (!splitCellRendering || backgroundOnly) {
                                 if (selected) {
@@ -3160,7 +3167,7 @@ final class TerminalSession implements AutoCloseable {
                             continue;
                         }
 
-                        var styleResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                        int styleResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                 rowCells,
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_STYLE(),
                                 style);
@@ -3181,7 +3188,7 @@ final class TerminalSession implements AutoCloseable {
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_FG_COLOR(),
                                 foreground);
 
-                        var hasBackground = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                        boolean hasBackground = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                 rowCells,
                                 ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_BG_COLOR(),
                                 background) == GHOSTTY_SUCCESS;
@@ -3222,9 +3229,9 @@ final class TerminalSession implements AutoCloseable {
                             }
                         }
 
-                        var osc8Link = false;
+                        boolean osc8Link = false;
                         if (rowMayHaveHyperlink) {
-                            var rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
+                            int rawResult = ghostty_vt_h.ghostty_render_state_row_cells_get(
                                     rowCells,
                                     ghostty_vt_h.GHOSTTY_RENDER_STATE_ROW_CELLS_DATA_RAW(),
                                     rawCell);
@@ -3241,7 +3248,7 @@ final class TerminalSession implements AutoCloseable {
                                     "ghostty_cell_get(has_hyperlink)");
                             osc8Link = cellHasHyperlink.get(ValueLayout.JAVA_BOOLEAN, 0);
                         }
-                        var linkCell = matchedLink || osc8Link;
+                        boolean linkCell = matchedLink || osc8Link;
                         // 链接单元格可能仍携带切换前主题/旧调色板的默认背景色。
                         // 透明背景下清除，让宿主背景图透出；不透明时恢复当前主题背景。
                         if (linkCell && !selected && !searchHighlighted) {
@@ -3253,14 +3260,14 @@ final class TerminalSession implements AutoCloseable {
                             }
                         }
 
-                        var faint = styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_FAINT());
-                        var textBlinking = !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_INVISIBLE()) && styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_BLINK());
+                        boolean faint = styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_FAINT());
+                        boolean textBlinking = !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_INVISIBLE()) && styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_BLINK());
                         hasTextBlink |= textBlinking;
-                        var textBlinkHidden = textBlinking && !textBlinkVisible && faint;
-                        var faintFactor = faint || (textBlinking && !textBlinkVisible) ? theme.faintOpacity() : 1.0;
+                        boolean textBlinkHidden = textBlinking && !textBlinkVisible && faint;
+                        double faintFactor = faint || (textBlinking && !textBlinkVisible) ? theme.faintOpacity() : 1.0;
 
                         if (!styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_INVISIBLE()) && !textBlinkHidden) {
-                            var renderedText = new String(
+                            String renderedText = new String(
                                     GhosttyBuffer.ptr(graphemeBuffer)
                                             .reinterpret(graphemeByteLength)
                                             .toArray(ValueLayout.JAVA_BYTE),
@@ -3275,14 +3282,14 @@ final class TerminalSession implements AutoCloseable {
                                 cursorBold = styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_BOLD());
                                 cursorItalic = styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_ITALIC());
                             }
-                            var baseline = y + metrics.baselineOffsetPx();
+                            double baseline = y + metrics.baselineOffsetPx();
                             if (!preeditCell) {
-                                var baseTextColor = selected ? theme.selectionText()
+                                Color baseTextColor = selected ? theme.selectionText()
                                         : linkCell ? (hovered ? theme.linkColor().brighter() : theme.linkColor())
                                         : toFxColor(foreground);
-                                var textColor = applyOpacity(baseTextColor, faintFactor);
+                                Color textColor = applyOpacity(baseTextColor, faintFactor);
                                 graphics.setFill(textColor);
-                                var codePoint = renderedText.codePointAt(0);
+                                int codePoint = renderedText.codePointAt(0);
                                 if (Character.charCount(codePoint) == renderedText.length() && codePoint >= 0x2580 && codePoint <= 0x259F) {
                                     drawBlockElement(graphics, codePoint, x, y, metrics, textColor);
                                 } else {
@@ -3294,7 +3301,7 @@ final class TerminalSession implements AutoCloseable {
                                         && !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_STRIKETHROUGH())
                                         && !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_OVERLINE())) {
                                     if (linkCell) {
-                                        var linkUnderlineOpacity = hovered
+                                        double linkUnderlineOpacity = hovered
                                                 ? theme.hoveredLinkUnderlineOpacity()
                                                 : (osc8Link ? theme.osc8LinkUnderlineOpacity() : theme.matchedLinkUnderlineOpacity());
                                         if (linkUnderlineOpacity > 0.0) {
@@ -3329,7 +3336,7 @@ final class TerminalSession implements AutoCloseable {
             renderPreedit(graphics, metrics, preedit, cursor, theme);
             drawKittyPlacements(graphics, kittyPlacements, 0, Long.MAX_VALUE);
 
-            var scrollbarInfo = scrollbarInfo(width, height, scrollbarReservedWidthPx, minScrollbarHeightPx);
+            TerminalSession.ScrollbarInfo scrollbarInfo = scrollbarInfo(width, height, scrollbarReservedWidthPx, minScrollbarHeightPx);
             if (scrollbarInfo != null && scrollbarInfo.scrollable()) {
                 graphics.setFill(scrollbarActive ? theme.scrollbarActiveColor() : theme.scrollbarColor());
                 graphics.fillRoundRect(
@@ -3354,13 +3361,13 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     TerminalView.CursorLocation currentCursorLocation(TerminalView.FontMetrics metrics, double height) {
-        var cursor = renderStateCursor(metrics, height);
+        MemorySegment cursor = renderStateCursor(metrics, height);
         if (cursor == null) {
             return null;
         }
 
-        var cellX = Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_x(cursor));
-        var cellY = Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor));
+        int cellX = Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_x(cursor));
+        int cellY = Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor));
         return new TerminalView.CursorLocation(
                 cellX,
                 cellY,
@@ -3379,25 +3386,25 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果集合
      */
     private byte[] encodeMouseButton(int action, int button, double x, double y, short mods) {
-        try (var arena = Arena.ofConfined()) {
+        try (Arena arena = Arena.ofConfined()) {
             ghostty_vt_h.ghostty_mouse_event_set_action(mouseEvent, action);
             ghostty_vt_h.ghostty_mouse_event_set_button(mouseEvent, button);
             ghostty_vt_h.ghostty_mouse_event_set_mods(mouseEvent, mods);
-            var position = GhosttyMousePosition.allocate(arena);
+            MemorySegment position = GhosttyMousePosition.allocate(arena);
             GhosttyMousePosition.x(position, (float) x);
             GhosttyMousePosition.y(position, (float) y);
             ghostty_vt_h.ghostty_mouse_event_set_position(mouseEvent, position);
 
-            var written = arena.allocate(ValueLayout.JAVA_LONG);
-            var buffer = arena.allocate(KEY_BUFFER_SIZE);
-            var result = ghostty_vt_h.ghostty_mouse_encoder_encode(
+            MemorySegment written = arena.allocate(ValueLayout.JAVA_LONG);
+            MemorySegment buffer = arena.allocate(KEY_BUFFER_SIZE);
+            int result = ghostty_vt_h.ghostty_mouse_encoder_encode(
                     mouseEncoder,
                     mouseEvent,
                     buffer,
                     buffer.byteSize(),
                     written);
             if (result == ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
-                var required = written.get(ValueLayout.JAVA_LONG, 0);
+                long required = written.get(ValueLayout.JAVA_LONG, 0);
                 buffer = arena.allocate(required);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_mouse_encoder_encode(
@@ -3411,7 +3418,7 @@ final class TerminalSession implements AutoCloseable {
                 requireGhosttySuccess(result, "ghostty_mouse_encoder_encode");
             }
 
-            var length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
+            int length = Math.toIntExact(written.get(ValueLayout.JAVA_LONG, 0));
             if (length == 0) {
                 return new byte[0];
             }
@@ -3435,8 +3442,8 @@ final class TerminalSession implements AutoCloseable {
             TerminalView.FontMetrics metrics,
             double scrollbarReservedWidthPx) {
         ghostty_vt_h.ghostty_mouse_encoder_set_from_terminal(mouseEncoder, terminal);
-        try (var arena = Arena.ofConfined()) {
-            var size = GhosttyMouseEncoderSize.allocate(arena);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment size = GhosttyMouseEncoderSize.allocate(arena);
             GhosttyMouseEncoderSize.size(size, GhosttyMouseEncoderSize.sizeof());
             GhosttyMouseEncoderSize.screen_width(size, Math.max(1, (int) Math.ceil(widthPx)));
             GhosttyMouseEncoderSize.screen_height(size, Math.max(1, (int) Math.ceil(heightPx)));
@@ -3451,7 +3458,7 @@ final class TerminalSession implements AutoCloseable {
                     ghostty_vt_h.GHOSTTY_MOUSE_ENCODER_OPT_SIZE(),
                     size);
 
-            var anyPressed = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+            MemorySegment anyPressed = arena.allocate(ValueLayout.JAVA_BOOLEAN);
             anyPressed.set(ValueLayout.JAVA_BOOLEAN, 0, anyButtonPressed);
             ghostty_vt_h.ghostty_mouse_encoder_set(
                     mouseEncoder,
@@ -3467,8 +3474,8 @@ final class TerminalSession implements AutoCloseable {
      */
     private void refreshKeyEncoder(boolean macOptionAsAlt) {
         ghostty_vt_h.ghostty_key_encoder_set_from_terminal(keyEncoder, terminal);
-        try (var arena = Arena.ofConfined()) {
-            var option = arena.allocate(ValueLayout.JAVA_INT);
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment option = arena.allocate(ValueLayout.JAVA_INT);
             option.set(
                     ValueLayout.JAVA_INT,
                     0,
@@ -3489,8 +3496,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private MemorySegment activeSelection(Arena arena) {
-        var selection = GhosttySelection.allocate(arena);
-        var result = ghostty_vt_h.ghostty_terminal_get(
+        MemorySegment selection = GhosttySelection.allocate(arena);
+        int result = ghostty_vt_h.ghostty_terminal_get(
                 terminal,
                 ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SELECTION(),
                 selection);
@@ -3524,7 +3531,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private MemorySegment selectionGestureEvent(Arena arena, int type) {
-        var eventPointer = arena.allocate(ValueLayout.ADDRESS);
+        MemorySegment eventPointer = arena.allocate(ValueLayout.ADDRESS);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_selection_gesture_event_new(MemorySegment.NULL, eventPointer, type),
                 "ghostty_selection_gesture_event_new");
@@ -3540,8 +3547,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean applySelectionGestureEvent(Arena arena, MemorySegment event, boolean clearOnNoSelection) {
-        var selection = GhosttySelection.allocate(arena);
-        var result = ghostty_vt_h.ghostty_selection_gesture_event(selectionGesture, terminal, event, selection);
+        MemorySegment selection = GhosttySelection.allocate(arena);
+        int result = ghostty_vt_h.ghostty_selection_gesture_event(selectionGesture, terminal, event, selection);
         if (result == GHOSTTY_SUCCESS) {
             setActiveSelection(selection);
             updateRenderState();
@@ -3584,7 +3591,7 @@ final class TerminalSession implements AutoCloseable {
      * @param y 参数
      */
     private static void setSelectionGesturePosition(MemorySegment event, Arena arena, double x, double y) {
-        var position = GhosttySurfacePosition.allocate(arena);
+        MemorySegment position = GhosttySurfacePosition.allocate(arena);
         GhosttySurfacePosition.x(position, x);
         GhosttySurfacePosition.y(position, y);
         requireGhosttySuccess(
@@ -3604,7 +3611,7 @@ final class TerminalSession implements AutoCloseable {
      * @param value 值
      */
     private static void setSelectionGestureDouble(MemorySegment event, Arena arena, int option, double value) {
-        var nativeValue = arena.allocate(ValueLayout.JAVA_DOUBLE);
+        MemorySegment nativeValue = arena.allocate(ValueLayout.JAVA_DOUBLE);
         nativeValue.set(ValueLayout.JAVA_DOUBLE, 0, value);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_selection_gesture_event_set(event, option, nativeValue),
@@ -3620,7 +3627,7 @@ final class TerminalSession implements AutoCloseable {
      * @param value 值
      */
     private static void setSelectionGestureLong(MemorySegment event, Arena arena, int option, long value) {
-        var nativeValue = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment nativeValue = arena.allocate(ValueLayout.JAVA_LONG);
         nativeValue.set(ValueLayout.JAVA_LONG, 0, value);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_selection_gesture_event_set(event, option, nativeValue),
@@ -3636,7 +3643,7 @@ final class TerminalSession implements AutoCloseable {
      * @param value 值
      */
     private static void setSelectionGestureBoolean(MemorySegment event, Arena arena, int option, boolean value) {
-        var nativeValue = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment nativeValue = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         nativeValue.set(ValueLayout.JAVA_BOOLEAN, 0, value);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_selection_gesture_event_set(event, option, nativeValue),
@@ -3656,7 +3663,7 @@ final class TerminalSession implements AutoCloseable {
             Arena arena,
             TerminalView.FontMetrics metrics,
             double heightPx) {
-        var geometry = GhosttySelectionGestureGeometry.allocate(arena);
+        MemorySegment geometry = GhosttySelectionGestureGeometry.allocate(arena);
         GhosttySelectionGestureGeometry.columns(geometry, Math.max(1, columnCount()));
         GhosttySelectionGestureGeometry.cell_width(geometry, Math.max(1, metrics.cellWidthPx()));
         GhosttySelectionGestureGeometry.padding_left(geometry, (int) Math.ceil(CONTENT_INSET_LEFT_PX));
@@ -3678,10 +3685,10 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean writeGridRef(Arena arena, Selection.ScreenPoint point, MemorySegment outGridRef) {
-        var coordinate = GhosttyPointCoordinate.allocate(arena);
+        MemorySegment coordinate = GhosttyPointCoordinate.allocate(arena);
         GhosttyPointCoordinate.x(coordinate, (short) point.x());
         GhosttyPointCoordinate.y(coordinate, point.y());
-        var ghosttyPoint = GhosttyPoint.allocate(arena);
+        MemorySegment ghosttyPoint = GhosttyPoint.allocate(arena);
         GhosttyPoint.tag(ghosttyPoint, ghostty_vt_h.GHOSTTY_POINT_TAG_SCREEN());
         GhosttyPointValue.coordinate(GhosttyPoint.value(ghosttyPoint), coordinate);
         return ghostty_vt_h.ghostty_terminal_grid_ref(terminal, ghosttyPoint, outGridRef) == GHOSTTY_SUCCESS;
@@ -3695,7 +3702,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private Selection.ScreenPoint screenPoint(MemorySegment gridRef, Arena arena) {
-        var coordinate = GhosttyPointCoordinate.allocate(arena);
+        MemorySegment coordinate = GhosttyPointCoordinate.allocate(arena);
         if (ghostty_vt_h.ghostty_terminal_point_from_grid_ref(
                 terminal,
                 gridRef,
@@ -3724,10 +3731,10 @@ final class TerminalSession implements AutoCloseable {
             int row,
             int columns,
             Arena arena) {
-        var lastTextColumn = lastTextColumn(row, columns, arena);
-        for (var column = 0; column <= lastTextColumn; column++) {
-            var point = new Selection.ScreenPoint(column, row);
-            var grapheme = cellGrapheme(point, arena);
+        int lastTextColumn = lastTextColumn(row, columns, arena);
+        for (int column = 0; column <= lastTextColumn; column++) {
+            Selection.ScreenPoint point = new Selection.ScreenPoint(column, row);
+            TerminalSession.CellGrapheme grapheme = cellGrapheme(point, arena);
             if (grapheme.spacerCell()) {
                 continue;
             }
@@ -3735,9 +3742,9 @@ final class TerminalSession implements AutoCloseable {
                 text.append(' ');
                 points.add(point);
             } else {
-                var start = text.length();
+                int start = text.length();
                 text.append(grapheme.text());
-                for (var i = start; i < text.length(); i++) {
+                for (int i = start; i < text.length(); i++) {
                     points.add(point);
                 }
             }
@@ -3753,7 +3760,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private int lastTextColumn(int row, int columns, Arena arena) {
-        for (var column = columns - 1; column >= 0; column--) {
+        for (int column = columns - 1; column >= 0; column--) {
             if (cellCodePoint(new Selection.ScreenPoint(column, row), arena) != null) {
                 return column;
             }
@@ -3769,17 +3776,17 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private Integer cellCodePoint(Selection.ScreenPoint point, Arena arena) {
-        var gridRef = gridRef(point, arena);
+        MemorySegment gridRef = gridRef(point, arena);
         if (gridRef == null) {
             return null;
         }
 
-        var cell = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment cell = arena.allocate(ValueLayout.JAVA_LONG);
         if (ghostty_vt_h.ghostty_grid_ref_cell(gridRef, cell) != GHOSTTY_SUCCESS) {
             return null;
         }
 
-        var hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_cell_get(cell.get(ValueLayout.JAVA_LONG, 0), ghostty_vt_h.GHOSTTY_CELL_DATA_HAS_TEXT(), hasText),
                 "ghostty_cell_get(has_text)");
@@ -3787,7 +3794,7 @@ final class TerminalSession implements AutoCloseable {
             return null;
         }
 
-        var codePoint = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment codePoint = arena.allocate(ValueLayout.JAVA_INT);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_cell_get(cell.get(ValueLayout.JAVA_LONG, 0), ghostty_vt_h.GHOSTTY_CELL_DATA_CODEPOINT(), codePoint),
                 "ghostty_cell_get(codepoint)");
@@ -3802,22 +3809,22 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private CellGrapheme cellGrapheme(Selection.ScreenPoint point, Arena arena) {
-        var gridRef = gridRef(point, arena);
+        MemorySegment gridRef = gridRef(point, arena);
         if (gridRef == null) {
             return CellGrapheme.empty();
         }
 
-        var cell = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment cell = arena.allocate(ValueLayout.JAVA_LONG);
         if (ghostty_vt_h.ghostty_grid_ref_cell(gridRef, cell) != GHOSTTY_SUCCESS) {
             return CellGrapheme.empty();
         }
 
-        var hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment hasText = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_cell_get(cell.get(ValueLayout.JAVA_LONG, 0), ghostty_vt_h.GHOSTTY_CELL_DATA_HAS_TEXT(), hasText),
                 "ghostty_cell_get(has_text)");
         if (!hasText.get(ValueLayout.JAVA_BOOLEAN, 0)) {
-            var wide = arena.allocate(ValueLayout.JAVA_INT);
+            MemorySegment wide = arena.allocate(ValueLayout.JAVA_INT);
             requireGhosttySuccess(
                     ghostty_vt_h.ghostty_cell_get(cell.get(ValueLayout.JAVA_LONG, 0), ghostty_vt_h.GHOSTTY_CELL_DATA_WIDE(), wide),
                     "ghostty_cell_get(wide)");
@@ -3826,9 +3833,9 @@ final class TerminalSession implements AutoCloseable {
                     : CellGrapheme.empty();
         }
 
-        var length = arena.allocate(ValueLayout.JAVA_LONG);
-        var buffer = arena.allocate(MemoryLayout.sequenceLayout(MAX_GRAPHEME_CODEPOINTS, ValueLayout.JAVA_INT));
-        var result = ghostty_vt_h.ghostty_grid_ref_graphemes(gridRef, buffer, MAX_GRAPHEME_CODEPOINTS, length);
+        MemorySegment length = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment buffer = arena.allocate(MemoryLayout.sequenceLayout(MAX_GRAPHEME_CODEPOINTS, ValueLayout.JAVA_INT));
+        int result = ghostty_vt_h.ghostty_grid_ref_graphemes(gridRef, buffer, MAX_GRAPHEME_CODEPOINTS, length);
         if (result == ghostty_vt_h.GHOSTTY_OUT_OF_SPACE()) {
             buffer = arena.allocate(MemoryLayout.sequenceLayout(length.get(ValueLayout.JAVA_LONG, 0), ValueLayout.JAVA_INT));
             requireGhosttySuccess(
@@ -3838,9 +3845,9 @@ final class TerminalSession implements AutoCloseable {
             requireGhosttySuccess(result, "ghostty_grid_ref_graphemes");
         }
 
-        var text = new StringBuilder(Math.toIntExact(length.get(ValueLayout.JAVA_LONG, 0)) * 2);
-        for (var i = 0L; i < length.get(ValueLayout.JAVA_LONG, 0); i++) {
-            var codePoint = buffer.get(ValueLayout.JAVA_INT, i * Integer.BYTES);
+        StringBuilder text = new StringBuilder(Math.toIntExact(length.get(ValueLayout.JAVA_LONG, 0)) * 2);
+        for (long i = 0L; i < length.get(ValueLayout.JAVA_LONG, 0); i++) {
+            int codePoint = buffer.get(ValueLayout.JAVA_INT, i * Integer.BYTES);
             text.appendCodePoint(Character.isValidCodePoint(codePoint) ? codePoint : 0xFFFD);
         }
         return new CellGrapheme(text.toString(), false);
@@ -3854,7 +3861,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果字符串
      */
     private String cellHyperlink(Selection.ScreenPoint point, Arena arena) {
-        var gridRef = gridRef(point, arena);
+        MemorySegment gridRef = gridRef(point, arena);
         return gridRef == null ? null : hyperlinkUri(gridRef, arena);
     }
 
@@ -3866,17 +3873,17 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private int rowSemanticPrompt(int row, Arena arena) {
-        var gridRef = gridRef(new Selection.ScreenPoint(0, row), arena);
+        MemorySegment gridRef = gridRef(new Selection.ScreenPoint(0, row), arena);
         if (gridRef == null) {
             return ghostty_vt_h.GHOSTTY_ROW_SEMANTIC_NONE();
         }
 
-        var nativeRow = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment nativeRow = arena.allocate(ValueLayout.JAVA_LONG);
         if (ghostty_vt_h.ghostty_grid_ref_row(gridRef, nativeRow) != GHOSTTY_SUCCESS) {
             return ghostty_vt_h.GHOSTTY_ROW_SEMANTIC_NONE();
         }
 
-        var semanticPrompt = arena.allocate(ValueLayout.JAVA_INT);
+        MemorySegment semanticPrompt = arena.allocate(ValueLayout.JAVA_INT);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_row_get(
                         nativeRow.get(ValueLayout.JAVA_LONG, 0),
@@ -3917,17 +3924,17 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private boolean rowFlag(Selection.ScreenPoint point, int flag, Arena arena) {
-        var gridRef = gridRef(point, arena);
+        MemorySegment gridRef = gridRef(point, arena);
         if (gridRef == null) {
             return false;
         }
 
-        var row = arena.allocate(ValueLayout.JAVA_LONG);
+        MemorySegment row = arena.allocate(ValueLayout.JAVA_LONG);
         if (ghostty_vt_h.ghostty_grid_ref_row(gridRef, row) != GHOSTTY_SUCCESS) {
             return false;
         }
 
-        var out = arena.allocate(ValueLayout.JAVA_BOOLEAN);
+        MemorySegment out = arena.allocate(ValueLayout.JAVA_BOOLEAN);
         requireGhosttySuccess(ghostty_vt_h.ghostty_row_get(row.get(ValueLayout.JAVA_LONG, 0), flag, out), "ghostty_row_get");
         return out.get(ValueLayout.JAVA_BOOLEAN, 0);
     }
@@ -3940,8 +3947,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 结果字符串
      */
     private String hyperlinkUri(MemorySegment gridRef, Arena arena) {
-        var length = arena.allocate(ValueLayout.JAVA_LONG);
-        var result = ghostty_vt_h.ghostty_grid_ref_hyperlink_uri(gridRef, MemorySegment.NULL, 0, length);
+        MemorySegment length = arena.allocate(ValueLayout.JAVA_LONG);
+        int result = ghostty_vt_h.ghostty_grid_ref_hyperlink_uri(gridRef, MemorySegment.NULL, 0, length);
         if (result == GHOSTTY_SUCCESS && length.get(ValueLayout.JAVA_LONG, 0) == 0) {
             return null;
         }
@@ -3949,12 +3956,12 @@ final class TerminalSession implements AutoCloseable {
             requireGhosttySuccess(result, "ghostty_grid_ref_hyperlink_uri");
         }
 
-        var byteLength = Math.toIntExact(length.get(ValueLayout.JAVA_LONG, 0));
+        int byteLength = Math.toIntExact(length.get(ValueLayout.JAVA_LONG, 0));
         if (byteLength == 0) {
             return null;
         }
 
-        var buffer = arena.allocate(byteLength);
+        MemorySegment buffer = arena.allocate(byteLength);
         requireGhosttySuccess(
                 ghostty_vt_h.ghostty_grid_ref_hyperlink_uri(gridRef, buffer, byteLength, length),
                 "ghostty_grid_ref_hyperlink_uri");
@@ -3969,7 +3976,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private MemorySegment gridRef(Selection.ScreenPoint point, Arena arena) {
-        var gridRef = GhosttyGridRef.allocate(arena);
+        MemorySegment gridRef = GhosttyGridRef.allocate(arena);
         return writeGridRef(arena, point, gridRef) ? gridRef : null;
     }
 
@@ -4008,8 +4015,8 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private static Selection.ScreenPoint nearestMappedPoint(List<Selection.ScreenPoint> points, int index, int direction) {
-        for (var i = Math.clamp(index, 0, Math.max(0, points.size() - 1)); i >= 0 && i < points.size(); i += direction) {
-            var point = points.get(i);
+        for (int i = Math.clamp(index, 0, Math.max(0, points.size() - 1)); i >= 0 && i < points.size(); i += direction) {
+            Selection.ScreenPoint point = points.get(i);
             if (point != null) {
                 return point;
             }
@@ -4054,13 +4061,13 @@ final class TerminalSession implements AutoCloseable {
      * @return 是否满足条件
      */
     private static boolean contains(Selection selection, Selection.ScreenPoint point) {
-        var normalized = selection.normalized();
+        Selection normalized = selection.normalized();
         if (normalized.isEmpty()) {
             return false;
         }
 
-        var from = normalized.from();
-        var to = normalized.to();
+        Selection.ScreenPoint from = normalized.from();
+        Selection.ScreenPoint to = normalized.to();
         if (normalized.rectangle()) {
             return point.y() >= from.y()
                     && point.y() <= to.y()
@@ -4089,19 +4096,19 @@ final class TerminalSession implements AutoCloseable {
             return;
         }
         // 搜索标记不依赖滚动条是否显示；没有滚动条时也使用右侧预留槽位绘制。
-        var total = scrollbar != null ? scrollbar.total() : totalRowCount();
-        var trackHeight = scrollbar != null ? scrollbar.height() : height;
-        var gutterLeft = scrollbar != null
+        long total = scrollbar != null ? scrollbar.total() : totalRowCount();
+        double trackHeight = scrollbar != null ? scrollbar.height() : height;
+        double gutterLeft = scrollbar != null
                 ? scrollbar.gutterLeft()
                 : Math.max(0, width - scrollbarReservedWidthPx);
         if (total <= 0 || trackHeight <= 0 || gutterLeft >= width) {
             return;
         }
-        var markerHeight = Math.max(2.0, trackHeight / total);
-        var markerWidth = Math.max(1.0, Math.min(TerminalView.SCROLLBAR_WIDTH_PX, width - gutterLeft));
+        double markerHeight = Math.max(2.0, trackHeight / total);
+        double markerWidth = Math.max(1.0, Math.min(TerminalView.SCROLLBAR_WIDTH_PX, width - gutterLeft));
         graphics.setFill(theme.searchMatchColor());
-        for (var row : searchResult.markerRows()) {
-            var markerY = Math.clamp(trackHeight * row / total, 0.0, Math.max(0.0, trackHeight - markerHeight));
+        for (Integer row : searchResult.markerRows()) {
+            double markerY = Math.clamp(trackHeight * row / total, 0.0, Math.max(0.0, trackHeight - markerHeight));
             graphics.fillRect(gutterLeft, markerY, markerWidth, markerHeight);
         }
     }
@@ -4123,7 +4130,7 @@ final class TerminalSession implements AutoCloseable {
             TerminalView.FontMetrics metrics,
             TerminalTheme theme,
             boolean selected) {
-        var width = metrics.cellWidthPx();
+        int width = metrics.cellWidthPx();
         graphics.setFill(selected ? theme.searchCurrentMatchColor() : theme.searchMatchColor());
         graphics.fillRect(x, y, width, metrics.cellHeightPx());
     }
@@ -4147,15 +4154,15 @@ final class TerminalSession implements AutoCloseable {
             SearchResult searchResult,
             int selectedSearchMatch,
             int row) {
-        var spans = searchResult.rows().get(row);
+        List<TerminalSession.SearchSpan> spans = searchResult.rows().get(row);
         if (spans == null) {
             return;
         }
         graphics.setLineWidth(1.0);
-        for (var span : spans) {
-            var selected = span.matchIndex() == selectedSearchMatch;
-            var x = CONTENT_INSET_LEFT_PX + span.fromX() * metrics.cellWidthPx();
-            var width = (span.toX() - span.fromX() + 1) * metrics.cellWidthPx();
+        for (TerminalSession.SearchSpan span : spans) {
+            boolean selected = span.matchIndex() == selectedSearchMatch;
+            double x = CONTENT_INSET_LEFT_PX + span.fromX() * metrics.cellWidthPx();
+            int width = (span.toX() - span.fromX() + 1) * metrics.cellWidthPx();
             graphics.setStroke(selected ? theme.searchCurrentMatchBorderColor() : theme.searchMatchBorderColor());
             graphics.strokeRect(x + 0.5, y + 0.5, width, metrics.cellHeightPx());
         }
@@ -4271,7 +4278,7 @@ final class TerminalSession implements AutoCloseable {
      * @param fraction 参数
      */
     private static void drawLowerBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
-        var height = blockSize(metrics.cellHeightPx(), fraction);
+        int height = blockSize(metrics.cellHeightPx(), fraction);
         graphics.fillRect(x, y + metrics.cellHeightPx() - height, metrics.cellWidthPx(), height);
     }
 
@@ -4298,7 +4305,7 @@ final class TerminalSession implements AutoCloseable {
      * @param fraction 参数
      */
     private static void drawRightBlock(GraphicsContext graphics, double x, double y, TerminalView.FontMetrics metrics, double fraction) {
-        var width = blockSize(metrics.cellWidthPx(), fraction);
+        int width = blockSize(metrics.cellWidthPx(), fraction);
         graphics.fillRect(x + metrics.cellWidthPx() - width, y, width, metrics.cellHeightPx());
     }
 
@@ -4356,12 +4363,12 @@ final class TerminalSession implements AutoCloseable {
             boolean bottomRight,
             boolean topLeft,
             boolean topRight) {
-        var leftWidth = metrics.cellWidthPx() - blockSize(metrics.cellWidthPx(), 0.5);
-        var rightWidth = blockSize(metrics.cellWidthPx(), 0.5);
-        var topHeight = metrics.cellHeightPx() - blockSize(metrics.cellHeightPx(), 0.5);
-        var bottomHeight = blockSize(metrics.cellHeightPx(), 0.5);
-        var rightX = x + leftWidth;
-        var bottomY = y + topHeight;
+        int leftWidth = metrics.cellWidthPx() - blockSize(metrics.cellWidthPx(), 0.5);
+        int rightWidth = blockSize(metrics.cellWidthPx(), 0.5);
+        int topHeight = metrics.cellHeightPx() - blockSize(metrics.cellHeightPx(), 0.5);
+        int bottomHeight = blockSize(metrics.cellHeightPx(), 0.5);
+        double rightX = x + leftWidth;
+        double bottomY = y + topHeight;
         if (topLeft) {
             graphics.fillRect(x, y, leftWidth, topHeight);
         }
@@ -4412,7 +4419,7 @@ final class TerminalSession implements AutoCloseable {
             Color textColor,
             TerminalTheme theme,
             double faintFactor) {
-        var underline = styleUnderline(style);
+        int underline = styleUnderline(style);
         if (underline == ghostty_vt_h.GHOSTTY_SGR_UNDERLINE_NONE()
                 && !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_STRIKETHROUGH())
                 && !styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_OVERLINE())) {
@@ -4422,7 +4429,7 @@ final class TerminalSession implements AutoCloseable {
         graphics.setLineWidth(1.0);
         graphics.setLineDashes(null);
         if (underline != ghostty_vt_h.GHOSTTY_SGR_UNDERLINE_NONE()) {
-            var underlineBaseColor = selected
+            Color underlineBaseColor = selected
                     ? theme.selectionText()
                     : decorationColor(GhosttyStyle.underline_color(style), baseTextColor, theme);
             graphics.setStroke(applyOpacity(underlineBaseColor, faintFactor));
@@ -4430,7 +4437,7 @@ final class TerminalSession implements AutoCloseable {
         }
         graphics.setStroke(textColor);
         if (styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_STRIKETHROUGH())) {
-            var strikeY = y + Math.round(metrics.cellHeightPx() * 0.55);
+            double strikeY = y + Math.round(metrics.cellHeightPx() * 0.55);
             graphics.strokeLine(x, strikeY, x + metrics.cellWidthPx(), strikeY);
         }
         if (styleFlag(style, ghostty_vt_h.GHOSTTY_STYLE_FLAG_OVERLINE())) {
@@ -4456,11 +4463,11 @@ final class TerminalSession implements AutoCloseable {
             return;
         }
         if (underline == ghostty_vt_h.GHOSTTY_SGR_UNDERLINE_CURLY()) {
-            var points = Math.max(8, (int) Math.ceil(width) + 1);
-            var xs = new double[points];
-            var ys = new double[points];
-            for (var i = 0; i < points; i++) {
-                var progress = points == 1 ? 0.0 : i / (double) (points - 1);
+            int points = Math.max(8, (int) Math.ceil(width) + 1);
+            double[] xs = new double[points];
+            double[] ys = new double[points];
+            for (int i = 0; i < points; i++) {
+                double progress = points == 1 ? 0.0 : i / (double) (points - 1);
                 xs[i] = x + width * progress;
                 ys[i] = y + 0.5 + Math.sin(progress * Math.PI * 4.0) * 1.0;
             }
@@ -4469,11 +4476,11 @@ final class TerminalSession implements AutoCloseable {
         }
         if (underline == ghostty_vt_h.GHOSTTY_SGR_UNDERLINE_DOTTED()) {
             graphics.setFill(graphics.getStroke());
-            var dotY = Math.round(y);
-            var spacing = 3.0;
-            var phase = 1.0;
-            var endX = x + width - 1;
-            for (var dotX = Math.ceil((x - phase) / spacing) * spacing + phase; dotX <= endX; dotX += spacing) {
+            long dotY = Math.round(y);
+            double spacing = 3.0;
+            double phase = 1.0;
+            double endX = x + width - 1;
+            for (double dotX = Math.ceil((x - phase) / spacing) * spacing + phase; dotX <= endX; dotX += spacing) {
                 graphics.fillRect(dotX, dotY, 1, 1);
             }
             return;
@@ -4531,8 +4538,8 @@ final class TerminalSession implements AutoCloseable {
                 return Selection.empty();
             }
 
-            var from = nearestMappedPoint(points, start, 1);
-            var to = nearestMappedPoint(points, end - 1, -1);
+            Selection.ScreenPoint from = nearestMappedPoint(points, start, 1);
+            Selection.ScreenPoint to = nearestMappedPoint(points, end - 1, -1);
             return from == null || to == null ? Selection.empty() : Selection.linear(from, to);
         }
     }
@@ -4577,13 +4584,13 @@ final class TerminalSession implements AutoCloseable {
                 return result;
             }
 
-            var allMatches = result.matches instanceof ArrayList<Selection> mutableMatches
+            ArrayList<Selection> allMatches = result.matches instanceof ArrayList<Selection> mutableMatches
                     ? mutableMatches
                     : new ArrayList<>(result.matches);
-            var rows = result.rows instanceof HashMap<Integer, List<SearchSpan>> mutableRows
+            HashMap<Integer, List<TerminalSession.SearchSpan>> rows = result.rows instanceof HashMap<Integer, List<SearchSpan>> mutableRows
                     ? mutableRows
                     : new HashMap<>(result.rows);
-            var firstMatchIndex = allMatches.size();
+            int firstMatchIndex = allMatches.size();
             allMatches.addAll(matches);
             appendRows(rows, matches, firstMatchIndex, columns);
             return new SearchResult(allMatches, rows, List.copyOf(markerRows));
@@ -4602,12 +4609,12 @@ final class TerminalSession implements AutoCloseable {
                 List<Selection> matches,
                 int firstMatchIndex,
                 int columns) {
-            for (var i = 0; i < matches.size(); i++) {
-                var normalized = matches.get(i).normalized();
-                var matchIndex = firstMatchIndex + i;
-                for (var y = normalized.from().y(); y <= normalized.to().y(); y++) {
-                    var fromX = y == normalized.from().y() ? normalized.from().x() : 0;
-                    var toX = y == normalized.to().y() ? normalized.to().x() : Math.max(0, columns - 1);
+            for (int i = 0; i < matches.size(); i++) {
+                Selection normalized = matches.get(i).normalized();
+                int matchIndex = firstMatchIndex + i;
+                for (int y = normalized.from().y(); y <= normalized.to().y(); y++) {
+                    int fromX = y == normalized.from().y() ? normalized.from().x() : 0;
+                    int toX = y == normalized.to().y() ? normalized.to().x() : Math.max(0, columns - 1);
                     rows.computeIfAbsent(y, _ -> new ArrayList<>()).add(new SearchSpan(fromX, toX, matchIndex));
                 }
             }
@@ -4620,11 +4627,11 @@ final class TerminalSession implements AutoCloseable {
          * @return 处理结果
          */
         private int matchIndex(Selection.ScreenPoint point) {
-            var spans = rows.get(point.y());
+            List<TerminalSession.SearchSpan> spans = rows.get(point.y());
             if (spans == null) {
                 return -1;
             }
-            for (var span : spans) {
+            for (TerminalSession.SearchSpan span : spans) {
                 if (point.x() >= span.fromX() && point.x() <= span.toX()) {
                     return span.matchIndex();
                 }
@@ -4673,13 +4680,13 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private Color decorationColor(MemorySegment color, Color fallback, TerminalTheme theme) {
-        var tag = GhosttyStyleColor.tag(color);
+        byte tag = GhosttyStyleColor.tag(color);
         if (tag == ghostty_vt_h.GHOSTTY_STYLE_COLOR_RGB()) {
             return toFxColor(GhosttyStyleColorValue.rgb(GhosttyStyleColor.value(color)));
         }
         if (tag == ghostty_vt_h.GHOSTTY_STYLE_COLOR_PALETTE()) {
-            var index = Byte.toUnsignedInt(GhosttyStyleColorValue.palette(GhosttyStyleColor.value(color)));
-            var palette = theme.palette();
+            int index = Byte.toUnsignedInt(GhosttyStyleColorValue.palette(GhosttyStyleColor.value(color)));
+            List<Color> palette = theme.palette();
             return index < palette.size() ? palette.get(index) : builtInPalette.get(index);
         }
         return fallback;
@@ -4704,24 +4711,24 @@ final class TerminalSession implements AutoCloseable {
             return;
         }
 
-        var codePointCount = preedit.text().codePointCount(0, preedit.text().length());
-        var x = CONTENT_INSET_LEFT_PX
+        int codePointCount = preedit.text().codePointCount(0, preedit.text().length());
+        double x = CONTENT_INSET_LEFT_PX
                 + Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_x(cursor)) * (double) metrics.cellWidthPx();
-        var y = (Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor)) - scrollOffsetRows) * metrics.cellHeightPx();
+        double y = (Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor)) - scrollOffsetRows) * metrics.cellHeightPx();
         graphics.setFont(metrics.regular());
         graphics.setFill(theme.foreground());
         graphics.fillText(preedit.text(), x, y + metrics.baselineOffsetPx());
         graphics.setStroke(theme.foreground());
-        for (var i = 0; i < codePointCount; i++) {
-            var cellX = x + i * (double) metrics.cellWidthPx();
+        for (int i = 0; i < codePointCount; i++) {
+            double cellX = x + i * (double) metrics.cellWidthPx();
             graphics.strokeLine(
                     cellX,
                     y + metrics.cellHeightPx() - 1,
                     cellX + metrics.cellWidthPx(),
                     y + metrics.cellHeightPx() - 1);
         }
-        var caret = Math.clamp(preedit.caretPosition(), 0, codePointCount);
-        var caretX = x + caret * (double) metrics.cellWidthPx();
+        int caret = Math.clamp(preedit.caretPosition(), 0, codePointCount);
+        double caretX = x + caret * (double) metrics.cellWidthPx();
         graphics.strokeLine(caretX, y + 2, caretX, y + metrics.cellHeightPx() - 2);
     }
 
@@ -4757,15 +4764,15 @@ final class TerminalSession implements AutoCloseable {
             return;
         }
 
-        var cursorColor = GhosttyRenderStateColors.cursor_has_value(colors)
+        Color cursorColor = GhosttyRenderStateColors.cursor_has_value(colors)
                 ? toFxColor(GhosttyRenderStateColors.cursor(colors))
                 : theme.cursorColor();
-        var cursorPixelX = CONTENT_INSET_LEFT_PX
+        double cursorPixelX = CONTENT_INSET_LEFT_PX
                 + Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_x(cursor)) * (double) metrics.cellWidthPx();
-        var cursorPixelY = (Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor)) - scrollOffsetRows) * metrics.cellHeightPx();
-        var cursorWidth = metrics.cellWidthPx();
-        var cursorHeight = metrics.cellHeightPx();
-        var cursorStyle = focused
+        double cursorPixelY = (Short.toUnsignedInt(GhosttyRenderStateCursor.viewport_y(cursor)) - scrollOffsetRows) * metrics.cellHeightPx();
+        int cursorWidth = metrics.cellWidthPx();
+        int cursorHeight = metrics.cellHeightPx();
+        int cursorStyle = focused
                 ? GhosttyRenderStateCursor.visual_style(cursor)
                 : CURSOR_STYLE_BLOCK_HOLLOW;
 
@@ -4818,10 +4825,10 @@ final class TerminalSession implements AutoCloseable {
                 "ghostty_render_state_get(cursor)");
         if (GhosttyRenderStateCursor.visible(cursorSnapshot) && !GhosttyRenderStateCursor.viewport_has_value(cursorSnapshot)) {
             // Native cursor coordinates exclude overscan. Capture them at the same VT boundary as the rows.
-            try (var arena = Arena.ofConfined()) {
-                var x = arena.allocate(ValueLayout.JAVA_SHORT);
-                var y = arena.allocate(ValueLayout.JAVA_SHORT);
-                var scrollbar = GhosttyTerminalScrollbar.allocate(arena);
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment x = arena.allocate(ValueLayout.JAVA_SHORT);
+                MemorySegment y = arena.allocate(ValueLayout.JAVA_SHORT);
+                MemorySegment scrollbar = GhosttyTerminalScrollbar.allocate(arena);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_CURSOR_X(), x),
                         "ghostty_terminal_get(cursor_x)");
@@ -4831,7 +4838,7 @@ final class TerminalSession implements AutoCloseable {
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_terminal_get(terminal, ghostty_vt_h.GHOSTTY_TERMINAL_DATA_SCROLLBAR(), scrollbar),
                         "ghostty_terminal_get(scrollbar)");
-                var viewportY = Short.toUnsignedInt(y.get(ValueLayout.JAVA_SHORT, 0))
+                long viewportY = Short.toUnsignedInt(y.get(ValueLayout.JAVA_SHORT, 0))
                         + GhosttyTerminalScrollbar.total(scrollbar) - GhosttyTerminalScrollbar.len(scrollbar) - GhosttyTerminalScrollbar.offset(scrollbar);
                 if (viewportY >= size.rows() && viewportY < size.rows() + 2L) {
                     GhosttyRenderStateCursor.viewport_x(cursorSnapshot, x.get(ValueLayout.JAVA_SHORT, 0));
@@ -4842,8 +4849,8 @@ final class TerminalSession implements AutoCloseable {
             }
         }
         if (scrollOffsetRows != 0) {
-            try (var arena = Arena.ofConfined()) {
-                var overscan = GhosttyRenderStateOverscan.allocate(arena);
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment overscan = GhosttyRenderStateOverscan.allocate(arena);
                 requireGhosttySuccess(
                         ghostty_vt_h.ghostty_render_state_get(renderState, ghostty_vt_h.GHOSTTY_RENDER_STATE_DATA_OVERSCAN(), overscan),
                         "ghostty_render_state_get(overscan)");
@@ -4880,7 +4887,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private static MemorySegment newAddress(Arena arena, String operation, Allocator allocator) {
-        var pointer = arena.allocate(ValueLayout.ADDRESS);
+        MemorySegment pointer = arena.allocate(ValueLayout.ADDRESS);
         requireGhosttySuccess(allocator.allocate(MemorySegment.NULL, pointer), operation);
         return pointer.get(ValueLayout.ADDRESS, 0);
     }
@@ -4906,7 +4913,7 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private static MemorySegment toNativeColor(Color color, SegmentAllocator allocator) {
-        var result = GhosttyColorRgb.allocate(allocator);
+        MemorySegment result = GhosttyColorRgb.allocate(allocator);
         GhosttyColorRgb.r(result, toNativeColorChannel(color.getRed()));
         GhosttyColorRgb.g(result, toNativeColorChannel(color.getGreen()));
         GhosttyColorRgb.b(result, toNativeColorChannel(color.getBlue()));
@@ -4921,10 +4928,10 @@ final class TerminalSession implements AutoCloseable {
      * @return 处理结果
      */
     private MemorySegment nativePalette(TerminalTheme theme, Arena arena) {
-        var result = GhosttyColorRgb.allocateArray(PALETTE_SIZE, arena);
-        var palette = theme.palette();
-        for (var i = 0; i < PALETTE_SIZE; i++) {
-            var color = i < palette.size() ? palette.get(i) : builtInPalette.get(i);
+        MemorySegment result = GhosttyColorRgb.allocateArray(PALETTE_SIZE, arena);
+        List<Color> palette = theme.palette();
+        for (int i = 0; i < PALETTE_SIZE; i++) {
+            Color color = i < palette.size() ? palette.get(i) : builtInPalette.get(i);
             MemorySegment.copy(
                     toNativeColor(color, arena),
                     0,
@@ -5006,7 +5013,7 @@ final class TerminalSession implements AutoCloseable {
             invalidGraphemeLogged = true;
             JulLog.warn("ghostty_render_state_row_cells_get(graphemes_utf8) returned GHOSTTY_INVALID_VALUE; rendering invalid grapheme cell as U+FFFD");
         }
-        var length = Math.min(graphemeBytesCapacity, REPLACEMENT_GRAPHEME_BYTES.length);
+        int length = Math.min(graphemeBytesCapacity, REPLACEMENT_GRAPHEME_BYTES.length);
         MemorySegment.copy(REPLACEMENT_GRAPHEME_BYTES, 0, graphemeBytes, ValueLayout.JAVA_BYTE, 0, length);
         GhosttyBuffer.ptr(graphemeBuffer, graphemeBytes);
         GhosttyBuffer.cap(graphemeBuffer, graphemeBytesCapacity);
@@ -5051,9 +5058,9 @@ final class TerminalSession implements AutoCloseable {
          * @return 处理结果
          */
         private static long now() {
-            try (var arena = Arena.ofConfined()) {
-                var counter = arena.allocate(ValueLayout.JAVA_LONG);
-                var result = (int) QUERY_PERFORMANCE_COUNTER.invokeExact(counter);
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment counter = arena.allocate(ValueLayout.JAVA_LONG);
+                int result = (int) QUERY_PERFORMANCE_COUNTER.invokeExact(counter);
                 if (result == 0) {
                     throw new IllegalStateException("QueryPerformanceCounter failed");
                 }
@@ -5149,12 +5156,12 @@ final class TerminalSession implements AutoCloseable {
                 return offset;
             }
 
-            var movableHeight = movableHeight();
+            double movableHeight = movableHeight();
             if (movableHeight == 0) {
                 return 0;
             }
 
-            var thumbTop = Math.clamp(y - thumbHeight / 2.0, 0.0, movableHeight);
+            double thumbTop = Math.clamp(y - thumbHeight / 2.0, 0.0, movableHeight);
             return (long) ((thumbTop / movableHeight) * scrollableRows());
         }
 
@@ -5170,13 +5177,13 @@ final class TerminalSession implements AutoCloseable {
                 return offset;
             }
 
-            var movableHeight = movableHeight();
+            double movableHeight = movableHeight();
             if (movableHeight == 0) {
                 return 0;
             }
 
-            var grabOffset = Math.clamp(thumbGrabRatio, 0.0, 1.0) * thumbHeight;
-            var thumbTop = Math.clamp(y - grabOffset, 0.0, movableHeight);
+            double grabOffset = Math.clamp(thumbGrabRatio, 0.0, 1.0) * thumbHeight;
+            double thumbTop = Math.clamp(y - grabOffset, 0.0, movableHeight);
             return (long) ((thumbTop / movableHeight) * scrollableRows());
         }
 

@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>A window cannot be observed on a machine without a visible display, so the check is done by
  * reading the image back instead: if the pixels arrive here, the only thing left unverified is the
  * compositor, which is the platform's business.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class JavaFxBackendTest {
 

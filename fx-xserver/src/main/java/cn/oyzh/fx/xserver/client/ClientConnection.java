@@ -28,9 +28,11 @@ import java.nio.channels.SocketChannel;
  * <p>Each connection runs on its own thread. Requests are decoded by the generated protocol
  * classes and executed while holding the server lock, so the resource model never needs finer
  * locking than that.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ClientConnection implements Runnable {
-
 
     /** Client index occupies the top bits of a resource id, giving 256 clients. */
     public static final int CLIENT_BITS = 8;

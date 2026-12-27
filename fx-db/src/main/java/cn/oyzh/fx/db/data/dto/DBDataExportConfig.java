@@ -1,6 +1,5 @@
 package cn.oyzh.fx.db.data.dto;
 
-
 import cn.oyzh.store.file.FileWriteConfig;
 
 /**

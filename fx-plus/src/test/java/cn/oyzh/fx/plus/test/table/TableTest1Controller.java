@@ -20,8 +20,13 @@ import javafx.stage.Modality;
         modality = Modality.WINDOW_MODAL,
         value = "/table/test1.fxml"
 )
+/**
+ * TableTest1Controller 测试类。
+ *
+ * @author oyzh
+ * @since 2025-12-05
+ */
 public class TableTest1Controller extends StageController {
-
 
     @FXML
     private FXTab tab1;

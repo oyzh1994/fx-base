@@ -19,6 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * "lines starting with a number" throws away the whole table and falls back to the file that happens
  * to share the short name. That is not hypothetical: it is what this did, and the property list of
  * the font it answered said so (ISO10646 where the alias means ISO8859-1).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class FontPathTest {
 

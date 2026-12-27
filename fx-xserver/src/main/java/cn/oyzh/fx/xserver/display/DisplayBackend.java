@@ -10,6 +10,9 @@ import java.awt.Rectangle;
  * to the screen and translates platform input events into X keycodes and coordinates. That keeps
  * the protocol implementation independent of the toolkit, and makes headless operation a matter
  * of choosing a different backend.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public interface DisplayBackend {
 

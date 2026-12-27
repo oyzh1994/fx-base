@@ -213,7 +213,7 @@ public abstract class TerminalPane extends Editor implements Terminal {
                         }
                     }
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                     this.onError(ex);
                 }
             };

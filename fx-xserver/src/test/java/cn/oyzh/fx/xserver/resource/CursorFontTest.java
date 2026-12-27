@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * symptom is a solid rectangle under the pointer, which is what `xterm` and `xclock` showed.
  *
  * <p>The glyphs are now the font's own bitmaps, embedded in {@link CursorFont}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class CursorFontTest {
 

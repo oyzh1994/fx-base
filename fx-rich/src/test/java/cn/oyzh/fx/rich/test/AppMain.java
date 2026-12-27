@@ -7,7 +7,6 @@ import javafx.application.Application;
 import javafx.stage.Stage;
 import org.fxmisc.richtext.CodeArea;
 
-
 /**
  * 富文本编辑器综合测试主程序，演示富文本区域控件的文本编辑、样式设置与主题切换等操作。
  *
@@ -306,7 +305,6 @@ public class AppMain extends Application {
         CodeArea codeArea = new CodeArea();
         codeArea.appendText("0123456789\n");
         codeArea.appendText("0123456789");
-
 
         stage.show();
 

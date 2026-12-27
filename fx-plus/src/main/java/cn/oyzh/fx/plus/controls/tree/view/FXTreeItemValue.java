@@ -7,7 +7,6 @@ import javafx.scene.paint.Color;
 
 import java.lang.ref.WeakReference;
 
-
 /**
  * 富功能树节点值
  *

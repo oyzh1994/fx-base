@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.fail;
  * <p>The "stopped reading" client is a real one - a socket that handshakes, shrinks its receive
  * buffer, and then sends requests whose replies it never reads. Its replies fill the server's socket
  * buffer and then the queue behind it, which is what a hung X client does.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class BackpressureTest {
 

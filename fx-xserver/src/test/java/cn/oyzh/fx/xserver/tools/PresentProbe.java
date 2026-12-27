@@ -30,6 +30,9 @@ import java.util.Locale;
  * read.
  *
  * <p>Usage: {@code PresentProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PresentProbe {
 

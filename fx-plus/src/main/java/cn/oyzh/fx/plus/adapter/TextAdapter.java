@@ -91,7 +91,6 @@ public interface TextAdapter extends PropAdapter{
         return str == null ? null : str.trim();
     }
 
-
     /**
      * 是否忽略节点改变事件
      *

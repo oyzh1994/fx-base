@@ -25,6 +25,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * <p>These are the three things that make a forwarded application a window rather than a picture of
  * one - a window that is still called "xserver", has no icon, and cannot be resized is one the user
  * has to guess at.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HostWindowTest {
 

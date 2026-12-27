@@ -32,6 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The last test is the one that matters to a real client: a screen that grew has to <em>tell</em>
  * the clients that asked, which is what {@code ScreenChangeNotify} is for and what C1's screen growth
  * had no way to do before this extension existed.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class RandRTest {
 

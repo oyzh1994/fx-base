@@ -28,6 +28,9 @@ package cn.oyzh.fx.xserver.tools;
  *
  * <p>This probe never actually dismisses: it is a client, and it prints what it was told. Run it
  * against Xvfb and against this server and diff the two outputs - they are the measurement.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class MenuProbe {
 

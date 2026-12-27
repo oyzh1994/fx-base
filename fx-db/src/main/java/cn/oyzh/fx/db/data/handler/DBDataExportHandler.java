@@ -3,7 +3,6 @@ package cn.oyzh.fx.db.data.handler;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
-
 /**
  * 数据库数据导出处理器抽象基类，负责按指定文件类型导出数据
  *
@@ -165,4 +164,3 @@ public abstract class DBDataExportHandler extends DataExportHandler {
         this.queryLimit = queryLimit;
     }
 }
-

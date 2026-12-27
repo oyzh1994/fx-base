@@ -68,7 +68,7 @@ public class BaseTerminalCompleteHandler<T extends Terminal> implements Terminal
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("completion error", ex);
         }
         return bool;
@@ -100,7 +100,7 @@ public class BaseTerminalCompleteHandler<T extends Terminal> implements Terminal
                 handler.completion(input, terminal);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("oneMatch error", ex);
         }
     }
@@ -123,7 +123,7 @@ public class BaseTerminalCompleteHandler<T extends Terminal> implements Terminal
             terminal.coverInput(_input);
             terminal.moveCaretEnd();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.warn("oneMatch error", ex);
         }
     }

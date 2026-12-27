@@ -28,6 +28,9 @@ package cn.oyzh.fx.xserver.tools;
  *
  * and this server used to walk the chain from {@code PAGE} - reporting {@code FocusIn PAGE
  * detail=Pointer} to a window nobody can act on, and saying nothing at all about {@code A}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class FocusRevertProbe {
 

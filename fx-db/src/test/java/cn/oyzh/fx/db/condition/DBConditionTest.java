@@ -9,6 +9,9 @@ import static org.junit.Assert.assertEquals;
 
 /**
  * 通用数据库条件测试。
+ *
+ * @author oyzh
+ * @since 2026-11-30
  */
 public class DBConditionTest {
 

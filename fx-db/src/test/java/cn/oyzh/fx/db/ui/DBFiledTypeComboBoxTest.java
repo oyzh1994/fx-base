@@ -14,6 +14,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 字段类型选择器：大小写差异不算文本变化。
+ *
+ * @author oyzh
+ * @since 2026-12-09
  */
 public class DBFiledTypeComboBoxTest {
 

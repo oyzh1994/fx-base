@@ -6,6 +6,9 @@ package cn.oyzh.fx.xserver.event;
  * <p>The mask bits are the ones clients pass to {@code CreateWindow} and
  * {@code ChangeWindowAttributes}. {@link #PROPAGATE} is the subset of those bits that keeps
  * propagating to ancestors when the window itself has no interested client.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class EventMasks {
 

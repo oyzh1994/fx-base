@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.property;
 
-
 /**
  * 键值对属性
  *

@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * <p>The window rectangle still bounds it and what is stacked above the window is still excluded:
  * {@code IncludeInferiors} is about the window's own children, not about the screen.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class IncludeInferiorsTest {
 

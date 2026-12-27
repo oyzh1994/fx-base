@@ -24,6 +24,9 @@ import java.io.File;
  * reading {@link RawXClient#pixelAt} uses. A 24 bit visual is stored 32 bits to the pixel, which is
  * the case for this server and for Xvfb alike; the image size is taken from the reply, so a capture
  * larger than one request's worth of data (which goes through BIG-REQUESTS) arrives whole.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Shot {
 

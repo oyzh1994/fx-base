@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.information;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.ObjectWatcherManager;
 import cn.oyzh.fx.plus.gui.svg.glyph.InfoSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.alert.ErrorSVGGlyph;
@@ -28,7 +29,6 @@ import javafx.stage.Stage;
 
 import java.util.ArrayList;
 import java.util.List;
-
 
 /**
  * 提示框舞台，用于展示确认、警告、错误、信息等类型的消息，并处理用户选择的按钮
@@ -200,7 +200,7 @@ public class AlertStage extends Stage implements StageAdapter {
             this.content = null;
             this.setScene(null);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

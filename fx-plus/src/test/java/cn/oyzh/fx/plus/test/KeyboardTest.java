@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.test;
 
+import cn.oyzh.common.log.JulLog;
 import javafx.scene.input.KeyCode;
 
 import java.awt.*;
@@ -36,7 +37,7 @@ public class KeyboardTest {
             robot.keyRelease(KeyCode.META.getCode());
 
         }catch (Exception ex){
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 }

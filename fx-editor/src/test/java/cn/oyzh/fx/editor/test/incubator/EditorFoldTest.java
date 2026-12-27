@@ -32,6 +32,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * Headful regression for editor paragraph folding.
+ *
+ * @author oyzh
+ * @since 2026-11-21
  */
 public class EditorFoldTest {
 

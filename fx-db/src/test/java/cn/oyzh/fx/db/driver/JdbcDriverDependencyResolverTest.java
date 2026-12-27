@@ -11,6 +11,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * POM 依赖解析边界测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class JdbcDriverDependencyResolverTest {
 

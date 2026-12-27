@@ -23,6 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * bases - an extension that defines neither reports 0, not the next free code, which is what the
  * registry used to hand out (a reference answers 0 for BIG-REQUESTS, XC-MISC, Composite and Present
  * too, all measured the same way).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XgeTest {
 

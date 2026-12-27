@@ -26,6 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * `setxkbmap -print` between the two servers). The test runs in the **default one-screen-per-client
  * mode**, because that is where the property has to be published on every screen rather than once on
  * the master: a client asking its own root is the case that was wrong.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class XkbRulesNamesTest {
 

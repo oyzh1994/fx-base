@@ -27,6 +27,12 @@ import javafx.scene.paint.Color;
 /// @param osc8LinkUnderlineOpacity the opacity of OSC8 link underlines when not hovered, from `0.0` to `1.0`
 /// @param hoveredLinkUnderlineOpacity the opacity of link underlines while hovered, from `0.0` to `1.0`
 /// @param linkColor the foreground color used for hyperlink text
+/**
+ * TerminalTheme 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public record TerminalTheme(
         Color background,
         Color foreground,
@@ -292,7 +298,7 @@ public record TerminalTheme(
             throw new IllegalArgumentException("hoveredLinkUnderlineOpacity must be between 0 and 1");
         }
         palette = List.copyOf(palette);
-        for (var color : palette) {
+        for (Color color : palette) {
             Objects.requireNonNull(color, "palette color");
         }
         if (!palette.isEmpty() && palette.size() != 16 && palette.size() != 256) {
@@ -360,9 +366,9 @@ public record TerminalTheme(
     ///
     /// @return the default terminal theme
     public static TerminalTheme defaults() {
-        var background = Color.BLACK;
-        var foreground = Color.WHITE;
-        var scrollbarColor = foreground.deriveColor(0, 1, 1, 0.45);
+        Color background = Color.BLACK;
+        Color foreground = Color.WHITE;
+        Color scrollbarColor = foreground.deriveColor(0, 1, 1, 0.45);
         return new TerminalTheme(
                 background,
                 foreground,

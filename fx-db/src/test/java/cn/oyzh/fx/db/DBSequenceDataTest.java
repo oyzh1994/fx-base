@@ -10,6 +10,9 @@ import java.math.BigInteger;
 
 /**
  * 公共序列数据与属性同步测试。
+ *
+ * @author oyzh
+ * @since 2026-12-02
  */
 public class DBSequenceDataTest {
 

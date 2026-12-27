@@ -135,4 +135,3 @@ public class FXMediaView extends MediaView implements FlexAdapter, NodeAdapter, 
         NodeDestroyUtil.destroyObject(this);
     }
 }
-

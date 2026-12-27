@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * implementation and tells a 3.0 client that a 3.1 request is available to it - and a fence's
  * untriggered-to-triggered-to-reset walk behaves as the client sees it, which is the whole of what a
  * fence is for.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class SyncTest {
 

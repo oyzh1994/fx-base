@@ -23,9 +23,11 @@ import java.awt.datatransfer.UnsupportedFlavorException;
  * first question a caller asks. And a read is a round trip to the platform's clipboard service: it
  * can block, so it must never happen while the server lock is held - see {@link ClipboardBridge},
  * which keeps a copy precisely so that it never has to.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class HostClipboard {
-
 
     /** Null when there is no clipboard to talk to: no display, or the platform refused. */
     private final Clipboard clipboard;

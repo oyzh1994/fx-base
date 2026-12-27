@@ -6,6 +6,7 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.scene.input.MouseEvent;
@@ -65,7 +66,7 @@ public class PagePane<T> extends Region implements LayoutAdapter, ThemeAdapter {
     /**
      * 分页信息文本模板
      */
-    private String pageTextTpl = "共#count条，每页#limit条，#currentPage/#countPage页";
+    private String pageTextTpl = I18nHelper.pageTextTemplate();
 
     /**
      * 分页信息
@@ -115,10 +116,10 @@ public class PagePane<T> extends Region implements LayoutAdapter, ThemeAdapter {
         this.prevSVG = new SVGGlyph("/fx-svg/arrow-left-line.svg");
         this.nextSVG = new SVGGlyph("/fx-svg/arrow-right-line.svg");
         this.lastSVG = new SVGGlyph("/fx-svg/page-last.svg");
-        this.firstSVG.setTipText("首页");
-        this.prevSVG.setTipText("上一页");
-        this.nextSVG.setTipText("下一页");
-        this.lastSVG.setTipText("尾页");
+        this.firstSVG.setTipText(I18nHelper.firstPage());
+        this.prevSVG.setTipText(I18nHelper.prevPage());
+        this.nextSVG.setTipText(I18nHelper.nextPage());
+        this.lastSVG.setTipText(I18nHelper.lastPage());
         this.firstSVG.setOnMousePrimaryClicked(e -> {
             this.formatPageText();
             if (this.onFirstClicked != null) {

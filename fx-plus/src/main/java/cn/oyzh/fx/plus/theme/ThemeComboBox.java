@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.theme;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.converter.SimpleStringConverter;
@@ -26,7 +27,7 @@ public class ThemeComboBox extends FXComboBox<ThemeStyle> {
             try {
                 super.select(Themes.getTheme(themeName));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
                 this.select(0);
             }
         }

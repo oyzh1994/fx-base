@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * for a missing cookie", not "ignore the credentials a client does offer", so a connection that
  * presents one is untrusted either way - measured. What {@code --auth} decides is only whether a
  * client that offers *nothing* is let in.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class SecurityTest {
 

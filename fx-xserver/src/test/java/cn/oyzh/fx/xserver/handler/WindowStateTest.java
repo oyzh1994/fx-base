@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code ClientMessage} to the root and waits for the window manager to put the state into the
  * property. A client that is ignored asks again, for ever, which is what makes writing it back part
  * of the feature rather than a detail of it.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowStateTest {
 

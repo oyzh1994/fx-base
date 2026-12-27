@@ -28,6 +28,9 @@ import cn.oyzh.fx.xserver.resource.XPixmap;
  * advertises and what every modern client sends. A client that packs depth 24 into 3 bytes is
  * still understood by {@code putImage} when the request data is exactly that long, and
  * {@code getImage} emits the packed form when no visual is supplied to describe the drawable.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ImageCodec {
 

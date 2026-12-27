@@ -31,6 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The other half of the contract is the series: the {@code count} field of every Expose but the
  * last says how many more are on the way, which is what Xt's exposure compression reads before it
  * hands a widget one region.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowResizeExposeTest {
 

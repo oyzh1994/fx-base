@@ -10,7 +10,6 @@ import javafx.stage.Stage;
 import jfx.incubator.scene.control.richtext.CodeArea;
 import jfx.incubator.scene.control.richtext.RichTextArea;
 
-
 /**
  * incubator 模块 CodeArea 测试，演示在新窗口中创建代码区域并监听对象回收。
  *

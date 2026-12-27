@@ -11,6 +11,9 @@ package cn.oyzh.fx.xserver.resource;
  * <p>Generated from the font itself (`cursor.pcf`, whose copyright line reads "These
  * glyphs are unencumbered") by `tools` - do not edit by hand. The hotspot is the X cursor
  * font's own convention: the glyph's left side bearing and ascent.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class CursorFont {
 

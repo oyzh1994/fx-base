@@ -1,13 +1,12 @@
 package cn.oyzh.fx.plus.util;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
-
-
 
 /**
  * 粘贴板工具类
@@ -51,7 +50,7 @@ public class ClipboardUtil {
                 return true;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -70,7 +69,7 @@ public class ClipboardUtil {
             cc.putString(content);
             Clipboard.getSystemClipboard().setContent(cc);
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
             return false;
         }
         return true;
@@ -136,7 +135,7 @@ public class ClipboardUtil {
                 return clipboard.getString();
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return null;
     }
@@ -152,7 +151,7 @@ public class ClipboardUtil {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             return clipboard.hasString();
         } catch (Exception e) {
-            e.printStackTrace();
+            JulLog.error("Exception caught", e);
         }
         return false;
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.controls.text.field;
 
-
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.adapter.StateAdapter;

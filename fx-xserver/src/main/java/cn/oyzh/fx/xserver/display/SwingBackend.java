@@ -41,9 +41,11 @@ import cn.oyzh.fx.xserver.HostWindowStore;
  *
  * <p>{@code present} is called from the server's own thread, so every touch of the image is moved
  * onto the event dispatch thread.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SwingBackend implements DisplayBackend {
-
 
     private final String title;
     private volatile boolean closed;

@@ -14,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * screen has twice the pixels for the same hand-span, and {@code auto} is the answer "this display's
  * own scale". Everything else about it is a whole number between 1 and a display that can actually
  * be lined up pixel for pixel.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ServerOptionsTest {
 

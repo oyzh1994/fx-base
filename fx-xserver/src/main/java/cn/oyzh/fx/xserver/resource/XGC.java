@@ -14,6 +14,9 @@ import java.util.List;
  *
  * <p>Fields are plain mutable values because the X protocol mutates them in place with
  * {@code ChangeGC}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XGC extends XResource {
 

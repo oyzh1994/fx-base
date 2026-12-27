@@ -12,7 +12,6 @@ import javafx.scene.text.FontWeight;
 
 import java.io.Serializable;
 
-
 /**
  * app设置
  *

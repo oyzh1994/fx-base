@@ -102,12 +102,6 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
         this.updateValue(item, true);
     }
 
-    /**
-     * 用户输入文本时按关键字过滤候选类型。
-     *
-     * @param newValue 输入文本
-     * @return 是否继续处理文本变化
-     */
     @Override
     protected boolean onTextChanged(String newValue) {
         if (this.internal || this.skin().isTexting()) {
@@ -326,11 +320,6 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
         this.listeners.add(listener);
     }
 
-    /**
-     * 当前选中的类型：用户输入自定义类型时也返回输入文本。
-     *
-     * @return 类型文本
-     */
     @Override
     public String getSelectedItem() {
         return this.value;
@@ -345,11 +334,6 @@ public class DBFiledTypeComboBox extends SelectTextFiled<String> {
         return this.selectedItemProperty;
     }
 
-    /**
-     * 当前值：与选中的类型一致，保留原始大小写。
-     *
-     * @return 类型文本
-     */
     @Override
     public String getValue() {
         return this.getSelectedItem();

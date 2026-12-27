@@ -17,6 +17,9 @@ import java.util.Locale;
  * <p>What it does: {@code QueryVersion}, {@code GetScreenSizeRange}, {@code GetScreenResources}, then
  * {@code GetOutputInfo} and {@code GetCrtcInfo} for each id the resource list gave it, dumping every
  * reply. The ids are the interesting part: they are the server's own, and a client passes them back.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RandrProbe {
 

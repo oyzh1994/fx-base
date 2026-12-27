@@ -32,9 +32,11 @@ import cn.oyzh.fx.xserver.extension.XInputExtension;
  * <p>Input arrives from the display backend on the toolkit's thread. Everything here runs under the
  * server lock so the window tree, the pointer position and the event stream stay consistent with
  * request processing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class InputState implements DisplayBackend.InputSink {
-
 
     /** X button state occupies bits 8..12 of the event state field. */
     private static final int BUTTON_MASK_SHIFT = 8;
@@ -1113,7 +1115,7 @@ public final class InputState implements DisplayBackend.InputSink {
      * the sign of their difference and not their order - the same rule {@code XServer} uses for
      * {@code GetMotionEvents}' range.
      *
-     * @param a 
+     * @param a
      * @param b 参数
      */
     private static boolean laterThan(int a, int b) {
@@ -1365,21 +1367,6 @@ public final class InputState implements DisplayBackend.InputSink {
     }
 
     @Override
-    /**
-     * A character the host platform composed for the user: what an input method produced, or a dead
-     * key's accent.
-     *
-     * <p>This is the half of typing that a keycode cannot carry. A keycode says which key was
-     * pressed, and a client turns that into a character with its own copy of the keyboard mapping -
-     * which works for everything printed on a keyboard and for nothing else: no keyboard has a key
-     * per Chinese character. So the host's input method composes the text, the platform hands it
-     * over as a character, and the server types it by giving a keycode it has claimed the character
-     * as its keysym and telling the clients the mapping changed - which is the only way an X client
-     * learns a character that is on no key at all.
-     *
-     * <p>Nothing is sent for a character the keyboard already carries: the key press has been
-     * delivered for it, and a client would type it twice.
-     */
     public void keyTyped(char character) {
         int keysym = Keymap.keysymFor(character);
         int onTheKeyboard = Keymap.keycodeForKeysym(keysym);

@@ -20,6 +20,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * <p>Usage: {@code GlyphCursorProbe <host> <port> [font] [chars...]} - the font defaults to
  * {@code fixed} and the characters to {@code A}, {@code g} and {@code !}, which between them have
  * holes, a descender and a narrow glyph: a filled cell shows up in all three.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GlyphCursorProbe {
 

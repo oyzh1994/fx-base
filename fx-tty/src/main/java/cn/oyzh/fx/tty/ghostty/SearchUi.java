@@ -28,6 +28,9 @@ import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
  *
  * <p>UI 结构与 JediTerm 的 {@code FXJediTermDefaultSearchComponent} 对齐：
  * 输入框 + 匹配计数 + 上一个/下一个 + 关闭按钮，使用应用主题的控件样式。</p>
+ *
+ * @author oyzh
+ * @since 2026-11-11
  */
 final class SearchUi {
     private static final double WIDTH = 360;
@@ -250,7 +253,7 @@ final class SearchUi {
      * @param query 查询
      */
     void open(String query) {
-        var wasVisible = visible();
+        boolean wasVisible = visible();
         view.setVisible(true);
         if (query != null || !wasVisible) {
             field.setText(query == null ? "" : query);
@@ -315,8 +318,8 @@ final class SearchUi {
         if (!visible()) {
             return false;
         }
-        var nextSnapshot = terminalSession.searchSnapshot();
-        var changed = !nextSnapshot.equals(snapshot);
+        TerminalSession.SearchSnapshot nextSnapshot = terminalSession.searchSnapshot();
+        boolean changed = !nextSnapshot.equals(snapshot);
         snapshot = nextSnapshot;
         updateCount();
         updateSearchTimer();
@@ -378,7 +381,7 @@ final class SearchUi {
             render.run();
             return true;
         }
-        var selected = terminalSession.selectSearchMatch(next);
+        boolean selected = terminalSession.selectSearchMatch(next);
         if (selected) {
             matchSelected.run();
         }

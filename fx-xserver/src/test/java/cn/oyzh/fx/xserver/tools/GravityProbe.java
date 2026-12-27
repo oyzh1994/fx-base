@@ -22,6 +22,9 @@ import java.util.List;
  * beyond what its own position was set to, and the expose rectangles a resize of the *parent* produces.
  * Gravity numbers are X's own: 1 NorthWest, 2 North, 3 NorthEast, 4 West, 5 Center, 6 East, 7
  * SouthWest, 8 South, 9 SouthEast, 10 Static.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GravityProbe {
 

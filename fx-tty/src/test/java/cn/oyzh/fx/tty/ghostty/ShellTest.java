@@ -14,6 +14,12 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
+/**
+ * ShellTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class ShellTest {
     /**
      * 执行rejectsEmpty命令处理

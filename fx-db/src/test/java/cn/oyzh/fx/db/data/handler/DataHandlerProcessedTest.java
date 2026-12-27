@@ -16,6 +16,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * 数据处理进度异步刷新测试。
+ *
+ * @author oyzh
+ * @since 2026-11-29
  */
 public class DataHandlerProcessedTest {
 

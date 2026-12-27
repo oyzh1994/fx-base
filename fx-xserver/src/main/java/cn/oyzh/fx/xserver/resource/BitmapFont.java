@@ -15,6 +15,9 @@ import java.util.Map;
  *
  * <p>A name with no entry is not an error: {@code XFont} falls back to the Java font
  * approximation and the README's limitations say so.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class BitmapFont {
 
@@ -155,7 +158,6 @@ public final class BitmapFont {
         }
         return out;
     }
-
 
     /** fixed - -Misc-Fixed-Medium-R-SemiCondensed--13-120-75-75-C-60-ISO8859-1, captured from a reference server. */
     private static final Font FIXED = fixedFont();

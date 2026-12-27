@@ -16,6 +16,12 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+/**
+ * TtyJediTermEmulatorTest 测试类。
+ *
+ * @author oyzh
+ * @since 2026-11-13
+ */
 final class TtyJediTermEmulatorTest {
 
     /**

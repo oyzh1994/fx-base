@@ -1,6 +1,5 @@
 package cn.oyzh.fx.editor.incubator;
 
-
 import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.i18n.I18nSelectAdapter;

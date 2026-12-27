@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * of every length encoding, a fragmented message arriving whole, a ping answered, and - the part that
  * makes the two protocols fit together at all - a *byte stream* going in and coming out with the
  * message boundaries forgotten.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WebSocketTest {
 

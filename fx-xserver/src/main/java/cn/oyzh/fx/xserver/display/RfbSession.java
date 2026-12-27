@@ -55,6 +55,9 @@ import cn.oyzh.fx.xserver.draw.Framebuffer;
  *       while it is copied. The draw that did it marks damage, that damage becomes the next pending
  *       rectangle, and the next update repairs it - VNC has no stronger promise than that.
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 final class RfbSession implements Runnable {
 
@@ -103,7 +106,6 @@ final class RfbSession implements Runnable {
          */
         void close();
     }
-
 
     /** What this server speaks; a client that asks for less is answered in its own terms. */
     private static final int MAJOR = 3;

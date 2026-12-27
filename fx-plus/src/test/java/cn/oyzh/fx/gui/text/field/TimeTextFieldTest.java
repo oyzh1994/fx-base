@@ -15,6 +15,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * TimeTextField 值格式化契约。
+ *
+ * @author oyzh
+ * @since 2026-12-16
  */
 public class TimeTextFieldTest {
 

@@ -27,21 +27,11 @@ public class ICloudSVGGlyph extends SVGGlyph {
         this.setSizeStr(size);
     }
 
-    /**
-     * 云朵原始路径为 1024x683，按控件宽高等比缩放，避免被拉伸变形
-     *
-     * @return X 轴缩放系数
-     */
     @Override
     protected double contentScaleX() {
         return super.ratio(true);
     }
 
-    /**
-     * 云朵原始路径为 1024x683，按控件宽高等比缩放，避免被拉伸变形
-     *
-     * @return Y 轴缩放系数
-     */
     @Override
     protected double contentScaleY() {
         return super.ratio(false);

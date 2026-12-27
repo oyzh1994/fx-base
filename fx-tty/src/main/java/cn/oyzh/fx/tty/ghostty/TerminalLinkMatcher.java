@@ -12,6 +12,12 @@ import java.util.regex.Pattern;
 ///
 /// @param pattern the pattern used to find handled terminal text
 /// @param action the action to run when matched text is activated
+/**
+ * TerminalLinkMatcher 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public record TerminalLinkMatcher(Pattern pattern, Consumer<MatchResult> action) {
     public TerminalLinkMatcher {
         Objects.requireNonNull(pattern, "pattern");

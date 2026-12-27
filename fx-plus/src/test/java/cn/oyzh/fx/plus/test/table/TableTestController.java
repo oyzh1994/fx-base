@@ -25,6 +25,12 @@ import javafx.stage.Modality;
         modality = Modality.WINDOW_MODAL,
         value = "/table/test.fxml"
 )
+/**
+ * TableTestController 测试类。
+ *
+ * @author oyzh
+ * @since 2023-11-22
+ */
 public class TableTestController extends StageController {
 
     /**
@@ -149,7 +155,6 @@ public class TableTestController extends StageController {
         // this.stage.switchDraculaTheme();
         ThemeManager.apply(Themes.DRACULA);
     }
-
 
     /**
      * 测试

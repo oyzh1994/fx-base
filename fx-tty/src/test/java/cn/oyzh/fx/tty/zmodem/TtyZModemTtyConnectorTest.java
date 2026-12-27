@@ -25,6 +25,9 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * ZModem帧检测测试。
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public class TtyZModemTtyConnectorTest {
 

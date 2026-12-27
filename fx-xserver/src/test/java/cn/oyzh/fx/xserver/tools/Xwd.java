@@ -20,6 +20,9 @@ import java.nio.file.Files;
  * <p>Part of the verification kit ({@code docs/backlog.md} §1). The comparison rules that go with it:
  * park the pointer in the same place and the application in the same state before capturing both
  * sides, and run {@link Shift} before believing any difference is a rendering difference.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class Xwd {
 

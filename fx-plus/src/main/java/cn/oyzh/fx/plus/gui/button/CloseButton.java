@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.gui.button;
 
-
 import cn.oyzh.i18n.I18nHelper;
 
 /**

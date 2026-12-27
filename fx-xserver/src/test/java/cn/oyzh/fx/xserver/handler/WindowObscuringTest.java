@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
  * <p>Windows draw straight into one framebuffer, so a window that ignores the window on top of it
  * erases it - and since the covered window is never told to draw again, it stays erased. That is
  * what makes a dialog vanish when the window underneath repaints, with no client involved.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class WindowObscuringTest {
 

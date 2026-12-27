@@ -21,6 +21,12 @@ import jfx.incubator.scene.control.richtext.RichTextArea;
         modality = Modality.APPLICATION_MODAL,
         value = FXConst.FXML_PATH + "test1.fxml"
 )
+/**
+ * Test1Controler 测试类。
+ *
+ * @author oyzh
+ * @since 2026-05-15
+ */
 public class Test1Controler extends StageController {
 
     @FXML

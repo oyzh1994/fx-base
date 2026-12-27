@@ -87,9 +87,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * connection offering a token is trusted - which is what a reference does with {@code -ac} (the usual
  * testbed runs Xvfb that way, which is why the F7 measurements were taken against a server started
  * with an authority file).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SecurityExtension implements Extension {
-
 
     private static final int QUERY_VERSION = 0;
     private static final int GENERATE_AUTHORIZATION = 1;

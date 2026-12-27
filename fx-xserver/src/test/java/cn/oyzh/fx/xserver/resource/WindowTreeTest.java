@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * {@code xdotool search} would have had the same problem. The walk itself is what this test does, over
  * the wire, because that is the client's own path - an assertion on the resource table alone would not
  * have caught it, since the table is exactly what was missing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowTreeTest {
 

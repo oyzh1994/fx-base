@@ -3,6 +3,7 @@ package cn.oyzh.fx.xserver.client;
 import static cn.oyzh.fx.xserver.util.X11Arrays.*;
 
 import com.github.moaxcp.x11.protocol.XAuthority;
+import com.github.moaxcp.x11.protocol.xproto.Format;
 import com.github.moaxcp.x11.protocol.xproto.Setup;
 import com.github.moaxcp.x11.protocol.xproto.SetupRequest;
 import cn.oyzh.fx.xserver.XServer;
@@ -20,9 +21,11 @@ import cn.oyzh.fx.xserver.extension.SecurityExtension;
 /**
  * The connection setup handshake: validates the client's credentials and answers with the
  * {@code Setup} reply describing the server's screens, visuals and formats.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ConnectionSetup {
-
 
     public static final String AUTH_COOKIE = XAuthorityCookie.PROTOCOL_NAME;
 
@@ -253,8 +256,8 @@ public final class ConnectionSetup {
         Screen screen = server.screenOf(client);
         int vendorPadded = (VENDOR.length() + 3) & ~3;
 
-        var formats = screen.pixmapFormats();
-        var root = protocolScreen(screen);
+        List<Format> formats = screen.pixmapFormats();
+        com.github.moaxcp.x11.protocol.xproto.Screen root = protocolScreen(screen);
 
         // The length field counts everything after the 8 byte prefix (status, unused, and the two
         // version words): the rest of the 40 byte header plus all the variable data. Verified

@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.window;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
 import cn.oyzh.fx.plus.handler.EscHideHandler;
 import cn.oyzh.fx.plus.handler.TabSwitchHandler;
@@ -25,7 +26,7 @@ public interface WindowAdapter extends StateAdapter, ThemeAdapter {
 //            // 延迟清理
 //            TaskManager.startDelay(this::clearProps, 100);
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

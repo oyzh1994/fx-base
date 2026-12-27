@@ -1,5 +1,6 @@
 package cn.oyzh.fx.xserver.event;
 
+import cn.oyzh.fx.xserver.extension.XInputExtension;
 import com.github.moaxcp.x11.protocol.XEvent;
 import com.github.moaxcp.x11.protocol.xproto.EnterNotifyEvent;
 import com.github.moaxcp.x11.protocol.xproto.FocusInEvent;
@@ -21,9 +22,11 @@ import java.io.IOException;
  * that recipient's sequence number, the window the event is reported against, the child window
  * and window relative coordinates. That is what makes propagation and grabs work, since the same
  * logical event is reported relative to different windows for different clients.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class EventDispatcher {
-
 
     /**
      * Detail codes for EnterNotify, LeaveNotify, FocusIn and FocusOut: one lattice, shared.
@@ -122,7 +125,7 @@ public final class EventDispatcher {
         if (client == null || client.isClosed() || client.isShuttingDown()) {
             return;
         }
-        var xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         if (xinput != null) {
             XEvent twin = xinput.twinOf(client, event);
             if (twin != null) {
@@ -175,7 +178,7 @@ public final class EventDispatcher {
         // nothing - measured with `xinput test-xi2 --root`, whose mask is XI2 only: the server logged
         // the button press delivered to the root and sent the client no event at all. GDK asks for
         // both, which is why the tests written against it passed.
-        var xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         if (xinput != null) {
             for (XWindow.Xi2Selection selection : window.xi2Selections()) {
                 ClientConnection client = selection.client();
@@ -222,7 +225,7 @@ public final class EventDispatcher {
         if ((window.eventMaskFor(client) & maskBit) != 0) {
             return true;
         }
-        var xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         return xinput != null && xinput.wants(client, window, maskBit);
     }
 
@@ -242,7 +245,7 @@ public final class EventDispatcher {
         XWindow window = start;
         XWindow child = null;
         int delivered = 0;
-        var xinput = server.xinput();
+        XInputExtension xinput = server.xinput();
         while (window != null) {
             // An XInput2 selection stops the walk exactly as a core one does: a client that asked
             // for this event through XI2 on this window is who the event belongs to, and a window
@@ -892,7 +895,7 @@ public final class EventDispatcher {
     /**
      * The deepest window that is an ancestor of both, or null when they are unrelated.
      *
-     * @param a 
+     * @param a
      * @param b 参数
      */
     public static XWindow commonAncestor(XWindow a, XWindow b) {

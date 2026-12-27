@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.util;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ArrayUtil;
 import cn.oyzh.common.util.StringUtil;
 import javafx.css.Styleable;
@@ -122,11 +123,11 @@ public class StyleUtil {
         }
 
         if (prop == null || prop.isBlank() || value == null || value.isBlank()) {
-            System.err.printf("Ignoring invalid style: property = '%s', value = '%s'%n", prop, value);
+            JulLog.warn("Ignoring invalid style: property = '{}', value = '{}'", prop, value);
             return;
         }
 
-        var style = Objects.requireNonNullElse(node.getStyle(), "");
+        String style = Objects.requireNonNullElse(node.getStyle(), "");
         if (!style.isEmpty() && !style.endsWith(";")) {
             style += ";";
         }
@@ -144,20 +145,20 @@ public class StyleUtil {
         if (node == null) {
             throw new NullPointerException("Node cannot be null!");
         }
-        var currentStyle = node.getStyle();
+        String currentStyle = node.getStyle();
         if (currentStyle == null || currentStyle.isBlank()) {
             return;
         }
 
         if (prop == null || prop.isBlank()) {
-            System.err.printf("Ignoring invalid property = '%s'%n", prop);
+            JulLog.warn("Ignoring invalid property = '{}'", prop);
             return;
         }
 
         String[] stylePairs = currentStyle.split(";");
-        var newStyle = new StringBuilder();
+        StringBuilder newStyle = new StringBuilder();
 
-        for (var s : stylePairs) {
+        for (String s : stylePairs) {
             String[] styleParts = s.split(":");
             if (!styleParts[0].trim().equals(prop)) {
                 newStyle.append(s);
@@ -165,7 +166,7 @@ public class StyleUtil {
             }
         }
 
-        setStyle(newStyle, newStyle.toString());
+        setStyle(node, newStyle.toString());
     }
 
     /**
@@ -195,8 +196,8 @@ public class StyleUtil {
             String[] stylePairs = currentStyle.split(";");
             for (String stylePair : stylePairs) {
                 String[] styleParts = stylePair.split(":");
-                if (styleParts[0].trim().equals(prop)) {
-                    return styleParts[1];
+                if (styleParts.length > 1 && styleParts[0].trim().equals(prop)) {
+                    return styleParts[1].trim();
                 }
             }
         }

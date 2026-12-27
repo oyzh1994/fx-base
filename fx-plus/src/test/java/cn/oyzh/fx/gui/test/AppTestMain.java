@@ -217,7 +217,6 @@ public class AppTestMain extends Application {
 
         vbox.getChildren().addAll(spinner);
 
-
         SplitMenuButton button = new SplitMenuButton();
         SplitPane button1 = new SplitPane();
 
@@ -229,7 +228,6 @@ public class AppTestMain extends Application {
         toolBar.getItems().addAll(new Button("aaa"));
         toolBar.getItems().addAll(new OpenSVGGlyph());
         vbox.getChildren().addAll(toolBar);
-
 
         LabeledComboBox comboBox = new LabeledComboBox("test");
         comboBox.setItems(List.of("a", "b", "c"));
@@ -281,7 +279,6 @@ public class AppTestMain extends Application {
         // 创建一个轻量级HBox
         VBox vbox = new VBox();
 
-
         // 原始数据
         ObservableList<String> originalData = FXCollections.observableArrayList(
                 "Apple", "Banana", "Orange", "Grape", "Mango", "Peach", "Pear"
@@ -294,7 +291,6 @@ public class AppTestMain extends Application {
         comboBox1.setEditable(true);
         comboBox1.show();
         vbox.getChildren().add(comboBox1);
-
 
         ChoiceBox<String> choiceBox1 = new ChoiceBox<>();
         choiceBox1.setItems(FXCollections.observableArrayList(List.of("test3", "test4")));
@@ -316,7 +312,6 @@ public class AppTestMain extends Application {
             });
             comboBox1.show();
         });
-
 
         // 当选择项发生变化时，确保编辑器中的文本是选中的项（可选）
         comboBox1.valueProperty().addListener((obs, oldValue, newValue) -> {

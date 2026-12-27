@@ -21,6 +21,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * framebuffer every frame either way. What exposed A21 was a client whose damage <em>alternates</em>
  * between rectangles that reach the sprite and rectangles that do not (EasyShell's SSH tab) - which is
  * the case the fix covers and this probe cannot.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RepaintProbe {
 

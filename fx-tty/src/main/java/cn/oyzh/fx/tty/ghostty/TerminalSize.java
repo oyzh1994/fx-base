@@ -4,6 +4,12 @@ package cn.oyzh.fx.tty.ghostty;
 ///
 /// @param columns the terminal width
 /// @param rows the terminal height
+/**
+ * TerminalSize 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public record TerminalSize(int columns, int rows) {
 
     /// Creates a terminal size.

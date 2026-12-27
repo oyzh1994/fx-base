@@ -16,6 +16,8 @@ import static org.junit.Assert.assertTrue;
  * 必须按当前网络的镜像归属兜底，不能退化成配置顺序。</p>
  *
  * @since 2026-12-06
+ *
+ * @author oyzh
  */
 public class JdbcDriverMirrorOrderTest {
 

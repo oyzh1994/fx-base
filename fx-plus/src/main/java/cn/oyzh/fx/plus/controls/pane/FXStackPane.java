@@ -36,4 +36,3 @@ public class FXStackPane extends StackPane implements FlexAdapter, LayoutAdapter
         super.layoutChildren();
     }
 }
-

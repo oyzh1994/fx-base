@@ -35,6 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * blend, because its store is opaque like the screen. The tests below cover both, and the ordinary
  * window's case is the one C8 needs - a frame per top level can only show a window's own pixels if
  * there are some.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class TranslucentWindowTest {
 

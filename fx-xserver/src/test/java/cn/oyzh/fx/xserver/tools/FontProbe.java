@@ -28,6 +28,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * white on a black background: a depth 1 pixmap answers text with the font's <em>default character</em>
  * for every code on a reference server (measured while this probe was written - a solid block for a
  * space included, which reads as a font that agrees with itself and is wrong).
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class FontProbe {
 

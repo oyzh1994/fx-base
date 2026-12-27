@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.chooser;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.system.OSUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -3242,7 +3243,7 @@ public class FXFilePicker extends Stage implements StageAdapter {
         try {
             this.showAndWait();
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         List<File> files = this.result;
         this.dispose();
@@ -3376,18 +3377,38 @@ public class FXFilePicker extends Stage implements StageAdapter {
             this.type = type;
         }
 
+        /**
+         * 获取标签。
+         *
+         * @return 处理结果。
+         */
         public String getLabel() {
             return label;
         }
 
+        /**
+         * 获取目录。
+         *
+         * @return 处理结果。
+         */
         public File getDirectory() {
             return directory;
         }
 
+        /**
+         * 获取图标路径。
+         *
+         * @return 处理结果。
+         */
         public String getIconPath() {
             return iconPath;
         }
 
+        /**
+         * 获取类型。
+         *
+         * @return 处理结果。
+         */
         public FileChooserUtil.PlaceType getType() {
             return type;
         }

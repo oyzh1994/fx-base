@@ -64,12 +64,14 @@ import java.util.WeakHashMap;
  * <p>The state lives in a {@link WeakHashMap} keyed by window because {@code XWindow} has no shape
  * field and cannot be given one. A window that is destroyed is unreachable from the window tree,
  * so its entry is collected rather than leaked.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ShapeExtension implements Extension {
 
     /** {@code ShapeRectangles}, whose decoder this class has to supply: see {@link #decodeRequest}. */
     private static final int RECTANGLES = 1;
-
 
     /** SHAPE 1.1 is what the generated plugin reports, so it is what clients are told. */
     private static final short MAJOR_VERSION = 1;

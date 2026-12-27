@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.ext;
 
-
 /**
  * fxml 加载结果，封装加载得到的节点与控制器
  *

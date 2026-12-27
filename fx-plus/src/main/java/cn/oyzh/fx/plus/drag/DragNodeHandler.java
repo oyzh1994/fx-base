@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.drag;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import javafx.scene.Node;
 import javafx.scene.input.ClipboardContent;
@@ -7,7 +8,6 @@ import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.input.TransferMode;
-
 
 /**
  * 拖动节点处理器
@@ -99,7 +99,7 @@ public class DragNodeHandler {
                 target.onDropNode(source);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

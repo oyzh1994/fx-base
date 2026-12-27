@@ -19,6 +19,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  * is {@code opcode, 0, length=2} then two CARD16s, and the reply's body starts at offset 8.
  *
  * <p>Usage: {@code XgeProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XgeProbe {
 

@@ -4,6 +4,9 @@ package cn.oyzh.fx.xserver.client;
  * Thrown by a request handler to make the dispatcher send an X protocol error back to the client.
  * This mirrors what Xorg does with {@code BadWindow} &amp; friends: the request is abandoned but the
  * connection stays alive.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class ProtocolException extends RuntimeException {
 

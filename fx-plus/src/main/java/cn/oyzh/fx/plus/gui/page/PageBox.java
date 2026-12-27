@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.gui.page;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.gui.svg.glyph.page.PageFirstSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.page.PageLastSVGGlyph;
 import cn.oyzh.fx.plus.gui.svg.glyph.page.PageNextSVGGlyph;
@@ -11,7 +12,7 @@ import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.keyboard.KeyboardUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.i18n.I18nManager;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.event.EventHandler;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -19,7 +20,6 @@ import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 
-import java.util.Locale;
 import java.util.Objects;
 
 /**
@@ -146,13 +146,7 @@ public class PageBox<T> extends FXHBox {
      * @return 模板内容
      */
     protected String pageTextTpl() {
-        if (I18nManager.currentLocale() == Locale.PRC) {
-            return "共#count条，每页#limit条，#currentPage/#countPage页";
-        }
-        if (I18nManager.currentLocale() == Locale.TAIWAN) {
-            return "共#count條，每頁#limit條，#currentPage/#countPage頁";
-        }
-        return "Total #count, Limit #limit, Page #currentPage/#countPage";
+        return I18nHelper.pageTextTemplate();
     }
 
     /**
@@ -569,7 +563,7 @@ public class PageBox<T> extends FXHBox {
                     HBox.setMargin(this.text, insets0);
                 }
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         });
     }

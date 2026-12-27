@@ -29,6 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>Before the flush was unconditional the server only pushed its buffer out when nothing at all
  * was readable, which is exactly the case this test does not present.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ReplyFlushTest {
 

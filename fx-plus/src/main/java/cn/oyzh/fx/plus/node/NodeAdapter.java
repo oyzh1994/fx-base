@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.node;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.collections.ObservableList;
@@ -20,7 +21,6 @@ import javafx.stage.Window;
 
 import java.lang.reflect.Method;
 import java.util.List;
-
 
 /**
  * 节点适配器，为节点及相关类型提供父子关系、布局尺寸、样式、窗口等通用操作
@@ -542,7 +542,7 @@ public interface NodeAdapter extends EventTarget {
             try {
                 ReflectUtil.invoke(this.scene(), "focusCleanup");
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         });
     }
@@ -557,7 +557,7 @@ public interface NodeAdapter extends EventTarget {
                     Method method = ReflectUtil.getMethodAuto(Scene.class, "setFocusOwner", Node.class, boolean.class);
                     ReflectUtil.invoke(this.scene(), method, node, true);
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             });
         }

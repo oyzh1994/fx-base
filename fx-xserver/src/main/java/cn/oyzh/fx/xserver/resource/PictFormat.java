@@ -21,6 +21,9 @@ import cn.oyzh.fx.xserver.resource.XColormap;
  * <p>Pixels crossing this boundary are always non-premultiplied {@code 0xAARRGGBB}. The encoders
  * and decoders here exist so the rest of the server never has to know about channel widths: a
  * depth-16 picture and a depth-32 picture both arrive as the same ARGB value.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class PictFormat {
 

@@ -22,6 +22,9 @@ import java.nio.charset.StandardCharsets;
  * ({@code tools/xsecurity-client.c}) that uses {@code XSecurityGenerateAuthorization}.
  *
  * <p>Usage: {@code SecurityProbe &lt;host&gt; &lt;port&gt;}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SecurityProbe {
 

@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * over a window addresses that window's store in the window's own coordinates, and the composite that
  * ends the request puts them on the screen where the window now is. The root is the only drawable
  * whose picture still carries a screen translation, and the root never moves.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class PictureOriginTest {
 

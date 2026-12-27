@@ -93,4 +93,4 @@ public class AnimationExample1 extends Application {
             AnimationExample1.main(args);
         }
     }
-}    
+}

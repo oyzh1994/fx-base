@@ -1,5 +1,6 @@
 package cn.oyzh.fx.plus.handler;
 
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.keyboard.KeyListener;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -61,7 +62,7 @@ public class EscHideHandler {
                 this.windowRef = null;
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

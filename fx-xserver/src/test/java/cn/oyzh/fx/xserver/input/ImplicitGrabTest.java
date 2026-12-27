@@ -18,6 +18,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * pointer, so the pointer is regularly outside it for a moment, and a client that stops being told
  * about motion mid-drag never sees the drag end - it stays in its moving state and ignores every
  * click afterwards.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public class ImplicitGrabTest {
 

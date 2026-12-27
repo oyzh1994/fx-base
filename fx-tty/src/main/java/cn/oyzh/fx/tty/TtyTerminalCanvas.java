@@ -6,7 +6,6 @@ import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 
-
 /**
  * 终端渲染组件
  *

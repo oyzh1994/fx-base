@@ -4,10 +4,17 @@ import java.lang.foreign.Arena;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
 import java.lang.foreign.MemoryLayout;
+import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.lang.invoke.MethodHandle;
 
 /// Utilities for Unix pseudoterminal file descriptors.
+/**
+ * UnixPtyFileDescriptor 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 public final class UnixPtyFileDescriptor {
 
     /**
@@ -70,8 +77,8 @@ public final class UnixPtyFileDescriptor {
          * @param heightPx 高度Px
          */
         private static void resize(int fd, int columns, int rows, int widthPx, int heightPx) {
-            try (var arena = Arena.ofConfined()) {
-                var winsize = arena.allocate(WINSIZE_LAYOUT);
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment winsize = arena.allocate(WINSIZE_LAYOUT);
                 winsize.set(ValueLayout.JAVA_SHORT, 0, (short) rows);
                 winsize.set(ValueLayout.JAVA_SHORT, 2, (short) columns);
                 winsize.set(ValueLayout.JAVA_SHORT, 4, (short) widthPx);

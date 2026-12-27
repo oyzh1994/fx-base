@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.theme;
 
 import atlantafx.base.theme.Theme;
+import cn.oyzh.common.log.JulLog;
 import cn.oyzh.fx.plus.FXStyle;
 import cn.oyzh.fx.plus.util.FXColorUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
@@ -135,7 +136,7 @@ public interface ThemeStyle extends Theme {
                     //ReflectUtil.invoke(node, "reapplyCss");
                     //node.applyCss();
                 } catch (Exception ex) {
-                    ex.printStackTrace();
+                    JulLog.error("Exception caught", ex);
                 }
             });
         }
@@ -213,6 +214,5 @@ public interface ThemeStyle extends Theme {
     default String getUserAgentStylesheetBSS() {
         return null;
     }
-
 
 }

@@ -43,7 +43,7 @@ public class TrayManager {
             }
             return tray;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
             JulLog.error("init tray error, err:{}", ex.getMessage());
         }
         return null;

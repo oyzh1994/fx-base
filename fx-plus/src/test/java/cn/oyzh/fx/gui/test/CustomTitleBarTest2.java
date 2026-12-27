@@ -193,7 +193,6 @@ public class CustomTitleBarTest2 extends Application {
         };
         treeView.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new TestTreeCell<>());
 
-
         TreeItem rootItem = new TreeItem<>("根节点");
 
         int index = 1;

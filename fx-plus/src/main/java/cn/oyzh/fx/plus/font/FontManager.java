@@ -64,7 +64,7 @@ public class FontManager {
                 }
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return Font.getDefault();
     }
@@ -100,7 +100,7 @@ public class FontManager {
             try {
                 apply(toFont(config));
             } catch (Exception ex) {
-                ex.printStackTrace();
+                JulLog.error("Exception caught", ex);
             }
         }
     }
@@ -125,7 +125,7 @@ public class FontManager {
             // 设置当前字体
             currentFont = font;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

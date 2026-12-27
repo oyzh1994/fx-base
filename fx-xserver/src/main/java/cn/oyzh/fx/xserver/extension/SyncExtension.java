@@ -100,6 +100,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * - packing the reference's own variable-length entries by trial - is what B6's entry records as the
  * way a client ends up reading its own field boundaries wrong. It is one line of the probe, and it is
  * listed in {@code tools/README.md} as a deliberate difference.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class SyncExtension implements Extension {
 

@@ -17,6 +17,9 @@ import cn.oyzh.fx.xserver.test.RawXClient;
  *
  * <p>Usage: {@code ChangeCursorProbe <host> <port>} - step 3 asks for the {@code fixed} font, so a
  * server that does not have it will say so rather than draw nothing.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ChangeCursorProbe {
 

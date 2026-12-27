@@ -1,6 +1,5 @@
 package cn.oyzh.fx.plus.gui.text.field;
 
-
 import cn.oyzh.fx.plus.gui.skin.PasswordTextFieldSkin;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
 import cn.oyzh.fx.plus.adapter.TextAdapter;

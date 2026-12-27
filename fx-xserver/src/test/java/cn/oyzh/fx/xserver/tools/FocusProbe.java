@@ -50,6 +50,9 @@ import java.util.Locale;
  * starting state is whatever the last connection left, and the same request prints different events
  * on two runs - which is exactly how "the reference sends a pair here" and "the reference sends
  * nothing" were both true of the same request, measured an hour apart.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class FocusProbe {
 
@@ -166,7 +169,7 @@ public final class FocusProbe {
      * @param wire 参数
      * @param xtest 参数
      * @param step 步骤
-     * @param a 
+     * @param a
      * @param b 参数
      * @param c 参数
      * @throws Exception 异常
@@ -253,7 +256,7 @@ public final class FocusProbe {
      * One line per message, with the window as a letter and the fields a comparison cares about.
      *
      * @param message 消息
-     * @param a 
+     * @param a
      * @param b 参数
      * @param c 参数
      */
@@ -304,7 +307,7 @@ public final class FocusProbe {
      *
      * @param window 窗口
      * @param root 根
-     * @param a 
+     * @param a
      * @param b 参数
      * @param c 参数
      * @return 结果字符串
@@ -350,7 +353,7 @@ public final class FocusProbe {
      * 获取窗口
      *
      * @param name 名称
-     * @param a 
+     * @param a
      * @param b 参数
      * @param c 参数
      * @return 处理结果

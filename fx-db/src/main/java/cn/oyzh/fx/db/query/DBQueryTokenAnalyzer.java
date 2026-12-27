@@ -1,6 +1,5 @@
 package cn.oyzh.fx.db.query;
 
-
 import java.util.List;
 
 /**

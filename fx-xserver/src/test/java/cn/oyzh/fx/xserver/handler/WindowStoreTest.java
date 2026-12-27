@@ -24,6 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * <p>What is pinned here: a window's pixels are its own wherever it is and whatever is over it, and a
  * move carries them along instead of leaving them behind. The reveal path is covered by
  * {@code BackingStoreTest} and the alpha case by {@code TranslucentWindowTest}.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class WindowStoreTest {
 

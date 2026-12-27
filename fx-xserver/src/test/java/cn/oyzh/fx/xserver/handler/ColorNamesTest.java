@@ -17,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  *
  * <p>The numbers are the reference {@code rgb.txt}'s own, including {@code gray50}'s 127 rather than
  * 128: a generated ramp that rounds 50% to 128 is off by one from the database every client reads.
+ *
+ * @author oyzh
+ * @since 2026-11-09
  */
 class ColorNamesTest {
 

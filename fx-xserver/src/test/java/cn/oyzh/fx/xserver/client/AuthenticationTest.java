@@ -34,6 +34,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The other half of the rule is that the flag still means something when it is *not* given: an
  * {@code -ac} server asks for nothing and takes anything, which is the default here and what every
  * other test in this suite relies on.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class AuthenticationTest {
 

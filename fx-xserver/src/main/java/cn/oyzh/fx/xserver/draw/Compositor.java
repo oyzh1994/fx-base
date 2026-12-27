@@ -51,9 +51,11 @@ import cn.oyzh.fx.xserver.resource.XWindow;
  * through Java2D into a coverage image, which gives fractional edges for smooth polygons and exact
  * one-bit coverage when the picture asks for {@code PolyEdgeSharp}; glyph images carry their own
  * coverage in their alpha channel and are used directly.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class Compositor {
-
 
     /**
      * How many pixels the last rectangle drawn put down, and how many the destination's clip refused.

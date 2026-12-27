@@ -21,6 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * sent a 130 character run and died with {@code X Error: BadRequest ... X_ImageText8}, leaving its
  * host window gone. Both requests are decoded in {@code VariableLengthDecoders} now, and this pins the
  * boundary - 127 characters, 128, and a long one.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class DrawTextTest {
 

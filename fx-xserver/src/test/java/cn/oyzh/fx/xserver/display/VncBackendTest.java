@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  *
  * <p>A real client (macOS Screen Sharing) was used for the live check; this is what makes the
  * behaviour a property of the suite rather than of one afternoon.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class VncBackendTest {
 
@@ -1131,7 +1134,6 @@ class VncBackendTest {
             return lastCursor;
         }
 
-
         boolean wasRefused;
 
         /**
@@ -1370,7 +1372,6 @@ class VncBackendTest {
                 throw new IOException("unexpected RFB message " + type);
             }
         }
-
 
         /**
          * 执行pointer处理

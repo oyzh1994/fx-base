@@ -13,6 +13,9 @@ import cn.oyzh.fx.xserver.display.VisualInfo;
  * <p>Storage is a plain ARGB array plus an allocation bitmap. TrueColor colormaps still accept
  * allocations; the returned pixel is the packed value for the visual rather than an index, which
  * is what X does with {@code AllocColor} on a TrueColor screen.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class XColormap extends XResource {
 

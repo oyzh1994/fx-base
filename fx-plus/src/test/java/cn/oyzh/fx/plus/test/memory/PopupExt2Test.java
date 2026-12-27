@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.stage.Stage;
 
-
 /**
  * 窗口扩展测试，演示通过控制器解析并显示窗口
  *

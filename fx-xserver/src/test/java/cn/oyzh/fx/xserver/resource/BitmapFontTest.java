@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>The pixels are checked as well as the metrics, because the two halves fail differently: metrics
  * that are subtly wrong mis-lay every string, and glyphs that are subtly wrong draw a picture no
  * measurement would notice.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class BitmapFontTest {
 

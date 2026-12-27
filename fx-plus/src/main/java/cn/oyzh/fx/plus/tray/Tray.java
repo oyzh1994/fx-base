@@ -61,7 +61,7 @@ public class Tray extends BaseTray {
             this.trayIcon.addMouseListener(this.trayMouseListener);
             return true;
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
         return false;
     }
@@ -105,7 +105,7 @@ public class Tray extends BaseTray {
                 SystemTray.getSystemTray().add(this.trayIcon);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 
@@ -116,7 +116,7 @@ public class Tray extends BaseTray {
                  SystemTray.getSystemTray().remove(this.trayIcon);
             }
         } catch (Exception ex) {
-            ex.printStackTrace();
+            JulLog.error("Exception caught", ex);
         }
     }
 

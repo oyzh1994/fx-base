@@ -1,17 +1,26 @@
 package cn.oyzh.fx.tty.ghostty;
 
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.lang.foreign.Arena;
 import java.lang.foreign.MemorySegment;
 import java.lang.foreign.ValueLayout;
 import java.util.Arrays;
 
+import java.util.Iterator;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReader;
 import javax.imageio.stream.MemoryCacheImageInputStream;
 
 import cn.oyzh.fx.tty.ghostty.bindings.GhosttySysImage;
 import cn.oyzh.fx.tty.ghostty.bindings.ghostty_vt_h;
 
+/**
+ * PngDecoder 类。
+ *
+ * @author oyzh
+ * @since 2026-11-11
+ */
 final class PngDecoder {
     private static final byte[] SIGNATURE = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     private static final int MAX_DIMENSION = 10_000;
@@ -39,27 +48,27 @@ final class PngDecoder {
             long dataLength,
             MemorySegment outAddress) {
         MemorySegment pixels = MemorySegment.NULL;
-        var pixelLength = 0L;
+        long pixelLength = 0L;
         try {
             if (dataLength < SIGNATURE.length || dataLength > Integer.MAX_VALUE || data.equals(MemorySegment.NULL)) {
                 return false;
             }
 
-            var encoded = data.reinterpret(dataLength).toArray(ValueLayout.JAVA_BYTE);
+            byte[] encoded = data.reinterpret(dataLength).toArray(ValueLayout.JAVA_BYTE);
             if (!Arrays.equals(SIGNATURE, 0, SIGNATURE.length, encoded, 0, SIGNATURE.length)) {
                 return false;
             }
 
-            var readers = ImageIO.getImageReadersByFormatName("PNG");
+            Iterator<ImageReader> readers = ImageIO.getImageReadersByFormatName("PNG");
             if (!readers.hasNext()) {
                 return false;
             }
 
-            var reader = readers.next();
+            ImageReader reader = readers.next();
             int width;
             int height;
             byte[] rgba;
-            try (var input = new MemoryCacheImageInputStream(new ByteArrayInputStream(encoded))) {
+            try (MemoryCacheImageInputStream input = new MemoryCacheImageInputStream(new ByteArrayInputStream(encoded))) {
                 reader.setInput(input, true, true);
                 width = reader.getWidth(0);
                 height = reader.getHeight(0);
@@ -72,15 +81,15 @@ final class PngDecoder {
                     return false;
                 }
 
-                var image = reader.read(0, reader.getDefaultReadParam());
+                BufferedImage image = reader.read(0, reader.getDefaultReadParam());
                 if (image.getWidth() != width || image.getHeight() != height) {
                     return false;
                 }
-                var argb = image.getRGB(0, 0, width, height, null, 0, width);
+                int[] argb = image.getRGB(0, 0, width, height, null, 0, width);
                 rgba = new byte[Math.toIntExact(pixelLength)];
-                for (var i = 0; i < argb.length; i++) {
-                    var value = argb[i];
-                    var offset = i * 4;
+                for (int i = 0; i < argb.length; i++) {
+                    int value = argb[i];
+                    int offset = i * 4;
                     rgba[offset] = (byte) (value >>> 16);
                     rgba[offset + 1] = (byte) (value >>> 8);
                     rgba[offset + 2] = (byte) value;
@@ -96,8 +105,8 @@ final class PngDecoder {
             }
             MemorySegment.copy(rgba, 0, pixels.reinterpret(pixelLength), ValueLayout.JAVA_BYTE, 0, rgba.length);
 
-            try (var arena = Arena.ofConfined()) {
-                var decoded = GhosttySysImage.allocate(arena);
+            try (Arena arena = Arena.ofConfined()) {
+                MemorySegment decoded = GhosttySysImage.allocate(arena);
                 GhosttySysImage.width(decoded, width);
                 GhosttySysImage.height(decoded, height);
                 GhosttySysImage.data(decoded, pixels);

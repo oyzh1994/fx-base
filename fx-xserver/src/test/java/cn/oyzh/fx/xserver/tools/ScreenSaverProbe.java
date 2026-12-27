@@ -25,6 +25,9 @@ package cn.oyzh.fx.xserver.tools;
  * the version, whether the display is capable, the three timeouts in seconds, and the current power
  * level. Every field is printed whether or not the extension answered, because "the extension is
  * missing" and "the extension answered nothing useful" are different findings.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class ScreenSaverProbe {
 

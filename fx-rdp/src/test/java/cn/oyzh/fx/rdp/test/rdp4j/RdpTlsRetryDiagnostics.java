@@ -17,6 +17,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <p>本地假服务端只完成 X.224 协商并选择 HYBRID，然后立即关闭 TCP，
  * 使 TLS 握手必然失败。修复后的客户端应当用全新连接重试 HYBRID，
  * 而不是降级到 STANDARD。默认重试 2 次，因此应观察到 1 + 3 = 4 次连接。</p>
+ *
+ * @author oyzh
+ * @since 2026-10-21
  */
 public final class RdpTlsRetryDiagnostics {
 

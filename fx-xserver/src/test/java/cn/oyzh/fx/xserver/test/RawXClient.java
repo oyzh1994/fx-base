@@ -12,6 +12,9 @@ import java.net.Socket;
  *
  * <p>Written against the wire protocol rather than Xlib so a test needs nothing installed, and so a
  * test can send exactly the requests it means to - a toolkit would add its own traffic around them.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class RawXClient implements AutoCloseable {
 

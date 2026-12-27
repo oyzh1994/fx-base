@@ -126,7 +126,6 @@ public interface DBRecord extends DBBaseObject {
         return recordData;
     }
 
-
     /**
      * 是否可编辑
      *

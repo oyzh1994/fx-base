@@ -20,6 +20,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * manners: it survives a file it cannot read, it does not lose a position to a file someone edited,
  * and it puts a remembered position somewhere the display can actually show - an unplugged monitor
  * must not leave a window the user cannot reach.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class HostWindowStoreTest {
 

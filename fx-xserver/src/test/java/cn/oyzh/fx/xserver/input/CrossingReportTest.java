@@ -36,6 +36,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  *       {@code Virtual} for every window in the chain - which this did - tells a toolkit the pointer
  *       moved inside its subtree when it left it.
  * </ul>
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class CrossingReportTest {
 

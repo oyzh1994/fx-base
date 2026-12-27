@@ -21,6 +21,9 @@ import java.util.Map;
  * second id, and the images live until the last name is freed. That is why the class counts names
  * and why {@link Alias} exists as a separate resource - a resource id can only belong to one
  * {@link XResource}, so the extra names are thin wrappers that share one body.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 public final class GlyphSet extends XResource {
 

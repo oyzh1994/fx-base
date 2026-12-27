@@ -27,6 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * connected ones. The rest are pinned because a count that is right by accident is not pinned at
  * all: the type atoms are resolved to their names, the pixmap byte count is checked against the
  * store's own size, and an id no client owns is checked to be refused rather than answered zero.
+ *
+ * @author oyzh
+ * @since 2026-10-16
  */
 class ResTest {
 
