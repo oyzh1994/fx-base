@@ -40,6 +40,11 @@ public enum DBDialect {
     DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * ClickHouse，库层级存在，无独立模式层级，连接按库划分
+     */
+    CLICKHOUSE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
      * MySQL，库层级存在，无独立模式层级
      */
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),

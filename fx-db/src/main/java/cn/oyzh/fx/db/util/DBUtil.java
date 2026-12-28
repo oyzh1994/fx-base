@@ -307,7 +307,7 @@ public class DBUtil {
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.H2
-                || dialect == DBDialect.DUCKDB) {
+                || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -414,7 +414,7 @@ public class DBUtil {
             return val;
         }
         String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE)
+                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -467,6 +467,7 @@ public class DBUtil {
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
+                || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.JDBC;
     }
 
@@ -498,6 +499,7 @@ public class DBUtil {
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
+                || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();
