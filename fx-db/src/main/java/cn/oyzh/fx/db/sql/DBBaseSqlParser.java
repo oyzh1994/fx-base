@@ -39,6 +39,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case POSTGRESQL, KINGBASE, OPENGAUSS -> SqlDatabase.POSTGRESQL;
             case ORACLE -> SqlDatabase.ORACLE;
             case DB2 -> SqlDatabase.DB2;
+            case FIREBIRD -> SqlDatabase.FIREBIRD;
             case SQLITE -> SqlDatabase.SQLITE;
             case H2 -> SqlDatabase.H2;
             case ACCESS -> SqlDatabase.ACCESS;

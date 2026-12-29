@@ -44,6 +44,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
+                || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2
@@ -338,8 +339,8 @@ public class DBDataUtil {
             if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
-            // DB2 LUW 使用 X'hex' 表示二进制字面量，不使用 MySQL 的 0x 前缀
-            if (dialect == DBDialect.DB2) {
+            // Firebird 与 DB2 均使用 X'hex' 表示二进制字面量
+            if (dialect == DBDialect.DB2 || dialect == DBDialect.FIREBIRD) {
                 return "X'" + HexUtil.encodeHexStr(bytes, false) + "'";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);

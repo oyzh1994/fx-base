@@ -48,6 +48,8 @@ public class DBForeignKeyDeletePolicyComboBox extends FXComboBox<String> impleme
         List<String> items = switch (this.getDialect()) {
             // Oracle: 无 RESTRICT、无 SET DEFAULT
             case ORACLE -> List.of("CASCADE", "NO ACTION", "SET NULL");
+            // Firebird: 无 RESTRICT，支持 SET DEFAULT
+            case FIREBIRD -> List.of("CASCADE", "NO ACTION", "SET NULL", "SET DEFAULT");
             // Access/Jet: 关系仅持久化级联标记，只支持 CASCADE；RESTRICT/SET NULL/SET DEFAULT
             // 驱动镜像虽可接受，但写回 .accdb/.mdb 后重连会退化为 NO ACTION，故不提供
             case ACCESS -> List.of("CASCADE", "NO ACTION");

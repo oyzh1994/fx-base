@@ -149,6 +149,11 @@ public enum DBDialect {
     ACCESS(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
 
     /**
+     * Firebird，单库单文件、无模式层级，单连接；对象名不加模式/库限定
+     */
+    FIREBIRD(false, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、
