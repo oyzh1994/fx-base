@@ -231,7 +231,6 @@ public class MessageBox {
      * @param owner 父窗口
      */
     public static void exception(Throwable ex, Window owner) {
-        JulLog.error("exception", ex);
         exception(ex, null, owner);
     }
 
@@ -243,7 +242,7 @@ public class MessageBox {
      * @param owner 父窗口
      */
     public static void exception(Throwable ex, String title, Window owner) {
-        JulLog.error("Exception caught", ex);
+        ex.printStackTrace();
         String err;
         if (Exception_Parser != null) {
             err = Exception_Parser.apply(ex);

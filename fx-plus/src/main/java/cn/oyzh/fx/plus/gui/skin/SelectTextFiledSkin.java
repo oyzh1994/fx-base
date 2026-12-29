@@ -1,13 +1,14 @@
 package cn.oyzh.fx.plus.gui.skin;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.plus.gui.svg.glyph.SelectSVGGlyph;
 import cn.oyzh.fx.plus.controls.list.FXListView;
 import cn.oyzh.fx.plus.controls.pane.FXScrollPane;
 import cn.oyzh.fx.plus.controls.popup.FXPopup;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.gui.svg.glyph.SelectSVGGlyph;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.theme.ThemeManager;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.util.ListViewUtil;
 import cn.oyzh.fx.plus.util.PropertiesUtil;
 import javafx.geometry.Insets;
@@ -167,13 +168,15 @@ public class SelectTextFiledSkin<T> extends ActionTextFieldSkin {
         T item = this.listView().getSelectedItem();
         // 设置数据中标志位
         this.setTexting();
-        if (item == null) {
-            this.getSkinnable().clear();
-        } else if (this.converter != null) {
-            this.getSkinnable().setText(this.converter.toString(item));
-        } else {
-            this.getSkinnable().setText(item.toString());
-        }
+        FXUtil.runWait(() -> {
+            if (item == null) {
+                this.getSkinnable().clear();
+            } else if (this.converter != null) {
+                this.getSkinnable().setText(this.converter.toString(item));
+            } else {
+                this.getSkinnable().setText(item.toString());
+            }
+        });
     }
 
     /**
@@ -220,7 +223,7 @@ public class SelectTextFiledSkin<T> extends ActionTextFieldSkin {
         // 设置数据
         listView.setItem(this.getItemList());
         //// 选中内容变化时仅预览（更新文本），不关闭弹窗、不触发selectItemChanged
-        //listView.selectedItemChanged((observableValue, t, t1) -> {
+        // listView.selectedItemChanged((observableValue, t, t1) -> {
         //    if (!listView.isIgnoreChanged()) {
         //        previewFunc.run();
         //        FXUtil.runPulse(this.popup::requestFocus);
