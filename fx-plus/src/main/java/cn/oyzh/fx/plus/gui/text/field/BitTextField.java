@@ -78,7 +78,7 @@ public class BitTextField extends LimitTextField {
 
     @Override
     public void formatValue() {
-        this.setText(format(super.value()));
+        this.text(format(super.value()));
     }
 
     /**

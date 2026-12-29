@@ -141,7 +141,7 @@ public class DateTimeTextField extends LimitTextField {
 
     @Override
     public void formatValue() {
-        this.setText(format(super.value(), this.getDateFormat()));
+        this.text(format(super.value(), this.getDateFormat()));
     }
 
     @Override

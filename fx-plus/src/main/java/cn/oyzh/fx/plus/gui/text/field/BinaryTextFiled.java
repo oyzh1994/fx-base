@@ -35,7 +35,7 @@ public class BinaryTextFiled extends ChooseFileTextField {
 
     @Override
     public void formatValue() {
-        this.setText(format(super.value(), this.scale));
+        this.text(format(super.value(), this.scale));
     }
 
     /**

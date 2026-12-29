@@ -73,7 +73,7 @@ public class DateTextField extends LimitTextField {
     public void formatValue() {
         if (super.value() instanceof java.util.Date date) {
             SimpleDateFormat format = this.getDateFormat() == null ? FORMAT : this.getDateFormat();
-            this.setText(format.format(date));
+            this.text(format.format(date));
         }
     }
 

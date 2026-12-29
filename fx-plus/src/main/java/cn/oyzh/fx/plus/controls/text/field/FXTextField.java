@@ -202,7 +202,7 @@ public class FXTextField extends TextField implements Destroyable, FlexAdapter, 
      * 格式化值
      */
     public void formatValue() {
-        this.setText(format(value));
+        this.text(format(value));
     }
 
     /**
