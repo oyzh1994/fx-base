@@ -70,6 +70,11 @@ public enum DBDialect {
     TIDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
 
     /**
+     * Dolt，MySQL 协议兼容的版本控制数据库，库层级存在，无独立模式层级
+     */
+    DOLT(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),
+
+    /**
      * GreatSQL，基于 MySQL 8.4 LTS 的兼容分支、协议兼容，库层级存在，无独立模式层级
      */
     GREATSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),

@@ -31,6 +31,11 @@ public class DBIndexTypeComboBox extends FXComboBox<String> implements DBDialect
                 this.addItem("FULLTEXT");
                 this.addItem("SPATIAL");
             }
+            // Dolt：普通、空间（FULLTEXT 会被静默改写为普通 BTREE 索引，不提供）
+            case DOLT -> {
+                this.addItem("NORMAL");
+                this.addItem("SPATIAL");
+            }
             // H2：普通、哈希、空间
             case H2 -> {
                 this.addItem("NORMAL");

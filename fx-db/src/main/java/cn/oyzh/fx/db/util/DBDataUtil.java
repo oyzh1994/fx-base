@@ -35,6 +35,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.TIDB
+                || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG

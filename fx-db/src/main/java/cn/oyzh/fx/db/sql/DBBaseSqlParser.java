@@ -31,7 +31,7 @@ public class DBBaseSqlParser extends DBSqlParser {
     public DBBaseSqlParser(String sqlContent, DBDialect dialect) {
         super(sqlContent, dialect);
         this.database = switch (dialect) {
-            case MYSQL, TDSQL, TIDB, GREATSQL -> SqlDatabase.MYSQL;
+            case MYSQL, TDSQL, TIDB, GREATSQL, DOLT -> SqlDatabase.MYSQL;
             case MARIADB -> SqlDatabase.MARIADB;
             case POLARDBX -> SqlDatabase.POLARDBX;
             case OCEANBASE -> SqlDatabase.OCEANBASE;
@@ -131,7 +131,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             if (quote != 0) {
                 result.append(value);
                 if ((this.dialect == DBDialect.MYSQL || this.dialect == DBDialect.TDSQL || this.dialect == DBDialect.MARIADB
-                        || this.dialect == DBDialect.POLARDBX || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.OCEANBASE)
+                        || this.dialect == DBDialect.POLARDBX || this.dialect == DBDialect.TIDB || this.dialect == DBDialect.GREATSQL || this.dialect == DBDialect.OCEANBASE || this.dialect == DBDialect.DOLT)
                         && value == '\\' && index + 1 < sql.length()) {
                     result.append(sql.charAt(++index));
                 } else if (value == quote) {

@@ -293,6 +293,7 @@ public class DBUtil {
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.TIDB
+                || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.ACCESS) {
@@ -414,7 +415,7 @@ public class DBUtil {
             return val;
         }
         String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE)
+                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.DOLT)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -454,6 +455,7 @@ public class DBUtil {
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.TIDB
+                || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
@@ -487,6 +489,7 @@ public class DBUtil {
                 || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDBX
                 || dialect == DBDialect.TIDB
+                || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.DAMENG
