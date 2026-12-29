@@ -12,6 +12,7 @@ import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
+import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
@@ -20,6 +21,7 @@ import javafx.beans.value.ChangeListener;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.event.EventHandler;
+import javafx.scene.control.ScrollBar;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -28,7 +30,6 @@ import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
-import javafx.stage.Window;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -193,9 +194,19 @@ public class FXTableView<S> extends TableView<S> implements ContextMenuAdapter, 
     public void resizeNode(Double width, Double height) {
         FlexAdapter.super.resizeNode(width, height);
         ObservableList<? extends TableColumn<?, ?>> columns = this.getColumns();
+        ScrollBar scrollBar = FXUtil.getVScrollBar(this);
+        if (scrollBar != null && scrollBar.isVisible()) {
+            double w = NodeUtil.getWidth(scrollBar);
+            if (!Double.isNaN(w)) {
+                width -= w;
+            }
+        }
         for (TableColumn<?, ?> column : columns) {
-            if (column instanceof FlexAdapter flexNode && column.isVisible()) {
-                flexNode.setRealWidth(FlexUtil.compute(flexNode.getFlexWidth(), width));
+            if (column instanceof FlexAdapter flexNode && column.isVisible() && column.isResizable()) {
+                double d = FlexUtil.compute(flexNode.getFlexWidth(), width);
+                if (!Double.isNaN(d) && d >= 0) {
+                    column.setPrefWidth(d);
+                }
             }
         }
     }
@@ -249,7 +260,7 @@ public class FXTableView<S> extends TableView<S> implements ContextMenuAdapter, 
      * 添加列
      *
      * @param column 列
-     * @param <T> 泛型类型
+     * @param <T>    泛型类型
      */
     public <T extends TableColumn<S, ?>> void addColumn(T column) {
         FXUtil.runWait(() -> super.getColumns().add(column));
