@@ -3,6 +3,7 @@ package cn.oyzh.fx.db.driver;
 import cn.oyzh.common.util.ReflectUtil;
 
 import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
@@ -151,6 +152,12 @@ final class JdbcDriverConnectionProxy implements InvocationHandler {
                 lease.release();
             }
             return result;
+        } catch (InvocationTargetException ex) {
+            if (closeOperation) {
+                lease.release();
+            }
+            Throwable cause = ex.getCause();
+            throw cause == null ? ex : cause;
         } catch (Throwable ex) {
             if (closeOperation) {
                 lease.release();

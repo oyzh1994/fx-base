@@ -141,7 +141,7 @@ public final class DBColumnUtil {
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
             case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_TIME_TYPES.contains(normalized);
-            case DUCKDB -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
+            case DUCKDB, FIREBIRD -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             case CLICKHOUSE -> normalized.startsWith("TIME");
             default -> "TIME".equals(normalized);
         };

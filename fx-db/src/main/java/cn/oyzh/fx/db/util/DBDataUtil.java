@@ -347,6 +347,10 @@ public class DBDataUtil {
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
+                // Firebird 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
+                if (dialect == DBDialect.FIREBIRD) {
+                    return b ? "TRUE" : "FALSE";
+                }
                 return b ? "1" : "0";
             }
         }
