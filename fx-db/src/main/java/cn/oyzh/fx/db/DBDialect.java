@@ -40,6 +40,11 @@ public enum DBDialect {
     DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * CrateDB，单目录（crate）、多模式（默认 doc），单连接并通过会话 search_path 切换当前模式
+     */
+    CRATEDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * ClickHouse，库层级存在，无独立模式层级，连接按库划分
      */
     CLICKHOUSE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),

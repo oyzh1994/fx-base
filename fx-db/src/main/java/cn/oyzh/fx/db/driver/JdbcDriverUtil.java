@@ -236,6 +236,9 @@ public final class JdbcDriverUtil {
         if (text.contains("intersystems") || text.contains("iris-jdbc")) {
             return "IRIS";
         }
+        if (text.contains("crate")) {
+            return "CRATEDB";
+        }
         if (text.contains("sqlite")) {
             return "SQLITE";
         }
