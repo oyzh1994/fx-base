@@ -1,5 +1,6 @@
 package cn.oyzh.fx.db.util;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.editor.incubator.control.JsonTextFiled;
 import cn.oyzh.fx.editor.incubator.control.LongTextFiled;
@@ -181,7 +182,7 @@ public class DBNodeUtil {
             textField.setValue(object);
             node = textField;
         } else if (column.supportBit()) {
-            BitTextField textField = new BitTextField();
+            FXTextField textField = column.getDialect() == DBDialect.IRIS ? new BooleanTextFiled(true) : new BitTextField();
             textField.setValue(object);
             node = textField;
         } else if (column.supportTimestamp()||column.isDateTimeType()) {
@@ -260,7 +261,9 @@ public class DBNodeUtil {
         } else if (column.supportBoolean()) {
             node = new BooleanTextFiled();
         } else if (column.supportBit()) {
-            if (column.getSize() != null) {
+            if (column.getDialect() == DBDialect.IRIS) {
+                node = new BooleanTextFiled(true);
+            } else if (column.getSize() != null) {
                 node = new BitTextField((long) column.getSize() * 8L);
             } else {
                 node = new BitTextField();
