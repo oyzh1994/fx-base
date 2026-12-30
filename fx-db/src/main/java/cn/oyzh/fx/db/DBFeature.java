@@ -17,4 +17,9 @@ public enum DBFeature {
      * 事件/调度器
      */
     EVENT,
+
+    /**
+     * 触发器
+     */
+    TRIGGER,
 }
