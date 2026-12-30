@@ -145,14 +145,12 @@ public class AlertStage extends Stage implements StageAdapter {
         FXHBox btnBox = new FXHBox();
         btnBox.addChild(this.buttons);
         btnBox.setNodeOrientation(NodeOrientation.RIGHT_TO_LEFT);
-        if (this.graphic == null) {
-            btnBox.setMaxWidth(370);
-            btnBox.setPrefWidth(370);
-        } else {
-            btnBox.setMaxWidth(280);
-            btnBox.setPrefWidth(280);
-            this.content.setMaxWidth(280);
-        }
+        double btnBarWidth = this.graphic == null
+                ? Math.max(370, buttons.size() * 150 + 20)
+                : Math.max(280, buttons.size() * 150 + 20);
+        btnBox.setMaxWidth(btnBarWidth);
+        btnBox.setPrefWidth(btnBarWidth);
+        this.content.setMaxWidth(btnBarWidth);
         for (Button button : buttons) {
             FXHBox.setMargin(button, BUTTON_DEFAULT_MARGIN);
             button.setOnAction(actionEvent -> {
@@ -165,7 +163,7 @@ public class AlertStage extends Stage implements StageAdapter {
         node.addChild(vbox);
 
         this.setScene(new Scene(root));
-        this.setSize(400, 150);
+        this.setSize(Math.max(400, btnBarWidth + 120), 150);
         this.setResizable(false);
         StageAdapter.super.applyTheme();
         this.showingProperty().addListener((observable, oldValue, newValue) -> {

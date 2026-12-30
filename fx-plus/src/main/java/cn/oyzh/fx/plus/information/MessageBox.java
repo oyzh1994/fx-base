@@ -16,6 +16,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.control.Tooltip;
@@ -159,6 +160,61 @@ public class MessageBox {
                 //            });
                 Optional<ButtonType> optional = alert.showAndWait();
                 result.set(optional.map(b -> b.equals(button1)).orElse(false));
+            }
+        });
+        return result.get();
+    }
+
+    /**
+     * 三选一确认窗口（返回按钮索引：0、1、2；未选择时返回 -1）
+     *
+     * @param content     文本信息
+     * @param button1Text 按钮1文本（默认高亮）
+     * @param button2Text 按钮2文本
+     * @param button3Text 按钮3文本（取消项）
+     * @param owner       父窗口
+     * @return 按钮索引
+     */
+    public static int choose(String content, String button1Text, String button2Text, String button3Text, Window owner) {
+        String finalContent = content == null ? "" : content;
+        AtomicReference<Integer> result = new AtomicReference<>(-1);
+        FXUtil.runWait(() -> {
+            if (enableNewStyle) {
+                FXButton button1 = new FXButton(button1Text);
+                button1.addClass("accent");
+                FXButton button2 = new FXButton(button2Text);
+                FXButton button3 = new FXButton(button3Text);
+                AlertStage stage = new AlertStage(Alert.AlertType.CONFIRMATION, finalContent,
+                        List.of(button1, button2, button3));
+                stage.title(I18nHelper.tips());
+                stage.initOwner(StageManager.resolveDialogOwner(owner));
+                Button clicked = stage.getResult();
+                if (button1.equals(clicked)) {
+                    result.set(0);
+                } else if (button2.equals(clicked)) {
+                    result.set(1);
+                } else if (button3.equals(clicked)) {
+                    result.set(2);
+                }
+            } else {
+                ButtonType type1 = new ButtonType(button1Text);
+                ButtonType type2 = new ButtonType(button2Text);
+                ButtonType type3 = new ButtonType(button3Text);
+                Alert alert = new Alert(Alert.AlertType.CONFIRMATION, finalContent, type1, type2, type3);
+                alert.setTitle(I18nHelper.tips());
+                alert.initOwner(StageManager.resolveDialogOwner(owner));
+                alert.setHeaderText(null);
+                Optional<ButtonType> optional = alert.showAndWait();
+                if (optional.isPresent()) {
+                    ButtonType selected = optional.get();
+                    if (type1.equals(selected)) {
+                        result.set(0);
+                    } else if (type2.equals(selected)) {
+                        result.set(1);
+                    } else if (type3.equals(selected)) {
+                        result.set(2);
+                    }
+                }
             }
         });
         return result.get();
