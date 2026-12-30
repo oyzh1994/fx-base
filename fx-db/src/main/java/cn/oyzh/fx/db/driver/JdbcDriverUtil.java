@@ -128,6 +128,7 @@ public final class JdbcDriverUtil {
             case "POLARDBX" -> "jdbc:mysql://{host}:{port}/{database}";
             case "OCEANBASE" -> "jdbc:oceanbase://{host}:{port}/{database}";
             case "CLICKHOUSE" -> "jdbc:clickhouse://{host}:{port}/{database}?compress=0";
+            case "TDENGINE" -> "jdbc:TAOS-WS://{host}:{port}/{database}";
             case "POSTGRESQL" -> "jdbc:postgresql://{host}:{port}/{database}";
             case "OPENGAUSS" -> "jdbc:opengauss://{host}:{port}/{database}";
             case "ORACLE" -> "jdbc:oracle:thin:@";
