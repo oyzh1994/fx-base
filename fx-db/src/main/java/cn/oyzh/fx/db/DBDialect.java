@@ -154,6 +154,13 @@ public enum DBDialect {
     FIREBIRD(false, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
 
     /**
+     * InterSystems IRIS：命名空间对应库层级（连接 URL / USE DATABASE 切换），
+     * SQL 模式对应模式层级；DEFAULT_SCHEMA 为系统级设置而非会话级设置，
+     * 因此连接按命名空间划分，对象 SQL 显式携带模式限定。
+     */
+    IRIS(true, true, DBConnectionScope.DATABASE, DBScopeLevel.SCHEMA, true),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、

@@ -233,6 +233,9 @@ public final class JdbcDriverUtil {
         if (text.contains("sqlserver") || text.contains("mssql")) {
             return "SQLSERVER";
         }
+        if (text.contains("intersystems") || text.contains("iris-jdbc")) {
+            return "IRIS";
+        }
         if (text.contains("sqlite")) {
             return "SQLITE";
         }

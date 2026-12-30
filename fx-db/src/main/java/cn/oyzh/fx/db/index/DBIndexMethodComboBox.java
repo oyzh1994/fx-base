@@ -49,6 +49,7 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
                 case POSTGRESQL, KINGBASE, OPENGAUSS -> List.of("", "BTREE", "HASH", "GIN", "GIST", "BRIN", "SPGIST");
                 // SQLServer：聚集、非聚集、列存储等
                 case SQLSERVER -> List.of("", "CLUSTERED", "NONCLUSTERED", "COLUMNSTORE", "CLUSTERED COLUMNSTORE", "NONCLUSTERED COLUMNSTORE");
+            case IRIS -> List.of("", "BTREE", "BITMAP");
                 // 达梦：BTREE、HASH、位图、聚集、全文、空间、函数
                 case DAMENG -> List.of("", "BTREE", "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION");
                 // H2/SQLite：仅 BTREE

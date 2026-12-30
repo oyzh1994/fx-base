@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE -> false;
+            case H2, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -116,6 +116,7 @@ public final class DBColumnUtil {
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case FIREBIRD -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
+            case IRIS -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
             case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case CLICKHOUSE -> normalized.startsWith("DATETIME") || normalized.startsWith("DATE");
@@ -141,7 +142,7 @@ public final class DBColumnUtil {
         return switch (dialect) {
             case H2 -> H2_TIME_TYPES.contains(normalized);
             case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_TIME_TYPES.contains(normalized);
-            case DUCKDB, FIREBIRD -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
+            case DUCKDB, FIREBIRD, IRIS -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             case CLICKHOUSE -> normalized.startsWith("TIME");
             default -> "TIME".equals(normalized);
         };

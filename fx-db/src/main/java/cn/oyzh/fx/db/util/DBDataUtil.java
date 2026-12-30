@@ -45,6 +45,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
+                || dialect == DBDialect.IRIS
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2
@@ -339,6 +340,19 @@ public class DBDataUtil {
             if (ArrayUtil.isEmpty(bytes)) {
                 return "NULL";
             }
+            // InterSystems IRIS 不支持 X'hex'/0x 字面量，单引号字面量按 Latin-1 映射精确承载 0..255 全部字节（含 NUL）
+            if (dialect == DBDialect.IRIS) {
+                StringBuilder bin = new StringBuilder("'");
+                for (byte b : bytes) {
+                    int v = b & 0xFF;
+                    if (v == '\'') {
+                        bin.append("''");
+                    } else {
+                        bin.append((char) v);
+                    }
+                }
+                return bin.append("'").toString();
+            }
             // Firebird 与 DB2 均使用 X'hex' 表示二进制字面量
             if (dialect == DBDialect.DB2 || dialect == DBDialect.FIREBIRD) {
                 return "X'" + HexUtil.encodeHexStr(bytes, false) + "'";
@@ -355,6 +369,13 @@ public class DBDataUtil {
             }
         }
         if (column.supportBit()) {
+            if (dialect == DBDialect.IRIS) {
+                if (value instanceof Boolean bool) {
+                    return bool ? "1" : "0";
+                }
+                String text = String.valueOf(value).trim();
+                return "true".equalsIgnoreCase(text) || "1".equals(text) ? "1" : "0";
+            }
             if (value instanceof Boolean bool) {
                 return bool ? "b'1'" : "b'0'";
             }
