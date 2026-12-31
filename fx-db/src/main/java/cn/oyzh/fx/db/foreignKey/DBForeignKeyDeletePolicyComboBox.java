@@ -59,6 +59,8 @@ public class DBForeignKeyDeletePolicyComboBox extends FXComboBox<String> impleme
             case IRIS -> List.of("CASCADE", "NO ACTION", "SET NULL", "SET DEFAULT");
             // CrateDB：不支持外键约束
             case CRATEDB -> List.of("NO ACTION");
+            // Apache Derby: CASCADE, NO ACTION/RESTRICT, SET NULL (no SET DEFAULT)
+            case DERBY -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
             // DB2 / MySQL / MariaDB / OceanBase / TiDB / GreatSQL / PolarDB-X: 支持 RESTRICT，无 SET DEFAULT
             case DB2, MYSQL, TDSQL, MARIADB, POLARDBX, OCEANBASE, TIDB, GREATSQL, DOLT -> List.of("CASCADE", "NO ACTION", "RESTRICT", "SET NULL");
             // PostgreSQL / SQLite / H2 / 达梦 / openGauss: 五种动作齐全

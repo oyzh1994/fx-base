@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB, TDENGINE -> false;
+            case H2, DERBY, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB, TDENGINE -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -116,7 +116,7 @@ public final class DBColumnUtil {
             case SQLSERVER -> SQL_SERVER_DATE_TIME_TYPES.contains(normalized);
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case FIREBIRD -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
-            case IRIS, QUESTDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
+            case IRIS, DERBY, QUESTDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
             case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case CRATEDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
@@ -144,7 +144,7 @@ public final class DBColumnUtil {
         return switch (dialect) {
             case H2, HSQLDB -> H2_TIME_TYPES.contains(normalized);
             case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_TIME_TYPES.contains(normalized);
-            case DUCKDB, FIREBIRD, IRIS -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
+            case DUCKDB, FIREBIRD, IRIS, DERBY -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             case CLICKHOUSE -> normalized.startsWith("TIME");
             case TDENGINE -> false;
             default -> "TIME".equals(normalized);
@@ -179,7 +179,15 @@ public final class DBColumnUtil {
      * @return 可为空返回 {@code true}
      */
     public static boolean isNullable(DBDialect dialect, Boolean nullable) {
-        if ((dialect == DBDialect.H2 || dialect == DBDialect.HSQLDB || dialect == DBDialect.SQLITE || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.TDENGINE) && nullable == null) {
+        if ((dialect == DBDialect.H2
+                || dialect == DBDialect.SQLITE
+                || dialect == DBDialect.DUCKDB
+                || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.DERBY
+                || dialect == DBDialect.HSQLDB
+                || dialect == DBDialect.TDENGINE
+
+        ) && nullable == null) {
             return true;
         }
         return BooleanUtil.isTrue(nullable);
