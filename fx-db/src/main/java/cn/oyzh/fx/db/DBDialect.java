@@ -166,6 +166,11 @@ public enum DBDialect {
     IRIS(true, true, DBConnectionScope.DATABASE, DBScopeLevel.SCHEMA, true),
 
     /**
+     * QuestDB，单库单连接、无模式层级（表与视图均位于隐式 public 模式，对象名不带模式限定）
+     */
+    QUESTDB(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、

@@ -309,6 +309,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
@@ -470,6 +471,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB
@@ -507,6 +509,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
