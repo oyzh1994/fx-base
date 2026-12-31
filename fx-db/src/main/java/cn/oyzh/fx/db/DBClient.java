@@ -5150,6 +5150,18 @@ public interface DBClient extends DBDialectObject {
     }
 
     /**
+     * 是否支持触发器特性。
+     * <p>
+     * 触发器是多数关系型数据库的基础能力；按版本决定能力的数据库可覆盖本方法，
+     * 不应强制所有客户端在 {@link #isSupportFeature(DBFeature)} 中重复声明。
+     *
+     * @return 结果
+     */
+    default boolean isSupportTriggerFeature() {
+        return this.getDialect() != DBDialect.ACCESS;
+    }
+
+    /**
      * 获取数据库连接管理器
      *
      * @return 结果
