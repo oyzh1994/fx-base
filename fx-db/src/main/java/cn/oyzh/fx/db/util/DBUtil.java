@@ -315,7 +315,8 @@ public class DBUtil {
                 || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.DERBY
                 || dialect == DBDialect.DUCKDB
-                || dialect == DBDialect.CLICKHOUSE) {
+                || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.CRATEDB) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
