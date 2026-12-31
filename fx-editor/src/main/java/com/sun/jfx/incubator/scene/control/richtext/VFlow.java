@@ -1288,6 +1288,11 @@ public class VFlow extends Pane implements StyleResolver, StyledTextModel.Listen
         boolean reflow = false;
         CaretInfo c = getCaretInfo();
         if (c == null) {
+//            // 布局尚未就绪（仍处于脏状态或视口高度无效）时不能把 origin 跳到光标所在行，
+//            // 否则刚追加的段落会被误判为光标不可见，导致前面的行被隐藏
+//            if (dirty || getWidth() <= 0 || getHeight() <= 0 || getViewPortHeight() <= 0) {
+//                return;
+//            }
             // caret is outside of the layout; let's set the origin first to the caret position
             // and then block scroll to avoid scrolling past the document end, if needed
             int ix = caret.index();

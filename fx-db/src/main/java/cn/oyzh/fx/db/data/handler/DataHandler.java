@@ -136,6 +136,7 @@ public abstract class DataHandler implements DataAction {
         if (ex instanceof InterruptedException) {
             throw ex;
         }
+        ex.printStackTrace();
         JulLog.error("Exception caught", ex);
         if (this.messageHandler != null) {
             this.messageHandler.accept(ex.getMessage());
