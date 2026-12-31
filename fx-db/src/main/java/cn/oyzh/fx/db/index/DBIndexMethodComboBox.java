@@ -50,6 +50,8 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
                 // SQLServer：聚集、非聚集、列存储等
                 case SQLSERVER -> List.of("", "CLUSTERED", "NONCLUSTERED", "COLUMNSTORE", "CLUSTERED COLUMNSTORE", "NONCLUSTERED COLUMNSTORE");
             case IRIS -> List.of("", "BTREE", "BITMAP");
+                // CrateDB：普通索引（PLAIN）与全文索引（FULLTEXT）
+                case CRATEDB -> List.of("", "PLAIN", "FULLTEXT");
                 // 达梦：BTREE、HASH、位图、聚集、全文、空间、函数
                 case DAMENG -> List.of("", "BTREE", "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION");
                 // H2/SQLite：仅 BTREE

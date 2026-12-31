@@ -310,8 +310,10 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.H2
-                || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
+                || dialect == DBDialect.HSQLDB
+                || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.CRATEDB) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -470,12 +472,15 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
+                || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.TDENGINE
+                || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.JDBC;
     }
 
@@ -507,12 +512,15 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.TDENGINE
-                || dialect == DBDialect.H2) {
+                || dialect == DBDialect.CRATEDB
+                || dialect == DBDialect.H2
+                || dialect == DBDialect.HSQLDB) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();
                 if (v1.isEmpty()) {

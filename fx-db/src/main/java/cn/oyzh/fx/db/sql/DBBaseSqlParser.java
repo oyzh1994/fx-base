@@ -43,10 +43,13 @@ public class DBBaseSqlParser extends DBSqlParser {
             case IRIS -> SqlDatabase.IRIS;
             case SQLITE -> SqlDatabase.SQLITE;
             case H2 -> SqlDatabase.H2;
+            case HSQLDB -> SqlDatabase.HSQLDB;
             case ACCESS -> SqlDatabase.ACCESS;
             case DUCKDB -> SqlDatabase.DUCKDB;
             case CLICKHOUSE -> SqlDatabase.CLICKHOUSE;
             case TDENGINE -> SqlDatabase.TDENGINE;
+            case CRATEDB -> SqlDatabase.CRATEDB;
+            case QUESTDB -> SqlDatabase.QUESTDB;
             default -> SqlDatabase.ANSI;
         };
     }

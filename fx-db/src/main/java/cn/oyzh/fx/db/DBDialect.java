@@ -35,9 +35,19 @@ public enum DBDialect {
     H2(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * HSQLDB，单库单连接，模式层级存在
+     */
+    HSQLDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * DuckDB，单库（单文件）单连接，模式层级存在
      */
     DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
+     * CrateDB，单目录（crate）、多模式（默认 doc），单连接并通过会话 search_path 切换当前模式
+     */
+    CRATEDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
      * ClickHouse，库层级存在，无独立模式层级，连接按库划分
@@ -164,6 +174,11 @@ public enum DBDialect {
      * 因此连接按命名空间划分，对象 SQL 显式携带模式限定。
      */
     IRIS(true, true, DBConnectionScope.DATABASE, DBScopeLevel.SCHEMA, true),
+
+    /**
+     * QuestDB，单库单连接、无模式层级（表与视图均位于隐式 public 模式，对象名不带模式限定）
+     */
+    QUESTDB(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
 
     /**
      * 通用 JDBC 兼容模式

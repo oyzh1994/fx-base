@@ -46,10 +46,12 @@ public class DBDataUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2
-                || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.TDENGINE) {
+                || dialect == DBDialect.HSQLDB
+                || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.CRATEDB || dialect == DBDialect.TDENGINE) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);
@@ -361,8 +363,8 @@ public class DBDataUtil {
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
-                // Firebird 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
-                if (dialect == DBDialect.FIREBIRD) {
+                // Firebird 与 QuestDB 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
+                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";
