@@ -309,6 +309,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
@@ -469,6 +470,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.ACCESS
@@ -505,6 +507,7 @@ public class DBUtil {
                 || dialect == DBDialect.DB2
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
+                || dialect == DBDialect.QUESTDB
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
