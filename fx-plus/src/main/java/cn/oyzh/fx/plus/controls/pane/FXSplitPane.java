@@ -8,6 +8,7 @@ import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
@@ -40,8 +41,8 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
         super.layoutChildren();
         for (Node child : this.getChildren()) {
             if (child.getClass().getName().endsWith("Content") && child instanceof Region region) {
-                //Region content = (Region) ReflectUtil.invoke(child, "getContent");
-                //if (content != null && !content.isManaged()) {
+                // Region content = (Region) ReflectUtil.invoke(child, "getContent");
+                // if (content != null && !content.isManaged()) {
                 //    Method method = ReflectUtil.getMethod(child.getClass(), "setAvailable", false, false, double.class);
                 //    ReflectUtil.invoke(child, method, 0D);
                 //    region.setManaged(false);
@@ -262,7 +263,7 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
             }
         });
         this.getChildren().addListener((ListChangeListener<Node>) c -> {
-            //if (c.next()) {
+            // if (c.next()) {
             //    List<? extends Node> subs = c.getAddedSubList();
             //    for (Node node : subs) {
             //        if (node.getClass().getName().endsWith("ContentDivider")) {
@@ -283,5 +284,25 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
             }
         });
         FlexAdapter.super.initNode();
+    }
+
+    /**
+     * 设置指定位置的子节点
+     *
+     * @param index 索引
+     * @param node  节点
+     */
+    public void setItem(int index, Node node) {
+        FXUtil.runWait(() -> this.getItems().set(index, node));
+    }
+
+    /**
+     * 查找子节点的索引
+     *
+     * @param node 节点
+     * @return 索引
+     */
+    public int indexOf(Node node) {
+        return this.getItems().indexOf(node);
     }
 }

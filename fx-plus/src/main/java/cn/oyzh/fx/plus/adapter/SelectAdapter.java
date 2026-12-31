@@ -5,6 +5,7 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.ListView;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableView;
@@ -42,6 +43,8 @@ public interface SelectAdapter<T> extends PropAdapter {
             } else if (this instanceof ComboBox<?> node) {
                 node.getItems().clear();
             } else if (this instanceof ListView<?> node) {
+                node.getItems().clear();
+            } else if (this instanceof SplitPane node) {
                 node.getItems().clear();
             }
         });
