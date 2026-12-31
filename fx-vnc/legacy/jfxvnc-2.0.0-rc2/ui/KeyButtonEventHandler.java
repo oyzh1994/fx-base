@@ -1,5 +1,5 @@
 // [ARCHIVED] 基于 jfxvnc 2.0.0-rc2 源码的本地 hook 覆盖类，已整段注释并移出 src/main/java，不参与编译。
-// 取代说明：jfxvnc 2.0.0-rc10 上游已内置本类修复（事件过滤绑定到视图、空字符检查、NUMPAD0-9 去重与 F13-F24 支持），
+// 取代说明：jfxvnc 2.0.0 上游已内置本类修复（事件过滤绑定到视图、空字符检查、NUMPAD0-9 去重与 F13-F24 支持），
 // 本地不再需要同名同包覆盖类，避免遮蔽上游 jar 类；ShellVNCConnection 直接调用上游 API。
 //
 //package org.jfxvnc.ui;
