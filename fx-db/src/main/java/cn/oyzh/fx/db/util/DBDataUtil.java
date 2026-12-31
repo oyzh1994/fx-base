@@ -54,7 +54,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
-                || dialect == DBDialect.CRATEDB) {
+                || dialect == DBDialect.CRATEDB || dialect == DBDialect.TDENGINE) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);

@@ -44,6 +44,11 @@ public class DBTriggerPolicyComboBox extends FXComboBox<String> {
             items.add("INSTEAD OF INSERT");
             items.add("INSTEAD OF UPDATE");
             items.add("INSTEAD OF DELETE");
+        } else if (dialect == DBDialect.HSQLDB) {
+            // HSQLDB：BEFORE 触发器动作只读，不支持数据修改，仅提供 AFTER
+            items.add("AFTER INSERT");
+            items.add("AFTER UPDATE");
+            items.add("AFTER DELETE");
         } else {
             // 常规数据库：BEFORE、AFTER
             items.add("BEFORE INSERT");

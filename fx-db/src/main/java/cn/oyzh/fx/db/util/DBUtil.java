@@ -296,6 +296,7 @@ public class DBUtil {
                 || dialect == DBDialect.DOLT
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
+                || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.ACCESS) {
             if (value.length() > 1 && value.startsWith("`") && value.endsWith("`")) {
                 value = value.substring(1, value.length() - 1);
@@ -421,7 +422,7 @@ public class DBUtil {
             return val;
         }
         String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
-                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.DOLT)
+                || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.TDENGINE || dialect == DBDialect.DOLT)
                 ? escapeMySqlString(val)
                 : val;
         return "'" + escaped.replace("'", "''") + "'";
@@ -481,6 +482,7 @@ public class DBUtil {
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.JDBC;
     }
@@ -519,6 +521,7 @@ public class DBUtil {
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.DERBY
+                || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB) {

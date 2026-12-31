@@ -60,6 +60,11 @@ public enum DBDialect {
     CLICKHOUSE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
 
     /**
+     * TDengine，库层级存在，无独立模式层级，连接按库划分
+     */
+    TDENGINE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
      * MySQL，库层级存在，无独立模式层级
      */
     MYSQL(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, true),

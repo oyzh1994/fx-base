@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, DERBY, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB -> false;
+            case H2, DERBY, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB, TDENGINE -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -121,6 +121,7 @@ public final class DBColumnUtil {
             case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case CRATEDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case CLICKHOUSE -> normalized.startsWith("DATETIME") || normalized.startsWith("DATE");
+            case TDENGINE -> "TIMESTAMP".equals(normalized);
             default -> "DATETIME".equals(normalized);
         };
     }
@@ -145,6 +146,7 @@ public final class DBColumnUtil {
             case POSTGRESQL, KINGBASE, OPENGAUSS -> POSTGRESQL_TIME_TYPES.contains(normalized);
             case DUCKDB, FIREBIRD, IRIS, DERBY -> normalized.startsWith("TIME") && !normalized.startsWith("TIMESTAMP");
             case CLICKHOUSE -> normalized.startsWith("TIME");
+            case TDENGINE -> false;
             default -> "TIME".equals(normalized);
         };
     }
@@ -183,6 +185,8 @@ public final class DBColumnUtil {
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.DERBY
                 || dialect == DBDialect.HSQLDB
+                || dialect == DBDialect.TDENGINE
+
         ) && nullable == null) {
             return true;
         }
