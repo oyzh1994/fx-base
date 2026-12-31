@@ -4,12 +4,14 @@ import atlantafx.base.controls.ToggleSwitch;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.plus.adapter.LayoutAdapter;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.adapter.TipAdapter;
 import cn.oyzh.fx.plus.font.FontAdapter;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
 import javafx.geometry.HorizontalDirection;
 import javafx.geometry.Insets;
@@ -23,7 +25,7 @@ import javafx.scene.text.Font;
  * @author oyzh
  * @since 2023-10-09
  */
-public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutAdapter, NodeGroup, TipAdapter, StateAdapter, FontAdapter {
+public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutAdapter, NodeGroup, TextAdapter, TipAdapter, StateAdapter, FontAdapter {
 
     {
         NodeManager.init(this);
@@ -117,10 +119,12 @@ public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutA
      * @param selectedText 选中文字
      */
     public void setSelectedText(String selectedText) {
-        this.selectedText = selectedText;
-        if (this.isSelected()) {
-            this.setText(this.selectedText);
-        }
+        FXUtil.runWait(() -> {
+            this.selectedText = selectedText;
+            if (this.isSelected()) {
+                this.text(this.selectedText);
+            }
+        });
     }
 
     /**
@@ -129,10 +133,21 @@ public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutA
      * @param unselectedText 未选中文字
      */
     public void setUnselectedText(String unselectedText) {
-        this.unselectedText = unselectedText;
-        if (!this.isSelected()) {
-            this.setText(this.unselectedText);
-        }
+        FXUtil.runWait(() -> {
+            this.unselectedText = unselectedText;
+            if (!this.isSelected()) {
+                this.text(this.unselectedText);
+            }
+        });
+    }
+
+    /**
+     * 设置选中
+     *
+     * @param selected 选中
+     */
+    public void selected(boolean selected) {
+        FXUtil.runWait(() -> super.setSelected(selected));
     }
 
     /**
@@ -156,11 +171,11 @@ public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutA
         this.selectedChanged((observable, oldValue, t1) -> {
             if (t1) {
                 if (StringUtil.isNotBlank(this.selectedText)) {
-                    this.setText(this.selectedText);
+                    this.text(this.selectedText);
                 }
             } else {
                 if (StringUtil.isNotBlank(this.unselectedText)) {
-                    this.setText(this.unselectedText);
+                    this.text(this.unselectedText);
                 }
             }
         });
@@ -169,9 +184,11 @@ public class FXToggleSwitch extends ToggleSwitch implements NodeAdapter, LayoutA
 
     @Override
     public void setTipText(String tipText) {
-        TipAdapter.super.setTipText(tipText);
-        if (this.getText() == null || this.getText().isEmpty()) {
-            this.setText(tipText);
-        }
+        FXUtil.runWait(() -> {
+            TipAdapter.super.setTipText(tipText);
+            if (this.getText() == null || this.getText().isEmpty()) {
+                this.text(tipText);
+            }
+        });
     }
 }

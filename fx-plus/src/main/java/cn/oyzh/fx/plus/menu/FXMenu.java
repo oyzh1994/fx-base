@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.menu;
 
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.font.FontAdapter;
 import cn.oyzh.fx.plus.font.FontUtil;
 import cn.oyzh.fx.plus.node.NodeAdapter;
@@ -18,7 +19,7 @@ import javafx.scene.control.Menu;
  * @author oyzh
  * @since 2025-07-24
  */
-public class FXMenu extends Menu implements NodeAdapter, StateAdapter, ThemeAdapter, FontAdapter, Destroyable {
+public class FXMenu extends Menu implements TextAdapter, NodeAdapter, StateAdapter, ThemeAdapter, FontAdapter, Destroyable {
 
     {
         NodeManager.init(this);

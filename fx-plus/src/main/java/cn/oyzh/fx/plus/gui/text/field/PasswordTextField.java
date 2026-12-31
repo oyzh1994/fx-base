@@ -67,10 +67,12 @@ public class PasswordTextField extends atlantafx.base.controls.PasswordTextField
 
     @Override
     public void setTipText(String tipText) {
-        TipAdapter.super.setTipText(tipText);
-        if (this.getPromptText() == null || this.getPromptText().isEmpty()) {
-            this.setPromptText(tipText);
-        }
+        FXUtil.runWait(() -> {
+            TipAdapter.super.setTipText(tipText);
+            if (this.getPromptText() == null || this.getPromptText().isEmpty()) {
+                this.promptText(tipText);
+            }
+        });
     }
 
     /**
@@ -104,7 +106,7 @@ public class PasswordTextField extends atlantafx.base.controls.PasswordTextField
      * @param val 值
      */
     public void setValue(Object val) {
-        this.setText(format(val));
+        this.text(format(val));
     }
 
     /**

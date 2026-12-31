@@ -18,6 +18,10 @@ import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Cursor;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
+import javafx.util.Callback;
+import javafx.util.StringConverter;
 
 import java.util.Collection;
 
@@ -135,6 +139,33 @@ public class FXComboBox<T> extends ComboBox<T> implements FlexAdapter, NodeGroup
      */
     public T value() {
         return super.getValue();
+    }
+
+    /**
+     * 设置提示文本
+     *
+     * @param promptText 提示文本
+     */
+    public void promptText(String promptText) {
+        FXUtil.runWait(() -> super.setPromptText(promptText));
+    }
+
+    /**
+     * 设置单元格工厂
+     *
+     * @param cellFactory 单元格工厂
+     */
+    public void cellFactory(Callback<ListView<T>, ListCell<T>> cellFactory) {
+        FXUtil.runWait(() -> super.setCellFactory(cellFactory));
+    }
+
+    /**
+     * 设置转换器
+     *
+     * @param converter 转换器
+     */
+    public void converter(StringConverter<T> converter) {
+        FXUtil.runWait(() -> super.setConverter(converter));
     }
 
     @Override

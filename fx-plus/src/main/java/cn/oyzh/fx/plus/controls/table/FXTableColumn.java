@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.controls.table;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.object.Destroyable;
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.flex.FlexAdapter;
 import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import cn.oyzh.fx.plus.node.NodeManager;
@@ -9,6 +10,7 @@ import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.util.PropertiesUtil;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
 import javafx.geometry.Pos;
 import javafx.scene.control.ContentDisplay;
@@ -29,7 +31,7 @@ import java.util.function.Consumer;
  * @author oyzh
  * @since 2023-10-09
  */
-public class FXTableColumn<S, T> extends TableColumn<S, T> implements FlexAdapter, ThemeAdapter, Destroyable {
+public class FXTableColumn<S, T> extends TableColumn<S, T> implements FlexAdapter, TextAdapter, ThemeAdapter, Destroyable {
 
     {
         NodeManager.init(this);
@@ -224,6 +226,33 @@ public class FXTableColumn<S, T> extends TableColumn<S, T> implements FlexAdapte
         this.showGraphicOnly();
         FXUtil.runPulse(this::showGraphicOnly);
         FXUtil.runLater(this::showGraphicOnly, 200);
+    }
+
+    /**
+     * 设置单元格值工厂
+     *
+     * @param valueFactory 值工厂
+     */
+    public void cellValueFactory(Callback<TableColumn.CellDataFeatures<S, T>, ObservableValue<T>> valueFactory) {
+        FXUtil.runWait(() -> super.setCellValueFactory(valueFactory));
+    }
+
+    /**
+     * 设置单元格工厂
+     *
+     * @param cellFactory 单元格工厂
+     */
+    public void cellFactory(Callback<TableColumn<S, T>, TableCell<S, T>> cellFactory) {
+        FXUtil.runWait(() -> super.setCellFactory(cellFactory));
+    }
+
+    /**
+     * 设置是否可排序
+     *
+     * @param sortable 是否可排序
+     */
+    public void sortable(boolean sortable) {
+        FXUtil.runWait(() -> super.setSortable(sortable));
     }
 
     @Override

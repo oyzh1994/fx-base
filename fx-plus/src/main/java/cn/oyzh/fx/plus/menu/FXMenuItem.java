@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.menu;
 
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.font.FontAdapter;
 import cn.oyzh.fx.plus.font.FontUtil;
 import cn.oyzh.fx.plus.node.NodeAdapter;
@@ -9,6 +10,7 @@ import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Node;
 import javafx.scene.control.MenuItem;
@@ -21,7 +23,7 @@ import javafx.scene.text.Font;
  * @author oyzh
  * @since 2023-10-09
  */
-public class FXMenuItem extends MenuItem implements FontAdapter, NodeAdapter, StateAdapter, ThemeAdapter, Destroyable {
+public class FXMenuItem extends MenuItem implements TextAdapter, FontAdapter, NodeAdapter, StateAdapter, ThemeAdapter, Destroyable {
 
     /**
      * 禁用状态监听，同步禁用图标
@@ -162,11 +164,20 @@ public class FXMenuItem extends MenuItem implements FontAdapter, NodeAdapter, St
 
     @Override
     public void destroy() {
-        this.setText(null);
-        this.setGraphic(null);
-        this.setOnAction(null);
+        this.text(null);
+        this.graphic(null);
+        this.onAction(null);
         this.disableProperty().removeListener(this.disableListener);
         NodeDestroyUtil.destroyObject(this);
+    }
+
+    /**
+     * 设置快捷键
+     *
+     * @param accelerator 快捷键
+     */
+    public void accelerator(KeyCombination accelerator) {
+        FXUtil.runWait(() -> super.setAccelerator(accelerator));
     }
 //
 //    /**

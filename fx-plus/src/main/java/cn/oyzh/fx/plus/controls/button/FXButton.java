@@ -2,6 +2,7 @@ package cn.oyzh.fx.plus.controls.button;
 
 import cn.oyzh.fx.plus.adapter.LayoutAdapter;
 import cn.oyzh.fx.plus.adapter.StateAdapter;
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.adapter.TipAdapter;
 import cn.oyzh.fx.plus.flex.FlexAdapter;
 import cn.oyzh.fx.plus.font.FontAdapter;
@@ -11,6 +12,7 @@ import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.Cursor;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 
 /**
@@ -19,7 +21,7 @@ import javafx.scene.control.Button;
  * @author oyzh
  * @since 2023-10-09
  */
-public class FXButton extends Button implements FlexAdapter, NodeGroup, ThemeAdapter, MouseAdapter, TipAdapter, StateAdapter, LayoutAdapter, FontAdapter {
+public class FXButton extends Button implements FlexAdapter, NodeGroup, ThemeAdapter, TextAdapter, MouseAdapter, TipAdapter, StateAdapter, LayoutAdapter, FontAdapter {
 
     {
         NodeManager.init(this);
@@ -67,6 +69,15 @@ public class FXButton extends Button implements FlexAdapter, NodeGroup, ThemeAda
      */
     public void text(String text) {
         FXUtil.runWait(() -> super.setText(text));
+    }
+
+    /**
+     * 设置图标
+     *
+     * @param node 节点
+     */
+    public void graphic(Node node) {
+        FXUtil.runWait(() -> super.setGraphic(node));
     }
 
     @Override

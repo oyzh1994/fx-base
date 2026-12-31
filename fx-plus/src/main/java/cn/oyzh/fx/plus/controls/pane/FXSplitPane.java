@@ -287,6 +287,15 @@ public class FXSplitPane extends SplitPane implements FlexAdapter, NodeAdapter, 
     }
 
     /**
+     * 设置分割位置
+     *
+     * @param positions 分割位置
+     */
+    public void dividerPositions(double... positions) {
+        FXUtil.runWait(() -> super.setDividerPositions(positions));
+    }
+
+    /**
      * 设置指定位置的子节点
      *
      * @param index 索引

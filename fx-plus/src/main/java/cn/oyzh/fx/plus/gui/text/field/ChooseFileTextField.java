@@ -41,7 +41,7 @@ public class ChooseFileTextField extends FXTextField {
             super.setValue(data);
         } else if (val instanceof String string) {
             super.setValue(string);
-            this.setText(string);
+            this.text(string);
         }
     }
 
