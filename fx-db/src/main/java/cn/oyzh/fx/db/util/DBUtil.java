@@ -310,6 +310,7 @@ public class DBUtil {
                 || dialect == DBDialect.FIREBIRD
                 || dialect == DBDialect.IRIS
                 || dialect == DBDialect.H2
+                || dialect == DBDialect.DERBY
                 || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
@@ -471,6 +472,7 @@ public class DBUtil {
                 || dialect == DBDialect.IRIS
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.H2
+                || dialect == DBDialect.DERBY
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
@@ -509,6 +511,7 @@ public class DBUtil {
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
+                || dialect == DBDialect.DERBY
                 || dialect == DBDialect.H2) {
             if (val instanceof CharSequence v) {
                 String v1 = v.toString();

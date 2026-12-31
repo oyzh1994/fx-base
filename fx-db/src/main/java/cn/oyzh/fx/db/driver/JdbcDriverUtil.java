@@ -136,6 +136,7 @@ public final class JdbcDriverUtil {
             case "DM" -> "jdbc:dm://{host}:{port}/{database}";
             case "SQLITE" -> "jdbc:sqlite:{path}";
             case "H2" -> "jdbc:h2:{path}";
+            case "DERBY" -> "jdbc:derby://{host}:{port}/{database}";
             default -> "";
         };
         return pattern.isEmpty() ? List.of() : List.of(pattern);
@@ -238,6 +239,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("sqlite")) {
             return "SQLITE";
+        }
+        if (text.contains("derby")) {
+            return "DERBY";
         }
         if (text.contains("h2") && (text.contains("org.h2.driver") || text.contains("-h2-") || text.startsWith("h2-"))) {
             return "H2";

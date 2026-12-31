@@ -49,6 +49,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.SQLITE
                 || dialect == DBDialect.ACCESS
                 || dialect == DBDialect.H2
+                || dialect == DBDialect.DERBY
                 || dialect == DBDialect.DUCKDB || dialect == DBDialect.CLICKHOUSE) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {

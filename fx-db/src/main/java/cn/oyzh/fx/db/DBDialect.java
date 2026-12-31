@@ -35,6 +35,11 @@ public enum DBDialect {
     H2(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * Apache Derby，单库单连接，模式层级存在；无库切换，连接为嵌入式或网络库
+     */
+    DERBY(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * DuckDB，单库（单文件）单连接，模式层级存在
      */
     DUCKDB(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
