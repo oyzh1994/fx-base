@@ -79,7 +79,8 @@ public class PasswordTextField extends atlantafx.base.controls.PasswordTextField
      * @return 结果
      */
     public boolean isEmpty() {
-        return this.getLength() == 0 || this.getText().isEmpty();
+        String password = this.getPassword();
+        return this.getLength() == 0 || password == null || password.isEmpty();
     }
 
     @Override
