@@ -13,9 +13,12 @@ import cn.oyzh.fx.plus.node.NodeDestroyUtil;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
 import cn.oyzh.fx.plus.theme.ThemeStyle;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
 import javafx.scene.Cursor;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.util.Callback;
 
 /**
  * 列表控件
@@ -61,6 +64,15 @@ public class FXListView<T> extends ListView<T> implements MenuItemAdapter, Conte
      */
     public void selectIndex(int index) {
         this.getSelectionModel().select(index);
+    }
+
+    /**
+     * 设置单元格工厂
+     *
+     * @param cellFactory 单元格工厂
+     */
+    public void cellFactory(Callback<ListView<T>, ListCell<T>> cellFactory) {
+        FXUtil.runWait(() -> super.setCellFactory(cellFactory));
     }
 
     @Override

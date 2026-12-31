@@ -1,6 +1,7 @@
 package cn.oyzh.fx.plus.adapter;
 
 import cn.oyzh.fx.plus.tooltip.TooltipUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.event.EventTarget;
 import javafx.scene.input.KeyCombination;
 
@@ -18,7 +19,7 @@ public interface TipAdapter extends EventTarget, PropAdapter {
      * @return 提示标题
      */
     default String getTipText() {
-        String text = this.tipText();
+        String text = this.getTipTextValue();
         if (text == null) {
             return this.getProp("_tipText");
         }
@@ -30,7 +31,7 @@ public interface TipAdapter extends EventTarget, PropAdapter {
      *
      * @return 提示标题
      */
-    private String tipText() {
+    private String getTipTextValue() {
         return TooltipUtil.getTipText(this);
     }
 
@@ -40,17 +41,28 @@ public interface TipAdapter extends EventTarget, PropAdapter {
      * @param tipText 提示标题
      */
     default void setTipText(String tipText) {
-        this.setProp("_tipText", tipText);
-        if (tipText == null) {
-            this.tipText(null);
-        } else {
-            KeyCombination combination = this.getTipKeyCombination();
-            if (combination != null) {
-                this.tipText(tipText + "(" + combination + ")");
+        FXUtil.runWait(() -> {
+            this.setProp("_tipText", tipText);
+            if (tipText == null) {
+                this.applyTipText(null);
             } else {
-                this.tipText(tipText);
+                KeyCombination combination = this.getTipKeyCombination();
+                if (combination != null) {
+                    this.applyTipText(tipText + "(" + combination + ")");
+                } else {
+                    this.applyTipText(tipText);
+                }
             }
-        }
+        });
+    }
+
+    /**
+     * 设置提示标题
+     *
+     * @param tipText 提示标题
+     */
+    default void tipText(String tipText) {
+        this.setTipText(tipText);
     }
 
     /**
@@ -58,8 +70,8 @@ public interface TipAdapter extends EventTarget, PropAdapter {
      *
      * @param tipText 提示标题
      */
-    private void tipText(String tipText) {
-        TooltipUtil.setTipText(this, tipText);
+    private void applyTipText(String tipText) {
+        FXUtil.runWait(() -> TooltipUtil.setTipText(this, tipText));
     }
 
     /**
@@ -70,7 +82,7 @@ public interface TipAdapter extends EventTarget, PropAdapter {
     @Deprecated
     default void setAppendTipText(String appendTipText) {
         String tipText = this.getTipText();
-        this.tipText(tipText == null ? appendTipText : tipText + appendTipText);
+        this.applyTipText(tipText == null ? appendTipText : tipText + appendTipText);
     }
 
     /**
@@ -92,7 +104,16 @@ public interface TipAdapter extends EventTarget, PropAdapter {
         this.setProp("keyCombination", combination);
         String tipText = this.getTipText();
         String text = combination.toString();
-        this.tipText(tipText == null ? text : tipText + "(" + text + ")");
+        this.applyTipText(tipText == null ? text : tipText + "(" + text + ")");
+    }
+
+    /**
+     * 设置提示快捷键
+     *
+     * @param combination 快捷键
+     */
+    default void tipKeyCombination(KeyCombination combination) {
+        this.setTipKeyCombination(combination);
     }
 
     /**

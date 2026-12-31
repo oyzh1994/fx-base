@@ -104,7 +104,7 @@ public abstract class RichTab extends FXTab {
      *
      * @param graphic 图标
      */
-    protected void graphic(Node graphic) {
+    public void graphic(Node graphic) {
         FXUtil.runWait(() -> this.setGraphic(graphic));
     }
 

@@ -108,10 +108,12 @@ public class FXTextField extends TextField implements Destroyable, FlexAdapter, 
 
     @Override
     public void setTipText(String tipText) {
-        TipAdapter.super.setTipText(tipText);
-        if (this.getPromptText() == null || this.getPromptText().isEmpty()) {
-            this.setPromptText(tipText);
-        }
+        FXUtil.runWait(() -> {
+            TipAdapter.super.setTipText(tipText);
+            if (this.getPromptText() == null || this.getPromptText().isEmpty()) {
+                this.promptText(tipText);
+            }
+        });
     }
 
     /**

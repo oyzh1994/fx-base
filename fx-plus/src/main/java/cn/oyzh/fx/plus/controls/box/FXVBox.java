@@ -7,6 +7,7 @@ import cn.oyzh.fx.plus.font.FontAdapter;
 import cn.oyzh.fx.plus.node.NodeGroup;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.scene.Node;
 import javafx.scene.layout.VBox;
 
@@ -36,6 +37,15 @@ public class FXVBox extends VBox implements FlexAdapter, NodeGroup, ThemeAdapter
      */
     public FXVBox(Node... children) {
         super(children);
+    }
+
+    /**
+     * 设置子节点间距
+     *
+     * @param spacing 间距
+     */
+    public void spacing(double spacing) {
+        FXUtil.runWait(() -> this.setSpacing(spacing));
     }
 
     /**

@@ -1,8 +1,10 @@
 package cn.oyzh.fx.plus.controls.table;
 
+import cn.oyzh.fx.plus.adapter.TextAdapter;
 import cn.oyzh.fx.plus.node.NodeAdapter;
 import cn.oyzh.fx.plus.node.NodeManager;
 import cn.oyzh.fx.plus.theme.ThemeAdapter;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.TableCell;
@@ -13,7 +15,7 @@ import javafx.scene.control.TableCell;
  * @author oyzh
  * @since 2024-10-12
  */
-public class FXTableCell<S, T> extends TableCell<S, T> implements NodeAdapter, ThemeAdapter {
+public class FXTableCell<S, T> extends TableCell<S, T> implements NodeAdapter, TextAdapter, ThemeAdapter {
 
     {
         NodeManager.init(this);
@@ -40,6 +42,15 @@ public class FXTableCell<S, T> extends TableCell<S, T> implements NodeAdapter, T
      */
     public void setLineHeight(double lineHeight) {
         this.lineHeight = lineHeight;
+    }
+
+    /**
+     * 设置图标
+     *
+     * @param node 节点
+     */
+    public void graphic(Node node) {
+        FXUtil.runWait(() -> super.setGraphic(node));
     }
 
     /**

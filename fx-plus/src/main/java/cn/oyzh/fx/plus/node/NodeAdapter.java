@@ -4,17 +4,23 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.event.EventTarget;
 import javafx.scene.Cursor;
 import javafx.scene.Group;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.ButtonBase;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.ContextMenuEvent;
 import javafx.scene.layout.Pane;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -600,5 +606,35 @@ public interface NodeAdapter extends EventTarget {
             return n.getTabPane().getScene().getWindow();
         }
         return null;
+    }
+
+    /**
+     * 设置动作事件
+     *
+     * @param handler 动作事件处理器
+     */
+    default void onAction(EventHandler<ActionEvent> handler) {
+        FXUtil.runWait(() -> {
+            if (this instanceof ButtonBase button) {
+                button.setOnAction(handler);
+            } else if (this instanceof MenuItem item) {
+                item.setOnAction(handler);
+            } else if (this instanceof TextField field) {
+                field.setOnAction(handler);
+            }
+        });
+    }
+
+    /**
+     * 设置上下文菜单事件
+     *
+     * @param handler 上下文菜单事件处理器
+     */
+    default void onContextMenuRequested(EventHandler<ContextMenuEvent> handler) {
+        FXUtil.runWait(() -> {
+            if (this instanceof Node node) {
+                node.setOnContextMenuRequested(handler);
+            }
+        });
     }
 }

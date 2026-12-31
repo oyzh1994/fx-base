@@ -1,8 +1,14 @@
 package cn.oyzh.fx.plus.adapter;
 
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.beans.value.ChangeListener;
+import javafx.scene.Node;
+import javafx.scene.control.ComboBoxBase;
 import javafx.scene.control.Labeled;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TableColumnBase;
 import javafx.scene.control.TextInputControl;
+import javafx.scene.paint.Paint;
 import javafx.scene.text.Text;
 
 /**
@@ -12,6 +18,86 @@ import javafx.scene.text.Text;
  * @since 2023-10-09
  */
 public interface TextAdapter extends PropAdapter{
+
+    /**
+     * 设置文本
+     *
+     * @param text 文本
+     */
+    default void text(String text) {
+        if (this instanceof Text textNode) {
+            FXUtil.runWait(() -> textNode.setText(text));
+        } else if (this instanceof Labeled labeled) {
+            FXUtil.runWait(() -> labeled.setText(text));
+        } else if (this instanceof TextInputControl inputControl) {
+            FXUtil.runWait(() -> inputControl.setText(text));
+        } else if (this instanceof MenuItem menuItem) {
+            FXUtil.runWait(() -> menuItem.setText(text));
+        }
+    }
+
+    /**
+     * 设置图标
+     *
+     * @param node 节点
+     */
+    default void graphic(Node node) {
+        if (this instanceof Labeled labeled) {
+            FXUtil.runWait(() -> labeled.setGraphic(node));
+        } else if (this instanceof MenuItem menuItem) {
+            FXUtil.runWait(() -> menuItem.setGraphic(node));
+        } else if (this instanceof TableColumnBase<?, ?> column) {
+            FXUtil.runWait(() -> column.setGraphic(node));
+        }
+    }
+
+    /**
+     * 设置提示文本
+     *
+     * @param promptText 提示文本
+     */
+    default void promptText(String promptText) {
+        if (this instanceof TextInputControl inputControl) {
+            FXUtil.runWait(() -> inputControl.setPromptText(promptText));
+        } else if (this instanceof ComboBoxBase<?> comboBox) {
+            FXUtil.runWait(() -> comboBox.setPromptText(promptText));
+        }
+    }
+
+    /**
+     * 设置是否可编辑
+     *
+     * @param editable 是否可编辑
+     */
+    default void editable(boolean editable) {
+        if (this instanceof TextInputControl inputControl) {
+            FXUtil.runWait(() -> inputControl.setEditable(editable));
+        } else if (this instanceof TableColumnBase<?, ?> column) {
+            FXUtil.runWait(() -> column.setEditable(editable));
+        }
+    }
+
+    /**
+     * 设置文本颜色
+     *
+     * @param textFill 文本颜色
+     */
+    default void textFill(Paint textFill) {
+        if (this instanceof Labeled labeled) {
+            FXUtil.runWait(() -> labeled.setTextFill(textFill));
+        }
+    }
+
+    /**
+     * 设置是否自动换行
+     *
+     * @param wrapText 是否自动换行
+     */
+    default void wrapText(boolean wrapText) {
+        if (this instanceof Labeled labeled) {
+            FXUtil.runWait(() -> labeled.setWrapText(wrapText));
+        }
+    }
 
     /**
      * 解除文本变化监听器

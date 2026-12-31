@@ -1,7 +1,10 @@
 package cn.oyzh.fx.plus.adapter;
 
 import cn.oyzh.fx.plus.node.NodeUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import javafx.event.EventTarget;
+import javafx.geometry.Insets;
+import javafx.scene.layout.Region;
 
 /**
  * 布局适配器
@@ -39,6 +42,7 @@ public interface LayoutAdapter extends EventTarget {
         // this.realWidth(width);
         NodeUtil.setWidth(this, width);
     }
+
     //
     // /**
     //  * 设置真实宽度实现
@@ -102,5 +106,18 @@ public interface LayoutAdapter extends EventTarget {
      */
     default void setLayoutY(double layoutY) {
         NodeUtil.setLayoutY(this, layoutY);
+    }
+
+    /**
+     * 设置内边距
+     *
+     * @param padding 内边距
+     */
+    default void padding(Insets padding) {
+        FXUtil.runWait(() -> {
+            if (this instanceof Region region) {
+                region.setPadding(padding);
+            }
+        });
     }
 }
