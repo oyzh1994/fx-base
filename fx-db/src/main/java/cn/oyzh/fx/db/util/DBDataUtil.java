@@ -55,7 +55,8 @@ public class DBDataUtil {
                 || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
-                || dialect == DBDialect.CRATEDB || dialect == DBDialect.TDENGINE) {
+                || dialect == DBDialect.CRATEDB || dialect == DBDialect.TDENGINE
+                || dialect == DBDialect.PHOENIX) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);
@@ -359,16 +360,17 @@ public class DBDataUtil {
                 }
                 return bin.append("'").toString();
             }
-            // Firebird 与 DB2 均使用 X'hex' 表示二进制字面量
-            if (dialect == DBDialect.DB2 || dialect == DBDialect.FIREBIRD) {
+            // Firebird、DB2 与 Phoenix 使用 X'hex' 表示二进制字面量
+            if (dialect == DBDialect.DB2 || dialect == DBDialect.FIREBIRD || dialect == DBDialect.PHOENIX) {
                 return "X'" + HexUtil.encodeHexStr(bytes, false) + "'";
             }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
-                // Firebird、QuestDB 与 CockroachDB 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
-                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB || dialect == DBDialect.COCKROACHDB) {
+                // Firebird、QuestDB、CockroachDB 与 Phoenix 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
+                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB
+                        || dialect == DBDialect.COCKROACHDB || dialect == DBDialect.PHOENIX) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";
