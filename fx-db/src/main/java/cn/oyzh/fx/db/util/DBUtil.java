@@ -306,6 +306,7 @@ public class DBUtil {
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
@@ -317,7 +318,8 @@ public class DBUtil {
                 || dialect == DBDialect.DERBY
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
-                || dialect == DBDialect.CRATEDB) {
+                || dialect == DBDialect.CRATEDB
+                || dialect == DBDialect.PHOENIX) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -474,6 +476,7 @@ public class DBUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
@@ -491,6 +494,7 @@ public class DBUtil {
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.HIVE
+                || dialect == DBDialect.PHOENIX
                 || dialect == DBDialect.JDBC;
     }
 
@@ -516,6 +520,7 @@ public class DBUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
@@ -531,6 +536,7 @@ public class DBUtil {
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.HIVE
                 || dialect == DBDialect.CRATEDB
+                || dialect == DBDialect.PHOENIX
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB) {
             if (val instanceof CharSequence v) {

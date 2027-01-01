@@ -47,11 +47,15 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
                 case ORACLE, DB2 -> List.of("", "BTREE", "BITMAP", "FUNCTION");
                 // PostgreSQL：BTREE、HASH、GIN、GIST、BRIN、SPGIST
                 case POSTGRESQL, KINGBASE, OPENGAUSS -> List.of("", "BTREE", "HASH", "GIN", "GIST", "BRIN", "SPGIST");
+                // CockroachDB：pg_am 使用内部名 prefix 表示默认有序索引，DDL 只接受 USING BTREE；GIN/GIST/HASH 等语法不支持
+                case COCKROACHDB -> List.of("", "BTREE");
                 // SQLServer：聚集、非聚集、列存储等
                 case SQLSERVER -> List.of("", "CLUSTERED", "NONCLUSTERED", "COLUMNSTORE", "CLUSTERED COLUMNSTORE", "NONCLUSTERED COLUMNSTORE");
             case IRIS -> List.of("", "BTREE", "BITMAP");
                 // CrateDB：普通索引（PLAIN）与全文索引（FULLTEXT）
                 case CRATEDB -> List.of("", "PLAIN", "FULLTEXT");
+                // Phoenix：全局/本地索引，可附加 ASYNC
+                case PHOENIX -> List.of("", "GLOBAL", "LOCAL", "GLOBAL ASYNC", "LOCAL ASYNC");
                 // 达梦：BTREE、HASH、位图、聚集、全文、空间、函数
                 case DAMENG -> List.of("", "BTREE", "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION");
                 // H2/SQLite：仅 BTREE

@@ -126,6 +126,11 @@ public enum DBDialect {
     KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * CockroachDB，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    COCKROACHDB(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
      * openGauss，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
      */
     OPENGAUSS(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
@@ -189,6 +194,12 @@ public enum DBDialect {
      * Apache Hive：库层级存在（database 即 schema），无独立模式层级，连接按库划分
      */
     HIVE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
+     * Apache Phoenix，单目录多模式（HBase namespace），单连接并通过 Connection.setSchema 切换当前模式；
+     * 默认模式没有名称，界面以 DEFAULT 表示并生成不带模式限定的 SQL。
+     */
+    PHOENIX(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
      * 通用 JDBC 兼容模式

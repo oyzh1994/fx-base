@@ -37,6 +37,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case OCEANBASE -> SqlDatabase.OCEANBASE;
             case DAMENG -> SqlDatabase.DM;
             case POSTGRESQL, KINGBASE, OPENGAUSS -> SqlDatabase.POSTGRESQL;
+            case COCKROACHDB -> SqlDatabase.COCKROACHDB;
             case ORACLE -> SqlDatabase.ORACLE;
             case DB2 -> SqlDatabase.DB2;
             case FIREBIRD -> SqlDatabase.FIREBIRD;
@@ -52,6 +53,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case CRATEDB -> SqlDatabase.CRATEDB;
             case QUESTDB -> SqlDatabase.QUESTDB;
             case HIVE -> SqlDatabase.HIVE;
+            case PHOENIX -> SqlDatabase.PHOENIX;
             default -> SqlDatabase.ANSI;
         };
     }
