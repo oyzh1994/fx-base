@@ -139,6 +139,7 @@ public final class JdbcDriverUtil {
             case "H2" -> "jdbc:h2:{path}";
             case "HSQLDB" -> "jdbc:hsqldb:hsql://{host}:{port}/{database}";
             case "DERBY" -> "jdbc:derby://{host}:{port}/{database}";
+            case "HIVE" -> "jdbc:hive2://{host}:{port}/{database}";
             default -> "";
         };
         return pattern.isEmpty() ? List.of() : List.of(pattern);
@@ -244,6 +245,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("questdb") || text.contains("postgresql") && text.contains("qdb")) {
             return "QUESTDB";
+        }
+        if (text.contains("hive")) {
+            return "HIVE";
         }
         if (text.contains("sqlite")) {
             return "SQLITE";

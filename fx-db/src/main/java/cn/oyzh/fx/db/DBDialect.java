@@ -186,6 +186,11 @@ public enum DBDialect {
     QUESTDB(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
 
     /**
+     * Apache Hive：库层级存在（database 即 schema），无独立模式层级，连接按库划分
+     */
+    HIVE(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、

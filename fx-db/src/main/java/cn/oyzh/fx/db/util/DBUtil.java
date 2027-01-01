@@ -297,6 +297,7 @@ public class DBUtil {
                 || dialect == DBDialect.GREATSQL
                 || dialect == DBDialect.OCEANBASE
                 || dialect == DBDialect.TDENGINE
+                || dialect == DBDialect.HIVE
                 || dialect == DBDialect.ACCESS) {
             if (value.length() > 1 && value.startsWith("`") && value.endsWith("`")) {
                 value = value.substring(1, value.length() - 1);
@@ -422,6 +423,10 @@ public class DBUtil {
         if (!isSqlDialect(dialect)) {
             return val;
         }
+        if (dialect == DBDialect.HIVE) {
+            // Hive 只识别反斜杠转义（'a\'b'），相邻单引号会被当成字符串拼接，不能双写单引号
+            return "'" + escapeMySqlString(val).replace("'", "\\'") + "'";
+        }
         String escaped = (dialect == DBDialect.MYSQL || dialect == DBDialect.TDSQL || dialect == DBDialect.MARIADB
                 || dialect == DBDialect.POLARDBX || dialect == DBDialect.TIDB || dialect == DBDialect.GREATSQL || dialect == DBDialect.OCEANBASE || dialect == DBDialect.CLICKHOUSE || dialect == DBDialect.TDENGINE || dialect == DBDialect.DOLT)
                 ? escapeMySqlString(val)
@@ -485,6 +490,7 @@ public class DBUtil {
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.CRATEDB
+                || dialect == DBDialect.HIVE
                 || dialect == DBDialect.JDBC;
     }
 
@@ -523,6 +529,7 @@ public class DBUtil {
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.DERBY
                 || dialect == DBDialect.TDENGINE
+                || dialect == DBDialect.HIVE
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB) {

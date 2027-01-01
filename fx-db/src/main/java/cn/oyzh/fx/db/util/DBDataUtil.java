@@ -30,6 +30,18 @@ public class DBDataUtil {
      * @return 转义后的内容
      */
     public static String escapeQuotes(String str, DBDialect dialect) {
+        if (dialect == DBDialect.HIVE) {
+            // Hive 只识别反斜杠转义，相邻单引号是字符串拼接而非转义
+            boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
+            if (f1) {
+                str = str.substring(1, str.length() - 1);
+            }
+            str = escapeHive(str);
+            if (f1) {
+                str = "'" + str + "'";
+            }
+            return str;
+        }
         if (dialect == DBDialect.MYSQL
                 || dialect == DBDialect.TDSQL
                 || dialect == DBDialect.MARIADB
@@ -74,6 +86,30 @@ public class DBDataUtil {
             return str;
         }
         return TextUtil.escape(str);
+    }
+
+    /**
+     * 按 Hive 字面量规则转义字符串内容（反斜杠、单引号、换行、回车）。
+     *
+     * @param value 原始内容
+     * @return 转义后的内容
+     */
+    public static String escapeHive(String value) {
+        if (value == null) {
+            return null;
+        }
+        StringBuilder result = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            switch (c) {
+                case '\\' -> result.append("\\\\");
+                case '\'' -> result.append("\\'");
+                case '\n' -> result.append("\\n");
+                case '\r' -> result.append("\\r");
+                default -> result.append(c);
+            }
+        }
+        return result.toString();
     }
 
     /**
@@ -362,12 +398,16 @@ public class DBDataUtil {
             if (dialect == DBDialect.DB2 || dialect == DBDialect.FIREBIRD) {
                 return "X'" + HexUtil.encodeHexStr(bytes, false) + "'";
             }
+            // Hive 没有 0x/X'..' 二进制字面量，用 unhex('hex') 精确还原字节
+            if (dialect == DBDialect.HIVE) {
+                return "unhex('" + HexUtil.encodeHexStr(bytes, false) + "')";
+            }
             return "0x" + HexUtil.encodeHexStr(bytes, false);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
-                // Firebird 与 QuestDB 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
-                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB) {
+                // Firebird、QuestDB 与 Hive 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
+                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB || dialect == DBDialect.HIVE) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";
