@@ -1,27 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 729 836" width="729" height="836">
-  <defs>
-    <linearGradient id="g-top" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FF1E2D"/>
-      <stop offset="1" stop-color="#D60017"/>
-    </linearGradient>
-    <linearGradient id="g-face" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#8A0015"/>
-      <stop offset="1" stop-color="#730011"/>
-    </linearGradient>
-    <linearGradient id="g-left" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#9E0018"/>
-      <stop offset="1" stop-color="#6E0010"/>
-    </linearGradient>
-    <linearGradient id="g-right" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#4A000A"/>
-      <stop offset="1" stop-color="#2E0006"/>
-    </linearGradient>
-  </defs>
-  <polygon points="58,420 340,40 389,40 108,420" fill="url(#g-top)"/>
-  <polygon points="58,420 108,420 389,806 340,806" fill="url(#g-left)"/>
-  <polygon points="108,420 389,40 677,420 389,806" fill="url(#g-face)"/>
-  <polygon points="677,420 389,806 389,772 645,420" fill="url(#g-right)"/>
-  <polyline points="58,420 340,40 389,40" fill="none" stroke="#FFFFFF" stroke-width="3"/>
-  <polyline points="108,420 389,40" fill="none" stroke="#FFFFFF" stroke-width="3"/>
-  <polyline points="58,420 108,420 389,806 340,806" fill="none" stroke="#FFFFFF" stroke-width="3"/>
+  <path d="M 64.6 412.4 L 335.4 47.6 L 382.4 47.6 L 112.6 412.4 Z" fill="#FF1E2D"/>
+  <path d="M 64.6 427.7 L 112.6 427.7 L 382.4 798.3 L 335.4 798.3 Z" fill="#9E0018"/>
+  <path d="M 119.3 420.1 L 389.1 55.3 L 665.5 420.1 L 389.1 790.6 Z" fill="#8A0015"/>
+  <path d="M 670.9 427.4 L 394.4 797.9 L 394.4 765.3 L 640.2 427.4 Z" fill="#4A000A"/>
 </svg>
