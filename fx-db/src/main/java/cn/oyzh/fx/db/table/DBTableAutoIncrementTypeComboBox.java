@@ -49,6 +49,8 @@ public class DBTableAutoIncrementTypeComboBox extends FXComboBox<String> {
             case IRIS -> List.of("AUTO_INCREMENT");
                 // CrateDB：不支持自增列
                 case CRATEDB -> List.of();
+                // Phoenix：不支持自增列，序列通过独立 CREATE SEQUENCE 管理
+                case PHOENIX -> List.of();
                 // Oracle：SEQUENCE_TRIGGER、IDENTITY
                 case ORACLE -> List.of("SEQUENCE_TRIGGER", "IDENTITY");
                 // PostgreSQL：生成列、序列

@@ -186,6 +186,12 @@ public enum DBDialect {
     QUESTDB(true, false, DBConnectionScope.SINGLE, DBScopeLevel.DATABASE, false),
 
     /**
+     * Apache Phoenix，单目录多模式（HBase namespace），单连接并通过 Connection.setSchema 切换当前模式；
+     * 默认模式没有名称，界面以 DEFAULT 表示并生成不带模式限定的 SQL。
+     */
+    PHOENIX(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、

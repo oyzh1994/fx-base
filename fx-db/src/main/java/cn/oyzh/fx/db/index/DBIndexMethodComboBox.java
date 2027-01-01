@@ -52,6 +52,8 @@ public class DBIndexMethodComboBox extends FXComboBox<String> {
             case IRIS -> List.of("", "BTREE", "BITMAP");
                 // CrateDB：普通索引（PLAIN）与全文索引（FULLTEXT）
                 case CRATEDB -> List.of("", "PLAIN", "FULLTEXT");
+                // Phoenix：全局/本地索引，可附加 ASYNC
+                case PHOENIX -> List.of("", "GLOBAL", "LOCAL", "GLOBAL ASYNC", "LOCAL ASYNC");
                 // 达梦：BTREE、HASH、位图、聚集、全文、空间、函数
                 case DAMENG -> List.of("", "BTREE", "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION");
                 // H2/SQLite：仅 BTREE

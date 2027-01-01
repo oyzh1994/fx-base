@@ -123,6 +123,7 @@ public final class JdbcDriverUtil {
             return List.of();
         }
         String pattern = switch (type) {
+            case "PHOENIX" -> "jdbc:phoenix:thin:url=http://{host}:{port};serialization=PROTOBUF";
             case "MYSQL", "TIDB", "GREATSQL", "DOLT" -> "jdbc:mysql://{host}:{port}/{database}";
             case "MARIADB" -> "jdbc:mariadb://{host}:{port}/{database}";
             case "POLARDBX" -> "jdbc:mysql://{host}:{port}/{database}";
@@ -244,6 +245,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("questdb") || text.contains("postgresql") && text.contains("qdb")) {
             return "QUESTDB";
+        }
+        if (text.contains("phoenix")) {
+            return "PHOENIX";
         }
         if (text.contains("sqlite")) {
             return "SQLITE";
