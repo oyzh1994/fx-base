@@ -126,6 +126,11 @@ public enum DBDialect {
     KINGBASE(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * CockroachDB，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
+     */
+    COCKROACHDB(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
      * openGauss，库 + 模式分层，连接按库 + 模式划分（兼容 PostgreSQL 形态）
      */
     OPENGAUSS(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),

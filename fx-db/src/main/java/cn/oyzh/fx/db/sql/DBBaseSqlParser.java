@@ -37,6 +37,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case OCEANBASE -> SqlDatabase.OCEANBASE;
             case DAMENG -> SqlDatabase.DM;
             case POSTGRESQL, KINGBASE, OPENGAUSS -> SqlDatabase.POSTGRESQL;
+            case COCKROACHDB -> SqlDatabase.COCKROACHDB;
             case ORACLE -> SqlDatabase.ORACLE;
             case DB2 -> SqlDatabase.DB2;
             case FIREBIRD -> SqlDatabase.FIREBIRD;
