@@ -202,6 +202,11 @@ public enum DBDialect {
     PHOENIX(false, true, DBConnectionScope.SINGLE, DBScopeLevel.SCHEMA, false),
 
     /**
+     * InfluxDB（InfluxQL）：库层级存在，无独立模式层级，HTTP 协议按库传参
+     */
+    INFLUXDB(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
      * 通用 JDBC 兼容模式
      * <p>
      * 不代表某一种具体的数据库产品，而是按标准 JDBC API（{@code java.sql.DatabaseMetaData}、
