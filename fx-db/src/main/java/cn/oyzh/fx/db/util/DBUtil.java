@@ -305,6 +305,7 @@ public class DBUtil {
         } else if (dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
@@ -469,6 +470,7 @@ public class DBUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE
@@ -510,6 +512,7 @@ public class DBUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.SQLSERVER
                 || dialect == DBDialect.ORACLE

@@ -41,6 +41,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.DAMENG
                 || dialect == DBDialect.POSTGRESQL
                 || dialect == DBDialect.KINGBASE
+                || dialect == DBDialect.COCKROACHDB
                 || dialect == DBDialect.OPENGAUSS
                 || dialect == DBDialect.ORACLE
                 || dialect == DBDialect.DB2
@@ -366,8 +367,8 @@ public class DBDataUtil {
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
-                // Firebird 与 QuestDB 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
-                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB) {
+                // Firebird、QuestDB 与 CockroachDB 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
+                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB || dialect == DBDialect.COCKROACHDB) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";

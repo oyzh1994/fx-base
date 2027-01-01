@@ -44,7 +44,7 @@ public class DBDruidSqlParser extends DBSqlParser {
             case POLARDBX -> DbType.mysql;
             case OCEANBASE -> DbType.mysql;
             case DAMENG -> DbType.dm;
-            case POSTGRESQL, KINGBASE, OPENGAUSS -> DbType.postgresql;
+            case POSTGRESQL, KINGBASE, OPENGAUSS, COCKROACHDB -> DbType.postgresql;
             case ORACLE -> DbType.oracle;
             case DB2 -> DbType.db2;
             default -> null;

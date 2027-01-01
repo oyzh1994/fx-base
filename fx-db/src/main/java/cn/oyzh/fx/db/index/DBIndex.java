@@ -555,7 +555,7 @@ public interface DBIndex extends DBDialectObject, DBNameObject, DBDatabaseObject
      * @return 支持时返回 true
      */
     default boolean supportIndexWhere() {
-        return this.getDialect() == DBDialect.POSTGRESQL || this.getDialect() == DBDialect.KINGBASE || this.getDialect() == DBDialect.OPENGAUSS || this.getDialect() == DBDialect.SQLITE;
+        return this.getDialect() == DBDialect.POSTGRESQL || this.getDialect() == DBDialect.KINGBASE || this.getDialect() == DBDialect.OPENGAUSS || this.getDialect() == DBDialect.COCKROACHDB || this.getDialect() == DBDialect.SQLITE;
     }
 
     /**
