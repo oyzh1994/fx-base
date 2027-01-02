@@ -73,7 +73,7 @@ public final class DBColumnUtil {
             return false;
         }
         return switch (dialect) {
-            case H2, DERBY, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, COCKROACHDB, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB, TDENGINE, HIVE, PHOENIX -> false;
+            case H2, DERBY, HSQLDB, SQLITE, POSTGRESQL, KINGBASE, COCKROACHDB, OPENGAUSS, SQLSERVER, MONGODB, DUCKDB, CLICKHOUSE, IRIS, CRATEDB, QUESTDB, TDENGINE, HIVE, PHOENIX, TRINO -> false;
             default -> "YEAR".equals(normalizeType(type));
         };
     }
@@ -117,6 +117,7 @@ public final class DBColumnUtil {
             case DB2, ORACLE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case FIREBIRD -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case IRIS, DERBY, QUESTDB, HIVE -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
+            case TRINO -> normalized.startsWith("TIMESTAMP");
             case ACCESS -> "TIMESTAMP".equals(normalized) || "DATETIME".equals(normalized);
             case DUCKDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
             case CRATEDB -> normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
@@ -188,6 +189,7 @@ public final class DBColumnUtil {
                 || dialect == DBDialect.HSQLDB
                 || dialect == DBDialect.TDENGINE
                 || dialect == DBDialect.HIVE
+                || dialect == DBDialect.TRINO
 
         ) && nullable == null) {
             return true;
