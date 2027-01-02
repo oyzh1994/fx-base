@@ -206,6 +206,11 @@ public enum DBDialect {
     PRESTO(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * Apache Cassandra：keyspace（键空间，即库）层级存在，无独立模式层级，连接按 keyspace 划分（JDBC URL 指定 keyspace）
+     */
+    CASSANDRA(true, false, DBConnectionScope.DATABASE, DBScopeLevel.DATABASE, false),
+
+    /**
      * Apache Phoenix，单目录多模式（HBase namespace），单连接并通过 Connection.setSchema 切换当前模式；
      * 默认模式没有名称，界面以 DEFAULT 表示并生成不带模式限定的 SQL。
      */

@@ -68,7 +68,7 @@ public class DBDataUtil {
                 || dialect == DBDialect.DUCKDB
                 || dialect == DBDialect.CLICKHOUSE
                 || dialect == DBDialect.CRATEDB || dialect == DBDialect.TDENGINE
-                || dialect == DBDialect.PHOENIX || dialect == DBDialect.TRINO || dialect == DBDialect.PRESTO) {
+                || dialect == DBDialect.PHOENIX || dialect == DBDialect.TRINO || dialect == DBDialect.PRESTO || dialect == DBDialect.CASSANDRA) {
             boolean f1 = str.length() >= 2 && str.startsWith("'") && str.endsWith("'");
             if (f1) {
                 str = str.substring(1, str.length() - 1);
@@ -412,7 +412,7 @@ public class DBDataUtil {
                 // Firebird、QuestDB、CockroachDB、Phoenix 与 Hive 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
                 if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB
                         || dialect == DBDialect.COCKROACHDB || dialect == DBDialect.PHOENIX || dialect == DBDialect.HIVE
-                        || dialect == DBDialect.TRINO || dialect == DBDialect.PRESTO) {
+                        || dialect == DBDialect.TRINO || dialect == DBDialect.PRESTO || dialect == DBDialect.CASSANDRA) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";

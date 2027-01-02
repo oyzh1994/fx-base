@@ -143,6 +143,7 @@ public final class JdbcDriverUtil {
             case "HIVE" -> "jdbc:hive2://{host}:{port}/{database}";
             case "TRINO" -> "jdbc:trino://{host}:{port}/{database}";
             case "PRESTO" -> "jdbc:presto://{host}:{port}/{database}";
+            case "CASSANDRA" -> "jdbc:cassandra://{host}:{port}/{database}";
             default -> "";
         };
         return pattern.isEmpty() ? List.of() : List.of(pattern);
@@ -260,6 +261,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("presto")) {
             return "PRESTO";
+        }
+        if (text.contains("cassandra")) {
+            return "CASSANDRA";
         }
         if (text.contains("phoenix")) {
             return "PHOENIX";

@@ -321,7 +321,8 @@ public class DBUtil {
                 || dialect == DBDialect.CRATEDB
                 || dialect == DBDialect.PHOENIX
                 || dialect == DBDialect.TRINO
-                || dialect == DBDialect.PRESTO) {
+                || dialect == DBDialect.PRESTO
+                || dialect == DBDialect.CASSANDRA) {
             if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
                 value = value.substring(1, value.length() - 1);
             }
@@ -499,6 +500,7 @@ public class DBUtil {
                 || dialect == DBDialect.PHOENIX
                 || dialect == DBDialect.TRINO
                 || dialect == DBDialect.PRESTO
+                || dialect == DBDialect.CASSANDRA
                 || dialect == DBDialect.JDBC;
     }
 
@@ -543,6 +545,7 @@ public class DBUtil {
                 || dialect == DBDialect.PHOENIX
                 || dialect == DBDialect.TRINO
                 || dialect == DBDialect.PRESTO
+                || dialect == DBDialect.CASSANDRA
                 || dialect == DBDialect.H2
                 || dialect == DBDialect.HSQLDB) {
             if (val instanceof CharSequence v) {
