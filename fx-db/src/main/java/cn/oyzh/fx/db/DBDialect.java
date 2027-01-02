@@ -201,6 +201,11 @@ public enum DBDialect {
     TRINO(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
 
     /**
+     * Presto：catalog（库）与 schema 分层，连接按 catalog + schema 划分（JDBC URL 指定 catalog/schema）
+     */
+    PRESTO(true, true, DBConnectionScope.DATABASE_SCHEMA, DBScopeLevel.SCHEMA, false),
+
+    /**
      * Apache Phoenix，单目录多模式（HBase namespace），单连接并通过 Connection.setSchema 切换当前模式；
      * 默认模式没有名称，界面以 DEFAULT 表示并生成不带模式限定的 SQL。
      */
