@@ -53,6 +53,7 @@ public class DBBaseSqlParser extends DBSqlParser {
             case CRATEDB -> SqlDatabase.CRATEDB;
             case QUESTDB -> SqlDatabase.QUESTDB;
             case HIVE -> SqlDatabase.HIVE;
+            case TRINO -> SqlDatabase.TRINO;
             case PHOENIX -> SqlDatabase.PHOENIX;
             default -> SqlDatabase.ANSI;
         };

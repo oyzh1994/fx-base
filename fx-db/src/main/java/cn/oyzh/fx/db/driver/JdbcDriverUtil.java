@@ -141,6 +141,7 @@ public final class JdbcDriverUtil {
             case "HSQLDB" -> "jdbc:hsqldb:hsql://{host}:{port}/{database}";
             case "DERBY" -> "jdbc:derby://{host}:{port}/{database}";
             case "HIVE" -> "jdbc:hive2://{host}:{port}/{database}";
+            case "TRINO" -> "jdbc:trino://{host}:{port}/{database}";
             default -> "";
         };
         return pattern.isEmpty() ? List.of() : List.of(pattern);
@@ -252,6 +253,9 @@ public final class JdbcDriverUtil {
         }
         if (text.contains("hive")) {
             return "HIVE";
+        }
+        if (text.contains("trino") || text.contains("presto")) {
+            return "TRINO";
         }
         if (text.contains("phoenix")) {
             return "PHOENIX";
