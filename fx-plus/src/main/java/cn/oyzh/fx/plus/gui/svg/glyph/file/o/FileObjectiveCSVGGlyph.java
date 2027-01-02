@@ -14,7 +14,7 @@ public class FileObjectiveCSVGGlyph extends SVGGlyph {
      * 构造器，加载默认尺寸的图标。
      */
     public FileObjectiveCSVGGlyph() {
-        super("/fx-svg/file/o/file-objective-cpp.svg");
+        super("/fx-svg/file/o/file-objective-c.svg");
     }
 
     /**

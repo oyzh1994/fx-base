@@ -410,9 +410,14 @@ public class DBDataUtil {
         if (column.supportBoolean()) {
             if (value instanceof Boolean b) {
                 // Firebird、QuestDB、CockroachDB、Phoenix 与 Hive 布尔列不接受数字字面量 1/0，必须使用 TRUE/FALSE
-                if (dialect == DBDialect.FIREBIRD || dialect == DBDialect.QUESTDB
-                        || dialect == DBDialect.COCKROACHDB || dialect == DBDialect.PHOENIX || dialect == DBDialect.HIVE
-                        || dialect == DBDialect.TRINO || dialect == DBDialect.PRESTO || dialect == DBDialect.CASSANDRA) {
+                if (dialect == DBDialect.FIREBIRD
+                        || dialect == DBDialect.QUESTDB
+                        || dialect == DBDialect.COCKROACHDB
+                        || dialect == DBDialect.PHOENIX
+                        || dialect == DBDialect.HIVE
+                        || dialect == DBDialect.TRINO
+                        || dialect == DBDialect.PRESTO
+                        || dialect == DBDialect.CASSANDRA) {
                     return b ? "TRUE" : "FALSE";
                 }
                 return b ? "1" : "0";
